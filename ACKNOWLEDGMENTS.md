@@ -52,6 +52,12 @@
 - [人生海海路](https://zhuanlan.zhihu.com/p/2006600538062616321) - 知乎专栏
 - [赤友助手](https://zhuanlan.zhihu.com/p/2103835855047618653) - 知乎专栏
 
+### 微信公众号
+
+- [开源先驱](https://mp.weixin.qq.com/s/k5_yuPOCXnRKQEeXCPUrwQ) 
+- [xjzyy](https://mp.weixin.qq.com/s/PVIOVvcebvH2c7ifHxx-1A) 
+- [枫瑞博客网](https://mp.weixin.qq.com/s/EU3SHSqrlVLedzNT5_y4PA)
+
 
 ## 开源库与工具
 
