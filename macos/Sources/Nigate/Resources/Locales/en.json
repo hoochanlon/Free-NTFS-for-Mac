@@ -67,17 +67,17 @@
     "available": "Supported by system",
     "unsupported": "Not supported by system",
     "fsKit": {
-      "name": "FSKit (Native File System Framework)",
-      "description": "Apple's file system extension framework (macOS 15.4+). Properly signed extensions can appear under System Settings → File System Extensions. Ad-hoc local builds usually do not appear in that list, even if pluginkit already registered them. Keep ntfs-3g as the product default mount path.",
-      "installGuide": "1. Build and install Nigate.app into /Applications via macos/Scripts/build.sh (extension under Contents/Extensions).\n2. Without an Apple code-signing identity (Developer ID / Development Team), System Settings → File System Extensions typically will not list Nigate. That is a signing policy filter, not a missing appex.\n3. Verify registration with: pluginkit -m -v -p com.apple.fskit.fsmodule | grep -i nigate\n4. Keep Mount Backend on ntfs-3g (Compatibility) for daily use. Try FSKit only when the extension is signed and available; failures never silently fall back.",
+      "name": "FSKit (Native File System Framework, Optional)",
+      "description": "FSKit is the file system extension framework built into macOS 15.4+. Nigate's native FSKit mounting is optional; the default read-write mounting uses MacFUSE + ntfs-3g and does not depend on this extension.",
+      "installGuide": "If you do not need FSKit, you can ignore this item and keep Settings → Mount Backend set to ntfs-3g (Compatibility).\n\n“Extension not detected” means the system probe did not find a registered Nigate extension. It does not mean macOS lacks FSKit, nor does it prove that the extension is missing from the app bundle. Signing or registration requirements may prevent ad-hoc local builds from being detected or listed under System Settings → File System Extensions.\n\nOnly if you want to try FSKit:\n1. Build and install Nigate.app into /Applications via macos/Scripts/build.sh (the extension is under Contents/Extensions).\n2. Make sure the extension meets Apple's code-signing requirements. Follow any system prompts to approve or enable it.\n3. Inspect registration records in Terminal: pluginkit -m -v -p com.apple.fskit.fsmodule | grep -i nigate. Registration alone does not prove the extension is fully usable; return to the app and check dependencies again.\n4. Select FSKit in Settings only after its status shows it is available. Failed FSKit mounts do not automatically switch backends; explicitly select ntfs-3g (Compatibility) for compatibility mounting.",
       "statusReady": "FSKit available",
-      "statusNotInstalled": "Extension not installed",
+      "statusNotDetected": "Extension not detected",
       "statusDisabled": "Extension disabled",
       "statusUnavailable": "FSKit unavailable",
-      "diagnosticUnavailable": "Nigate could not confirm that the FSKit extension is ready. Restart the app and check again.",
-      "diagnosticUnsupportedSystem": "FSKit requires macOS 15.4 or later; the current system version is {version}.",
-      "diagnosticExtensionDisabled": "The Nigate FSKit extension is installed but not enabled. If it is not listed in System Settings, check the code-signing requirements; without an Apple signing identity, Nigate may not appear in the extension list.",
-      "diagnosticExtensionNotRegistered": "The Nigate FSKit extension is not registered. Rebuild and reinstall the app bundle."
+      "diagnosticUnavailable": "Nigate could not confirm that the FSKit extension is ready. Default ntfs-3g mounting is unaffected. If you want to use FSKit, restart the app and check again.",
+      "diagnosticUnsupportedSystem": "FSKit requires macOS 15.4 or later; the current system version is {version}. This optional feature does not affect default ntfs-3g mounting.",
+      "diagnosticExtensionDisabled": "The Nigate FSKit extension was detected but is not enabled. Default ntfs-3g mounting is unaffected. To use FSKit, check the extension's signature and follow any system options to enable it. Absence from System Settings does not mean the extension is missing from the app bundle.",
+      "diagnosticExtensionNotRegistered": "No registered Nigate FSKit extension was detected. Default ntfs-3g mounting is unaffected. Check the app bundle, signature, and extension registration only if you want to use FSKit."
     },
     "swift": {
       "name": "Xcode Command Line Tools",
@@ -369,6 +369,7 @@
     "restoreSuccess": "Restore successful",
     "restoreError": "Restore failed",
     "passwordError": "Password incorrect, please try again",
+    "unmountNotPermitted": "Unmount was denied by macOS (Operation not permitted). This is not a wrong password. Close Finder windows for the disk, allow Nigate to access Removable Volumes under System Settings → Privacy & Security, grant Full Disk Access if needed, then restart the app. Use your Mac login password, not your iCloud password.",
     "cancelled": "Operation cancelled",
     "enterPassword": "Tip: Please enter the administrator password in the dialog that appears",
     "passwordDialog": {

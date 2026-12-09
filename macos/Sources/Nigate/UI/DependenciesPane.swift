@@ -212,9 +212,10 @@ struct DependenciesPane: View {
                 icon: "externaldrive.badge.timemachine",
                 name: L10n.t("dependencies.fsKit.name"),
                 status: fsKitStatusText,
-                tone: rowTone(d.fsKitControlPlaneAvailable),
+                tone: rowTone(d.fsKitControlPlaneAvailable, isOptional: true),
                 description: L10n.t("dependencies.fsKit.description"),
-                guide: fsKitGuideText
+                guide: L10n.t("dependencies.fsKit.installGuide"),
+                note: fsKitDiagnosticNote
             )
         ]
     }
@@ -235,9 +236,10 @@ struct DependenciesPane: View {
         model.dependencies.isProbed ? (satisfied ? ok : missing) : L10n.t("dependencies.detecting")
     }
 
-    private func rowTone(_ satisfied: Bool) -> DependencyRowTone {
+    private func rowTone(_ satisfied: Bool, isOptional: Bool = false) -> DependencyRowTone {
         guard model.dependencies.isProbed else { return .checking }
-        return satisfied ? .satisfied : .error
+        if satisfied { return .satisfied }
+        return isOptional ? .optional : .error
     }
 
     private var fsKitStatusText: String {
@@ -250,7 +252,7 @@ struct DependenciesPane: View {
             return L10n.t("dependencies.unsupported")
         }
         if !d.fsKitExtensionInstalled {
-            return L10n.t("dependencies.fsKit.statusNotInstalled")
+            return L10n.t("dependencies.fsKit.statusNotDetected")
         }
         if !d.fsKitExtensionEnabled {
             return L10n.t("dependencies.fsKit.statusDisabled")
@@ -258,12 +260,12 @@ struct DependenciesPane: View {
         return L10n.t("dependencies.fsKit.statusUnavailable")
     }
 
-    private var fsKitGuideText: String {
-        var guide = L10n.t("dependencies.fsKit.installGuide")
-        if let diagnostic = model.dependencies.fsKitDiagnostic {
-            guide += "\n\n" + L10n.fsKitDiagnosticText(diagnostic)
+    /// 探测结果单独放在说明区，避免和“如何启用”步骤混成一条必装故障。
+    private var fsKitDiagnosticNote: String? {
+        guard model.dependencies.isProbed, let diagnostic = model.dependencies.fsKitDiagnostic else {
+            return nil
         }
-        return guide
+        return L10n.fsKitDiagnosticText(diagnostic)
     }
 
     private func dependencyRow(index: Int, item: DependencyItem) -> some View {
@@ -365,7 +367,7 @@ struct DependenciesPane: View {
                     .controlSize(.small)
             case .satisfied:
                 Image(systemName: "checkmark.circle.fill")
-            case .error:
+            case .optional, .error:
                 Circle()
                     .fill(item.statusColor)
                     .frame(width: 7, height: 7)
@@ -427,7 +429,7 @@ private enum DependencyInstruction: Identifiable {
 }
 
 private enum DependencyRowTone {
-    case checking, satisfied, error
+    case checking, satisfied, optional, error
 }
 
 private struct DependencyItem: Identifiable {
@@ -445,7 +447,7 @@ private struct DependencyItem: Identifiable {
 
     var statusColor: Color {
         switch tone {
-        case .checking: Color.secondary
+        case .checking, .optional: Color.secondary
         case .satisfied: Palette.success
         case .error: Palette.error
         }

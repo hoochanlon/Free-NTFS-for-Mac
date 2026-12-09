@@ -67,17 +67,17 @@
     "available": "系統支援",
     "unsupported": "系統不支援",
     "fsKit": {
-      "name": "FSKit（原生檔案系統框架）",
-      "description": "Apple 提供的檔案系統延伸功能框架（macOS 15.4+）。正式簽章的延伸功能可出現在「系統設定 → 檔案系統延伸功能」；目前 ad-hoc 本機建置通常不會出現在該清單，但仍可能被 pluginkit 註冊。產品預設請使用 ntfs-3g 相容掛載。",
-      "installGuide": "1. 以 macos/Scripts/build.sh 建置並安裝 Nigate.app 到 /Applications（擴充功能位於 Contents/Extensions）。\n2. 若本機沒有 Apple 程式碼簽章憑證（Developer ID / Development Team），系統設定的「檔案系統延伸功能」清單通常不會顯示 Nigate——這是簽章策略，不是擴充功能未打包。\n3. 可用終端確認註冊：pluginkit -m -v -p com.apple.fskit.fsmodule | grep -i nigate\n4. 日常掛載請維持 ntfs-3g（相容）。僅在擴充功能簽章有效且可用時再嘗試 FSKit；失敗不會自動切換後端。",
+      "name": "FSKit（原生檔案系統框架，選用）",
+      "description": "FSKit 是 macOS 15.4+ 內建的檔案系統延伸功能框架。Nigate 的 FSKit 原生掛載為選用功能；預設使用 MacFUSE + ntfs-3g 讀寫掛載，不依賴此延伸功能。",
+      "installGuide": "不需要使用 FSKit 時，可忽略此項，並將「設定 → 掛載後端」維持為 ntfs-3g（相容）。\n\n「未偵測到延伸功能」表示系統未找到已註冊的 Nigate 延伸功能，不代表 macOS 缺少 FSKit，也不能據此認定應用程式套件內沒有延伸功能。ad-hoc 本機建置可能因簽章或註冊條件而無法被偵測到，或不出現在「系統設定 → 檔案系統延伸功能」清單中。\n\n僅在需要試用 FSKit 時：\n1. 以 macos/Scripts/build.sh 建置並安裝 Nigate.app 到 /Applications（延伸功能位於 Contents/Extensions）。\n2. 確認延伸功能符合 Apple 程式碼簽章要求；若系統顯示核准或啟用提示，請依提示操作。\n3. 可用終端查看註冊紀錄：pluginkit -m -v -p com.apple.fskit.fsmodule | grep -i nigate。註冊紀錄不代表延伸功能已完全可用，請返回應用程式重新檢查依賴。\n4. 僅在狀態顯示可用後，再到設定中選擇 FSKit。FSKit 掛載失敗不會自動切換後端；如需相容掛載，請明確選擇 ntfs-3g（相容）。",
       "statusReady": "FSKit 可用",
-      "statusNotInstalled": "擴充功能未安裝",
+      "statusNotDetected": "未偵測到延伸功能",
       "statusDisabled": "擴充功能已停用",
       "statusUnavailable": "FSKit 暫不可用",
-      "diagnosticUnavailable": "無法確認 Nigate FSKit 延伸功能已就緒。請重新啟動應用程式後再檢查。",
-      "diagnosticUnsupportedSystem": "FSKit 需要 macOS 15.4 或更新版本；目前系統版本為 {version}。",
-      "diagnosticExtensionDisabled": "Nigate FSKit 延伸功能已安裝，但目前未啟用。若系統設定未顯示延伸功能，請確認程式碼簽章條件；沒有 Apple 簽章憑證時，延伸功能清單可能不會顯示 Nigate。",
-      "diagnosticExtensionNotRegistered": "找不到已註冊的 Nigate FSKit 延伸功能。請重新建置並安裝應用程式。"
+      "diagnosticUnavailable": "目前無法確認 Nigate FSKit 延伸功能已就緒。預設的 ntfs-3g 掛載不受影響；如需使用 FSKit，請重新啟動應用程式後再檢查。",
+      "diagnosticUnsupportedSystem": "FSKit 需要 macOS 15.4 或更新版本；目前系統版本為 {version}。此項為選用功能，不影響預設的 ntfs-3g 掛載。",
+      "diagnosticExtensionDisabled": "已偵測到 Nigate FSKit 延伸功能，但目前未啟用，不影響預設的 ntfs-3g 掛載。如需使用 FSKit，請檢查延伸功能簽章，並在系統提供啟用選項時依提示啟用；未出現在系統設定清單中不代表應用程式套件內沒有延伸功能。",
+      "diagnosticExtensionNotRegistered": "目前未偵測到已註冊的 Nigate FSKit 延伸功能，不影響預設的 ntfs-3g 掛載。只有需要使用 FSKit 時，才需進一步檢查應用程式套件、簽章與延伸功能註冊狀態。"
     },
     "swift": {
       "name": "Xcode Command Line Tools",
@@ -369,6 +369,7 @@
     "restoreSuccess": "還原成功",
     "restoreError": "還原失敗",
     "passwordError": "密碼錯誤，請重試",
+    "unmountNotPermitted": "卸載被系統拒絕（Operation not permitted）。這不是密碼錯誤。請先關閉該磁碟的 Finder 視窗；到「系統設定 → 隱私權與安全性」允許 Nigate 存取「可移動卷宗」，必要時再授予「完全磁碟存取權限」，然後重新啟動應用程式。請輸入目前 Mac 使用者的登入密碼，不是 iCloud 密碼。",
     "cancelled": "已取消操作",
     "enterPassword": "提示：請在彈出的對話框中輸入管理員密碼",
     "passwordDialog": {

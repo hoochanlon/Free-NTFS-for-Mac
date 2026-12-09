@@ -67,17 +67,17 @@
     "available": "系统支持",
     "unsupported": "系统不支持",
     "fsKit": {
-      "name": "FSKit（原生文件系统框架）",
-      "description": "Apple 提供的文件系统扩展框架（macOS 15.4+）。正式签名的扩展可在“系统设置 → 文件系统扩展”中出现；当前 ad-hoc 本地构建通常不会出现在该列表，但仍可能被 pluginkit 注册。产品默认请用 ntfs-3g 兼容挂载。",
-      "installGuide": "1. 用 macos/Scripts/build.sh 构建并安装 Nigate.app 到 /Applications（扩展在 Contents/Extensions）。\n2. 本机若无Apple 代码签名证书，系统设置的“文件系统扩展”列表通常不会显示Nigate。这是签名策略，不是扩展没打进包。\n3. 可用终端确认注册：pluginkit -m -v -p com.apple.fskit.fsmodule | grep -i nigate\n4. 日常挂载请保持 ntfs-3g（兼容）。仅在扩展签名有效且可用时再尝试 FSKit；失败不会自动切换后端。",
+      "name": "FSKit（原生文件系统框架，可选）",
+      "description": "FSKit 是 macOS 15.4+ 内置的文件系统扩展框架。Nigate 的 FSKit 原生挂载为可选增强；默认使用 MacFUSE + ntfs-3g 读写挂载，不依赖此扩展。",
+      "installGuide": "不需要使用 FSKit 时，可忽略此项，并保持“设置 → 挂载后端”为 ntfs-3g（兼容）。\n\n“未检测到扩展”表示系统探测未找到已注册的 Nigate 扩展，不代表 macOS 缺少 FSKit，也不能据此认定应用包内没有扩展。ad-hoc 本地构建可能因签名或注册条件而无法被检测到，或不出现在“系统设置 → 文件系统扩展”列表中。\n\n仅在需要试用 FSKit 时：\n1. 用 macos/Scripts/build.sh 构建并安装 Nigate.app 到 /Applications（扩展位于 Contents/Extensions）。\n2. 确认扩展满足 Apple 代码签名要求；若系统显示批准或启用提示，请按提示操作。\n3. 可用终端查看注册记录：pluginkit -m -v -p com.apple.fskit.fsmodule | grep -i nigate。注册记录不等于扩展已完全可用，请返回应用重新检查依赖。\n4. 仅在状态显示可用后，再到设置中选择 FSKit。FSKit 挂载失败不会自动切换后端；如需兼容挂载，请明确选择 ntfs-3g（兼容）。",
       "statusReady": "FSKit 可用",
-      "statusNotInstalled": "扩展未安装",
+      "statusNotDetected": "未检测到扩展",
       "statusDisabled": "扩展已禁用",
       "statusUnavailable": "FSKit 暂不可用",
-      "diagnosticUnavailable": "无法确认 Nigate FSKit 扩展已就绪。请重新启动应用后再检查。",
-      "diagnosticUnsupportedSystem": "FSKit 需要 macOS 15.4 或更高版本；当前系统版本为 {version}。",
-      "diagnosticExtensionDisabled": "Nigate FSKit 扩展已安装，但当前未启用。若系统设置未显示扩展，请确认代码签名条件；没有 Apple 签名证书时，扩展列表可能不显示 Nigate。",
-      "diagnosticExtensionNotRegistered": "未检测到已注册的 Nigate FSKit 扩展。请重新构建并安装应用包。"
+      "diagnosticUnavailable": "当前无法确认 Nigate FSKit 扩展已就绪。默认的 ntfs-3g 挂载不受影响；如需使用 FSKit，请重新启动应用后再检查。",
+      "diagnosticUnsupportedSystem": "FSKit 需要 macOS 15.4 或更高版本；当前系统版本为 {version}。此项为可选，不影响默认的 ntfs-3g 挂载。",
+      "diagnosticExtensionDisabled": "已检测到 Nigate FSKit 扩展，但当前未启用，不影响默认的 ntfs-3g 挂载。如需使用 FSKit，请检查扩展签名，并在系统提供启用选项时按提示启用；未出现在系统设置列表中不等于应用包内没有扩展。",
+      "diagnosticExtensionNotRegistered": "当前未检测到已注册的 Nigate FSKit 扩展，不影响默认的 ntfs-3g 挂载。只有需要使用 FSKit 时，才需进一步检查应用包、签名与扩展注册状态。"
     },
     "swift": {
       "name": "Xcode Command Line Tools",
@@ -369,6 +369,7 @@
     "restoreSuccess": "还原成功",
     "restoreError": "还原失败",
     "passwordError": "密码错误，请重试",
+    "unmountNotPermitted": "卸载被系统拒绝（Operation not permitted）。这不是密码错误。请先关闭该磁盘的 Finder 窗口；到「系统设置 → 隐私与安全性」允许 Nigate 访问「可移动卷」，必要时再授予「完全磁盘访问权限」，然后重启应用。请输入当前 Mac 用户的登录密码，不是 iCloud 密码。",
     "cancelled": "已取消操作",
     "enterPassword": "提示：请在弹出的对话框中输入管理员密码",
     "passwordDialog": {

@@ -95,6 +95,7 @@ enum Privilege {
 
     private static func environment(for executable: String) -> [String: String] {
         var env = Shell.environment
+        env["SUDO_PROMPT"] = ""
         let name = URL(fileURLWithPath: executable).lastPathComponent
         if systemPathCommands.contains(name) {
             env["PATH"] = Shell.systemPath.joined(separator: ":")
@@ -122,7 +123,7 @@ private final class SudoBox: @unchecked Sendable {
             return
         }
         let combined = (stderr + " " + stdout)
-        if PasswordError.isIncorrect(combined) || (status == 1 && combined.lowercased().contains("password")) {
+        if PasswordError.isIncorrect(combined) {
             item.resume(throwing: AppError.incorrectPassword)
         } else if FuseLibrary.isMissingLibraryError(combined) {
             item.resume(throwing: AppError.macfuseMissing)

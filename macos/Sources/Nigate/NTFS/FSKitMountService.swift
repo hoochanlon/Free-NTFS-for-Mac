@@ -20,16 +20,6 @@ enum FSKitMountService {
     ) async throws -> String {
         try await assertControlPlaneReady()
 
-        if device.isMounted && !device.isUnmounted {
-            _ = try await run(
-                ["umount", "-f", device.devicePath],
-                &password,
-                "messages.passwordDialog.mountDevice",
-                device.volumeName,
-                30
-            )
-        }
-
         let clientError = await mountViaFSClient(device: device, readOnly: readOnly)
         if clientError == nil {
             return "设备 \(device.volumeName) 已通过 FSKit 挂载为\(readOnly ? "只读" : "读写")模式"
@@ -43,30 +33,6 @@ enum FSKitMountService {
             password: &password
         )
         return "设备 \(device.volumeName) 已通过 FSKit(\(NigateFSKit.shortName)) 挂载为\(readOnly ? "只读" : "读写")模式"
-    }
-
-    static func unmount(
-        device: NTFSDevice,
-        run: (_ args: [String], _ password: inout String, _ refreshKey: String, _ name: String, _ timeout: TimeInterval) async throws -> ShellResult,
-        password: inout String
-    ) async throws {
-        do {
-            _ = try await run(
-                ["umount", "-f", device.devicePath],
-                &password,
-                "messages.passwordDialog.unmountDevice",
-                device.volumeName,
-                30
-            )
-        } catch {
-            let fallback = await Shell.runQuiet("/usr/sbin/diskutil", ["unmount", "force", device.devicePath], timeout: 8)
-            if fallback.ok { return }
-            let stillMounted = MountTable.parse(await Shell.runQuiet("/sbin/mount", timeout: 3).stdout)
-                .contains { $0.devicePath == device.devicePath }
-            if stillMounted {
-                throw AppError.failed("卸载失败: \(error.localizedDescription)")
-            }
-        }
     }
 
     // MARK: - Private

@@ -16,6 +16,7 @@ enum AppError: Error, Sendable {
     case invalidName
     case formatNotAllowed
     case uncleanVolume
+    case unmountNotPermitted
     case failed(String)
     case coded(String)
 
@@ -43,6 +44,7 @@ extension AppError: LocalizedError {
         case .invalidName: return L10n.t("messages.renameInvalidName")
         case .formatNotAllowed: return L10n.t("messages.formatNotAllowed")
         case .uncleanVolume: return L10n.t("messages.mountUnclean")
+        case .unmountNotPermitted: return L10n.t("messages.unmountNotPermitted")
         case .failed(let message): return message
         case .coded(let code): return code
         }
@@ -55,7 +57,8 @@ enum PasswordError {
         return [
             "密码错误", "密码不正确", "password is incorrect", "sorry, try again",
             "incorrect password", "wrong password", "authentication failure",
-            "authentication failed", "パスワードが間違っています"
+            "authentication failed", "password is required",
+            "パスワードが間違っています"
         ].contains { n.contains($0.lowercased()) }
     }
 

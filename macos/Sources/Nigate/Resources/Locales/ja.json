@@ -67,17 +67,17 @@
     "available": "システムでサポート",
     "unsupported": "システムで未サポート",
     "fsKit": {
-      "name": "FSKit（ネイティブファイルシステムフレームワーク）",
-      "description": "Apple のファイルシステム拡張フレームワーク（macOS 15.4+）。正式署名された拡張は「システム設定 → ファイルシステム拡張機能」に表示されます。ad-hoc のローカルビルドは pluginkit に登録されても、その一覧に出ないことが一般的です。製品既定は ntfs-3g 互換マウントです。",
-      "installGuide": "1. macos/Scripts/build.sh で Nigate.app をビルドし /Applications にインストールします（拡張は Contents/Extensions）。\n2. Apple のコード署名 ID（Developer ID / Development Team）が無い場合、「システム設定 → ファイルシステム拡張機能」に Nigate は通常表示されません。appex 欠落ではなく署名ポリシーです。\n3. 登録確認: pluginkit -m -v -p com.apple.fskit.fsmodule | grep -i nigate\n4. 日常利用は ntfs-3g（互換）のまま。拡張が署名され、利用可能な場合のみ FSKit を試してください。失敗時の暗黙フォールバックはありません。",
+      "name": "FSKit（ネイティブファイルシステムフレームワーク、任意）",
+      "description": "FSKit は macOS 15.4+ に組み込まれたファイルシステム拡張フレームワークです。Nigate のネイティブ FSKit マウントは任意の機能で、デフォルトの読み書きマウントは MacFUSE + ntfs-3g を使用し、この拡張に依存しません。",
+      "installGuide": "FSKit が不要な場合は、この項目を無視し、「設定 → マウントバックエンド」を ntfs-3g（互換）のままにしてください。\n\n「拡張未検出」は、システムの確認で登録済みの Nigate 拡張が見つからなかったことを意味します。macOS に FSKit がない、またはアプリ内に拡張が含まれていないと断定するものではありません。ad-hoc のローカルビルドは、署名や登録の条件によって検出されなかったり、「システム設定 → ファイルシステム拡張機能」に表示されなかったりする場合があります。\n\nFSKit を試したい場合のみ：\n1. macos/Scripts/build.sh で Nigate.app をビルドし、/Applications にインストールします（拡張は Contents/Extensions）。\n2. 拡張が Apple のコード署名要件を満たしていることを確認し、システムが承認や有効化を求めた場合は案内に従います。\n3. ターミナルで登録情報を確認できます：pluginkit -m -v -p com.apple.fskit.fsmodule | grep -i nigate。登録情報があっても、拡張が完全に利用可能とは限りません。アプリに戻り、依存関係を再確認してください。\n4. 利用可能と表示されてから、設定で FSKit を選択します。FSKit マウントに失敗してもバックエンドは自動で切り替わりません。互換マウントを使う場合は、ntfs-3g（互換）を明示的に選択してください。",
       "statusReady": "FSKit 利用可能",
-      "statusNotInstalled": "拡張未インストール",
+      "statusNotDetected": "拡張未検出",
       "statusDisabled": "拡張が無効",
       "statusUnavailable": "FSKit を利用できません",
-      "diagnosticUnavailable": "Nigate は FSKit 拡張が利用可能な状態か確認できませんでした。アプリを再起動して、もう一度確認してください。",
-      "diagnosticUnsupportedSystem": "FSKit には macOS 15.4 以降が必要です。現在のシステムバージョンは {version} です。",
-      "diagnosticExtensionDisabled": "Nigate FSKit 拡張はインストールされていますが、有効になっていません。システム設定に表示されない場合は署名要件を確認してください。Apple の署名 ID がないと、拡張一覧に Nigate が表示されないことがあります。",
-      "diagnosticExtensionNotRegistered": "Nigate FSKit 拡張が登録されていません。アプリを再ビルドしてインストールしてください。"
+      "diagnosticUnavailable": "Nigate FSKit 拡張が利用可能な状態か確認できませんでした。デフォルトの ntfs-3g マウントには影響しません。FSKit を使いたい場合は、アプリを再起動して再確認してください。",
+      "diagnosticUnsupportedSystem": "FSKit には macOS 15.4 以降が必要です。現在のシステムバージョンは {version} です。この任意の機能は、デフォルトの ntfs-3g マウントには影響しません。",
+      "diagnosticExtensionDisabled": "Nigate FSKit 拡張は検出されましたが、有効になっていません。デフォルトの ntfs-3g マウントには影響しません。FSKit を使う場合は署名を確認し、システムに有効化の選択肢が表示されたら案内に従ってください。システム設定に表示されないことは、アプリ内に拡張がないことを意味しません。",
+      "diagnosticExtensionNotRegistered": "登録済みの Nigate FSKit 拡張が検出されませんでした。デフォルトの ntfs-3g マウントには影響しません。FSKit を使いたい場合のみ、アプリ内の拡張、署名、登録状態を確認してください。"
     },
     "swift": {
       "name": "Xcode Command Line Tools",
@@ -369,6 +369,7 @@
     "restoreSuccess": "復元成功",
     "restoreError": "復元失敗",
     "passwordError": "パスワードが間違っています。再試行してください",
+    "unmountNotPermitted": "macOS がアンマウントを拒否しました（Operation not permitted）。パスワード違いではありません。そのディスクの Finder ウィンドウを閉じ、「システム設定 → プライバシーとセキュリティ」で Nigate に「取り外し可能なボリューム」へのアクセスを許可し、必要なら「フルディスクアクセス」も付与してからアプリを再起動してください。入力するのは Mac のログインパスワードであり、iCloud パスワードではありません。",
     "cancelled": "操作がキャンセルされました",
     "enterPassword": "ヒント：表示されたダイアログで管理者パスワードを入力してください",
     "passwordDialog": {

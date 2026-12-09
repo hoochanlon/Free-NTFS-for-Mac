@@ -194,6 +194,15 @@ Recheck dependencies, close other apps using the drive, and verify administrator
 
 Close Finder windows and apps using the volume, then select **Reset** on the device card. Nigate unmounts the partition, runs `ntfsfix`, and attempts a read-only remount. Administrator authorization is required. Back up important data first. If it still fails, record the error and seek support rather than running destructive terminal commands against an uncertain disk identifier.
 
+### `umount: Operation not permitted` even with the correct password
+
+This is not a wrong password. Read-write mounting first unmounts the existing volume. On newer macOS releases, `sudo umount` is often denied by Disk Arbitration; Nigate then uses `diskutil unmount`. If it still fails:
+
+1. Close Finder windows and apps using the disk.
+2. Allow Nigate to access **Removable Volumes** under **System Settings → Privacy & Security**.
+3. If needed, also grant **Full Disk Access**, then fully quit and reopen Nigate.
+4. Enter your Mac login password, not your iCloud password or a separate lock-screen PIN.
+
 ### Repair did not restore read-write access
 
 `ntfsfix` has limited capabilities and may repair only some metadata. Check the drive in Windows with administrator privileges using `chkdsk`. If important data is inaccessible, stop writing to the drive and prioritize data recovery.

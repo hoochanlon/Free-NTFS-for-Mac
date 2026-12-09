@@ -1544,6 +1544,13 @@ final class AppModel: ObservableObject {
         if NTFSMountIssue.isUnclean(error) {
             return L10n.t("messages.mountUnclean")
         }
+        if let app = error as? AppError, case .unmountNotPermitted = app {
+            return L10n.t("messages.unmountNotPermitted")
+        }
+        // 旧路径仍可能抛 AppError.failed("umount: ... Operation not permitted")
+        if VolumeUnmount.classify(error.localizedDescription) == .notPermitted {
+            return L10n.t("messages.unmountNotPermitted")
+        }
         if let app = error as? AppError, let code = app.code {
             if code.hasPrefix("REPAIR_UNMOUNT_FAILED:") {
                 return L10n.t("messages.repairUnmountFailed", ["error": String(code.dropFirst("REPAIR_UNMOUNT_FAILED:".count))])

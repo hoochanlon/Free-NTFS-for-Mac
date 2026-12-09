@@ -29,6 +29,14 @@ final class AppVersionTests: XCTestCase {
         XCTAssertNil(AppVersion.concrete("$(CURRENT_PROJECT_VERSION)"))
     }
 
+    func testRemovableVolumesUsageDescriptionIsPresent() throws {
+        let plist = try appPlist()
+        let data = try Data(contentsOf: plist)
+        let object = try XCTUnwrap(try PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any])
+        let usage = try XCTUnwrap(object["NSRemovableVolumesUsageDescription"] as? String)
+        XCTAssertFalse(usage.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+    }
+
     private func appPlist() throws -> URL {
         let plist = repoRoot().appendingPathComponent("macos/Info.plist")
         XCTAssertTrue(FileManager.default.fileExists(atPath: plist.path))

@@ -37,6 +37,9 @@ struct MountService {
         } else {
             password = try await askPassword("messages.passwordDialog.mountDevice", ["name": device.volumeName])
         }
+        if device.isMounted && !device.isUnmounted {
+            try await unmountIfPresent(device, password: &password, refreshKey: "messages.passwordDialog.mountDevice")
+        }
         let message = try await FSKitMountService.mount(
             device: device,
             readOnly: readOnly,
@@ -80,23 +83,12 @@ struct MountService {
         try validateBackend()
         try await assertNTFSPartition(device)
         var password = try await askPassword("messages.passwordDialog.unmountDevice", ["name": device.volumeName])
-        switch backend {
-        case .fsKit:
-            try await FSKitMountService.unmount(
-                device: device,
-                run: { args, password, refreshKey, name, timeout in
-                    try await self.run(args, password: &password, refreshKey: refreshKey, name: name, timeout: timeout)
-                },
-                password: &password
-            )
-        case .ntfs3gCompatibility:
-            try await unmountBestEffort(
-                device,
-                password: &password,
-                refreshKey: "messages.passwordDialog.unmountDevice",
-                failure: "卸载失败"
-            )
-        }
+        try await unmountBestEffort(
+            device,
+            password: &password,
+            refreshKey: "messages.passwordDialog.unmountDevice",
+            failure: "卸载失败"
+        )
         clearMarker(device.disk)
         return "设备 \(device.volumeName) 已卸载"
     }
@@ -158,7 +150,7 @@ struct MountService {
         guard DiskSafety.isMountableNode(device.devicePath) else { throw AppError.coded("REPAIR_INVALID_PATH") }
         let ntfsfix = try await ntfsfixPath()
         var password = try await askPassword("messages.passwordDialog.resetDevice", ["name": device.volumeName])
-        _ = try await run(["diskutil", "unmount", device.devicePath], password: &password, refreshKey: "messages.passwordDialog.resetDevice", name: device.volumeName)
+        try await unmountIfPresent(device, password: &password, refreshKey: "messages.passwordDialog.resetDevice")
         clearMarker(device.disk)
         try await Task.sleep(nanoseconds: 500_000_000)
         _ = try await run([ntfsfix, device.devicePath], password: &password, refreshKey: "messages.passwordDialog.resetDevice", name: device.volumeName)
@@ -183,7 +175,7 @@ struct MountService {
         let wasReadOnly = device.isReadOnly
         var password = try await askPassword("messages.passwordDialog.repairDevice", ["name": device.volumeName])
         do {
-            _ = try await run(["diskutil", "unmount", device.devicePath], password: &password, refreshKey: "messages.passwordDialog.repairDevice", name: device.volumeName)
+            try await unmountIfPresent(device, password: &password, refreshKey: "messages.passwordDialog.repairDevice")
         } catch {
             throw AppError.coded("REPAIR_UNMOUNT_FAILED:\(error.localizedDescription)")
         }
@@ -233,7 +225,7 @@ struct MountService {
         let wasReadOnly = device.isReadOnly
         var password = try await askPassword("messages.passwordDialog.renameDevice", ["name": device.volumeName])
         do {
-            _ = try await run(["diskutil", "unmount", device.devicePath], password: &password, refreshKey: "messages.passwordDialog.renameDevice", name: device.volumeName)
+            try await unmountIfPresent(device, password: &password, refreshKey: "messages.passwordDialog.renameDevice")
         } catch {
             throw AppError.coded("RENAME_UNMOUNT_FAILED:\(error.localizedDescription)")
         }
@@ -401,12 +393,25 @@ struct MountService {
                     password: &password,
                     refreshKey: refreshKey
                 )
+            } catch AppError.incorrectPassword {
+                throw AppError.incorrectPassword
             } catch {
+                if let app = error as? AppError, case .unmountNotPermitted = app {
+                    lastError = app
+                    break
+                }
                 lastError = error
             }
         }
         if await !isPresentInMountTable(device.devicePath) { return }
-        throw AppError.failed("\(failure): \(lastError?.localizedDescription ?? "仍有挂载记录")")
+        if let app = lastError as? AppError, case .unmountNotPermitted = app {
+            throw app
+        }
+        throw VolumeUnmount.finishError(
+            sawNotPermitted: VolumeUnmount.classify(lastError?.localizedDescription ?? "") == .notPermitted,
+            lastError: lastError,
+            fallback: "\(failure): 仍有挂载记录"
+        )
     }
 
     private func unmountOnce(
@@ -415,59 +420,73 @@ struct MountService {
         password: inout String,
         refreshKey: String
     ) async throws {
-        do {
+        let points = mountPoints + [device.volume]
+        probeRemovableVolumeAccess(points)
+        let attempts = VolumeUnmount.attempts(devicePath: device.devicePath, mountPoints: points)
+        guard !attempts.isEmpty else { throw AppError.invalidPath }
+        var lastError: Error?
+        var sawNotPermitted = false
+        for attempt in attempts {
+            if await !isPresentInMountTable(device.devicePath) { return }
+            do {
+                try await performUnmount(attempt, password: &password, refreshKey: refreshKey, name: device.volumeName)
+            } catch AppError.incorrectPassword {
+                throw AppError.incorrectPassword
+            } catch {
+                let issue = VolumeUnmount.classify(error.localizedDescription)
+                if issue == .alreadyUnmounted {
+                    if await !isPresentInMountTable(device.devicePath) { return }
+                    continue
+                }
+                if issue == .notPermitted { sawNotPermitted = true }
+                lastError = error
+            }
+        }
+        if await !isPresentInMountTable(device.devicePath) { return }
+        throw VolumeUnmount.finishError(
+            sawNotPermitted: sawNotPermitted,
+            lastError: lastError,
+            fallback: "仍有挂载记录"
+        )
+    }
+
+    private func performUnmount(
+        _ attempt: VolumeUnmount.Attempt,
+        password: inout String,
+        refreshKey: String,
+        name: String
+    ) async throws {
+        if attempt.privileged {
             _ = try await run(
-                ["umount", "-f", device.devicePath],
+                attempt.argv,
                 password: &password,
                 refreshKey: refreshKey,
-                name: device.volumeName
+                name: name
             )
-        } catch {
-            let fallback = await Shell.runQuiet(
-                "/usr/sbin/diskutil",
-                ["unmount", "force", device.devicePath],
-                timeout: 8
-            )
-            if fallback.ok { return }
-            var freed = false
-            for point in mountPoints where DiskSafety.isSafeMountPoint(point) {
-                let byPoint = await Shell.runQuiet(
-                    "/usr/sbin/diskutil",
-                    ["unmount", "force", point],
-                    timeout: 8
-                )
-                if byPoint.ok { freed = true }
-            }
-            if device.volume != device.devicePath,
-               DiskSafety.isSafeMountPoint(device.volume) {
-                let byVolume = await Shell.runQuiet(
-                    "/usr/sbin/diskutil",
-                    ["unmount", "force", device.volume],
-                    timeout: 8
-                )
-                if byVolume.ok { freed = true }
-            }
-            if freed { return }
-            if await !isPresentInMountTable(device.devicePath) { return }
-            throw error
+            return
+        }
+        let result = await Shell.runQuiet(attempt.executable, attempt.arguments, timeout: 8)
+        if result.ok { return }
+        let text = result.text
+        if VolumeUnmount.classify(text) == .alreadyUnmounted { return }
+        throw AppError.failed(text.isEmpty ? "退出码 \(result.status)" : text)
+    }
+
+    /// 触发「可移动卷」TCC 提示。没有 usage description 时系统会直接 EPERM。
+    private func probeRemovableVolumeAccess(_ mountPoints: [String]) {
+        for point in mountPoints where DiskSafety.isSafeMountPoint(point) {
+            _ = try? FileManager.default.contentsOfDirectory(atPath: point)
         }
     }
 
     private func unmountIfPresent(
         _ device: NTFSDevice,
         password: inout String,
-        refreshKey: String
+        refreshKey: String,
+        failure: String = "卸载失败"
     ) async throws {
-        do {
-            _ = try await run(
-                ["umount", "-f", device.devicePath],
-                password: &password,
-                refreshKey: refreshKey,
-                name: device.volumeName
-            )
-        } catch {
-            if await isPresentInMountTable(device.devicePath) { throw error }
-        }
+        guard await isPresentInMountTable(device.devicePath) else { return }
+        try await unmountUntilGone(device, password: &password, refreshKey: refreshKey, failure: failure)
     }
 
     /// 按占用情况让出 `新加卷` / `新加卷 1`。撞车时再分配一次；已经是读写则视为成功。

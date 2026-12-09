@@ -34,5 +34,7 @@
     <string>NSApplication</string>
     <key>NSAppleEventsUsageDescription</key>
     <string>Nigate 需要打开终端以安装系统依赖。</string>
+    <key>NSRemovableVolumesUsageDescription</key>
+    <string>Nigate 需要访问可移动磁盘，以便卸载 NTFS 卷并重新挂载为读写模式。</string>
 </dict>
 </plist>

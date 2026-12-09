@@ -194,6 +194,15 @@ Prüfen Sie die Abhängigkeiten erneut, schließen Sie andere Apps mit Zugriff a
 
 Schließen Sie Finder-Fenster und Apps, die das Volume verwenden, und wählen Sie **Zurücksetzen** auf der Gerätekarte. Nigate hängt die Partition aus, führt `ntfsfix` aus und versucht ein schreibgeschütztes erneutes Einhängen. Administratorbestätigung ist erforderlich. Sichern Sie wichtige Daten vorher. Falls der Fehler bestehen bleibt, notieren Sie ihn und wenden Sie sich an den Support, statt destruktive Terminalbefehle auf eine unsichere Gerätekennung anzuwenden.
 
+### `umount: Operation not permitted` trotz richtigem Passwort
+
+Das Passwort ist nicht falsch. Vor dem Lese-/Schreibzugriff muss das vorhandene Volume ausgehängt werden. Auf neueren macOS-Versionen lehnt Disk Arbitration `sudo umount` oft ab; Nigate verwendet dann `diskutil unmount`. Falls es weiterhin fehlschlägt:
+
+1. Finder-Fenster und Apps mit Zugriff auf den Datenträger schließen.
+2. Unter **Systemeinstellungen → Datenschutz & Sicherheit** Nigate den Zugriff auf Wechseldatenträger erlauben.
+3. Bei Bedarf vollen Festplattenzugriff erteilen, Nigate vollständig beenden und neu starten.
+4. Das macOS-Anmeldepasswort verwenden, nicht das iCloud-Passwort oder eine separate Sperrbildschirm-PIN.
+
 ### Nach der Reparatur ist kein Schreibzugriff möglich
 
 `ntfsfix` hat nur begrenzte Fähigkeiten und kann möglicherweise nur einige Metadaten reparieren. Prüfen Sie das Laufwerk unter Windows mit Administratorrechten mit `chkdsk`. Sind wichtige Daten nicht erreichbar, schreiben Sie nichts mehr auf das Laufwerk und priorisieren Sie die Datenrettung.
