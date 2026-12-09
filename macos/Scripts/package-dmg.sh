@@ -15,6 +15,7 @@ STAGING_ROOT="$PROJECT_ROOT/.dmg-staging"
 STAGING_DIR="$STAGING_ROOT/Nigate"
 APP="$DIST_DIR/Nigate.app"
 MOUNT_POINT=""
+MOUNT_DEVICE=""
 
 if [[ "$CONFIGURATION" != "release" && "$CONFIGURATION" != "debug" ]]; then
   echo "Usage: $0 [release|debug]" >&2
@@ -26,12 +27,22 @@ if [[ ! -d "$ASSET_DIR" ]]; then
   exit 1
 fi
 
-for command in hdiutil osascript sips; do
+for command in diskutil osascript sips; do
   if ! command -v "$command" >/dev/null 2>&1; then
     echo "$command is required to create a styled DMG." >&2
     exit 1
   fi
 done
+
+# 按能力选择后端；新后端运行失败时直接报错，不以旧命令掩盖错误。
+IMAGE_BACKEND=hdiutil
+if diskutil image create from --help >/dev/null 2>&1 && \
+   diskutil image attach --help >/dev/null 2>&1; then
+  IMAGE_BACKEND=diskutil
+elif ! command -v hdiutil >/dev/null 2>&1; then
+  echo "hdiutil is required on macOS versions without diskutil image support." >&2
+  exit 1
+fi
 
 if [[ "$NOTARIZE" == "1" && ( -z "$SIGNING_IDENTITY" || -z "$NOTARY_PROFILE" ) ]]; then
   echo "NOTARIZE=1 requires DEVELOPER_ID_APPLICATION and NOTARY_PROFILE." >&2
@@ -49,9 +60,25 @@ WINDOW_HEIGHT=570
 WINDOW_X=120
 WINDOW_Y=120
 
+detach_image() {
+  if [[ -z "$MOUNT_DEVICE" ]]; then
+    return 0
+  fi
+  if [[ "$IMAGE_BACKEND" == "diskutil" ]]; then
+    diskutil eject "$MOUNT_DEVICE" >/dev/null 2>&1 || {
+      diskutil unmountDisk force "$MOUNT_DEVICE" >/dev/null &&
+        diskutil eject "$MOUNT_DEVICE" >/dev/null
+    }
+  else
+    hdiutil detach "$MOUNT_DEVICE" >/dev/null 2>&1 ||
+      hdiutil detach -force "$MOUNT_DEVICE" >/dev/null
+  fi
+}
+
 cleanup() {
-  if [[ -n "$MOUNT_POINT" ]]; then
-    hdiutil detach "$MOUNT_POINT" >/dev/null 2>&1 || true
+  if ! detach_image; then
+    echo "Unable to eject $MOUNT_DEVICE; staging files preserved at $STAGING_ROOT" >&2
+    return
   fi
   rm -rf "$STAGING_ROOT"
 }
@@ -79,28 +106,32 @@ sips -s format png "$ASSET_DIR/dmg-background.svg" --out "$BACKGROUND_IMAGE" >/d
 rm -f "$STAGING_DIR/dmg-background.svg"
 ln -s /Applications "$STAGING_DIR/Applications"
 
-if [[ -d "/Volumes/$VOLUME_NAME" ]]; then
-  hdiutil detach "/Volumes/$VOLUME_NAME" >/dev/null 2>&1 || true
+rm -f "$DMG_PATH" "$RW_DMG_PATH"
+if [[ "$IMAGE_BACKEND" == "diskutil" ]]; then
+  diskutil image create from --format RAW --volumeName "$VOLUME_NAME" \
+    "$STAGING_DIR" "$RW_DMG_PATH"
+else
+  hdiutil create \
+    -volname "$VOLUME_NAME" \
+    -srcfolder "$STAGING_DIR" \
+    -ov \
+    -format UDRW \
+    "$RW_DMG_PATH"
 fi
 
-rm -f "$DMG_PATH" "$RW_DMG_PATH"
-hdiutil create \
-  -volname "$VOLUME_NAME" \
-  -srcfolder "$STAGING_DIR" \
-  -ov \
-  -format UDRW \
-  "$RW_DMG_PATH"
-
-# 不要 -nobrowse：Finder 看不到卷时，tell disk 会报 -1728。
-ATTACH_OUTPUT="$(hdiutil attach \
-  -noverify \
-  -noautoopen \
-  -readwrite \
-  "$RW_DMG_PATH")"
+# 不要 nobrowse：Finder 必须能看到卷，才能保存安装窗口布局。
+if [[ "$IMAGE_BACKEND" == "diskutil" ]]; then
+  ATTACH_OUTPUT="$(diskutil image attach "$RW_DMG_PATH")"
+else
+  ATTACH_OUTPUT="$(hdiutil attach -noverify -noautoopen -readwrite "$RW_DMG_PATH")"
+fi
+# 两个后端均输出制表符分隔的设备、类型、挂载点；只卸载本次返回的设备。
+MOUNT_DEVICE="$(printf '%s\n' "$ATTACH_OUTPUT" | awk '/^\/dev\//{print $1; exit}')"
 MOUNT_POINT="$(printf '%s\n' "$ATTACH_OUTPUT" | awk -F '\t' '/\/Volumes\//{print $NF; exit}')"
 MOUNT_POINT="${MOUNT_POINT%"${MOUNT_POINT##*[![:space:]]}"}"
-if [[ -z "$MOUNT_POINT" ]]; then
-  MOUNT_POINT="/Volumes/$VOLUME_NAME"
+if [[ -z "$MOUNT_DEVICE" || -z "$MOUNT_POINT" ]]; then
+  printf 'Unable to identify attached DMG device or mount point:\n%s\n' "$ATTACH_OUTPUT" >&2
+  exit 1
 fi
 
 for _ in $(seq 1 50); do
@@ -173,13 +204,18 @@ fi
 
 sync
 sleep 1
-hdiutil detach "$MOUNT_POINT" >/dev/null 2>&1 || hdiutil detach -force "$MOUNT_POINT" >/dev/null
+detach_image
 MOUNT_POINT=""
-hdiutil convert "$RW_DMG_PATH" \
-  -format UDZO \
-  -imagekey zlib-level=9 \
-  -ov \
-  -o "$DMG_PATH" >/dev/null
+MOUNT_DEVICE=""
+if [[ "$IMAGE_BACKEND" == "diskutil" ]]; then
+  diskutil image create from --format UDZO "$RW_DMG_PATH" "$DMG_PATH"
+else
+  hdiutil convert "$RW_DMG_PATH" \
+    -format UDZO \
+    -imagekey zlib-level=9 \
+    -ov \
+    -o "$DMG_PATH" >/dev/null
+fi
 
 if [[ "$NOTARIZE" == "1" ]]; then
   xcrun notarytool submit "$DMG_PATH" --keychain-profile "$NOTARY_PROFILE" --wait

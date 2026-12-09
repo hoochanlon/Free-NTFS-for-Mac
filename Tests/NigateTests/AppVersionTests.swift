@@ -7,6 +7,36 @@ final class AppVersionTests: XCTestCase {
         XCTAssertEqual(AppVersion.resolve(bundleVersion: "9.9.9", sourcePlist: plist), "9.9.9")
     }
 
+    func testValidBundleVersionDoesNotLocateSourcePlist() {
+        var sourceLookupCount = 0
+        func locateSourcePlist() -> URL? {
+            sourceLookupCount += 1
+            return nil
+        }
+
+        XCTAssertEqual(
+            AppVersion.resolve(bundleVersion: " 9.9.9\n", sourcePlist: locateSourcePlist()),
+            "9.9.9"
+        )
+        XCTAssertEqual(sourceLookupCount, 0, "包内版本有效时，不应访问构建机的源码目录")
+    }
+
+    func testMissingBundleVersionLocatesSourcePlistOnce() throws {
+        let plist = try appPlist()
+        let expected = try XCTUnwrap(AppVersion.shortVersion(in: plist))
+        var sourceLookupCount = 0
+        func locateSourcePlist() -> URL? {
+            sourceLookupCount += 1
+            return plist
+        }
+
+        XCTAssertEqual(
+            AppVersion.resolve(bundleVersion: nil, sourcePlist: locateSourcePlist()),
+            expected
+        )
+        XCTAssertEqual(sourceLookupCount, 1)
+    }
+
     func testUnexpandedBuildSettingFallsBackToSourcePlist() throws {
         let plist = try appPlist()
         let expected = try XCTUnwrap(AppVersion.shortVersion(in: plist))

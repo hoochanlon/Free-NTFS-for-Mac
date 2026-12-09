@@ -12,9 +12,10 @@ enum AppVersion {
         )
     }
 
-    static func resolve(bundleVersion: String?, sourcePlist: URL?) -> String {
+    // 源码定位会产生文件访问，必须延迟到包内版本不可用时，避免触发构建目录的隐私授权。
+    static func resolve(bundleVersion: String?, sourcePlist: @autoclosure () -> URL?) -> String {
         if let version = concrete(bundleVersion) { return version }
-        if let sourcePlist, let version = shortVersion(in: sourcePlist) { return version }
+        if let sourcePlist = sourcePlist(), let version = shortVersion(in: sourcePlist) { return version }
         return "0"
     }
 
