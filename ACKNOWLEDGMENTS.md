@@ -8,20 +8,23 @@
 - [@lezgomatt](https://github.com/lezgomatt) - 对工具使用上的帮助热情解答
 - [@zhangzjjjjjj](https://github.com/zhangzjjjjjj) - 提供 ext4 使用率信息帮助
 - [@snaildesu](https://github.com/snaildesu) - 探寻到了关于指令只能复制、删除，不能编辑与保存的问题
+- [Whys8182](https://github.com/Whys8182) 许多的建设性提议，以及bug反馈
+ - 一键安装、打开终端等引导性功能建议完善
+ - 其他读写工具存在依赖冲突，以及相关的文件改写限制
+ - 挂载、卸载权限引发的“密码错误”问题
 
-### Bug 报告者
+### Bug 反馈
 
 - [kevintao0417](https://github.com/kevintao0417) - 早期发现并报告盘符命名不规范（存在空格和非法字符）导致无法正常使用 nigate 的问题（shell）
 - [ltlly](https://github.com/ltlly) - 报告 macOS 14 及其以上版本增加多个磁盘挂载的问题，以及系统预览版显示信息格式变化导致脚本解析字符串错误的问题（shell）
 - Ahmed Zidan - 邮件反馈空格密码无法识别问题(mac原生是支持空密码输入的)、反馈增加德语支持
-- [Whys8182](https://github.com/Whys8182) - 反馈其他读写工具存在依赖冲突，以及相关的文件改写限制
 
 
 ### 测试自愿者
 
 - [拾光壁纸](https://gallery.timeline.ink/) - 提供U盘识别测试帮助
 
-### 功能建议者
+### 功能建议
 
 - [lidiaoo](https://github.com/lidiaoo) - 报告 macOS 14 及其以上版本增加多个磁盘挂载的问题，以及系统预览版显示信息格式变化导致脚本解析字符串错误的问题
 - [1962247851](https://github.com/1962247851) - 参与讨论 shell 代码如何适配不同系统版本的处理逻辑
