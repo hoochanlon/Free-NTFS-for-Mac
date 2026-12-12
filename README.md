@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./assets/imgs/app icon/nigate.png" alt="Nigate" width="200" height="200" />
+  <img src="./assets/imgs/app icon/nigate.png" alt="Nigate" width="150" height="150" />
 </p>
 
 <h1 align="center"> Nigate(Free-NTFS-for-Mac)</h1>
@@ -27,11 +27,13 @@
 >
 > Nigate uses your system language by default. To switch languages, go to **Settings → Language**.
 
+## 快速开始
+
+从 https://github.com/hoochanlon/Free-NTFS-for-Mac/tags 下载并使用。
+
 ![](./demo.gif)
 
 > 演示界面为 1.6.1 以下版本，界面随功能增强可能略有变化。
-
-从 https://github.com/hoochanlon/Free-NTFS-for-Mac/tags 下载并使用。
 
 > [!WARNING]
 > Intel Mac 注意事项：

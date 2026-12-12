@@ -1,14 +1,41 @@
-# Nigate(Free-NTFS-for-Mac)
+<p align="center">
+  <img src="./assets/imgs/app icon/nigate.png" alt="Nigate" width="150" height="150" />
+</p>
 
-[![Stars](https://img.shields.io/github/stars/hoochanlon/Free-NTFS-for-Mac?logo=github&style=flat-square)](https://github.com/hoochanlon/Free-NTFS-for-Mac) [![License](https://img.shields.io/github/license/hoochanlon/Free-NTFS-for-Mac?style=flat-square)](https://github.com/hoochanlon/Free-NTFS-for-Mac/blob/main/LICENSE) [![Email](https://img.shields.io/badge/Email-联系我-blue?style=flat-square&logo=gmail&logoColor=white)](mailto:hoochanlon@outlook.com) [![hoochanlon/Free-NTFS-for-Mac on GitRanks: Swift rank #555 · of 67,429](https://gitranks.com/badge/repo/hoochanlon/Free-NTFS-for-Mac/language-rank.svg?scheme=violet)](https://gitranks.com/repo/hoochanlon/Free-NTFS-for-Mac)
+<h1 align="center"> Nigate(Free-NTFS-for-Mac)</h1>
 
-**言語:** [简体中文](README.md) [English](README.en.md) [日本語](README.ja.md)
 
-**クイックスタート：** https://github.com/hoochanlon/Free-NTFS-for-Mac/tags からダウンロードして使えます。
+<p align="center">
+  <a href="https://github.com/hoochanlon/Free-NTFS-for-Mac"><img src="https://img.shields.io/github/stars/hoochanlon/Free-NTFS-for-Mac?logo=github&style=flat-square" alt="Stars"></a>
+  <a href="https://github.com/hoochanlon/Free-NTFS-for-Mac/blob/main/LICENSE"><img src="https://img.shields.io/github/license/hoochanlon/Free-NTFS-for-Mac?style=flat-square" alt="License"></a>
+  <a href="mailto:hoochanlon@outlook.com"><img src="https://img.shields.io/badge/Email-联系我-blue?style=flat-square&logo=gmail&logoColor=white" alt="Email"></a>
+  <a href="https://gitranks.com/repo/hoochanlon/Free-NTFS-for-Mac"><img src="https://gitranks.com/badge/repo/hoochanlon/Free-NTFS-for-Mac/language-rank.svg?scheme=violet" alt="hoochanlon/Free-NTFS-for-Mac on GitRanks: Swift rank #555 · of 67,429"></a>
+</p>
+
+<p align="center">
+  <a href="README.md">简体中文</a> &nbsp;|&nbsp;
+  <a href="README.en.md">English</a> &nbsp;|&nbsp;
+  <a href="README.ja.md">日本語</a>
+</p>
+
+> [!IMPORTANT]
+> **Nigate now supports 10 languages!**
+>
+> The app interface and built-in user guide are available in:
+>
+> 简体中文 · 繁體中文 · 日本語 · English · Deutsch · Русский · Українська · Español (México) · Português (Brasil) · Français
+>
+> Nigate uses your system language by default. To switch languages, go to **Settings → Language**.
+
+## クイックスタート
+
+
+
+https://github.com/hoochanlon/Free-NTFS-for-Mac/tags からダウンロードしてお使いください。
 
 ![](./demo.gif)
 
-このデモは 1.6.1 より前のバージョンのものです。
+> デモは 1.6.1 より前のバージョンです。機能の追加に伴い、画面が多少変わることがあります。
 
 > [!WARNING]
 > Intel Mac 向け注意：
