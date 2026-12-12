@@ -762,7 +762,7 @@ final class TrayDeviceStatusTests: XCTestCase {
         defer { L10n.apply(previous) }
 
         let mixed = DeviceFleetStatus.Activity(transferring: 2, deleting: 1)
-        XCTAssertEqual(mixed.mixedLines.map(\.text), ["2 个设备活动中", "1 个设备正在删除数据"])
+        XCTAssertEqual(mixed.mixedLines.map(\.text), ["2 个设备正在活动中", "1 个设备正在删除数据"])
         XCTAssertEqual(mixed.mixedLines.map(\.kind), [.writing, .deleting])
         XCTAssertTrue(DeviceFleetStatus.Activity(transferring: 1, deleting: 0).mixedLines.isEmpty)
         XCTAssertTrue(DeviceFleetStatus.Activity(transferring: 0, deleting: 1).mixedLines.isEmpty)
@@ -784,16 +784,42 @@ final class TrayDeviceStatusTests: XCTestCase {
             DeviceFleetStatus.Activity.tally(devices, ioDisks: io, copyingPaths: copies, tracker: tracker, at: now)
         }
 
-        XCTAssertEqual(activity(copies: [sandisk.volume]).text, "1 个设备活动中")
+        XCTAssertEqual(activity(copies: [sandisk.volume]).text, "1 个设备正在活动中")
         tracker.note(.writing, for: partition.devicePath, at: now)
-        XCTAssertEqual(activity(io: ["disk4"], copies: [sandisk.volume]).text, "1 个设备活动中")
-        XCTAssertEqual(activity(io: ["disk4", "disk5"]).text, "2 个设备活动中")
+        XCTAssertEqual(activity(io: ["disk4"], copies: [sandisk.volume]).text, "1 个设备正在活动中")
+        XCTAssertEqual(activity(io: ["disk4", "disk5"]).text, "2 个设备正在活动中")
         tracker.note(.deleting, for: sandisk.devicePath, at: now)
         XCTAssertEqual(activity(io: ["disk4"], copies: [partition.volume]).text, "1 个设备正在删除数据")
         XCTAssertEqual(activity(io: ["disk4", "disk5"]).text, "1 个活动中 · 1 个删除中")
         tracker.note(.deleting, for: toshiba.devicePath, at: now)
         XCTAssertEqual(activity(io: ["disk4", "disk5"]).text, "2 个设备正在删除数据")
         XCTAssertEqual(DeviceFleetStatus(devices: devices).tones, [.readWrite])
+    }
+
+    func testAccumulatedDeletionAndTransferProduceMixedRows() {
+        let previous = L10n.language
+        L10n.apply(.zhCN)
+        defer { L10n.apply(previous) }
+
+        let initial = Capacity(total: 10_000_000, used: 5_000_000, available: 5_000_000)
+        var deleting = trayDevice(disk: "disk4s2", mounted: true, readOnly: false)
+        let transferring = trayDevice(disk: "disk5s2", mounted: true, readOnly: false)
+        deleting.capacity = initial
+        var sampler = CapacityActivitySampler()
+        var tracker = DiskActivityTracker()
+        let now = Date()
+        for step in 1...4 {
+            let change = Int64(step) * 80_000
+            let next = Capacity(total: initial.total, used: initial.used - change, available: initial.available + change)
+            let activities = sampler.activities([deleting, transferring], samples: [deleting.devicePath: next])
+            for (path, kind) in activities { tracker.note(kind, for: path, at: now) }
+            deleting.capacity = next
+        }
+        let activity = DeviceFleetStatus.Activity.tally(
+            [deleting, transferring], ioDisks: ["disk4", "disk5"], copyingPaths: [], tracker: tracker, at: now
+        )
+        XCTAssertEqual(activity.mixedLines.map(\.text), ["1 个设备正在活动中", "1 个设备正在删除数据"])
+        XCTAssertEqual(activity.mixedLines.map(\.kind), [.writing, .deleting])
     }
 
     func testActivityExpiresIndependentlyAndIgnoresUnmountedDisks() {

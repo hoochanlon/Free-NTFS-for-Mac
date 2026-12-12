@@ -170,6 +170,7 @@ final class AppModel: ObservableObject {
     /// statfs 在后台线程做：FUSE 卡住时不能堵住主线程，否则退出关了窗口却走不到进程结束。
     private var capacityTimer: Timer?
     private var capacityRefreshInFlight = false
+    private var capacityActivitySampler = CapacityActivitySampler()
     private var activityTracker = DiskActivityTracker()
     private var activityExpiryTimer: Timer?
     /// 托盘灯和占用条用这份判断。删除优先于写入。
@@ -181,6 +182,7 @@ final class AppModel: ObservableObject {
     /// 确认框还没画出来就消失时，用序号丢掉过期的检查。
     private var quitWatchSeq: UInt64 = 0
     private var didHardExit = false
+    private var didStartBootstrap = false
 
     init() {
         let loaded = SettingsStore.load()
@@ -191,7 +193,14 @@ final class AppModel: ObservableObject {
         statusText = L10n.t("status.checking")
     }
 
-    func bootstrap() async {
+    func startBootstrap() {
+        guard !didStartBootstrap, quitPhase == .idle else { return }
+        didStartBootstrap = true
+        // 初始化属于应用生命周期，不随主窗口关闭或重建取消。
+        Task { await bootstrap() }
+    }
+
+    private func bootstrap() async {
         // 托盘先于依赖探测和设备扫描出现。扫完再 attach 会空等几秒。
         TrayController.shared.attach(self)
         sleepGuard.onTransferChange = { [weak self] _ in
@@ -226,6 +235,7 @@ final class AppModel: ObservableObject {
         await refreshDependencies()
         await firstScan
         await refreshDevices()
+        guard quitPhase != .exiting else { return }
         startCapacityRefresh()
     }
 
@@ -291,7 +301,7 @@ final class AppModel: ObservableObject {
     private func applyLiveCapacity(_ samples: [String: Capacity]) {
         capacityRefreshInFlight = false
         guard quitPhase == .idle else { return }
-        let activities = CapacityRefresh.activities(devices, samples: samples)
+        let activities = capacityActivitySampler.activities(devices, samples: samples)
         if !activities.isEmpty {
             let now = Date()
             for (path, kind) in activities {
@@ -315,7 +325,9 @@ final class AppModel: ObservableObject {
 
     private func publishDiskActivity() {
         let mounted = devices.filter { $0.isMounted && !$0.isUnmounted }
-        activityTracker.keepMounted(Set(mounted.map(\.devicePath)))
+        let mountedPaths = Set(mounted.map(\.devicePath))
+        activityTracker.keepMounted(mountedPaths)
+        capacityActivitySampler.keepMounted(mountedPaths)
         let paths = mounted.map(\.volume).filter { $0.hasPrefix("/") && $0 != "/" }
         volumeCopies.watch(quitPhase == .idle ? Set(paths) : [])
         updateActivityIndicator()

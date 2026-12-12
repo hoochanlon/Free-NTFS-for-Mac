@@ -285,7 +285,6 @@ struct TrayPopoverView: View {
                     TrayController.shared.dismiss()
                     model.setTab(.devices)
                     model.revealMainWindow()
-                    Task { await model.refreshDevices(applyAutoMount: false) }
                 }
                 .onAppear { mainWindowVisible = model.isMainWindowVisible }
                 // 托盘面板会复用，每次重新获取焦点时都要同步窗口状态。

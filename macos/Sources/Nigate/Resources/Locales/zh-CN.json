@@ -92,7 +92,7 @@
     "waitingDevices": "等待设备",
     "devicesReadOnly": "{count} 个设备只读",
     "devicesReady": "{count} 个设备就绪",
-    "devicesTransferring": "{count} 个设备活动中",
+    "devicesTransferring": "{count} 个设备正在活动中",
     "devicesDeleting": "{count} 个设备正在删除数据",
     "devicesActiveMixed": "{transferring} 个活动中 · {deleting} 个删除中",
     "devicesUnmounted": "{count} 个设备已卸载",

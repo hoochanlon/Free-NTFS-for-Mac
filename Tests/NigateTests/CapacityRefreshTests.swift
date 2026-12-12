@@ -27,27 +27,56 @@ final class CapacityRefreshTests: XCTestCase {
 
     func testUsedDropIsDeleteAndUsedRiseIsWrite() {
         let device = sample(mounted: true, capacity: cap(available: 6_420_000_000))
+        func activities(_ devices: [NTFSDevice], samples: [String: Capacity]) -> [String: DiskActivityKind] {
+            var sampler = CapacityActivitySampler()
+            return sampler.activities(devices, samples: samples)
+        }
         let deleted = cap(available: 8_200_000_000)
         let written = cap(available: 4_200_000_000)
         XCTAssertEqual(
-            CapacityRefresh.activities([device], samples: [device.devicePath: deleted])[device.devicePath],
+            activities([device], samples: [device.devicePath: deleted])[device.devicePath],
             .deleting
         )
         XCTAssertEqual(
-            CapacityRefresh.activities([device], samples: [device.devicePath: written])[device.devicePath],
+            activities([device], samples: [device.devicePath: written])[device.devicePath],
             .writing
         )
-        XCTAssertTrue(CapacityRefresh.activities([device], samples: [device.devicePath: device.capacity!]).isEmpty)
-        XCTAssertTrue(CapacityRefresh.activities([sample(mounted: false, capacity: cap(available: 6_420_000_000))], samples: ["/dev/disk5s2": deleted]).isEmpty)
+        XCTAssertTrue(activities([device], samples: [device.devicePath: device.capacity!]).isEmpty)
+        XCTAssertTrue(activities([sample(mounted: false, capacity: cap(available: 6_420_000_000))], samples: ["/dev/disk5s2": deleted]).isEmpty)
         XCTAssertEqual(DiskActivity.merge([.writing, .deleting]), .deleting)
         XCTAssertEqual(DiskActivity.merge([.writing, .idle]), .writing)
         let tiny = cap(available: device.capacity!.available + 80_000)
-        XCTAssertTrue(CapacityRefresh.activities([device], samples: [device.devicePath: tiny]).isEmpty)
+        XCTAssertTrue(activities([device], samples: [device.devicePath: tiny]).isEmpty)
         let smallDelete = cap(available: device.capacity!.available + DiskActivity.threshold)
         XCTAssertEqual(
-            CapacityRefresh.activities([device], samples: [device.devicePath: smallDelete])[device.devicePath],
+            activities([device], samples: [device.devicePath: smallDelete])[device.devicePath],
             .deleting
         )
+    }
+
+    func testSmallChangesAccumulateIndependentlyPerDevice() {
+        var sampler = CapacityActivitySampler()
+        let initial: Int64 = 6_420_000_000
+        var deleting = sample(disk: "disk4s2", mounted: true, capacity: cap(available: initial))
+        var writing = sample(disk: "disk5s2", mounted: true, capacity: cap(available: initial))
+        for step in 1...4 {
+            let deleted = cap(available: initial + Int64(step) * 80_000)
+            let written = cap(available: initial - Int64(step) * 80_000)
+            let activities = sampler.activities([deleting, writing], samples: [
+                deleting.devicePath: deleted, writing.devicePath: written
+            ])
+            if step < 4 {
+                XCTAssertTrue(activities.isEmpty)
+            } else {
+                XCTAssertEqual(activities[deleting.devicePath], .deleting)
+                XCTAssertEqual(activities[writing.devicePath], .writing)
+            }
+            deleting.capacity = deleted
+            writing.capacity = written
+        }
+        sampler.keepMounted([writing.devicePath])
+        let next = cap(available: initial + 400_000)
+        XCTAssertTrue(sampler.activities([deleting], samples: [deleting.devicePath: next]).isEmpty)
     }
 
     func testDeleteHoldOutlivesSingleSampleAndCoversIostat() {
@@ -59,11 +88,14 @@ final class CapacityRefreshTests: XCTestCase {
         XCTAssertEqual(tracker.kind(for: "/dev/disk4s2", at: start.addingTimeInterval(3)), .idle)
         tracker.note(.writing, for: "/dev/disk4s2", at: start)
         tracker.note(.deleting, for: "/dev/disk4s2", at: start)
-        XCTAssertEqual(tracker.kind(for: "/dev/disk4s2", at: start.addingTimeInterval(1)), .deleting)
+        tracker.note(.writing, for: "/dev/disk4s2", at: start.addingTimeInterval(1))
+        XCTAssertEqual(tracker.kind(for: "/dev/disk4s2", at: start.addingTimeInterval(2)), .deleting)
+        XCTAssertEqual(tracker.kind(for: "/dev/disk4s2", at: start.addingTimeInterval(3)), .writing)
         tracker.note(.writing, for: "/dev/disk5s2", at: start)
         XCTAssertEqual(tracker.fleetKind(at: start.addingTimeInterval(1), ioBusy: false), .deleting)
         XCTAssertEqual(tracker.fleetKind(at: start.addingTimeInterval(3), ioBusy: true), .writing)
-        XCTAssertEqual(tracker.fleetKind(at: start.addingTimeInterval(3), ioBusy: false), .idle)
+        XCTAssertEqual(tracker.fleetKind(at: start.addingTimeInterval(3), ioBusy: false), .writing)
+        XCTAssertEqual(tracker.fleetKind(at: start.addingTimeInterval(4), ioBusy: false), .idle)
         XCTAssertEqual(tracker.nextExpiry(at: start.addingTimeInterval(1)), start.addingTimeInterval(DiskActivity.hold))
         tracker.keepMounted(["/dev/disk5s2"])
         XCTAssertEqual(tracker.kind(for: "/dev/disk4s2", at: start.addingTimeInterval(1)), .idle)

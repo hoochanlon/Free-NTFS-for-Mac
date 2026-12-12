@@ -92,7 +92,7 @@
     "waitingDevices": "等待設備",
     "devicesReadOnly": "{count} 個設備只讀",
     "devicesReady": "{count} 個設備就緒",
-    "devicesTransferring": "{count} 個設備活動中",
+    "devicesTransferring": "{count} 個設備正在活動中",
     "devicesDeleting": "{count} 個設備正在刪除資料",
     "devicesActiveMixed": "{transferring} 個活動中 · {deleting} 個刪除中",
     "devicesUnmounted": "{count} 個設備已卸載",

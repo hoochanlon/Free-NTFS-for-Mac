@@ -41,7 +41,6 @@ struct DiskActivityTracker: Equatable {
         case .idle: break
         case .writing:
             writingUntil[devicePath] = until
-            deletingUntil.removeValue(forKey: devicePath)
         case .deleting:
             deletingUntil[devicePath] = until
             writingUntil.removeValue(forKey: devicePath)
