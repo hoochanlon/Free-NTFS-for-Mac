@@ -41,7 +41,7 @@ enum DeviceFleetStatus: Equatable {
         }
     }
 
-    /// 同一物理盘上的分区、拷贝进度和磁盘采样可能同时报告活动。删除本身也会触发写入。
+    /// 同一卷可能同时报告拷贝和容量变化；删除产生的写入不重复计数。
     struct Activity: Equatable {
         let transferring: Int
         let deleting: Int
@@ -50,18 +50,27 @@ enum DeviceFleetStatus: Equatable {
             _ devices: [NTFSDevice], ioDisks: Set<String>, copyingPaths: Set<String>,
             tracker: DiskActivityTracker, at now: Date = Date()
         ) -> Activity {
+            let mounted = devices.filter { $0.isMounted && !$0.isUnmounted }
+            // 只有整盘 I/O 信号时，每盘保守计一次，不能推断同盘所有卷都在活动。
+            var diskOnly = ioDisks.intersection(mounted.lazy.map(\.parentDisk))
             var transfers: Set<String> = []
             var deletions: Set<String> = []
-            for device in devices where device.isMounted && !device.isUnmounted {
-                let disk = device.parentDisk
-                let kind = tracker.kind(for: device.devicePath, at: now)
+            for device in mounted {
+                let path = device.devicePath
+                let kind = tracker.kind(for: path, at: now)
                 if kind == .deleting {
-                    deletions.insert(disk)
-                } else if kind == .writing || ioDisks.contains(disk) || copyingPaths.contains(device.volume) {
-                    transfers.insert(disk)
+                    deletions.insert(path)
+                } else if kind == .writing || copyingPaths.contains(device.volume) {
+                    transfers.insert(path)
+                } else {
+                    continue
                 }
+                diskOnly.remove(device.parentDisk)
             }
-            return Activity(transferring: transfers.subtracting(deletions).count, deleting: deletions.count)
+            return Activity(
+                transferring: transfers.subtracting(deletions).count + diskOnly.count,
+                deleting: deletions.count
+            )
         }
 
         var kind: DiskActivityKind {
