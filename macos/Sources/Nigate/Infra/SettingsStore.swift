@@ -10,7 +10,7 @@ enum SettingsStore {
         return dir.appendingPathComponent("settings.json")
     }
 
-    static func load() -> AppSettings {
+    static func load(from url: URL = SettingsStore.url) -> AppSettings {
         var settings = AppSettings()
         guard let data = try? Data(contentsOf: url),
               let raw = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
@@ -35,6 +35,7 @@ enum SettingsStore {
             settings.mountBackend = MountBackendPolicy.sanitize(parsed)
         }
         if let value = raw["themeIsLight"] as? Bool { settings.themeIsLight = value }
+        if let value = raw["confirmBatchActions"] as? Bool { settings.confirmBatchActions = value }
         // 只认新键。旧 showButtonHints:false 是上一版默认值被整表写入，不是用户关掉的。
         if let value = raw["showHoverIconButtonHints"] as? Bool {
             settings.showButtonHints = value
@@ -47,7 +48,7 @@ enum SettingsStore {
         return settings
     }
 
-    static func save(_ settings: AppSettings) {
+    static func save(_ settings: AppSettings, to url: URL = SettingsStore.url) {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         guard let data = try? encoder.encode(settings) else { return }

@@ -467,6 +467,7 @@ struct WindowConfirm: Identifiable {
     let id = UUID()
     var title: String
     var message: String
+    var volumeRows: [String] = []
     var symbol: String
     var critical: Bool
     var confirmTitle: String
@@ -487,6 +488,33 @@ struct WindowConfirmCard: View {
                     .font(.body)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
+            }
+            if confirm.volumeRows.count > 5 {
+                DisclosureGroup(L10n.t("tabs.devices")) {
+                    // 只滚动明细，操作说明和确认按钮始终可见。
+                    ScrollView {
+                        LazyVStack(alignment: .leading, spacing: 5) {
+                            ForEach(confirm.volumeRows.indices, id: \.self) { index in
+                                Text(verbatim: confirm.volumeRows[index])
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                        .padding(.trailing, 12)
+                    }
+                    .frame(height: 120)
+                }
+                .font(.callout)
+            } else if !confirm.volumeRows.isEmpty {
+                VStack(alignment: .leading, spacing: 5) {
+                    ForEach(confirm.volumeRows.indices, id: \.self) { index in
+                        let row = confirm.volumeRows[index]
+                        Text(verbatim: row)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                            .help(row)
+                    }
+                }
+                .font(.callout)
             }
             HStack {
                 Spacer()

@@ -189,6 +189,13 @@
     "mountAll": "All Read-Write",
     "mountAllDevices": "All Mount",
     "restoreAllReadOnly": "All Read-Only",
+    "batchConfirm": {
+      "mount": "Unmounted volumes will be mounted with read-write access, and read-only volumes will switch to read-write access. NTFS volumes affected: {count}. Continue?",
+      "restore": "Switch the affected NTFS volumes ({count}) to read-only mode? Save your files and wait for transfers to finish first.",
+      "unmount": "Unmount the affected NTFS volumes ({count})? Close any files on those volumes and wait for transfers to finish first. Unmounting won’t eject the devices.",
+      "eject": "Eject the devices containing the affected NTFS volumes ({count})? Other partitions on the same devices will also be ejected. Close your files and wait for transfers to finish first.",
+      "changed": "The device list or mount status changed. The batch operation didn’t run. Check the current status and try again."
+    },
     "unmountAll": "All Unmount",
     "ejectAll": "All Eject",
     "refreshDevices": "Refresh",
@@ -343,6 +350,8 @@
     "enabled": "(Enabled)",
     "autoStart": "Launch at Login",
     "autoStartDesc": "When enabled, the app will automatically launch when the system starts",
+    "confirmBatchActions": "Confirm Before Batch Actions",
+    "confirmBatchActionsDesc": "On by default. If a batch action affects multiple devices, you’ll be asked whether to continue. If it affects only one device, it runs immediately.",
     "showButtonHints": "Hover Icon Button Hints",
     "showButtonHintsDesc": "Show a short description when hovering over icon buttons. On by default."
   },

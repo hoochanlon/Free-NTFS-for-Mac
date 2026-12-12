@@ -189,6 +189,13 @@
     "mountAll": "Tout passer en lecture et écriture",
     "mountAllDevices": "Tout monter",
     "restoreAllReadOnly": "Tout passer en lecture seule",
+    "batchConfirm": {
+      "mount": "Les volumes non montés seront montés en lecture et en écriture. Les volumes en lecture seule passeront aussi en lecture et en écriture. Volumes NTFS concernés : {count}. Continuer ?",
+      "restore": "Passer les volumes NTFS concernés ({count}) en lecture seule ? Enregistrez d’abord vos fichiers et attendez la fin des transferts.",
+      "unmount": "Démonter les volumes NTFS concernés ({count}) ? Fermez d’abord les fichiers ouverts sur ces volumes et attendez la fin des transferts. Le démontage n’éjecte pas les périphériques.",
+      "eject": "Éjecter les périphériques contenant les volumes NTFS concernés ({count}) ? Les autres partitions de ces périphériques seront également éjectées. Fermez d’abord vos fichiers et attendez la fin des transferts.",
+      "changed": "La liste des périphériques ou l’état de montage a changé. L’opération groupée n’a pas été exécutée. Vérifiez l’état actuel et réessayez."
+    },
     "unmountAll": "Tout démonter",
     "ejectAll": "Tout éjecter",
     "refreshDevices": "Actualiser",
@@ -343,6 +350,8 @@
     "enabled": "(Activé)",
     "autoStart": "Ouvrir avec la session",
     "autoStartDesc": "Ouvre automatiquement l’app à l’ouverture de votre session.",
+    "confirmBatchActions": "Confirmer les opérations par lot",
+    "confirmBatchActionsDesc": "Activé par défaut. Si une opération par lot concerne plusieurs appareils, vous devez confirmer pour continuer. Si elle ne concerne qu’un seul appareil, elle s’exécute immédiatement.",
     "showButtonHints": "Afficher les infobulles des boutons",
     "showButtonHintsDesc": "Affiche une brève description lorsque vous survolez un bouton avec une icône. Activé par défaut."
   },

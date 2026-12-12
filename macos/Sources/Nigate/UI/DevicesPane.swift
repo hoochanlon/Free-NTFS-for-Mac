@@ -107,20 +107,27 @@ struct DeviceBatchActions: View {
             batch("arrow.clockwise", L10n.t("devices.refreshDevices"), showHelp: showHelp, action: onRefresh)
                 .disabled(model.isScanningDevices)
             if TrayBatchAvailability.canMountUnmounted(model.devices) {
-                batch("externaldrive", L10n.t("devices.mountAllDevices"), showHelp: showHelp) { model.runBatch(.mount) }
+                confirmedBatch(.mount, "externaldrive", "devices.mountAllDevices", showHelp: showHelp)
             }
             if TrayBatchAvailability.canMountReadOnly(model.devices) {
-                batch("pencil.and.outline", L10n.t("devices.mountAll"), showHelp: showHelp) { model.runBatch(.mount) }
+                confirmedBatch(.mount, "pencil.and.outline", "devices.mountAll", showHelp: showHelp)
             }
             if TrayBatchAvailability.canRestore(model.devices) {
-                batch("eye", L10n.t("devices.restoreAllReadOnly"), showHelp: showHelp) { model.runBatch(.restore) }
+                confirmedBatch(.restore, "eye", "devices.restoreAllReadOnly", showHelp: showHelp)
             }
             if TrayBatchAvailability.canUnmount(model.devices) {
-                batch("eject", L10n.t("devices.unmountAll"), showHelp: showHelp) { model.runBatch(.unmount) }
+                confirmedBatch(.unmount, "eject", "devices.unmountAll", showHelp: showHelp)
             }
             if TrayBatchAvailability.canEject(model.devices) {
-                batch("externaldrive.badge.xmark", L10n.t("devices.ejectAll"), showHelp: showHelp) { model.runBatch(.eject) }
+                confirmedBatch(.eject, "externaldrive.badge.xmark", "devices.ejectAll", showHelp: showHelp)
             }
+        }
+    }
+
+    private func confirmedBatch(_ action: DeviceAction, _ icon: String, _ key: String, showHelp: Bool) -> some View {
+        let title = L10n.t(key)
+        return batch(icon, title, showHelp: showHelp) {
+            model.runBatch(action, title: title, symbol: icon)
         }
     }
 

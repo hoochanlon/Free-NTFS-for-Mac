@@ -189,6 +189,13 @@
     "mountAll": "全读写",
     "mountAllDevices": "全挂载",
     "restoreAllReadOnly": "全只读",
+    "batchConfirm": {
+      "mount": "将以读写方式挂载未挂载的卷，并将只读卷切换为读写。共涉及 {count} 个 NTFS 卷。是否继续？",
+      "restore": "要将这 {count} 个 NTFS 卷切换为只读吗？请先保存文件并等待传输完成。",
+      "unmount": "要卸载这 {count} 个 NTFS 卷吗？请先关闭相关文件并等待传输完成。卸载不会推出设备。",
+      "eject": "要推出这 {count} 个 NTFS 卷所在的设备吗？同一设备上的其他分区也会被推出。请先关闭文件并等待传输完成。",
+      "changed": "设备或挂载状态已变化，未执行批量操作。请核对后重试。"
+    },
     "unmountAll": "全卸载",
     "ejectAll": "全推出",
     "refreshDevices": "刷新",
@@ -343,6 +350,8 @@
     "enabled": "（已启用）",
     "autoStart": "系统自启",
     "autoStartDesc": "启用后，应用将在系统启动时自动运行",
+    "confirmBatchActions": "批量操作前确认",
+    "confirmBatchActionsDesc": "默认开启。批量操作涉及多台设备时询问是否继续。只涉及一台设备时直接执行。",
     "showButtonHints": "悬停图标按钮提示",
     "showButtonHintsDesc": "悬停在图标按钮上时显示简短说明。默认开启。"
   },

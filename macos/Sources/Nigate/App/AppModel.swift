@@ -404,6 +404,7 @@ final class AppModel: ObservableObject {
     func presentWindowConfirm(
         title: String,
         message: String = "",
+        volumeRows: [String] = [],
         symbol: String,
         critical: Bool = false,
         confirmTitle: String,
@@ -420,6 +421,7 @@ final class AppModel: ObservableObject {
         windowConfirm = WindowConfirm(
             title: title,
             message: message,
+            volumeRows: volumeRows,
             symbol: symbol,
             critical: critical,
             confirmTitle: confirmTitle,
@@ -562,6 +564,9 @@ final class AppModel: ObservableObject {
         // SwiftUI 写上 title / identifier 之前的那一帧。漏判会让 Dock 图标一直不出现。
         return window.level == .normal && window.frame.width > 200 && window.frame.height > 200
     }
+
+    // 打开托盘会转移键盘焦点，不能用 isKeyWindow 判断主窗口是否仍在显示。
+    var isMainWindowVisible: Bool { Self.visibleMainWindow() != nil }
 
     private static func visibleMainWindow() -> NSWindow? {
         NSApp.windows.first { window in
@@ -708,31 +713,50 @@ final class AppModel: ObservableObject {
         Task { await run(action, device, extra: extra) }
     }
 
-    func runBatch(_ action: DeviceAction) {
-        Task {
-            let targets: [NTFSDevice]
-            switch action {
-            case .mount: targets = devices.filter { $0.isReadOnly || $0.needsMount }
-            case .restore: targets = devices.filter { $0.isReadWrite }
-            case .unmount: targets = devices.filter { !$0.needsMount }
-            case .eject: targets = devices
-            default: targets = []
-            }
-            switch action {
-            case .mount:
-                noteRemounting(targets)
-                noteMounting(targets)
-            case .restore:
-                noteRestoring(targets)
-            case .unmount:
-                noteUnmounting(targets)
-            case .eject:
-                noteEjecting(targets)
-            default:
-                break
-            }
-            for device in targets { await run(action, device) }
+    func runBatch(_ action: DeviceAction, title: String, symbol: String) {
+        guard windowConfirm == nil, passwordSheet == nil,
+              let batch = DeviceBatch(action, devices: devices) else { return }
+        guard batch.requiresConfirmation(enabled: settings.confirmBatchActions) else {
+            Task { await executeBatch(batch, title: title) }
+            return
         }
+        let prompt = L10n.t("devices.batchConfirm.\(action.rawValue)", ["count": String(batch.targets.count)])
+        let volumes = batch.targets.map { device in
+            let name = device.volumeName.split(whereSeparator: \.isNewline).joined(separator: " ")
+            return "• \(name) (\(device.disk))"
+        }
+        presentWindowConfirm(
+            title: title,
+            message: prompt,
+            volumeRows: volumes,
+            symbol: symbol,
+            critical: action == .unmount || action == .eject,
+            confirmTitle: L10n.t("dialog.confirm")
+        ) { [weak self] in
+            Task { await self?.executeBatch(batch, title: title) }
+        }
+    }
+
+    private func executeBatch(_ batch: DeviceBatch, title: String) async {
+        guard quitPhase == .idle else { return }
+        guard let targets = batch.validatedTargets(in: devices) else {
+            alert = AppAlert(title: title, message: L10n.t("devices.batchConfirm.changed"), kind: .warning)
+            return
+        }
+        switch batch.action {
+        case .mount:
+            noteRemounting(targets)
+            noteMounting(targets)
+        case .restore:
+            noteRestoring(targets)
+        case .unmount:
+            noteUnmounting(targets)
+        case .eject:
+            noteEjecting(targets)
+        default:
+            return
+        }
+        for device in targets { await run(batch.action, device) }
     }
 
     func submitPassword(_ value: String, save: Bool) {

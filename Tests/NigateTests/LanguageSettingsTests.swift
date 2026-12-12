@@ -3,6 +3,20 @@ import XCTest
 @testable import Nigate
 
 final class LanguageSettingsTests: XCTestCase {
+    func testConfirmBatchActionsDefaultsOnForLegacySettingsAndPersistsFalse() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: url) }
+        try Data(#"{"themeIsLight":false}"#.utf8).write(to: url)
+
+        var settings = SettingsStore.load(from: url)
+        XCTAssertFalse(settings.themeIsLight)
+        XCTAssertTrue(settings.confirmBatchActions)
+
+        settings.confirmBatchActions = false
+        SettingsStore.save(settings, to: url)
+        XCTAssertFalse(SettingsStore.load(from: url).confirmBatchActions)
+    }
+
     func testPreferredLanguages() {
         XCTAssertEqual(L10n.systemLanguage(for: "ru-RU"), .ru)
         XCTAssertEqual(L10n.systemLanguage(for: "uk-UA"), .uk)

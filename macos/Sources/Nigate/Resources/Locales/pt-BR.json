@@ -189,6 +189,13 @@
     "mountAll": "Todos para leitura e gravação",
     "mountAllDevices": "Montar todos",
     "restoreAllReadOnly": "Todos somente para leitura",
+    "batchConfirm": {
+      "mount": "Os volumes desmontados serão montados para leitura e gravação. Os volumes somente para leitura também passarão a permitir gravação. Volumes NTFS afetados: {count}. Deseja continuar?",
+      "restore": "Deseja colocar os volumes NTFS afetados ({count}) no modo somente para leitura? Antes, salve seus arquivos e aguarde a conclusão das transferências.",
+      "unmount": "Deseja desmontar os volumes NTFS afetados ({count})? Antes, feche os arquivos abertos nesses volumes e aguarde a conclusão das transferências. Os dispositivos não serão ejetados.",
+      "eject": "Deseja ejetar os dispositivos que contêm os volumes NTFS afetados ({count})? As outras partições desses dispositivos também serão ejetadas. Antes, feche seus arquivos e aguarde a conclusão das transferências.",
+      "changed": "A lista de dispositivos ou o estado de montagem mudou. A operação em lote não foi executada. Verifique o estado atual e tente novamente."
+    },
     "unmountAll": "Desmontar todos",
     "ejectAll": "Ejetar todos",
     "refreshDevices": "Atualizar",
@@ -343,6 +350,8 @@
     "enabled": "(Ativado)",
     "autoStart": "Abrir ao iniciar sessão",
     "autoStartDesc": "Quando esta opção está ativada, o app abre automaticamente ao iniciar o sistema",
+    "confirmBatchActions": "Confirmar operações em lote",
+    "confirmBatchActionsDesc": "Ativado por padrão. Se uma operação em lote envolver vários dispositivos, você precisará confirmar se deseja continuar. Se envolver apenas um, a operação será executada imediatamente.",
     "showButtonHints": "Mostrar dicas ao passar o cursor sobre os ícones",
     "showButtonHintsDesc": "Mostra uma breve descrição ao passar o cursor sobre os botões com ícones. Ativado por padrão."
   },

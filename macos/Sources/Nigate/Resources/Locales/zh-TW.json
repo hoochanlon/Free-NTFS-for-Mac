@@ -189,6 +189,13 @@
     "mountAll": "全讀寫",
     "mountAllDevices": "全掛載",
     "restoreAllReadOnly": "全只讀",
+    "batchConfirm": {
+      "mount": "將以讀寫模式掛載尚未掛載的卷宗，並將唯讀卷宗切換為讀寫模式。共涉及 {count} 個 NTFS 卷宗。要繼續嗎？",
+      "restore": "要將這 {count} 個 NTFS 卷宗切換為唯讀模式嗎？請先儲存檔案並等候傳輸完成。",
+      "unmount": "要卸載這 {count} 個 NTFS 卷宗嗎？請先關閉相關檔案並等候傳輸完成。卸載不會推出裝置。",
+      "eject": "要推出這 {count} 個 NTFS 卷宗所在的裝置嗎？同一裝置上的其他分割區也會一併推出。請先關閉檔案並等候傳輸完成。",
+      "changed": "裝置或掛載狀態已變更，未執行批次操作。請確認後再試一次。"
+    },
     "unmountAll": "全卸載",
     "ejectAll": "全推出",
     "refreshDevices": "重新整理",
@@ -343,6 +350,8 @@
     "enabled": "（已啟用）",
     "autoStart": "系統自啟",
     "autoStartDesc": "啟用後，應用將在系統啟動時自動運行",
+    "confirmBatchActions": "批次操作前確認",
+    "confirmBatchActionsDesc": "預設開啟。批次操作涉及多部裝置時，會詢問是否繼續。若只有一部裝置，則直接執行。",
     "showButtonHints": "懸停圖示按鈕提示",
     "showButtonHintsDesc": "懸停在圖示按鈕上時顯示簡短說明。預設開啟。"
   },

@@ -135,13 +135,14 @@ struct AppSettings: Codable, Sendable, Equatable {
     var manuallyReadOnlyDevices: [String] = []
     var mountBackend: NigateMountBackend = .ntfs3gCompatibility
     var themeIsLight: Bool = true
+    var confirmBatchActions: Bool = true
     var showButtonHints: Bool = true
     /// 托盘列表区上次拖出的高度。nil 表示还没用过自定义高度。
     var trayListHeight: Double? = nil
 
     enum CodingKeys: String, CodingKey {
         case savePassword, startupTab, language, autoStart, preventSleep, keepAwake
-        case manuallyReadOnlyDevices, mountBackend, themeIsLight
+        case manuallyReadOnlyDevices, mountBackend, themeIsLight, confirmBatchActions
         /// 旧键 showButtonHints 曾以默认关闭被整表写入，不能再当用户选择。
         case showButtonHints = "showHoverIconButtonHints"
         case trayListHeight
@@ -161,6 +162,42 @@ struct AppSettings: Codable, Sendable, Equatable {
 
 enum DeviceAction: String, Sendable {
     case mount, unmount, restore, reset, repair, rename, format, eject
+}
+
+/// 弹窗展示的范围和确认后允许执行的范围必须一致。
+struct DeviceBatch {
+    let action: DeviceAction
+    let targets: [NTFSDevice]
+
+    init?(_ action: DeviceAction, devices: [NTFSDevice]) {
+        self.action = action
+        switch action {
+        case .mount: targets = devices.filter { $0.isReadOnly || $0.needsMount }
+        case .restore: targets = devices.filter(\.isReadWrite)
+        case .unmount: targets = devices.filter { !$0.needsMount }
+        case .eject: targets = devices
+        default: return nil
+        }
+        if targets.isEmpty { return nil }
+    }
+
+    func requiresConfirmation(enabled: Bool) -> Bool {
+        // 只统计本次操作涉及的磁盘，同一磁盘的多个分区算一台设备。
+        enabled && Set(targets.map(\.parentDisk)).count > 1
+    }
+
+    func validatedTargets(in devices: [NTFSDevice]) -> [NTFSDevice]? {
+        guard let current = DeviceBatch(action, devices: devices),
+              current.targets.count == targets.count else { return nil }
+        // 忽略扫描顺序和容量刷新，但不能把同一盘号上新接入的卷当作已确认的卷。
+        for target in targets {
+            guard let live = current.targets.first(where: { $0.devicePath == target.devicePath }),
+                  live.volumeUuid == target.volumeUuid, live.partitionUuid == target.partitionUuid,
+                  live.formatIdentity == target.formatIdentity, live.volumeName == target.volumeName,
+                  live.needsMount == target.needsMount, live.isReadOnly == target.isReadOnly else { return nil }
+        }
+        return current.targets
+    }
 }
 
 struct AppAlert: Identifiable, Equatable {

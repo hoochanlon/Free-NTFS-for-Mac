@@ -157,6 +157,8 @@ struct SettingsPane: View {
                 LabeledContent(L10n.t("settings.language")) {
                     LanguagePicker(selection: bind(\.language)).fixedSize()
                 }
+                Toggle(L10n.t("settings.confirmBatchActions"), isOn: bind(\.confirmBatchActions))
+                Text(L10n.t("settings.confirmBatchActionsDesc")).font(.callout).foregroundStyle(.secondary)
                 Toggle(L10n.t("settings.showButtonHints"), isOn: bind(\.showButtonHints))
                 Text(L10n.t("settings.showButtonHintsDesc")).font(.callout).foregroundStyle(.secondary)
             }

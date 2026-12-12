@@ -210,6 +210,7 @@ struct TrayPopoverRoot: View {
 struct TrayPopoverView: View {
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var metrics: TrayMetrics
+    @State private var mainWindowVisible = false
 
     private var listHeight: CGFloat {
         TrayListResize.clamp(
@@ -278,13 +279,21 @@ struct TrayPopoverView: View {
                 ChromeIconButton(
                     system: "macwindow",
                     title: L10n.t("tray.showMainWindow"),
-                    active: false,
-                    tint: Color.primary.opacity(0.7)
+                    active: mainWindowVisible,
+                    tint: .blue
                 ) {
                     TrayController.shared.dismiss()
                     model.setTab(.devices)
                     model.revealMainWindow()
                     Task { await model.refreshDevices(applyAutoMount: false) }
+                }
+                .onAppear { mainWindowVisible = model.isMainWindowVisible }
+                // 托盘面板会复用，每次重新获取焦点时都要同步窗口状态。
+                .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in
+                    mainWindowVisible = model.isMainWindowVisible
+                }
+                .onReceive(NotificationCenter.default.publisher(for: NSWindow.didChangeOcclusionStateNotification)) { _ in
+                    mainWindowVisible = model.isMainWindowVisible
                 }
                 ChromeIconButton(
                     system: "power",
