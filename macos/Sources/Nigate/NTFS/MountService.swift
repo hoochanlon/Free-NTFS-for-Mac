@@ -76,7 +76,7 @@ struct MountService {
             throw AppError.failed("挂载失败")
         }
         writeMarker(device.disk)
-        return "设备 \(device.volumeName) 已成功挂载为读写模式"
+        return "卷“\(device.volumeName)”已成功挂载为读写模式"
     }
 
     func unmount(_ device: NTFSDevice) async throws -> String {
@@ -90,7 +90,7 @@ struct MountService {
             failure: "卸载失败"
         )
         clearMarker(device.disk)
-        return "设备 \(device.volumeName) 已卸载"
+        return "卷“\(device.volumeName)”已卸载"
     }
 
     func restore(_ device: NTFSDevice) async throws -> String {
@@ -117,7 +117,7 @@ struct MountService {
         switch backend {
         case .fsKit:
             if MountTable.isReadOnlyOnly(devicePath: device.devicePath, mounts: await currentMounts()) {
-                return "设备 \(device.volumeName) 已还原为只读模式"
+                return "卷“\(device.volumeName)”已还原为只读模式"
             }
             // FSKit 默认可写；还原只读必须显式 rdonly，不能走无选项 mount。
             _ = try await FSKitMountService.mount(
@@ -132,7 +132,7 @@ struct MountService {
         case .ntfs3gCompatibility:
             try await mountReadOnly(device, password: &password, refreshKey: "messages.passwordDialog.restoreToReadOnly")
         }
-        return "设备 \(device.volumeName) 已还原为只读模式"
+        return "卷“\(device.volumeName)”已还原为只读模式"
     }
 
     func eject(_ device: NTFSDevice) async throws -> String {
@@ -141,7 +141,7 @@ struct MountService {
         let result = await Shell.runQuiet("/usr/sbin/diskutil", ["eject", device.devicePath], timeout: 12)
         if !result.ok { throw AppError.failed("推出设备失败: \(result.text)") }
         clearMarker(device.disk)
-        return "设备 \(device.volumeName) 已推出，可以安全拔出"
+        return "“\(device.volumeName)”所在的设备已推出，可以安全拔出"
     }
 
     func reset(_ device: NTFSDevice) async throws -> String {
@@ -164,7 +164,7 @@ struct MountService {
             password: &password,
             refreshKey: "messages.passwordDialog.resetDevice"
         )
-        return "设备 \(device.volumeName) 已重置并重新挂载为只读模式"
+        return "卷“\(device.volumeName)”已重置并重新挂载为只读模式"
     }
 
     func repair(_ device: NTFSDevice) async throws -> String {
@@ -200,7 +200,7 @@ struct MountService {
         } catch {
             throw AppError.coded("REPAIR_REMOUNT_FAILED:\(error.localizedDescription)")
         }
-        return "设备 \(device.volumeName) 的 NTFS 文件系统已修复并恢复原挂载模式"
+        return "卷“\(device.volumeName)”的 NTFS 文件系统已修复并恢复原挂载模式"
     }
 
     func rename(_ device: NTFSDevice, to newName: String) async throws -> String {
@@ -265,7 +265,7 @@ struct MountService {
            FileManager.default.fileExists(atPath: device.volume) {
             _ = try? await run(["rmdir", device.volume], password: &password, refreshKey: "messages.passwordDialog.renameDevice", name: device.volumeName)
         }
-        return "设备卷标已从 \(device.volumeName) 更新为 \(trimmed)"
+        return "卷标已从“\(device.volumeName)”更新为“\(trimmed)”"
     }
 
     func format(_ device: NTFSDevice) async throws -> String {
@@ -317,7 +317,7 @@ struct MountService {
             await bestEffortUnmountDisk(parent)
             throw AppError.coded("FORMAT_REMOUNT_FAILED:\(remount.text)")
         }
-        return "设备 \(volumeName) 已格式化为 GPT NTFS"
+        return "整盘已格式化为 GPT NTFS，新卷名为“\(volumeName)”"
     }
 
     private func validateBackend() throws {
@@ -515,7 +515,7 @@ struct MountService {
                 )
                 return true
             } catch AppError.timeout(_) {
-                throw AppError.timeout("挂载操作超时（10秒），操作已取消以防止卡死。可能的原因：1) 文件系统处于脏状态（如果该 NTFS 设备之前在 Windows 电脑上使用过，且 Windows 启用了快速启动功能，请将设备插回 Windows 电脑并完全关闭后再试）；2) 设备被其他程序占用；3) 系统权限问题。")
+                throw AppError.timeout("挂载操作超时（10秒），操作已取消以防止卡死。可能的原因：1) 文件系统处于脏状态（如果该 NTFS 卷曾在启用了快速启动的 Windows 电脑上使用，请将设备接回该电脑，完全关闭 Windows 后再试）；2) 该卷被其他程序占用；3) 系统权限问题。")
             } catch {
                 lastError = NTFSMountIssue.mapped(error)
                 if await isMountedReadWrite(device.devicePath) { return true }

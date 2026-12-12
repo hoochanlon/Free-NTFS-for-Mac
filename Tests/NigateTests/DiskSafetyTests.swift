@@ -840,6 +840,58 @@ final class TrayDeviceStatusTests: XCTestCase {
         XCTAssertNil(activity(after: DiskActivity.hold + 1).text)
     }
 
+    func testWholeDiskConfirmationListsOnlyVolumesOnSelectedDisk() {
+        var selected = trayDevice(disk: "disk6s2", mounted: true, readOnly: false)
+        selected.volumeName = "Untitled"
+        var sibling = trayDevice(disk: "disk6s3", mounted: true, readOnly: true)
+        sibling.volumeName = "Untitled 1"
+        var other = trayDevice(disk: "disk5s2", mounted: true, readOnly: false)
+        other.volumeName = "toshiba 32"
+
+        XCTAssertEqual(selected.wholeDiskVolumeRows(in: [other, sibling, selected]), [
+            "• Untitled (disk6s2)", "• Untitled 1 (disk6s3)"
+        ])
+        other.volumeName = selected.volumeName
+        sibling.volumeName = selected.volumeName
+        XCTAssertEqual(sibling.wholeDiskVolumeRows(in: [other, selected, sibling]), [
+            "• Untitled (disk6s3)", "• Untitled (disk6s2)"
+        ])
+    }
+
+    func testFormatConfirmationWarnsAboutWholeDiskWithOnlyOneVisibleVolume() {
+        let previous = L10n.language
+        L10n.apply(.zhCN)
+        defer { L10n.apply(previous) }
+
+        var selected = trayDevice(disk: "disk6s2", mounted: true, readOnly: false)
+        selected.volumeName = "Untitled"
+        XCTAssertEqual(selected.wholeDiskVolumeRows(in: [selected]), ["• Untitled (disk6s2)"])
+
+        let title = L10n.t("devices.formatConfirm", ["disk": selected.parentDisk])
+        let warning = L10n.t("devices.formatConfirmNote", ["name": selected.confirmationName])
+        XCTAssertTrue(title.contains("整块磁盘（disk6）"))
+        XCTAssertTrue(warning.contains("所有分区和数据，不只是“Untitled”"))
+        XCTAssertTrue(warning.contains("非 NTFS 分区"))
+        XCTAssertTrue(warning.contains("无法撤销"))
+        XCTAssertTrue(warning.contains("备份"))
+        XCTAssertEqual(L10n.t("devices.eraseDisk"), "抹掉并格式化整盘")
+    }
+
+    func testEjectConfirmationOffersUnmountOnlyForMountedVolume() {
+        let previous = L10n.language
+        L10n.apply(.zhCN)
+        defer { L10n.apply(previous) }
+
+        var mounted = trayDevice(disk: "disk6s2", mounted: true, readOnly: false)
+        mounted.volumeName = "Untitled"
+        let unmounted = trayDevice(disk: "disk6s3", mounted: false, readOnly: true)
+        XCTAssertEqual(L10n.t("devices.ejectConfirm", ["disk": mounted.parentDisk]), "确定要推出整个设备（disk6）吗？")
+        XCTAssertTrue(mounted.ejectConfirmationMessage.contains("所有卷都会一起推出"))
+        XCTAssertTrue(mounted.ejectConfirmationMessage.contains("只想卸载“Untitled”"))
+        XCTAssertTrue(mounted.ejectConfirmationMessage.contains("“卸载”"))
+        XCTAssertEqual(unmounted.ejectConfirmationMessage, L10n.t("devices.ejectConfirmNote"))
+    }
+
     func testStatusTextDescribesUnmountedInsteadOfReadOnly() {
         let previous = L10n.language
         L10n.apply(.zhCN)
@@ -847,15 +899,16 @@ final class TrayDeviceStatusTests: XCTestCase {
 
         let unmounted = trayDevice(disk: "disk4s1", mounted: false, readOnly: true)
         let readWrite = trayDevice(disk: "disk5s2", mounted: true, readOnly: false)
+        let readWriteSibling = trayDevice(disk: "disk5s1", mounted: true, readOnly: false)
         let readOnly = trayDevice(disk: "disk6s1", mounted: true, readOnly: true)
 
         XCTAssertEqual(
-            DeviceFleetStatus.text(devices: [readWrite, readWrite, unmounted]),
-            "1 个设备已卸载"
+            DeviceFleetStatus.text(devices: [readWrite, readWriteSibling, unmounted]),
+            "1 个卷已卸载"
         )
         XCTAssertEqual(
             DeviceFleetStatus.text(devices: [unmounted]),
-            "1 个设备已卸载"
+            "1 个卷已卸载"
         )
         XCTAssertEqual(
             DeviceFleetStatus.text(devices: [readOnly, unmounted]),
@@ -863,11 +916,15 @@ final class TrayDeviceStatusTests: XCTestCase {
         )
         XCTAssertEqual(
             DeviceFleetStatus.text(devices: [readWrite]),
-            "1 个设备就绪"
+            "1 个卷就绪"
+        )
+        XCTAssertEqual(
+            DeviceFleetStatus.text(devices: [readWrite, readWriteSibling]),
+            "2 个卷就绪"
         )
         XCTAssertEqual(
             DeviceFleetStatus.text(devices: [readOnly, readWrite]),
-            "1 个设备只读"
+            "1 个卷只读"
         )
         XCTAssertEqual(
             DeviceFleetStatus.text(devices: [readWrite, readOnly, unmounted]),

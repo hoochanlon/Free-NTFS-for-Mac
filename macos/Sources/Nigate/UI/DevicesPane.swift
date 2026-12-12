@@ -354,20 +354,26 @@ struct DeviceCard: View {
         let message: String
         let symbol: String
         let critical: Bool
+        var volumeRows: [String] = []
+        var confirmTitle = L10n.t("dialog.continue")
         switch action {
         case .eject:
-            title = L10n.t("devices.ejectConfirm", ["name": device.volumeName])
-            message = L10n.t("devices.ejectConfirmNote")
+            title = L10n.t("devices.ejectConfirm", ["disk": device.parentDisk])
+            message = device.ejectConfirmationMessage
+            volumeRows = device.wholeDiskVolumeRows(in: model.devices)
+            confirmTitle = L10n.t("devices.ejectDevice")
             symbol = "externaldrive.badge.xmark"
-            critical = false
+            critical = true
         case .repair:
             title = L10n.t("devices.repairConfirm")
             message = L10n.t("devices.repairConfirmNote") + "\n" + L10n.t("devices.targetDevice", ["name": device.volumeName])
             symbol = "wrench.and.screwdriver"
             critical = false
         case .format:
-            title = L10n.t("devices.formatConfirm")
-            message = L10n.t("devices.formatConfirmNote")
+            title = L10n.t("devices.formatConfirm", ["disk": device.parentDisk])
+            message = L10n.t("devices.formatConfirmNote", ["name": device.confirmationName])
+            volumeRows = device.wholeDiskVolumeRows(in: model.devices)
+            confirmTitle = L10n.t("devices.eraseDisk")
             symbol = "exclamationmark.triangle.fill"
             critical = true
         case .reset:
@@ -382,9 +388,10 @@ struct DeviceCard: View {
         model.presentWindowConfirm(
             title: title,
             message: message,
+            volumeRows: volumeRows,
             symbol: symbol,
             critical: critical,
-            confirmTitle: L10n.t("dialog.continue")
+            confirmTitle: confirmTitle
         ) { [weak model] in
             model?.perform(action, on: target)
         }

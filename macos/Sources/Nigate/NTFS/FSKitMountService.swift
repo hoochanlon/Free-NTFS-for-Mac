@@ -22,7 +22,7 @@ enum FSKitMountService {
 
         let clientError = await mountViaFSClient(device: device, readOnly: readOnly)
         if clientError == nil {
-            return "设备 \(device.volumeName) 已通过 FSKit 挂载为\(readOnly ? "只读" : "读写")模式"
+            return "卷“\(device.volumeName)”已通过 FSKit 挂载为\(readOnly ? "只读" : "读写")模式"
         }
 
         // FSClient 失败时（常见：无 fskit.mount 签名 entitlement），走 mount(8) 短名路径。
@@ -32,7 +32,7 @@ enum FSKitMountService {
             run: run,
             password: &password
         )
-        return "设备 \(device.volumeName) 已通过 FSKit(\(NigateFSKit.shortName)) 挂载为\(readOnly ? "只读" : "读写")模式"
+        return "卷“\(device.volumeName)”已通过 FSKit(\(NigateFSKit.shortName)) 挂载为\(readOnly ? "只读" : "读写")模式"
     }
 
     // MARK: - Private

@@ -398,6 +398,30 @@ final class BottomProgressTests: XCTestCase {
         XCTAssertEqual(BottomProgress.kind(session), .unmount(names: ["新加卷"]))
     }
 
+    func testManagedSessionKeepsFormatAcrossDisappearanceAndClearsSeparately() {
+        var session = BottomProgressSession()
+        let disk = sample(disk: "disk4s1", name: "Backup", mounted: true, readOnly: true)
+        XCTAssertFalse(session.begin(.remount, devices: []))
+        XCTAssertTrue(session.begin(.remount, devices: [disk]))
+        XCTAssertTrue(session.begin(.format, devices: [disk]))
+        session.removeDisappearedDevice(id: disk.devicePath)
+        XCTAssertTrue(session.isFormatting(parentDisk: "disk4"))
+        XCTAssertEqual(session.text(devices: []) { key, _ in key }, "messages.formattingHint")
+        session.remove(.format, id: disk.devicePath)
+        XCTAssertNil(session.text(devices: []) { key, _ in key })
+    }
+
+    func testManagedSessionKeepsOtherDiskAndDropsFinishedEntriesAtPublication() {
+        var session = BottomProgressSession()
+        let first = sample(disk: "disk4s1", name: "First", mounted: true, readOnly: true)
+        let second = sample(disk: "disk5s1", name: "Second", mounted: true, readOnly: true)
+        XCTAssertTrue(session.begin(.remount, devices: [first, second]))
+        session.remove(.remount, id: first.devicePath)
+        XCTAssertEqual(session.text(devices: [first, second]) { _, params in params["name"] ?? "" }, "Second")
+        let finished = sample(disk: "disk5s1", name: "Second", mounted: true, readOnly: false)
+        XCTAssertNil(session.text(devices: [first, finished]) { key, _ in key })
+    }
+
     private func item(_ name: String, _ id: String) -> BottomProgress.Item {
         BottomProgress.Item(id: id, name: name)
     }
