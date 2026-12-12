@@ -123,9 +123,73 @@ open "x-apple.systempreferences:com.apple.ExtensionsPreferences?extensionPointId
 
 ![](images/5.png)
 
+## Disk basics: devices, partitions, volumes, and identifiers
+
+**Two volume cards can belong to one device.** For example, `Untitled` (`disk6s2`) and `Untitled 1` (`disk6s3`) are both on the external disk `disk6`. To stop using just the first volume, choose **Unmount**. To unplug the drive, choose **Eject**. Both volumes will disconnect.
+
+### What does a volume card tell you?
+
+| Term | Example | Meaning |
+| --- | --- | --- |
+| Device (whole disk) | `disk6` | The entire external drive connected to your Mac. It can contain several partitions. |
+| Partition map | GPT | A record of the partitions on the disk, where each starts, and how much space it takes up. |
+| Partition | `disk6s2` | A region of the disk. This is partition 2. |
+| File system | NTFS | The way files and folders are organized. Other formats include exFAT and APFS. |
+| Volume | `Untitled` | A storage unit you can mount separately. Here it is the NTFS volume on partition 2. |
+| Volume name (label) | `Untitled` | The display name. You can change it, and different volumes can have the same name. |
+| Identifier | `disk6s2` | The ID macOS currently assigns to a disk or partition. The card shows the ID for the disk or partition holding the volume. |
+| Mount point | `/Volumes/Untitled` | The path to the files while the volume is mounted. Unmounting leaves the volume and its files on the disk. |
+
+**Mounting** makes the volume accessible through a folder on your Mac so you can open it in Finder. Both read-only and writable volumes are mounted. An unmounted volume is not the same as a read-only volume, and its device can still be connected.
+
+### How to read /dev/disk4, disk4s1, and disk4s2
+
+| Notation | How to read it |
+| --- | --- |
+| `disk4`, `/dev/disk4` | The whole disk's identifier and its device path. macOS assigns the number `4`; it is not a USB port number. |
+| `disk4s1` | On a normally partitioned disk, `s1` means partition 1. This might be an EFI system partition rather than a place for your files. |
+| `disk4s2`, `/dev/disk4s2` | Partition 2 on the same disk and its device path. `s2` does not mean “second NTFS volume” or tell you the file system. |
+| `/dev/disk6 (external, physical)` | A different disk. `external` means it is connected externally, and `physical` means it is a physical drive. The parentheses describe the disk and are not part of the path. |
+
+Paths under `/dev/` refer to disks and partitions. To open files, use the mount point under `/Volumes/`. **Disk numbers can change.** After you reconnect a drive or restart your Mac, `disk4` might become `disk6`, and another drive could take its old number.
+
+Partitions and volumes do not always match one to one. An NTFS volume can occupy a whole disk without a partition map. An APFS container can hold several volumes that share space. If you see `synthesized`, macOS has created a logical disk. Its number alone does not identify the physical drive behind it.
+
+### How can I tell if two volumes share a disk?
+
+**In Disk Utility:** Choose **View > Show All Devices** and expand the external drive. Check whether both volumes are under the same top-level device. Verify its model and total capacity. The size on a volume card is for that volume, not necessarily the whole disk.
+
+**In Terminal:** Run `diskutil list`. This only displays information. Here is a simplified example; the numbers and sizes on your Mac will differ.
+
+```text
+/dev/disk6 (external, physical):
+   #: TYPE                  NAME         SIZE       IDENTIFIER
+   0: GUID_partition_scheme             *128.0 GB   disk6
+   1: EFI                   EFI           209.7 MB  disk6s1
+   2: Microsoft Basic Data  Untitled       70.0 GB  disk6s2
+   3: Microsoft Basic Data  Untitled 1     57.8 GB  disk6s3
+```
+
+1. Find `disk6s2` from the card in the `IDENTIFIER` column on the right. Both `disk6s2` and `disk6s3` appear under `/dev/disk6`. A volume on `disk5s2` belongs to a different disk, even if it has the same name.
+2. Row `0` shows the partition scheme and capacity of the whole disk, not another volume. Row `1` is the EFI system partition and normally does not appear in the NTFS list.
+3. `Microsoft Basic Data` is a partition type, not proof of NTFS. Run `diskutil info disk6s2`, substituting the identifier from your card. Look for `Part of Whole` (`disk6` here), `File System Personality`, and `Mount Point`. This command also only reads information.
+
+### What else is affected when I select one volume?
+
+Suppose you select `Untitled` (`disk6s2`). The other volume is `Untitled 1` (`disk6s3`).
+
+| Goal | Choose | What happens |
+| --- | --- | --- |
+| Change write access | Read-Write / Restore Read-Only | Only the selected volume changes mount mode. |
+| Stop using one volume | Unmount | Only `Untitled` is unmounted. `Untitled 1` stays available and the drive remains connected. |
+| Unplug the drive | Eject | Every volume on `disk6` disconnects. Close files and let transfers finish first. Wait for ejection to succeed before unplugging. |
+| Erase the entire disk | Format | Nigate rebuilds the partition map on `disk6`. **All partitions and data are erased. This cannot be undone.** Back up important files from the entire disk first. |
+
+**The confirmation lists only detected NTFS volumes, not every partition on the disk.** Even if you see just one volume, ejecting disconnects volumes of other formats too, and formatting erases unlisted partitions. Check the whole-disk ID in the title and the volume names below it. To unmount just one volume, cancel and choose **Unmount**. To format a single partition, cancel and use Disk Management in Windows, carefully checking the target partition.
+
 ## Devices and operations
 
-After connecting an NTFS drive, Nigate scans it and lists recognized volumes on **NTFS Devices**. Each card shows the volume name, device identifier, mount point, and available/total capacity. Select **Refresh** to scan again. The batch controls can mount, restore read-only mode, unmount, or eject eligible devices.
+After you connect a drive, Nigate displays one card per recognized NTFS volume on **NTFS Devices**. Each card shows the volume name, identifier, mount point, and available/total capacity. Select **Refresh** to scan again. Batch actions can mount eligible volumes, restore read-only mode, unmount volumes, or eject the devices that contain them.
 
 ### Icon guide
 
