@@ -12,7 +12,11 @@
   <a href="https://gitranks.com/repo/hoochanlon/Free-NTFS-for-Mac"><img src="https://gitranks.com/badge/repo/hoochanlon/Free-NTFS-for-Mac/language-rank.svg?scheme=violet" alt="hoochanlon/Free-NTFS-for-Mac on GitRanks: Swift rank #555 · of 67,429"></a>
 </p>
 
-[简体中文](README.md) [English](README.en.md) [日本語](README.ja.md)
+<p align="center">
+  <a href="README.md">简体中文</a> &nbsp;|&nbsp;
+  <a href="README.en.md">English</a> &nbsp;|&nbsp;
+  <a href="README.ja.md">日本語</a>
+</p>
 
 > [!IMPORTANT]
 > **Nigate now supports 10 languages!**
