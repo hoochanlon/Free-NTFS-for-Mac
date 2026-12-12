@@ -25,15 +25,34 @@ enum L10n {
     }
 
     static func t(_ key: String, _ params: [String: String] = [:]) -> String {
-        var value: Any? = table.value
-        for part in key.split(separator: ".") {
-            value = (value as? [String: Any])?[String(part)]
-        }
-        var text = value as? String ?? key
+        var text = translation(key, in: table.value) ?? key
         for (name, replacement) in params {
             text = text.replacingOccurrences(of: "{\(name)}", with: replacement)
         }
         return text
+    }
+
+    private static func translation(_ key: String, in strings: [String: Any]) -> String? {
+        var value: Any? = strings
+        for part in key.split(separator: ".") {
+            value = (value as? [String: Any])?[String(part)]
+        }
+        return value as? String
+    }
+
+    // SwiftUI 的自定义菜单命令共用同一 action，切换语言后仍可能保留旧标题。
+    static func keysByTranslation(_ keys: [String]) -> [String: String] {
+        var result: [String: String] = [:]
+        for language in AppLanguage.allCases where language != .system {
+            let strings = load(language)
+            let app = translation("app.title", in: strings) ?? "Nigate"
+            for key in keys {
+                guard let title = translation(key, in: strings) else { continue }
+                // 系统的「隐藏」命令使用已展开的应用名，不能用带占位符的模板反查。
+                result[title.replacingOccurrences(of: "{app}", with: app)] = key
+            }
+        }
+        return result
     }
 
     static func fsKitDiagnosticText(_ diagnostic: NigateFSKitControlPlaneDiagnostic) -> String {

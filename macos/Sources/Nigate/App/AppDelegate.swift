@@ -9,6 +9,7 @@ extension Notification.Name {
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     var model: AppModel?
+    let menuLocalization = MainMenuLocalization()
 
     func applicationWillFinishLaunching(_ notification: Notification) {
         // 第二次双击不能再留一个无窗口进程。锁失败就唤醒已有实例然后立刻结束。
@@ -45,6 +46,41 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Dock / Finder 走 Info.plist 的 CFBundleIconFile。
         // 运行时改 applicationIconImage 会跳过系统对 App 图标的遮罩和网格留白，
         // Dock 里会显得比 Chrome / VS Code 更大，也和 Finder 里的 .app 图标对不上。
+        menuLocalization.refresh()
+        editingMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+            Self.handleEditingShortcut(event) ? nil : event
+        }
+    }
+
+    func applicationWillUpdate(_ notification: Notification) {
+        menuLocalization.refreshIfNeeded()
+    }
+
+    // 不保留隐藏菜单。只有文本编辑器获得焦点时才接管原来由「编辑」分发的快捷键。
+    private var editingMonitor: Any?
+
+    private static func handleEditingShortcut(_ event: NSEvent) -> Bool {
+        guard let editor = event.window?.firstResponder as? NSTextView,
+              let key = event.charactersIgnoringModifiers?.lowercased() else { return false }
+        let modifiers = event.modifierFlags.intersection([.command, .shift, .option, .control])
+        let action: Selector
+        switch (modifiers, key) {
+        case (.command, "a"): action = #selector(NSText.selectAll(_:))
+        case (.command, "c"): action = #selector(NSText.copy(_:))
+        case (.command, "x"): action = #selector(NSText.cut(_:))
+        case (.command, "v"): action = #selector(NSText.paste(_:))
+        case ([.command, .option, .shift], "v"): action = #selector(NSTextView.pasteAsPlainText(_:))
+        case (.command, "z"):
+            guard let manager = editor.undoManager, manager.canUndo else { return false }
+            manager.undo()
+            return true
+        case ([.command, .shift], "z"):
+            guard let manager = editor.undoManager, manager.canRedo else { return false }
+            manager.redo()
+            return true
+        default: return false
+        }
+        return NSApp.sendAction(action, to: editor, from: nil)
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
