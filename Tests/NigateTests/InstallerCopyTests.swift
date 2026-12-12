@@ -3,7 +3,7 @@ import XCTest
 
 final class InstallerCopyTests: XCTestCase {
     func testOneClickScopeCoversFullChain() {
-        for language: AppLanguage in [.zhCN, .zhTW, .en, .ja, .de] {
+        for language in AppLanguage.allCases where language != .system {
             let copy = InstallerCopy.resolve(language)
             XCTAssertTrue(copy.scope.contains("MacFUSE"), "\(language)")
             XCTAssertTrue(copy.scope.contains("ntfs-3g"), "\(language)")
@@ -13,6 +13,12 @@ final class InstallerCopyTests: XCTestCase {
             XCTAssertTrue(copy.installingBrew.contains("Homebrew"), "\(language)")
             XCTAssertFalse(copy.scope.isEmpty, "\(language)")
         }
+    }
+
+    func testGeneratedScriptUsesFrenchInstallationMessages() {
+        let script = Installer.dependencyScript(language: .fr)
+        XCTAssertTrue(script.contains("Installation des outils Xcode Command Line Tools"))
+        XCTAssertTrue(script.contains("Installation de Homebrew"))
     }
 
     func testGeneratedScriptInstallsCLTAndBrew() {

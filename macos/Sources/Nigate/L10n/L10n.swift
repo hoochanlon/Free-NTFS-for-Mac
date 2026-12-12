@@ -15,13 +15,23 @@ enum L10n {
 
     static func resolve(_ preferred: AppLanguage) -> AppLanguage {
         if preferred != .system { return preferred }
-        let code = Locale.preferredLanguages.first ?? "zh-CN"
-        if code.hasPrefix("ja") { return .ja }
-        if code.hasPrefix("de") { return .de }
-        if code.hasPrefix("en") { return .en }
-        if code.contains("TW") || code.contains("Hant") { return .zhTW }
-        if code.hasPrefix("zh") { return .zhCN }
-        return .zhCN
+        return systemLanguage(for: Locale.preferredLanguages.first ?? "zh-CN")
+    }
+
+    static func systemLanguage(for identifier: String) -> AppLanguage {
+        let language = Locale.Language(identifier: identifier)
+        switch language.languageCode?.identifier {
+        case "ja": return .ja
+        case "de": return .de
+        case "en": return .en
+        case "ru": return .ru
+        case "uk": return .uk
+        case "es": return .esMX
+        case "pt": return .ptBR
+        case "fr": return .fr
+        case "zh" where language.script?.identifier == "Hant": return .zhTW
+        default: return .zhCN
+        }
     }
 
     static func t(_ key: String, _ params: [String: String] = [:]) -> String {
@@ -71,14 +81,7 @@ enum L10n {
     }
 
     static func helpMarkdown() -> String {
-        let name: String
-        switch resolved.value {
-        case .zhCN, .system: name = "help.zh-CN"
-        case .zhTW: name = "help.zh-TW"
-        case .ja: name = "help.ja"
-        case .en: name = "help.en"
-        case .de: name = "help.de"
-        }
+        let name = "help.\(resolved.value.rawValue)"
         if let url = resource("Help/\(name).md") ?? resource("Help/help.md"),
            let text = try? String(contentsOf: url, encoding: .utf8) {
             return text

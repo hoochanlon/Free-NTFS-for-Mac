@@ -1,7 +1,7 @@
 import SwiftUI
 import AppKit
 
-/// 中文标题短，操作和标题同一行；英德日文案更长，操作落到标题下。
+/// 仅中文标题较短，其他语言将操作移到标题下，避免挤压。
 enum DependencyHeaderLayout: Equatable, Sendable {
     case inline
     case stacked
@@ -12,7 +12,7 @@ enum DependencyHeaderLayout: Equatable, Sendable {
             return resolve(L10n.resolve(.system))
         case .zhCN, .zhTW:
             return .inline
-        case .ja, .en, .de:
+        case .ja, .en, .de, .ru, .uk, .esMX, .ptBR, .fr:
             return .stacked
         }
     }

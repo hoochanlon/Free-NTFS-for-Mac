@@ -69,6 +69,7 @@ let package = Package(
                 .copy("Resources/AppIcon-white.icns"),
                 .copy("Resources/avatar.svg"),
                 .copy("Resources/svg"),
+                .copy("../../../assets/imgs/flags"),
                 .copy("Resources/Support"),
                 .copy("Resources/Locales"),
                 .copy("Resources/Help")

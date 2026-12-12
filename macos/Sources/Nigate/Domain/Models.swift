@@ -6,7 +6,8 @@ enum AppTab: String, Codable, CaseIterable, Sendable {
 }
 
 enum AppLanguage: String, Codable, CaseIterable, Sendable {
-    case system, zhCN = "zh-CN", zhTW = "zh-TW", ja, en, de
+    case system, zhCN = "zh-CN", zhTW = "zh-TW", ja, en, de, ru, uk
+    case esMX = "es-MX", ptBR = "pt-BR", fr
 }
 
 enum SleepMode: String, Sendable {

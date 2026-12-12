@@ -70,7 +70,7 @@ final class MainMenuLocalizationTests: XCTestCase {
         services.addItem(development)
         let provider = services.addItem(withTitle: "Activity Monitor", action: nil, keyEquivalent: "")
         let serviceSettings = services.addItem(withTitle: "服务设置…", action: nil, keyEquivalent: "")
-        for language in [AppLanguage.en, .de, .ja, .zhTW, .zhCN] {
+        for language in [AppLanguage.en, .de, .ru, .uk, .esMX, .ptBR, .fr, .ja, .zhTW, .zhCN] {
             L10n.apply(language)
             localization.refresh()
             XCTAssertEqual(development.title, L10n.t("menu.servicesDevelopment"))
@@ -116,7 +116,7 @@ final class MainMenuLocalizationTests: XCTestCase {
         let window = windows.addItem(withTitle: "Left", action: #selector(NSWindow.makeKeyAndOrderFront(_:)), keyEquivalent: "")
         let unknown = windows.addItem(withTitle: "Custom", action: nil, keyEquivalent: "")
 
-        for language in [AppLanguage.zhCN, .zhTW, .ja, .de, .en] {
+        for language in AppLanguage.allCases where language != .system {
             L10n.apply(language)
             MainMenuLocalization.apply(to: bar, windows: windows, help: help, services: nil)
             XCTAssertNil(edit.supermenu)

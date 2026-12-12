@@ -3,9 +3,18 @@
 
 [![Stars](https://img.shields.io/github/stars/hoochanlon/Free-NTFS-for-Mac?logo=github&style=flat-square)](https://github.com/hoochanlon/Free-NTFS-for-Mac) [![License](https://img.shields.io/github/license/hoochanlon/Free-NTFS-for-Mac?style=flat-square)](https://github.com/hoochanlon/Free-NTFS-for-Mac/blob/main/LICENSE) [![Email](https://img.shields.io/badge/Email-联系我-blue?style=flat-square&logo=gmail&logoColor=white)](mailto:hoochanlon@outlook.com) [![hoochanlon/Free-NTFS-for-Mac on GitRanks: Swift rank #555 · of 67,429](https://gitranks.com/badge/repo/hoochanlon/Free-NTFS-for-Mac/language-rank.svg?scheme=violet)](https://gitranks.com/repo/hoochanlon/Free-NTFS-for-Mac)
 
-**语言:** [简体中文](README.md) [English](README.en.md) [日本語](README.ja.md)
+**文档语言:** [简体中文](README.md) [English](README.en.md) [日本語](README.ja.md)
 
 **快速开始:** 从 https://github.com/hoochanlon/Free-NTFS-for-Mac/tags 下载并使用。
+
+> [!IMPORTANT]
+> **Nigate now supports 10 languages!**
+>
+> The app interface and built-in user guide are available in:
+>
+> 简体中文 · 繁體中文 · 日本語 · English · Deutsch · Русский · Українська · Español (México) · Português (Brasil) · Français
+>
+> Nigate uses your system language by default. To switch languages, go to **Settings → Language**.
 
 ![](./demo.gif)
 
@@ -21,7 +30,7 @@
 ## 功能
 
 - SwiftUI：实时检测 NTFS 设备、依赖检查、一键挂载、自动读写、状态日志、防止休眠、安全保护锁
-- 多语言界面：简体/繁体中文、日语、英语、德语等
+- 多语言界面与内置指南：默认跟随系统，可在 **设置 → 语言** 中手动切换
 - **双挂载后端**
   - **ntfs-3g（默认 / 兼容）**：MacFUSE + `ntfs-3g`，面向大多数用户与未签名构建的主路径
   - **FSKit（可选 / 原生）**：内嵌 NTFS 引擎的 Nigate FSKit 扩展；在 **设置 → 挂载后端** 中切换

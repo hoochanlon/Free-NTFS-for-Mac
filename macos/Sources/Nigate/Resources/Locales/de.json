@@ -321,11 +321,16 @@
     "languageDesc": "Wählen Sie die Anwendungssprache der Benutzeroberfläche",
     "languages": {
       "system": "System folgen",
-      "zh-CN": "简中 (CN)",
-      "zh-TW": "繁中 (TW)",
-      "ja": "日本語 (JP)",
-      "en": "English (US)",
-      "de": "Deutsch (DE)"
+      "zh-CN": "简体中文",
+      "zh-TW": "繁體中文",
+      "ja": "日本語",
+      "en": "English",
+      "de": "Deutsch",
+      "ru": "Русский",
+      "uk": "Українська",
+      "es-MX": "Español",
+      "pt-BR": "Português",
+      "fr": "Français"
     },
     "mountBackend": "Mount-Backend",
     "fsKitBackend": "FSKit (nativ)",

@@ -321,11 +321,16 @@
     "languageDesc": "選擇應用介面語言",
     "languages": {
       "system": "跟隨系統",
-      "zh-CN": "簡中 (CN)",
-      "zh-TW": "繁中 (TW)",
-      "ja": "日本語 (JP)",
-      "en": "English (US)",
-      "de": "Deutsch (DE)"
+      "zh-CN": "简体中文",
+      "zh-TW": "繁體中文",
+      "ja": "日本語",
+      "en": "English",
+      "de": "Deutsch",
+      "ru": "Русский",
+      "uk": "Українська",
+      "es-MX": "Español",
+      "pt-BR": "Português",
+      "fr": "Français"
     },
     "mountBackend": "掛載後端",
     "fsKitBackend": "FSKit（原生）",

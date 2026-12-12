@@ -26,21 +26,17 @@ struct InstallerCopy: Equatable {
     var pressEnter: String
 
     static func resolve(_ language: AppLanguage) -> InstallerCopy {
-        switch language {
-        case .zhCN: return .zhCN
+        switch L10n.resolve(language) {
+        case .zhCN, .system: return .zhCN
         case .zhTW: return .zhTW
         case .ja: return .ja
         case .de: return .de
         case .en: return .en
-        case .system:
-            let code = Locale.current.language.languageCode?.identifier ?? "en"
-            let region = Locale.current.region?.identifier
-            if code == "zh" {
-                return (region == "TW" || region == "HK" || region == "MO") ? .zhTW : .zhCN
-            }
-            if code == "ja" { return .ja }
-            if code == "de" { return .de }
-            return .en
+        case .ru: return .ru
+        case .uk: return .uk
+        case .esMX: return .esMX
+        case .ptBR: return .ptBR
+        case .fr: return .fr
         }
     }
 
@@ -152,6 +148,116 @@ struct InstallerCopy: Equatable {
         installingFswatch: "fswatch wird installiert (optional)…",
         done: "Fertig. Falls macOS nachfragt, geben Sie die MacFUSE-Erweiterung in den Systemeinstellungen frei und prüfen Sie die Abhängigkeiten in der App erneut.",
         pressEnter: "Eingabetaste zum Schließen…"
+    )
+
+    static let ru = InstallerCopy(
+        title: "Установка компонентов Nigate",
+        scope: "Недостающие компоненты будут установлены по порядку: Xcode Command Line Tools, Homebrew, MacFUSE, ntfs-3g и fswatch. Уже установленные компоненты будут пропущены.",
+        next: "macOS может открыть окно установки, запросить пароль и попросить разрешить расширение MacFUSE. Не закрывайте это окно Терминала.",
+        macosTooOld: "Требуется macOS 14 или новее.",
+        cltPresent: "Xcode Command Line Tools уже установлены. Пропускаем.",
+        installingCLT: "Установка Xcode Command Line Tools…",
+        waitingCLT: "Нажмите «Установить» в системном окне. После установки скрипт продолжит работу автоматически.",
+        cltTimeout: "Истекло время ожидания Xcode Command Line Tools. Если вы отменили установку, закройте окно Терминала и снова нажмите «Установить все компоненты».",
+        brewPresent: "Homebrew уже установлен. Пропускаем.",
+        installingBrew: "Установка Homebrew…",
+        brewOfficial: "Используется официальный скрипт установки Homebrew.",
+        brewMirror: "Официальный источник недоступен. Установка Homebrew с зеркала…",
+        brewFailed: "Не удалось установить Homebrew. Проверьте подключение к сети или разверните пункт Homebrew в списке компонентов и установите его вручную.",
+        fusePresent: "MacFUSE уже установлен. Пропускаем.",
+        installingFuse: "Установка MacFUSE…",
+        installingNtfs: "Установка ntfs-3g…",
+        installingFswatch: "Установка fswatch (необязательно)…",
+        done: "Готово. Если macOS попросит, разрешите расширение MacFUSE в Системных настройках. Затем вернитесь в приложение и нажмите «Проверить компоненты».",
+        pressEnter: "Нажмите Enter, чтобы закрыть окно…"
+    )
+
+    static let uk = InstallerCopy(
+        title: "Інсталяція залежностей Nigate",
+        scope: "Відсутні компоненти буде інстальовано в такому порядку: Xcode Command Line Tools, Homebrew, MacFUSE, ntfs-3g і fswatch. Уже інстальовані компоненти буде пропущено.",
+        next: "macOS може відкрити вікно інсталяції, запитати пароль і попросити дозволити розширення MacFUSE. Не закривайте це вікно Термінала.",
+        macosTooOld: "Потрібна macOS 14 або новіша версія.",
+        cltPresent: "Xcode Command Line Tools уже інстальовано. Пропускаємо.",
+        installingCLT: "Інсталяція Xcode Command Line Tools…",
+        waitingCLT: "У системному вікні натисніть «Інсталювати». Після інсталяції скрипт автоматично продовжить роботу.",
+        cltTimeout: "Час очікування на Xcode Command Line Tools минув. Якщо ви скасували інсталяцію, закрийте вікно Термінала й знову натисніть «Інсталювати всі залежності».",
+        brewPresent: "Homebrew уже інстальовано. Пропускаємо.",
+        installingBrew: "Інсталяція Homebrew…",
+        brewOfficial: "Використовується офіційний скрипт інсталяції Homebrew.",
+        brewMirror: "Офіційне джерело недоступне. Інсталяція Homebrew із дзеркала…",
+        brewFailed: "Не вдалося інсталювати Homebrew. Перевірте підключення до мережі або розгорніть пункт Homebrew у списку залежностей та інсталюйте його вручну.",
+        fusePresent: "MacFUSE уже інстальовано. Пропускаємо.",
+        installingFuse: "Інсталяція MacFUSE…",
+        installingNtfs: "Інсталяція ntfs-3g…",
+        installingFswatch: "Інсталяція fswatch (необов’язково)…",
+        done: "Готово. Якщо macOS попросить, дозвольте розширення MacFUSE у Системних параметрах. Потім поверніться до програми й натисніть «Перевірити залежності».",
+        pressEnter: "Натисніть Enter, щоб закрити вікно…"
+    )
+
+    static let esMX = InstallerCopy(
+        title: "Instalador de dependencias de Nigate",
+        scope: "Se instalarán los componentes que falten en este orden: Xcode Command Line Tools, Homebrew, MacFUSE, ntfs-3g y fswatch. Se omitirán los que ya estén instalados.",
+        next: "Es posible que macOS abra una ventana de instalación, te pida la contraseña y te solicite autorizar la extensión de MacFUSE. No cierres esta ventana de Terminal.",
+        macosTooOld: "Se requiere macOS 14 o posterior.",
+        cltPresent: "Xcode Command Line Tools ya está instalado. Se omitirá este paso.",
+        installingCLT: "Instalando Xcode Command Line Tools…",
+        waitingCLT: "Haz clic en «Instalar» en la ventana del sistema. Al terminar, el script continuará automáticamente.",
+        cltTimeout: "Se agotó el tiempo de espera para instalar Xcode Command Line Tools. Si cancelaste la instalación, cierra esta ventana de Terminal y vuelve a hacer clic en «Instalar todas las dependencias».",
+        brewPresent: "Homebrew ya está instalado. Se omitirá este paso.",
+        installingBrew: "Instalando Homebrew…",
+        brewOfficial: "Se usará el script oficial de instalación de Homebrew.",
+        brewMirror: "La fuente oficial no está disponible. Instalando Homebrew desde un servidor alternativo…",
+        brewFailed: "No se pudo instalar Homebrew. Revisa tu conexión a internet o expande la sección Homebrew en la lista de dependencias para instalarlo manualmente.",
+        fusePresent: "MacFUSE ya está instalado. Se omitirá este paso.",
+        installingFuse: "Instalando MacFUSE…",
+        installingNtfs: "Instalando ntfs-3g…",
+        installingFswatch: "Instalando fswatch (opcional)…",
+        done: "Listo. Si macOS te lo solicita, autoriza la extensión de MacFUSE en Configuración del Sistema. Luego vuelve a la app y haz clic en «Verificar dependencias».",
+        pressEnter: "Presiona Enter para cerrar…"
+    )
+
+    static let ptBR = InstallerCopy(
+        title: "Instalador de dependências do Nigate",
+        scope: "Os componentes que faltam serão instalados nesta ordem: Xcode Command Line Tools, Homebrew, MacFUSE, ntfs-3g e fswatch. Os que já estiverem instalados serão ignorados.",
+        next: "O macOS pode abrir uma janela de instalação, pedir sua senha e solicitar que você autorize a extensão do MacFUSE. Mantenha esta janela do Terminal aberta.",
+        macosTooOld: "É necessário ter o macOS 14 ou posterior.",
+        cltPresent: "As ferramentas Xcode Command Line Tools já estão instaladas. Pulando esta etapa.",
+        installingCLT: "Instalando Xcode Command Line Tools…",
+        waitingCLT: "Clique em “Instalar” na janela do sistema. O script continuará automaticamente após a instalação.",
+        cltTimeout: "O tempo de espera pela instalação do Xcode Command Line Tools se esgotou. Se você cancelou a instalação, feche esta janela do Terminal e clique novamente em “Instalar todas as dependências”.",
+        brewPresent: "O Homebrew já está instalado. Pulando esta etapa.",
+        installingBrew: "Instalando o Homebrew…",
+        brewOfficial: "Será usado o script oficial de instalação do Homebrew.",
+        brewMirror: "A fonte oficial não está disponível. Instalando o Homebrew a partir de um servidor alternativo…",
+        brewFailed: "Não foi possível instalar o Homebrew. Verifique sua conexão com a internet ou expanda o item Homebrew na lista de dependências para instalá-lo manualmente.",
+        fusePresent: "O MacFUSE já está instalado. Pulando esta etapa.",
+        installingFuse: "Instalando o MacFUSE…",
+        installingNtfs: "Instalando o ntfs-3g…",
+        installingFswatch: "Instalando o fswatch (opcional)…",
+        done: "Tudo pronto. Se o macOS solicitar, autorize a extensão do MacFUSE nos Ajustes do Sistema. Depois, volte ao app e clique em “Verificar dependências”.",
+        pressEnter: "Pressione Enter para fechar…"
+    )
+
+    static let fr = InstallerCopy(
+        title: "Installation des dépendances de Nigate",
+        scope: "Les composants manquants seront installés dans cet ordre : Xcode Command Line Tools, Homebrew, MacFUSE, ntfs-3g et fswatch. Les composants déjà installés seront ignorés.",
+        next: "macOS peut ouvrir une fenêtre d’installation, vous demander votre mot de passe et vous inviter à autoriser l’extension MacFUSE. Gardez cette fenêtre de Terminal ouverte.",
+        macosTooOld: "macOS 14 ou une version ultérieure est nécessaire.",
+        cltPresent: "Les outils Xcode Command Line Tools sont déjà installés. Passage à l’étape suivante.",
+        installingCLT: "Installation des outils Xcode Command Line Tools…",
+        waitingCLT: "Cliquez sur « Installer » dans la fenêtre du système. Le script reprendra automatiquement une fois l’installation terminée.",
+        cltTimeout: "Le délai d’attente pour l’installation des outils Xcode Command Line Tools est dépassé. Si vous avez annulé l’installation, fermez cette fenêtre de Terminal et cliquez à nouveau sur « Installer toutes les dépendances ».",
+        brewPresent: "Homebrew est déjà installé. Passage à l’étape suivante.",
+        installingBrew: "Installation de Homebrew…",
+        brewOfficial: "Utilisation du script d’installation officiel de Homebrew.",
+        brewMirror: "La source officielle est indisponible. Installation de Homebrew à partir d’un site miroir…",
+        brewFailed: "L’installation de Homebrew a échoué. Vérifiez votre connexion Internet ou dépliez la rubrique Homebrew dans la liste des dépendances pour l’installer manuellement.",
+        fusePresent: "MacFUSE est déjà installé. Passage à l’étape suivante.",
+        installingFuse: "Installation de MacFUSE…",
+        installingNtfs: "Installation de ntfs-3g…",
+        installingFswatch: "Installation de fswatch (facultatif)…",
+        done: "Installation terminée. Si macOS vous le demande, autorisez l’extension MacFUSE dans Réglages Système. Revenez ensuite dans l’app et cliquez sur « Vérifier les dépendances ».",
+        pressEnter: "Appuyez sur Entrée pour fermer cette fenêtre…"
     )
 }
 
