@@ -4,6 +4,7 @@ import SwiftUI
 struct CapacityBar: View {
     let capacity: Capacity
     var height: CGFloat = 4
+    var activity: DiskActivityKind = .idle
 
     var body: some View {
         let fraction = min(1, max(0, Double(capacity.used) / Double(max(capacity.total, 1))))
@@ -21,10 +22,11 @@ struct CapacityBar: View {
     }
 
     private var fill: Color {
+        if activity == .deleting { return Palette.error }
         switch capacity.fillLevel {
-        case .normal: Palette.accent
-        case .warning: Palette.warning
-        case .critical: Palette.error
+        case .normal: return Palette.accent
+        case .warning: return Palette.warning
+        case .critical: return Palette.error
         }
     }
 }

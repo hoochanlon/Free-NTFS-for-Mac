@@ -92,6 +92,9 @@
     "waitingDevices": "Waiting for Devices",
     "devicesReadOnly": "{count} devices read-only",
     "devicesReady": "{count} devices ready",
+    "devicesTransferring": "Active: {count}",
+    "devicesDeleting": "Deleting: {count}",
+    "devicesActiveMixed": "Active: {transferring} · Deleting: {deleting}",
     "devicesUnmounted": "{count} devices unmounted",
     "devicesReadOnlyUnmounted": "{readOnly} read-only · {unmounted} unmounted",
     "devicesMixedUnmounted": "{readWrite} read-write · {readOnly} read-only · {unmounted} unmounted",
@@ -352,6 +355,8 @@
     "autoStartDesc": "When enabled, the app will automatically launch when the system starts",
     "confirmBatchActions": "Confirm Before Batch Actions",
     "confirmBatchActionsDesc": "On by default. If a batch action affects multiple devices, you’ll be asked whether to continue. If it affects only one device, it runs immediately.",
+    "trayTransferPulse": "Blink the Menu Bar Status Dot During Transfers",
+    "trayTransferPulseDesc": "While data is read from or written to a mounted NTFS volume, the status dot at the bottom-right of the Nigate menu bar icon blinks on and off. The rest of the icon stays the same. When the transfer ends, the dot stays on. On by default.",
     "showButtonHints": "Hover Icon Button Hints",
     "showButtonHintsDesc": "Show a short description when hovering over icon buttons. On by default."
   },

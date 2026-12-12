@@ -756,6 +756,64 @@ final class TrayDeviceStatusTests: XCTestCase {
         XCTAssertEqual(status.tones, [.readWrite, .readOnly, .unmounted])
     }
 
+    func testMixedActivityRowsSplitAndReturnToSingleState() {
+        let previous = L10n.language
+        L10n.apply(.zhCN)
+        defer { L10n.apply(previous) }
+
+        let mixed = DeviceFleetStatus.Activity(transferring: 2, deleting: 1)
+        XCTAssertEqual(mixed.mixedLines.map(\.text), ["2 个设备活动中", "1 个设备正在删除数据"])
+        XCTAssertEqual(mixed.mixedLines.map(\.kind), [.writing, .deleting])
+        XCTAssertTrue(DeviceFleetStatus.Activity(transferring: 1, deleting: 0).mixedLines.isEmpty)
+        XCTAssertTrue(DeviceFleetStatus.Activity(transferring: 0, deleting: 1).mixedLines.isEmpty)
+        XCTAssertTrue(DeviceFleetStatus.Activity(transferring: 0, deleting: 0).mixedLines.isEmpty)
+    }
+
+    func testActivityCountsPhysicalDisksAndPrioritizesDeletion() {
+        let previous = L10n.language
+        L10n.apply(.zhCN)
+        defer { L10n.apply(previous) }
+
+        let sandisk = trayDevice(disk: "disk4s2", mounted: true, readOnly: false)
+        let partition = trayDevice(disk: "disk4s3", mounted: true, readOnly: false)
+        let toshiba = trayDevice(disk: "disk5s2", mounted: true, readOnly: false)
+        let devices = [sandisk, partition, toshiba]
+        let now = Date()
+        var tracker = DiskActivityTracker()
+        func activity(io: Set<String> = [], copies: Set<String> = []) -> DeviceFleetStatus.Activity {
+            DeviceFleetStatus.Activity.tally(devices, ioDisks: io, copyingPaths: copies, tracker: tracker, at: now)
+        }
+
+        XCTAssertEqual(activity(copies: [sandisk.volume]).text, "1 个设备活动中")
+        tracker.note(.writing, for: partition.devicePath, at: now)
+        XCTAssertEqual(activity(io: ["disk4"], copies: [sandisk.volume]).text, "1 个设备活动中")
+        XCTAssertEqual(activity(io: ["disk4", "disk5"]).text, "2 个设备活动中")
+        tracker.note(.deleting, for: sandisk.devicePath, at: now)
+        XCTAssertEqual(activity(io: ["disk4"], copies: [partition.volume]).text, "1 个设备正在删除数据")
+        XCTAssertEqual(activity(io: ["disk4", "disk5"]).text, "1 个活动中 · 1 个删除中")
+        tracker.note(.deleting, for: toshiba.devicePath, at: now)
+        XCTAssertEqual(activity(io: ["disk4", "disk5"]).text, "2 个设备正在删除数据")
+        XCTAssertEqual(DeviceFleetStatus(devices: devices).tones, [.readWrite])
+    }
+
+    func testActivityExpiresIndependentlyAndIgnoresUnmountedDisks() {
+        let first = trayDevice(disk: "disk4s2", mounted: true, readOnly: false)
+        let second = trayDevice(disk: "disk5s2", mounted: true, readOnly: false)
+        let unmounted = trayDevice(disk: "disk6s1", mounted: false, readOnly: true)
+        let now = Date()
+        var tracker = DiskActivityTracker()
+        tracker.note(.writing, for: first.devicePath, at: now)
+        tracker.note(.writing, for: second.devicePath, at: now.addingTimeInterval(1))
+        tracker.note(.deleting, for: unmounted.devicePath, at: now.addingTimeInterval(1))
+        func activity(after seconds: TimeInterval) -> DeviceFleetStatus.Activity {
+            DeviceFleetStatus.Activity.tally([first, second, unmounted], ioDisks: ["disk6", "disk7"],
+                copyingPaths: ["/Volumes/Removed"], tracker: tracker, at: now.addingTimeInterval(seconds))
+        }
+        XCTAssertEqual(activity(after: 1), .init(transferring: 2, deleting: 0))
+        XCTAssertEqual(activity(after: DiskActivity.hold), .init(transferring: 1, deleting: 0))
+        XCTAssertNil(activity(after: DiskActivity.hold + 1).text)
+    }
+
     func testStatusTextDescribesUnmountedInsteadOfReadOnly() {
         let previous = L10n.language
         L10n.apply(.zhCN)
@@ -799,7 +857,7 @@ final class TrayDeviceStatusTests: XCTestCase {
         NTFSDevice(
             disk: disk,
             devicePath: "/dev/\(disk)",
-            volume: mounted ? "/Volumes/Test" : "",
+            volume: mounted ? "/Volumes/\(disk)" : "",
             volumeName: "Test",
             volumeUuid: nil,
             isReadOnly: readOnly,

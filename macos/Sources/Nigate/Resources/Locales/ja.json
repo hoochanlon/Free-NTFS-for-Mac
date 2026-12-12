@@ -92,6 +92,9 @@
     "waitingDevices": "デバイス待機中",
     "devicesReadOnly": "{count} 個のデバイスが読み取り専用",
     "devicesReady": "{count} 個のデバイス準備完了",
+    "devicesTransferring": "動作中：{count} 台",
+    "devicesDeleting": "削除中：{count} 台",
+    "devicesActiveMixed": "動作中：{transferring} 台 · 削除中：{deleting} 台",
     "devicesUnmounted": "{count} 個のデバイスがアンマウント済み",
     "devicesReadOnlyUnmounted": "{readOnly} 個が読み取り専用 · {unmounted} 個がアンマウント済み",
     "devicesMixedUnmounted": "{readWrite} 読み書き · {readOnly} 読み取り専用 · {unmounted} 未マウント",
@@ -351,6 +354,8 @@
     "autoStartDesc": "有効にすると、システム起動時にアプリが自動的に起動します",
     "confirmBatchActions": "一括操作の前に確認",
     "confirmBatchActionsDesc": "初期状態ではオンです。一括操作の対象が複数のデバイスの場合は、続行するかどうかを確認します。1台だけの場合は、すぐに実行します。",
+    "trayTransferPulse": "転送中にメニューバーの状態ドットを点滅させる",
+    "trayTransferPulseDesc": "マウント中の NTFS ボリュームでデータを読み書きしている間、メニューバーの Nigate アイコン右下の状態ドットだけが点滅します。アイコン本体は変わりません。転送が終わるとドットは常点灯に戻ります。初期状態ではオンです。",
     "showButtonHints": "アイコンボタンのホバーヒント",
     "showButtonHintsDesc": "アイコンボタンにポインターを置くと短い説明を表示します。初期状態ではオンです。",
     "mountBackendUnavailableDesc": "デフォルトは ntfs-3g（互換）です。FSKit 拡張が利用可能になるまで選択できません。システム設定で有効にするだけでは利用できない場合があります。"

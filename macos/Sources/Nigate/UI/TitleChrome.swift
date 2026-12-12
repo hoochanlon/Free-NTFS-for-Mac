@@ -167,20 +167,54 @@ struct ChromeStatusChip: View {
     @EnvironmentObject private var model: AppModel
 
     var body: some View {
-        HStack(spacing: 6) {
-            statusMark
-            Text(model.statusText)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
+        if model.mixedActivityLines.isEmpty {
+            HStack(spacing: 6) {
+                statusMark
+                statusLabel(model.statusText)
+            }
+        } else {
+            TimelineView(.periodic(from: .now, by: TrayStatusDotBlink.interval)) { context in
+                let tick = Int(context.date.timeIntervalSinceReferenceDate / TrayStatusDotBlink.interval)
+                let lit = TrayStatusDotBlink.isLit(active: model.settings.trayTransferPulse, tick: tick)
+                VStack(alignment: .leading, spacing: 1) {
+                    ForEach(Array(model.mixedActivityLines.enumerated()), id: \.offset) { _, line in
+                        HStack(spacing: 6) {
+                            Circle()
+                                .fill(line.kind == .deleting ? Palette.error : Palette.success)
+                                .frame(width: 8, height: 8)
+                                .opacity(lit ? 1 : 0.28)
+                            statusLabel(line.text)
+                        }
+                    }
+                }
+            }
         }
+    }
+
+    private func statusLabel(_ text: String) -> some View {
+        Text(text)
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
     }
 
     @ViewBuilder
     private var statusMark: some View {
         if let status = fleetStatus {
-            FleetStatusDot(status: status)
+            let activity = model.diskActivity
+            if activity == .idle {
+                FleetStatusDot(status: status)
+            } else {
+                TimelineView(.periodic(from: .now, by: TrayStatusDotBlink.interval)) { context in
+                    let tick = Int(context.date.timeIntervalSinceReferenceDate / TrayStatusDotBlink.interval)
+                    FleetStatusDot(
+                        status: status,
+                        activity: activity,
+                        lit: TrayStatusDotBlink.isLit(active: true, tick: tick)
+                    )
+                }
+            }
         } else {
             Circle()
                 .fill(fallbackColor)
@@ -203,19 +237,27 @@ struct ChromeStatusChip: View {
 
 struct FleetStatusDot: View {
     var status: DeviceFleetStatus
+    var activity: DiskActivityKind = .idle
+    var lit: Bool = true
 
     var body: some View {
         mark
             .frame(width: 8, height: 8)
             .clipShape(Circle())
+            .opacity(lit ? 1 : 0.28)
     }
 
+    @ViewBuilder
     private var mark: some View {
-        HStack(spacing: 0) {
-            ForEach(Array(status.tones.enumerated()), id: \.offset) { _, tone in
-                Rectangle()
-                    .fill(color(tone))
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+        if activity == .deleting {
+            Circle().fill(Palette.error)
+        } else {
+            HStack(spacing: 0) {
+                ForEach(Array(status.tones.enumerated()), id: \.offset) { _, tone in
+                    Rectangle()
+                        .fill(color(tone))
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
             }
         }
     }

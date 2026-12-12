@@ -17,6 +17,46 @@ final class LanguageSettingsTests: XCTestCase {
         XCTAssertFalse(SettingsStore.load(from: url).confirmBatchActions)
     }
 
+    func testTrayTransferPulseDefaultsOnForLegacySettingsAndPersistsFalse() throws {
+        XCTAssertTrue(AppSettings().trayTransferPulse)
+
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: url) }
+        try Data(#"{"preventSleep":false}"#.utf8).write(to: url)
+
+        var settings = SettingsStore.load(from: url)
+        XCTAssertFalse(settings.preventSleep)
+        XCTAssertTrue(settings.trayTransferPulse)
+
+        settings.preventSleep = true
+        settings.trayTransferPulse = false
+        SettingsStore.save(settings, to: url)
+        let reloaded = SettingsStore.load(from: url)
+        XCTAssertFalse(reloaded.trayTransferPulse)
+        XCTAssertTrue(reloaded.preventSleep)
+    }
+
+    func testTrayStatusDotBlinkIsDiscreteOnOff() throws {
+        XCTAssertGreaterThanOrEqual(TrayStatusDotBlink.interval, 0.08)
+        XCTAssertLessThanOrEqual(TrayStatusDotBlink.interval, 0.16)
+        XCTAssertTrue(TrayStatusDotBlink.isLit(active: false, tick: 1))
+        XCTAssertTrue(TrayStatusDotBlink.isLit(active: false, tick: 2))
+        XCTAssertTrue(TrayStatusDotBlink.isLit(active: true, tick: 0))
+        XCTAssertFalse(TrayStatusDotBlink.isLit(active: true, tick: 1))
+        XCTAssertTrue(TrayStatusDotBlink.isLit(active: true, tick: 2))
+        let on = try XCTUnwrap(TrayStatusDotBlink.lensColor(.systemGreen, lit: true).usingColorSpace(.deviceRGB))
+        let off = try XCTUnwrap(TrayStatusDotBlink.lensColor(.systemGreen, lit: false).usingColorSpace(.deviceRGB))
+        XCTAssertEqual(on.alphaComponent, 1, accuracy: 0.01)
+        XCTAssertEqual(off.alphaComponent, 1, accuracy: 0.01)
+        XCTAssertGreaterThan(on.brightnessComponent, off.brightnessComponent + 0.2)
+        let redOn = try XCTUnwrap(TrayStatusDotBlink.lensColor(.systemRed, lit: true).usingColorSpace(.deviceRGB))
+        let redOff = try XCTUnwrap(TrayStatusDotBlink.lensColor(.systemRed, lit: false).usingColorSpace(.deviceRGB))
+        XCTAssertEqual(redOn.alphaComponent, 1, accuracy: 0.01)
+        XCTAssertEqual(redOff.alphaComponent, 1, accuracy: 0.01)
+        XCTAssertGreaterThan(redOn.brightnessComponent, redOff.brightnessComponent + 0.2)
+        XCTAssertGreaterThan(redOn.redComponent, redOn.greenComponent)
+    }
+
     func testPreferredLanguages() {
         XCTAssertEqual(L10n.systemLanguage(for: "ru-RU"), .ru)
         XCTAssertEqual(L10n.systemLanguage(for: "uk-UA"), .uk)

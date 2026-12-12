@@ -41,6 +41,54 @@ enum DeviceFleetStatus: Equatable {
         }
     }
 
+    /// 同一物理盘上的分区、拷贝进度和磁盘采样可能同时报告活动。删除本身也会触发写入。
+    struct Activity: Equatable {
+        let transferring: Int
+        let deleting: Int
+
+        static func tally(
+            _ devices: [NTFSDevice], ioDisks: Set<String>, copyingPaths: Set<String>,
+            tracker: DiskActivityTracker, at now: Date = Date()
+        ) -> Activity {
+            var transfers: Set<String> = []
+            var deletions: Set<String> = []
+            for device in devices where device.isMounted && !device.isUnmounted {
+                let disk = device.parentDisk
+                let kind = tracker.kind(for: device.devicePath, at: now)
+                if kind == .deleting {
+                    deletions.insert(disk)
+                } else if kind == .writing || ioDisks.contains(disk) || copyingPaths.contains(device.volume) {
+                    transfers.insert(disk)
+                }
+            }
+            return Activity(transferring: transfers.subtracting(deletions).count, deleting: deletions.count)
+        }
+
+        var kind: DiskActivityKind {
+            if deleting > 0 { return .deleting }
+            return transferring > 0 ? .writing : .idle
+        }
+
+        var mixedLines: [(text: String, kind: DiskActivityKind)] {
+            guard transferring > 0, deleting > 0 else { return [] }
+            return [
+                (L10n.t("status.devicesTransferring", ["count": String(transferring)]), .writing),
+                (L10n.t("status.devicesDeleting", ["count": String(deleting)]), .deleting)
+            ]
+        }
+
+        var text: String? {
+            if transferring > 0 && deleting > 0 {
+                return L10n.t("status.devicesActiveMixed", [
+                    "transferring": String(transferring), "deleting": String(deleting)
+                ])
+            }
+            if deleting > 0 { return L10n.t("status.devicesDeleting", ["count": String(deleting)]) }
+            if transferring > 0 { return L10n.t("status.devicesTransferring", ["count": String(transferring)]) }
+            return nil
+        }
+    }
+
     init(devices: [NTFSDevice]) {
         self.init(counts: Counts.tally(devices))
     }

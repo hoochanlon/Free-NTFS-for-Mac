@@ -1,11 +1,18 @@
-# Nigate(Free-NTFS-for-Mac)
+<p align="center">
+  <img src="./assets/imgs/app icon/nigate.png" alt="Nigate" width="200" height="200" />
+</p>
+
+<h1 align="center"> Nigate(Free-NTFS-for-Mac)</h1>
 
 
-[![Stars](https://img.shields.io/github/stars/hoochanlon/Free-NTFS-for-Mac?logo=github&style=flat-square)](https://github.com/hoochanlon/Free-NTFS-for-Mac) [![License](https://img.shields.io/github/license/hoochanlon/Free-NTFS-for-Mac?style=flat-square)](https://github.com/hoochanlon/Free-NTFS-for-Mac/blob/main/LICENSE) [![Email](https://img.shields.io/badge/Email-联系我-blue?style=flat-square&logo=gmail&logoColor=white)](mailto:hoochanlon@outlook.com) [![hoochanlon/Free-NTFS-for-Mac on GitRanks: Swift rank #555 · of 67,429](https://gitranks.com/badge/repo/hoochanlon/Free-NTFS-for-Mac/language-rank.svg?scheme=violet)](https://gitranks.com/repo/hoochanlon/Free-NTFS-for-Mac)
+<p align="center">
+  <a href="https://github.com/hoochanlon/Free-NTFS-for-Mac"><img src="https://img.shields.io/github/stars/hoochanlon/Free-NTFS-for-Mac?logo=github&style=flat-square" alt="Stars"></a>
+  <a href="https://github.com/hoochanlon/Free-NTFS-for-Mac/blob/main/LICENSE"><img src="https://img.shields.io/github/license/hoochanlon/Free-NTFS-for-Mac?style=flat-square" alt="License"></a>
+  <a href="mailto:hoochanlon@outlook.com"><img src="https://img.shields.io/badge/Email-联系我-blue?style=flat-square&logo=gmail&logoColor=white" alt="Email"></a>
+  <a href="https://gitranks.com/repo/hoochanlon/Free-NTFS-for-Mac"><img src="https://gitranks.com/badge/repo/hoochanlon/Free-NTFS-for-Mac/language-rank.svg?scheme=violet" alt="hoochanlon/Free-NTFS-for-Mac on GitRanks: Swift rank #555 · of 67,429"></a>
+</p>
 
-**文档语言:** [简体中文](README.md) [English](README.en.md) [日本語](README.ja.md)
-
-**快速开始:** 从 https://github.com/hoochanlon/Free-NTFS-for-Mac/tags 下载并使用。
+[简体中文](README.md) [English](README.en.md) [日本語](README.ja.md)
 
 > [!IMPORTANT]
 > **Nigate now supports 10 languages!**
@@ -18,7 +25,9 @@
 
 ![](./demo.gif)
 
-演示界面为 1.6.1 以下版本，界面随功能增强可能略有变化。
+> 演示界面为 1.6.1 以下版本，界面随功能增强可能略有变化。
+
+从 https://github.com/hoochanlon/Free-NTFS-for-Mac/tags 下载并使用。
 
 > [!WARNING]
 > Intel Mac 注意事项：

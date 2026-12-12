@@ -16,4 +16,16 @@ enum CapacityRefresh {
         }
         return changed ? next : nil
     }
+
+    /// 用占用增减判断写入 / 删除。删除不依赖 iostat 吞吐。
+    static func activities(_ devices: [NTFSDevice], samples: [String: Capacity]) -> [String: DiskActivityKind] {
+        var result: [String: DiskActivityKind] = [:]
+        for device in devices {
+            guard device.isMounted, !device.isUnmounted,
+                  let next = samples[device.devicePath] else { continue }
+            let kind = DiskActivity.kind(previous: device.capacity, next: next)
+            if kind != .idle { result[device.devicePath] = kind }
+        }
+        return result
+    }
 }

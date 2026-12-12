@@ -258,14 +258,14 @@ struct TrayPopoverView: View {
     }
 
     private var chrome: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 0) {
             HStack(spacing: 8) {
                 NigateMark()
                 Text("Nigate")
                     .font(.system(size: 15, weight: .semibold))
             }
             Spacer(minLength: 8)
-            HStack(spacing: 10) {
+            HStack(spacing: 4) {
                 ChromeIconButton(
                     system: "cup.and.saucer.fill",
                     title: SleepChrome.title(model.settings.sleepMode),

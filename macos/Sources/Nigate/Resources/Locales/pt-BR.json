@@ -92,6 +92,9 @@
     "waitingDevices": "Aguardando dispositivos",
     "devicesReadOnly": "Dispositivos somente para leitura: {count}",
     "devicesReady": "Dispositivos prontos: {count}",
+    "devicesTransferring": "Ativos: {count}",
+    "devicesDeleting": "Excluindo: {count}",
+    "devicesActiveMixed": "Ativos: {transferring} · Excluindo: {deleting}",
     "devicesUnmounted": "Dispositivos desmontados: {count}",
     "devicesReadOnlyUnmounted": "Somente leitura: {readOnly} · Desmontados: {unmounted}",
     "devicesMixedUnmounted": "Leitura e gravação: {readWrite} · Somente leitura: {readOnly} · Desmontados: {unmounted}",
@@ -352,6 +355,8 @@
     "autoStartDesc": "Quando esta opção está ativada, o app abre automaticamente ao iniciar o sistema",
     "confirmBatchActions": "Confirmar operações em lote",
     "confirmBatchActionsDesc": "Ativado por padrão. Se uma operação em lote envolver vários dispositivos, você precisará confirmar se deseja continuar. Se envolver apenas um, a operação será executada imediatamente.",
+    "trayTransferPulse": "Piscar o ponto de status durante as transferências",
+    "trayTransferPulseDesc": "Durante a leitura ou gravação de dados em um volume NTFS montado, o ponto de status no canto inferior direito do ícone do Nigate na barra de menus pisca. O restante do ícone não muda. Quando a transferência termina, o ponto volta a ficar aceso. Ativado por padrão.",
     "showButtonHints": "Mostrar dicas ao passar o cursor sobre os ícones",
     "showButtonHintsDesc": "Mostra uma breve descrição ao passar o cursor sobre os botões com ícones. Ativado por padrão."
   },

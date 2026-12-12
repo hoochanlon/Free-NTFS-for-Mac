@@ -36,6 +36,7 @@ enum SettingsStore {
         }
         if let value = raw["themeIsLight"] as? Bool { settings.themeIsLight = value }
         if let value = raw["confirmBatchActions"] as? Bool { settings.confirmBatchActions = value }
+        if let value = raw["trayTransferPulse"] as? Bool { settings.trayTransferPulse = value }
         // 只认新键。旧 showButtonHints:false 是上一版默认值被整表写入，不是用户关掉的。
         if let value = raw["showHoverIconButtonHints"] as? Bool {
             settings.showButtonHints = value

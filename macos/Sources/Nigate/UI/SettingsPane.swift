@@ -159,6 +159,8 @@ struct SettingsPane: View {
                 }
                 Toggle(L10n.t("settings.confirmBatchActions"), isOn: bind(\.confirmBatchActions))
                 Text(L10n.t("settings.confirmBatchActionsDesc")).font(.callout).foregroundStyle(.secondary)
+                Toggle(L10n.t("settings.trayTransferPulse"), isOn: bind(\.trayTransferPulse))
+                Text(L10n.t("settings.trayTransferPulseDesc")).font(.callout).foregroundStyle(.secondary)
                 Toggle(L10n.t("settings.showButtonHints"), isOn: bind(\.showButtonHints))
                 Text(L10n.t("settings.showButtonHintsDesc")).font(.callout).foregroundStyle(.secondary)
             }

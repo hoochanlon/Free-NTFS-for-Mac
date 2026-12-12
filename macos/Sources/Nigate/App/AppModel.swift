@@ -170,6 +170,10 @@ final class AppModel: ObservableObject {
     /// statfs 在后台线程做：FUSE 卡住时不能堵住主线程，否则退出关了窗口却走不到进程结束。
     private var capacityTimer: Timer?
     private var capacityRefreshInFlight = false
+    private var activityTracker = DiskActivityTracker()
+    private var activityExpiryTimer: Timer?
+    /// 托盘灯和占用条用这份判断。删除优先于写入。
+    @Published private(set) var diskActivity: DiskActivityKind = .idle
     /// 用于 persist 差分：避免每次切换休眠都 unregister 登录项 / 重建整棵 UI。
     private var lastPersistedSettings: AppSettings?
     /// 关窗口后的收起序号。退出或再次打开主窗口时，迟到的 accessory 切换必须作废。
@@ -190,11 +194,16 @@ final class AppModel: ObservableObject {
     func bootstrap() async {
         // 托盘先于依赖探测和设备扫描出现。扫完再 attach 会空等几秒。
         TrayController.shared.attach(self)
+        sleepGuard.onTransferChange = { [weak self] _ in
+            self?.publishDiskActivity()
+        }
         applyAppearance()
         // register/unregister 会同步卡住主线程。放在首帧之后，
         // 否则启动期间的退出点击和看门狗都进不了 run loop。
         scheduleLoginItemRegistration()
         sleepGuard.setMode(settings.sleepMode, disks: [])
+        // 标题栏也需要逐盘活动信息；托盘开关只控制状态灯。
+        sleepGuard.setTransferMonitoring(true)
         lastPersistedSettings = settings
         monitor.start(
             onDisappeared: { [weak self] bsdName in
@@ -233,6 +242,9 @@ final class AppModel: ObservableObject {
         capacityTimer?.invalidate()
         capacityTimer = nil
         capacityRefreshInFlight = false
+        activityExpiryTimer?.invalidate()
+        activityExpiryTimer = nil
+        volumeCopies.watch([])
         monitor.stop()
         dependencyWatch.stop()
         sleepGuard.stop()
@@ -243,6 +255,7 @@ final class AppModel: ObservableObject {
         capacityTimer?.invalidate()
         let timer = Timer(timeInterval: 1, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated {
+                self?.volumeCopies.refresh()
                 self?.refreshLiveCapacity()
             }
         }
@@ -278,10 +291,76 @@ final class AppModel: ObservableObject {
     private func applyLiveCapacity(_ samples: [String: Capacity]) {
         capacityRefreshInFlight = false
         guard quitPhase == .idle else { return }
+        let activities = CapacityRefresh.activities(devices, samples: samples)
+        if !activities.isEmpty {
+            let now = Date()
+            for (path, kind) in activities {
+                activityTracker.note(kind, for: path, at: now)
+            }
+            publishDiskActivity()
+        }
         guard let next = CapacityRefresh.applying(devices, samples: samples) else { return }
         devices = next
         rememberNTFSDevices(next)
         TrayController.shared.reload()
+    }
+
+    func activity(for device: NTFSDevice) -> DiskActivityKind {
+        activityTracker.kind(for: device.devicePath)
+    }
+
+    private lazy var volumeCopies = VolumeCopyMonitor { [weak self] in
+        self?.updateActivityIndicator()
+    }
+
+    private func publishDiskActivity() {
+        let mounted = devices.filter { $0.isMounted && !$0.isUnmounted }
+        activityTracker.keepMounted(Set(mounted.map(\.devicePath)))
+        let paths = mounted.map(\.volume).filter { $0.hasPrefix("/") && $0 != "/" }
+        volumeCopies.watch(quitPhase == .idle ? Set(paths) : [])
+        updateActivityIndicator()
+    }
+
+    @Published private(set) var fleetActivity = DeviceFleetStatus.Activity(transferring: 0, deleting: 0)
+
+    // 高优先级提示显示期间不覆盖为活动状态。
+    var mixedActivityLines: [(text: String, kind: DiskActivityKind)] {
+        guard statusText == fleetActivity.text else { return [] }
+        return fleetActivity.mixedLines
+    }
+
+    private func updateActivityIndicator() {
+        let activity = DeviceFleetStatus.Activity.tally(
+            devices, ioDisks: sleepGuard.transferringDisks,
+            copyingPaths: volumeCopies.copyingPaths, tracker: activityTracker
+        )
+        // 两台设备先后完成时，灯色不变，标题上的数量仍须更新。
+        let activityChanged = activity != fleetActivity
+        if activityChanged {
+            fleetActivity = activity
+            updateStatus()
+        }
+        let next = settings.trayTransferPulse ? activity.kind : .idle
+        let indicatorChanged = diskActivity != next
+        if indicatorChanged { diskActivity = next }
+        if activityChanged || indicatorChanged {
+            TrayController.shared.reload(activity: activity)
+        }
+        scheduleActivityExpiry()
+    }
+
+    private func scheduleActivityExpiry() {
+        activityExpiryTimer?.invalidate()
+        activityExpiryTimer = nil
+        guard let expiry = activityTracker.nextExpiry() else { return }
+        let delay = max(expiry.timeIntervalSinceNow, 0.05)
+        let timer = Timer(timeInterval: delay, repeats: false) { [weak self] _ in
+            MainActor.assumeIsolated {
+                self?.publishDiskActivity()
+            }
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        activityExpiryTimer = timer
     }
 
     func persist() {
@@ -310,6 +389,10 @@ final class AppModel: ObservableObject {
         }
         if previous?.sleepMode != settings.sleepMode {
             sleepGuard.setMode(settings.sleepMode, disks: mountedWholeDisks())
+        }
+        if previous?.trayTransferPulse != settings.trayTransferPulse {
+            sleepGuard.setTransferMonitoring(settings.trayTransferPulse)
+            publishDiskActivity()
         }
     }
 
@@ -698,6 +781,7 @@ final class AppModel: ObservableObject {
                 attempted = AutoMount.pruningStale(attempted, devices: devices)
                 published = true
                 updateStatus()
+                publishDiskActivity()
                 TrayController.shared.reload()
                 publishBottomProgress()
                 if DeviceScanCommit.decide(quitPhase) == .publish {
@@ -1257,6 +1341,7 @@ final class AppModel: ObservableObject {
                 devices = merged
                 rememberNTFSDevices(merged)
                 updateStatus()
+                publishDiskActivity()
                 publishBottomProgress()
                 if DeviceScanCommit.decide(quitPhase) == .publish {
                     sleepGuard.setMode(settings.sleepMode, disks: mountedWholeDisks())
@@ -1532,7 +1617,7 @@ final class AppModel: ObservableObject {
         case .cards:
             break
         }
-        statusText = DeviceFleetStatus.text(devices: devices)
+        statusText = fleetActivity.text ?? DeviceFleetStatus.text(devices: devices)
     }
 
     private func mountedWholeDisks() -> [String] {

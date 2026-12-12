@@ -92,6 +92,9 @@
     "waitingDevices": "En attente de périphériques",
     "devicesReadOnly": "En lecture seule : {count}",
     "devicesReady": "Périphériques prêts : {count}",
+    "devicesTransferring": "Actifs : {count}",
+    "devicesDeleting": "Suppression : {count}",
+    "devicesActiveMixed": "Actifs : {transferring} · Suppression : {deleting}",
     "devicesUnmounted": "Périphériques démontés : {count}",
     "devicesReadOnlyUnmounted": "Lecture seule : {readOnly} · Démontés : {unmounted}",
     "devicesMixedUnmounted": "Lecture et écriture : {readWrite} · Lecture seule : {readOnly} · Démontés : {unmounted}",
@@ -352,6 +355,8 @@
     "autoStartDesc": "Ouvre automatiquement l’app à l’ouverture de votre session.",
     "confirmBatchActions": "Confirmer les opérations par lot",
     "confirmBatchActionsDesc": "Activé par défaut. Si une opération par lot concerne plusieurs appareils, vous devez confirmer pour continuer. Si elle ne concerne qu’un seul appareil, elle s’exécute immédiatement.",
+    "trayTransferPulse": "Faire clignoter le point d’état pendant les transferts",
+    "trayTransferPulseDesc": "Lors de la lecture ou de l’écriture de données sur un volume NTFS monté, seul le point d’état en bas à droite de l’icône Nigate dans la barre des menus clignote. Le reste de l’icône ne change pas. Une fois le transfert terminé, le point reste allumé. Activé par défaut.",
     "showButtonHints": "Afficher les infobulles des boutons",
     "showButtonHintsDesc": "Affiche une brève description lorsque vous survolez un bouton avec une icône. Activé par défaut."
   },

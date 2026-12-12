@@ -245,7 +245,7 @@ struct DeviceCard: View {
                 }
                 if let capacity = device.capacity {
                     VStack(alignment: .leading, spacing: 4) {
-                        CapacityBar(capacity: capacity)
+                        CapacityBar(capacity: capacity, activity: model.activity(for: device))
                         Text(CapacityText.summary(capacity))
                             .font(.caption)
                             .foregroundStyle(.secondary)

@@ -92,6 +92,9 @@
     "waitingDevices": "Warten auf Geräte",
     "devicesReadOnly": "{count} Geräte schreibgeschützt",
     "devicesReady": "{count} Geräte bereit",
+    "devicesTransferring": "Aktiv: {count}",
+    "devicesDeleting": "Löschung: {count}",
+    "devicesActiveMixed": "Aktiv: {transferring} · Löschung: {deleting}",
     "devicesUnmounted": "{count} Geräte ausgehängt",
     "devicesReadOnlyUnmounted": "{readOnly} schreibgeschützt · {unmounted} ausgehängt",
     "devicesMixedUnmounted": "{readWrite} lesen/schreiben · {readOnly} schreibgeschützt · {unmounted} ausgehängt",
@@ -351,6 +354,8 @@
     "autoStartDesc": "Wenn aktiviert, startet die App automatisch beim Systemstart",
     "confirmBatchActions": "Stapelaktionen bestätigen",
     "confirmBatchActionsDesc": "Standardmäßig aktiviert. Betrifft eine Stapelaktion mehrere Geräte, werden Sie gefragt, ob Sie fortfahren möchten. Bei nur einem Gerät wird die Aktion sofort ausgeführt.",
+    "trayTransferPulse": "Statuspunkt bei Übertragungen blinken lassen",
+    "trayTransferPulseDesc": "Bei Lese- und Schreibzugriffen auf eingebundene NTFS-Volumes blinkt nur der Statuspunkt unten rechts am Nigate-Symbol in der Menüleiste. Das Symbol selbst bleibt unverändert. Nach der Übertragung leuchtet der Punkt wieder dauerhaft. Standardmäßig aktiviert.",
     "showButtonHints": "Hinweise für Symbolschaltflächen",
     "showButtonHintsDesc": "Zeigt beim Zeigen auf Symbolschaltflächen eine kurze Beschreibung. Standardmäßig an.",
     "mountBackendUnavailableDesc": "Standard ist ntfs-3g (Kompatibilität). FSKit kann erst ausgewählt werden, wenn die Erweiterung verfügbar ist. Das Aktivieren in den Systemeinstellungen allein reicht möglicherweise nicht."
