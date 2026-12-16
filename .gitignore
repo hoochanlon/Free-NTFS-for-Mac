@@ -1,0 +1,70 @@
+# 构建目录与发布产物
+dist/
+build/
+out/
+.build/
+DerivedData/
+*.app/
+*.dSYM/
+*.dSYM.zip
+*.dmg
+*.ipa
+*.pkg
+fuse-ext2.build
+
+# Swift Package Manager
+.swiftpm/
+
+# macOS 系统文件
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+Icon?
+
+# Xcode 用户与本地状态
+xcuserdata/
+*.xcuserstate
+*.xccheckout
+
+# IDE 编辑器临时文件
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+Free-NTFS-for-Mac.code-workspace
+
+# 日志、测试覆盖率与缓存
+*.log
+logs/
+coverage/
+.cache/
+
+# 环境变量与本地配置
+.env
+.env.*
+!.env.example
+!.env.template
+
+# 临时文件
+*.tmp
+*.temp
+*.orig
+.dmg-staging/
+
+# 本地 Pages 预览（脚本入库；快照 HTML 与字节码不入库）
+_preview.html
+__pycache__/
+*.py[cod]
+*$py.class
+
+# 本地签名与证书文件
+*.p12
+*.mobileprovision
+*.provisionprofile
+
+# 本地包、缓存与归档目录
+shell_for_helpdesk/
+archived/
+shashin/

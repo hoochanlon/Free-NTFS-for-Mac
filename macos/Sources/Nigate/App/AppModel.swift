@@ -1,0 +1,384 @@
+import Combine
+import Foundation
+import NigateFSKitCore
+
+enum AppQuitPhase: Equatable {
+    case idle
+    case confirming
+    case exiting
+}
+
+@MainActor
+final class AppModel: ObservableObject {
+    // MARK: - 界面共享状态
+
+    @Published var settings: AppSettings {
+        didSet {
+            // 即使 SwiftUI 把 A → B → A 合并成一次刷新，也要让最后一次选择启动新任务。
+            if oldValue.skinID != settings.skinID { skinRevision &+= 1 }
+        }
+    }
+    private(set) var skinRevision: UInt64 = 0
+
+    func retrySkinLoad() {
+        objectWillChange.send()
+        skinRevision &+= 1
+    }
+    @Published var devices: [NTFSDevice] = [] {
+        didSet {
+            rebuildDeviceCards()
+            // 展开、折叠时整盘都在顶层，直接沿用卡片的分组结果。
+            sharedParentDisks = Set(deviceCards.compactMap { card -> String? in
+                guard case .disk(let group) = card else { return nil }
+                return group.disk
+            })
+            collapsedDisks.formIntersection(sharedParentDisks)
+        }
+    }
+    private(set) var sharedParentDisks: Set<String> = []
+    private var collapsedDisks: Set<String> = []
+    private(set) var deviceCards: [DeviceFleetStatus.Card] = []
+
+    private func rebuildDeviceCards() {
+        let ordered = DeviceFleetStatus.CardOrder.apply(settings.deviceCardOrder ?? [], to: devices)
+        deviceCards = DeviceFleetStatus.cards(in: ordered, collapsed: collapsedDisks)
+    }
+
+    @discardableResult
+    func moveDeviceCard(_ source: String, to target: String) -> Bool {
+        guard let order = DeviceFleetStatus.CardOrder.moving(
+            source, to: target, in: deviceCards, keeping: settings.deviceCardOrder ?? []
+        ) else { return false }
+        settings.deviceCardOrder = order
+        rebuildDeviceCards()
+        persist()
+        return true
+    }
+
+    func toggleDisk(_ disk: String) {
+        guard sharedParentDisks.contains(disk) else { return }
+        objectWillChange.send()
+        if !collapsedDisks.insert(disk).inserted { collapsedDisks.remove(disk) }
+        rebuildDeviceCards()
+        TrayController.shared.updateResizeAvailability()
+    }
+
+    @Published var dependencies = DependencyStatus()
+    @Published private(set) var isCheckingDependencies = false
+    @Published var tab: AppTab
+    @Published var statusText = ""
+    @Published var protectLocked = false
+    @Published var busyDisks: Set<String> = []
+    @Published var passwordSheet: PasswordSheetState?
+    var hasRememberedPassword: Bool { AdminPassword.hasRememberedPassword }
+    @Published private(set) var passwordValidationInProgress = false
+    @Published var alert: AppAlert?
+    @Published var aboutOpen = false
+    @Published var supportOpen = false
+    @Published var quitConfirmOpen = false
+    /// 操作确认和退出确认使用主窗口内的自绘遮罩。
+    @Published var windowConfirm: WindowConfirm? {
+        didSet { updateOperationRing() }
+    }
+    @Published var renameDevice: NTFSDevice? {
+        didSet { updateOperationRing() }
+    }
+
+    var hasPresentedDialog: Bool {
+        quitConfirmOpen || windowConfirm != nil || passwordSheet != nil || renameDevice != nil ||
+            aboutOpen || supportOpen || alert != nil
+    }
+    @Published var toast: String?
+    @Published var progressHint: String?
+    // 仅供灵动岛使用；设备页、菜单栏和操作环仍然跟随实际执行状态。
+    @Published var islandBatches: [BatchNotice] = []
+    @Published var islandBatchResult: String?
+    @Published private(set) var isScanningDevices = false
+    private var deviceScanDepth = 0
+    @Published private(set) var didFinishDeviceScan = false
+    @Published var languageStamp = 0
+    @Published private(set) var fsKitControlPlane = NigateFSKitControlPlaneState.unavailable
+    @Published private(set) var activitySnapshot = DeviceFleetStatus.ActivitySnapshot()
+    var fleetActivity: DeviceFleetStatus.Activity { activitySnapshot.counts }
+
+    // MARK: - 应用生命周期与各模块会话
+
+    private(set) var quitPhase: AppQuitPhase = .idle
+    var openMainWindow: (@MainActor () -> Void)?
+    let windowLifecycle = AppWindowLifecycleState()
+    let monitor = DiskMonitor()
+    let dependencyWatch = DependencyWatch()
+    let sleepGuard = SleepGuard()
+    let scanQueue = DeviceScanQueue()
+    let transitions = DeviceTransitions()
+    let autoMount = AutoMountSession()
+    private(set) lazy var activityMonitor = DeviceActivityMonitor(model: self)
+    var bottomProgress = BottomProgressSession()
+
+    // 菜单栏按操作类型显示；弹窗与执行队列交接时，同一操作只计一次。
+    struct OperationRingState: Equatable {
+        var actions: Set<DeviceAction> = []
+        var isInteractive = false
+    }
+    @Published private(set) var operationRing = OperationRingState()
+    private var interactiveOperations: [UUID: DeviceAction] = [:]
+
+    func beginInteractiveAction(_ action: DeviceAction, owner: UUID) {
+        interactiveOperations[owner] = action
+        updateOperationRing()
+    }
+
+    func endInteractiveAction(owner: UUID) {
+        guard interactiveOperations.removeValue(forKey: owner) != nil else { return }
+        updateOperationRing()
+    }
+
+    func updateOperationRing() {
+        var actions = Set(interactiveOperations.values)
+        if let action = windowConfirm?.deviceAction { actions.insert(action) }
+        if renameDevice != nil { actions.insert(.rename) }
+        let state = OperationRingState(
+            actions: actions.union(bottomProgress.activeActions), isInteractive: !actions.isEmpty
+        )
+        if operationRing != state { operationRing = state }
+    }
+    /// 格式化等输入或重新授权时没有进度提示，但仍需保留整盘占用。
+    var formatBusyDisks = Set<String>()
+    var lastPersistedSettings: AppSettings
+    private var didStartBootstrap = false
+    private var dependencyRecheckRequested = false
+    /// 排队的补检默认静默；手动「检查依赖」不能被静默刷新吃掉。
+    private var dependencyRecheckQuiet = true
+    private var passwordContinuation: CheckedContinuation<String, Error>?
+    private var passwordPresenceObservation: AnyCancellable?
+    private var recentToasts: [String: Date] = [:]
+
+    let saveSettings: (AppSettings) -> Void
+
+    init(settings loaded: AppSettings = SettingsStore.load(),
+         saveSettings: @escaping (AppSettings) -> Void = { SettingsStore.save($0) }) {
+        self.saveSettings = saveSettings
+        settings = loaded
+        lastPersistedSettings = loaded
+        tab = loaded.startupTab
+        L10n.apply(loaded.language)
+        statusText = L10n.t("status.checking")
+        // 挂载服务也可能在后台清除密码，界面只需重新查询有无缓存。
+        passwordPresenceObservation = NotificationCenter.default.publisher(for: AdminPassword.presenceDidChange)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.objectWillChange.send() }
+    }
+
+    func startBootstrap() {
+        guard !didStartBootstrap, quitPhase == .idle else { return }
+        didStartBootstrap = true
+        // 初始化属于应用生命周期，不随主窗口关闭或重建取消。
+        Task { await bootstrap() }
+    }
+
+    private func bootstrap() async {
+        TrayController.shared.attach(self)
+        sleepGuard.onDiskActivityChange = { [weak self] _ in
+            self?.publishDiskActivity()
+        }
+        applyAppearance()
+        // 登录项注册可能同步阻塞主线程，等首帧后再处理。
+        scheduleLoginItemRegistration()
+        sleepGuard.setMode(settings.sleepMode, disks: [])
+        // 标题栏也需要逐盘活动信息；托盘开关只控制状态灯。
+        sleepGuard.setDiskActivityMonitoring(true)
+        lastPersistedSettings = settings
+        monitor.start(
+            onDisappeared: { [weak self] bsdName in
+                Task { @MainActor in
+                    self?.notePhysicalRemoval(bsdName: bsdName)
+                }
+            }
+        ) { [weak self] in
+            Task { @MainActor in
+                await self?.refreshDevices()
+            }
+        }
+        dependencyWatch.start { [weak self] in
+            Task { @MainActor in
+                await self?.refreshDependencies(quiet: true)
+            }
+        }
+        // 探测与首扫并行，等两者完成后才允许自动挂载。
+        async let firstScan: Void = refreshDevices(applyAutoMount: false)
+        await refreshDependencies()
+        await firstScan
+        await refreshDevices()
+        guard quitPhase != .exiting else { return }
+        activityMonitor.start()
+    }
+
+    func setQuitPhase(_ phase: AppQuitPhase) {
+        quitPhase = phase
+    }
+
+    func shutdown() {
+        if quitPhase != .exiting { quitPhase = .exiting }
+        activityMonitor.stop()
+        monitor.stop()
+        dependencyWatch.stop()
+        sleepGuard.stop()
+        TrayController.shared.tearDown()
+    }
+
+    // MARK: - 依赖探测
+
+    func refreshFSKitControlPlane() async {
+        let state = await FSKitControlPlaneService.probe()
+        fsKitControlPlane = state
+        MountBackendPolicy.updateControlPlaneState(state)
+        _ = resolvedMountBackend()
+    }
+
+    func refreshDependencies(quiet: Bool = false) async {
+        guard !isCheckingDependencies else {
+            dependencyRecheckRequested = true
+            if !quiet { dependencyRecheckQuiet = false }
+            return
+        }
+        isCheckingDependencies = true
+        var quiet = quiet
+        defer { isCheckingDependencies = false }
+        repeat {
+            if !quiet {
+                statusText = L10n.t("status.checking")
+                await refreshFSKitControlPlane()
+            }
+            dependencies = await DependencyService.check()
+            dependencyWatch.sync(extraFiles: [dependencies.ntfs3gPath].compactMap { $0 })
+            updateStatus()
+            guard dependencyRecheckRequested else { return }
+            quiet = dependencyRecheckQuiet
+            dependencyRecheckRequested = false
+            dependencyRecheckQuiet = true
+        } while true
+    }
+
+    // MARK: - 界面状态发布
+
+    func beginDeviceScan() {
+        deviceScanDepth += 1
+        isScanningDevices = true
+        sleepGuard.setDiskActivitySuspended(true)
+        publishDiskActivity()
+    }
+
+    func endDeviceScan(published: Bool = false) {
+        if deviceScanDepth > 0 { deviceScanDepth -= 1 }
+        isScanningDevices = deviceScanDepth > 0
+        if published { didFinishDeviceScan = true }
+        sleepGuard.setDiskActivitySuspended(false)
+        publishDiskActivity()
+    }
+
+    func publishActivity(_ snapshot: DeviceFleetStatus.ActivitySnapshot) {
+        guard snapshot != activitySnapshot else { return }
+        let countsChanged = snapshot.counts != fleetActivity
+        activitySnapshot = snapshot
+        if countsChanged { updateStatus() }
+        // 总数不变时，活动也可能从只读卷切到可读写卷。
+        TrayController.shared.reload()
+    }
+
+    func showToast(_ message: String, now: Date = Date()) {
+        guard ToastDedup.shouldPresent(message, recent: recentToasts, now: now) else { return }
+        recentToasts[message] = now
+        toast = message
+    }
+}
+
+// MARK: - 管理员确认
+
+struct PasswordSheetState: Identifiable {
+    let id = UUID()
+    var title: String
+    var savePassword: Bool
+}
+
+extension AppModel {
+    func askPassword(
+        _ key: String, _ params: [String: String], for action: DeviceAction, owner: UUID
+    ) async throws -> String {
+        switch PasswordAskPolicy.decide(savePassword: settings.savePassword, remembered: AdminPassword.remembered()) {
+        case .useRemembered(let saved):
+            return saved
+        case .prompt:
+            break
+        }
+        return try await requestPassword(for: action, owner: owner) {
+            TrayController.shared.dismiss()
+            revealMainWindow()
+            return PasswordSheetState(title: L10n.t(key, params), savePassword: settings.savePassword)
+        }
+    }
+
+    func requestPassword(
+        for action: DeviceAction, owner: UUID, present: () -> PasswordSheetState
+    ) async throws -> String {
+        guard passwordContinuation == nil else {
+            throw AppError.passwordRequestInProgress
+        }
+        return try await withCheckedThrowingContinuation { continuation in
+            passwordContinuation = continuation
+            beginInteractiveAction(action, owner: owner)
+            passwordSheet = present()
+        }
+    }
+
+    func submitPassword(_ value: String, save: Bool) {
+        guard passwordContinuation != nil, !passwordValidationInProgress else { return }
+        settings.savePassword = save
+        persist()
+        passwordValidationInProgress = true
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            defer { passwordValidationInProgress = false }
+            do {
+                if value.isEmpty { throw AppError.emptyPassword }
+                _ = try? await Shell.run("/usr/bin/sudo", ["-K"], timeout: 3)
+                _ = try await Privilege.sudo(["-v"], password: value, timeout: 8)
+                if save {
+                    AdminPassword.remember(value)
+                } else {
+                    AdminPassword.forget()
+                }
+                finishPassword(.success(value))
+            } catch AppError.incorrectPassword {
+                AdminPassword.forget()
+                finishPassword(.failure(AppError.incorrectPassword))
+            } catch {
+                finishPassword(.failure(error))
+            }
+        }
+    }
+
+    func cancelPassword(for id: UUID? = nil) {
+        guard !passwordValidationInProgress else { return }
+        if let id, passwordSheet?.id != id { return }
+        guard passwordContinuation != nil else {
+            passwordSheet = nil
+            return
+        }
+        finishPassword(.failure(AppError.cancelled))
+    }
+
+    func deleteSavedPassword() {
+        AdminPassword.forget()
+        showToast(L10n.t("settings.deletePasswordSuccess"))
+    }
+
+    private func finishPassword(_ result: Result<String, Error>) {
+        let continuation = passwordContinuation
+        passwordContinuation = nil
+        passwordSheet = nil
+        switch result {
+        case .success(let value): continuation?.resume(returning: value)
+        case .failure(let error): continuation?.resume(throwing: error)
+        }
+    }
+}

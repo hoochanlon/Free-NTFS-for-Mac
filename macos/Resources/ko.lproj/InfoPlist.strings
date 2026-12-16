@@ -1,0 +1,2 @@
+"NSAppleEventsUsageDescription" = "Nigate가 필요한 소프트웨어를 설치하려면 터미널을 제어해야 합니다.";
+"NSRemovableVolumesUsageDescription" = "Nigate가 NTFS 볼륨의 마운트를 해제한 후 읽기 및 쓰기 모드로 다시 마운트하려면 이동식 드라이브에 접근해야 합니다.";

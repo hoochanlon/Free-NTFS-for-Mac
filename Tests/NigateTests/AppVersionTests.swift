@@ -1,0 +1,101 @@
+import XCTest
+@testable import Nigate
+
+final class AppVersionTests: XCTestCase {
+    func testBundleVersionWinsOverSourcePlist() throws {
+        let plist = try appPlist()
+        XCTAssertEqual(AppVersion.resolve(bundleVersion: "9.9.9", sourcePlist: plist), "9.9.9")
+    }
+
+    func testValidBundleVersionDoesNotLocateSourcePlist() {
+        var sourceLookupCount = 0
+        func locateSourcePlist() -> URL? {
+            sourceLookupCount += 1
+            return nil
+        }
+
+        XCTAssertEqual(
+            AppVersion.resolve(bundleVersion: " 9.9.9\n", sourcePlist: locateSourcePlist()),
+            "9.9.9"
+        )
+        XCTAssertEqual(sourceLookupCount, 0, "包内版本有效时，不应访问构建机的源码目录")
+    }
+
+    func testMissingBundleVersionLocatesSourcePlistOnce() throws {
+        let plist = try appPlist()
+        let expected = try XCTUnwrap(AppVersion.shortVersion(in: plist))
+        var sourceLookupCount = 0
+        func locateSourcePlist() -> URL? {
+            sourceLookupCount += 1
+            return plist
+        }
+
+        XCTAssertEqual(
+            AppVersion.resolve(bundleVersion: nil, sourcePlist: locateSourcePlist()),
+            expected
+        )
+        XCTAssertEqual(sourceLookupCount, 1)
+    }
+
+    func testUnexpandedBuildSettingFallsBackToSourcePlist() throws {
+        let plist = try appPlist()
+        let expected = try XCTUnwrap(AppVersion.shortVersion(in: plist))
+        XCTAssertEqual(
+            AppVersion.resolve(bundleVersion: "$(MARKETING_VERSION)", sourcePlist: plist),
+            expected
+        )
+        XCTAssertEqual(AppVersion.resolve(bundleVersion: "  ", sourcePlist: plist), expected)
+    }
+
+    func testSourceWalkFindsAppPlistNotExtensionPlist() throws {
+        let source = repoRoot()
+            .appendingPathComponent("macos/Sources/Nigate/Domain/AppVersion.swift")
+        let found = try XCTUnwrap(AppVersion.sourceInfoPlistURL(startingAt: source.path))
+        XCTAssertEqual(found.standardizedFileURL, try appPlist().standardizedFileURL)
+    }
+
+    func testMissingVersionIsZero() {
+        XCTAssertEqual(AppVersion.resolve(bundleVersion: nil, sourcePlist: nil), "0")
+        XCTAssertNil(AppVersion.concrete("$(CURRENT_PROJECT_VERSION)"))
+    }
+
+    func testUsageDescriptionsCoverBundleLocalizations() throws {
+        let plist = try appPlist()
+        let data = try Data(contentsOf: plist)
+        let object = try XCTUnwrap(try PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any])
+        let locales = try XCTUnwrap(object["CFBundleLocalizations"] as? [String])
+        XCTAssertEqual(object["CFBundleDevelopmentRegion"] as? String, "en")
+        XCTAssertTrue(locales.contains("en"))
+
+        let keys = ["NSAppleEventsUsageDescription", "NSRemovableVolumesUsageDescription"]
+        for locale in locales {
+            let url = plist.deletingLastPathComponent()
+                .appendingPathComponent("Resources/\(locale).lproj/InfoPlist.strings")
+            let stringsData = try Data(contentsOf: url)
+            let strings = try XCTUnwrap(
+                try PropertyListSerialization.propertyList(from: stringsData, format: nil) as? [String: String],
+                url.path
+            )
+            for key in keys {
+                let value = try XCTUnwrap(strings[key], "\(locale): \(key)")
+                XCTAssertFalse(value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, "\(locale): \(key)")
+                if locale == "en" {
+                    XCTAssertEqual(value, object[key] as? String, key)
+                }
+            }
+        }
+    }
+
+    private func appPlist() throws -> URL {
+        let plist = repoRoot().appendingPathComponent("macos/Info.plist")
+        XCTAssertTrue(FileManager.default.fileExists(atPath: plist.path))
+        return plist
+    }
+
+    private func repoRoot() -> URL {
+        URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+    }
+}

@@ -1,0 +1,343 @@
+import Foundation
+
+extension NTFSDevice {
+    var confirmationName: String {
+        let name = volumeName.split(whereSeparator: \.isNewline).joined(separator: " ")
+        return name.isEmpty ? disk : name
+    }
+
+    var confirmationRow: String {
+        let name = confirmationName
+        return name == disk ? "• \(disk)" : "• \(name) (\(disk))"
+    }
+
+    var ejectConfirmationMessage: String {
+        let warning = L10n.t(
+            diskLayout?.isMixed == true ? "devices.ejectConfirmNoteMixed" : "devices.ejectConfirmNote"
+        )
+        return warning + "\n\n" + L10n.t("devices.ejectDataPartitions")
+    }
+
+    var formatConfirmationMessage: String {
+        let name = ["name": confirmationName]
+        guard let layout = diskLayout, layout.isMixed else {
+            return L10n.t("devices.formatConfirmNote", name)
+        }
+        // 完整分区清单在下方滚动显示，避免重复列举把警告正文撑高。
+        let partitions = layout.nonNTFS
+        let preview = partitions.prefix(4)
+        var others = preview.map { "\($0.displayName) (\($0.filesystemLabel))" }
+            .joined(separator: " · ")
+        if partitions.count > preview.count {
+            others += " · +\(partitions.count - preview.count)"
+        }
+        return L10n.t("devices.formatConfirmNoteMixed", name.merging(["others": others]) { _, last in last })
+    }
+
+    func wholeDiskVolumeRows(in devices: [NTFSDevice]) -> [String] {
+        // 推出和格式化都作用于整盘。选中的卷放在首行；有清单时带上文件系统。
+        let layout = diskLayout ?? devices.first { $0.parentDisk == parentDisk }?.diskLayout
+        if let layout, !layout.partitions.isEmpty {
+            let selected = layout.partitions.filter { $0.disk == disk }
+            let rest = layout.partitions.filter { $0.disk != disk }
+            return (selected + rest).map { $0.confirmationRow() }
+        }
+        let siblings = devices.filter { $0.parentDisk == parentDisk && $0.disk != disk }
+        return [confirmationRow] + siblings.map(\.confirmationRow)
+    }
+}
+
+extension DeviceAction {
+    func localizedTitle(for device: NTFSDevice) -> String {
+        switch self {
+        case .mount: L10n.t(device.needsMount ? "devices.mountDevice" : "devices.mount")
+        case .unmount: L10n.t("devices.unmount")
+        case .restore: L10n.t("devices.restoreReadOnly")
+        case .repair: L10n.t("devices.repair")
+        case .rename: L10n.t("devices.rename")
+        case .format: L10n.t("devices.format")
+        case .eject: L10n.t("devices.eject")
+        }
+    }
+}
+
+extension WindowConfirm {
+    init(batch: DeviceBatch, title: String, symbol: String, action: @escaping @MainActor () -> Void) {
+        self.init(
+            title: title,
+            message: L10n.t("devices.batchConfirm.\(batch.action.rawValue)", ["count": String(batch.targets.count)]),
+            volumeRows: batch.targets.map(\.confirmationRow),
+            symbol: symbol,
+            critical: batch.action == .unmount || batch.action == .eject,
+            confirmTitle: L10n.t("dialog.confirm"),
+            cancellationActionTitle: title,
+            deviceAction: batch.action,
+            action: action
+        )
+    }
+}
+
+extension AppModel {
+    func perform(_ action: DeviceAction, on device: NTFSDevice, extra: String? = nil, confirmed: Bool = false) {
+        startDeviceAction(action, confirmed: confirmed) { owner in
+            await self.run(action, device, extra: extra, owner: owner)
+        }
+    }
+
+    // 在启动异步校验前接管弹窗的操作环。校验未通过、目标消失等早退路径也要释放。
+    func startDeviceAction(
+        _ action: DeviceAction, confirmed: Bool, work: @escaping @MainActor (UUID) async -> Void
+    ) {
+        let owner = UUID()
+        if confirmed { beginInteractiveAction(action, owner: owner) }
+        Task {
+            defer { endInteractiveAction(owner: owner) }
+            await work(owner)
+        }
+    }
+
+    func runBatch(_ action: DeviceAction, title: String, symbol: String) {
+        guard windowConfirm == nil, passwordSheet == nil,
+              let batch = DeviceBatch(action, devices: devices) else { return }
+        let needsConfirmation = batch.requiresConfirmation(enabled: settings.confirmBatchActions)
+        let start: @MainActor () -> Void = { [weak self] in
+            guard let self else { return }
+            self.startDeviceAction(action, confirmed: needsConfirmation) { owner in
+                await self.executeBatch(batch, title: title, owner: owner)
+            }
+        }
+        if needsConfirmation {
+            presentWindowConfirm(WindowConfirm(batch: batch, title: title, symbol: symbol, action: start))
+        } else {
+            start()
+        }
+    }
+
+    /// 同一批的标题、范围在开始时固定，避免每完成一个卷就重排一次灵动岛。
+    struct BatchNotice {
+        let id: UUID
+        let title: String
+        let names: [String]
+
+        var progress: String {
+            let list = names.joined(separator: L10n.t("messages.nameListSeparator"))
+            return "\(title) · \(names.count)\n\(list)"
+        }
+
+        func summary(succeeded: Int, cancelled: Int) -> String {
+            if cancelled == names.count {
+                return L10n.t("messages.cancelled", ["action": title])
+            }
+            let status = succeeded == names.count ? "✓" : "⚠︎"
+            return "\(title) · \(status) \(succeeded)/\(names.count)"
+        }
+    }
+
+    private func executeBatch(_ batch: DeviceBatch, title: String, owner: UUID) async {
+        guard quitPhase == .idle else { return }
+        guard let targets = batch.validatedTargets(in: devices) else {
+            alert = AppAlert(title: title, message: L10n.t("devices.batchConfirm.changed"), kind: .warning)
+            return
+        }
+        // 全推出按实际执行的物理磁盘计数，而不是按分区计数。
+        let notice = BatchNotice(id: owner, title: title, names: targets.map(\.confirmationName))
+        defer { islandBatches.removeAll { $0.id == owner } }
+        var succeeded = 0
+        var cancelled = 0
+        for index in targets.indices {
+            let outcome = await run(
+                batch.action, targets[index], remaining: targets[(index + 1)...], owner: owner, batch: notice
+            )
+            switch outcome {
+            case .succeeded: succeeded += 1
+            case .cancelled: cancelled += 1
+            case .failed, .skipped: break
+            }
+        }
+        publishBatchResult(notice, succeeded: succeeded, cancelled: cancelled)
+    }
+
+    func publishBatchResult(_ notice: BatchNotice, succeeded: Int, cancelled: Int) {
+        guard settings.dynamicIslandHints else { return }
+        guard cancelled != notice.names.count || settings.dynamicIslandCancellationHints else { return }
+        islandBatchResult = notice.summary(succeeded: succeeded, cancelled: cancelled)
+    }
+
+    enum DeviceActionOutcome { case succeeded, cancelled, failed, skipped }
+
+    @discardableResult
+    func run(
+        _ action: DeviceAction, _ device: NTFSDevice, extra: String? = nil,
+        remaining: ArraySlice<NTFSDevice> = [], owner: UUID? = nil, batch: BatchNotice? = nil
+    ) async -> DeviceActionOutcome {
+        guard let device = await readyDevice(device, for: action) else { return .skipped }
+        // 自动挂载逐卷调用 run；用户确认的批量操作则跨卷共用一个标识。
+        let ringOwner = owner ?? UUID()
+        let busyKey = markBusy(device, for: action)
+        transitions.pin(device, for: action)
+        defer { transitions.scheduleRelease(device.devicePath) }
+
+        func finishOperation() {
+            clearBusy(busyKey)
+            if owner == nil || remaining.isEmpty { endInteractiveAction(owner: ringOwner) }
+        }
+        let progress = deviceExecutionChanged(action, on: device, remaining: remaining)
+        let service = MountService(
+            backend: resolvedMountBackend(),
+            executionChanged: { [weak self] executing in
+                // 首次真正执行才上屏，卷间刷新和再次授权不收起。其他进度显示仍逐卷更新。
+                if executing, let self, let batch, !self.islandBatches.contains(where: { $0.id == batch.id }) {
+                    self.islandBatches.append(batch)
+                }
+                progress(executing)
+            }
+        ) { [weak self] key, params in
+            guard let self else { throw AppError.cancelled }
+            return try await self.askPassword(key, params, for: action, owner: ringOwner)
+        }
+        do {
+            let result = try await execute(action, on: device, extra: extra, service: service)
+            if batch == nil { showToast(result) }
+            // 实际操作完成就解锁，不必等挂载表回读。
+            finishOperation()
+            applyOptimisticDeviceState(action, device, renamedTo: action == .rename ? extra : nil)
+            let skipAuto = action == .restore || action == .repair
+            await refreshDevicesAfterAction(action, device: device, applyAutoMount: !skipAuto)
+            return .succeeded
+        } catch AppError.cancelled {
+            finishOperation()
+            transitions.dropPin(device.devicePath)
+            if batch == nil { showCancelledAction(action.localizedTitle(for: device)) }
+            await refreshDevices(applyAutoMount: false)
+            return .cancelled
+        } catch {
+            finishOperation()
+            transitions.dropPin(device.devicePath)
+            alert = AppAlert(title: L10n.t("dialog.error"), message: deviceErrorMessage(error), kind: .error)
+            // 单个分区失败后仍允许同盘其他分区继续自动转读写。
+            await refreshDevices(applyAutoMount: action == .mount)
+            return .failed
+        }
+    }
+
+    func deviceExecutionChanged(
+        _ action: DeviceAction, on device: NTFSDevice, remaining: ArraySlice<NTFSDevice> = []
+    ) -> @MainActor (Bool) -> Void {
+        let progress = executionProgress(action, on: device, remaining: remaining)
+        guard action == .repair else { return progress }
+        // 只有服务完成授权、首次开始修复才固定只读；等待或取消密码不改变偏好。
+        var didStart = false
+        return { [weak self] executing in
+            if executing && !didStart {
+                didStart = true
+                self?.keepReadOnly(device)
+            }
+            progress(executing)
+        }
+    }
+
+    private func keepReadOnly(_ device: NTFSDevice) {
+        AutoMount.markManualReadOnly(device, settings: &settings)
+        autoMount.deferMounting(device)
+        persist()
+    }
+
+    private func execute(_ action: DeviceAction, on device: NTFSDevice, extra: String?, service: MountService) async throws -> String {
+        // 成功、失败和取消均在刷新设备前结束本次执行；尚未开始则不发布。
+        defer { service.executionChanged(false) }
+        switch action {
+        case .mount:
+            AutoMount.clearManualReadOnly(device, settings: &settings)
+            persist()
+            return try await service.mount(device)
+        case .unmount:
+            return try await service.unmount(device)
+        case .restore:
+            keepReadOnly(device)
+            return try await service.restore(device)
+        case .repair:
+            return try await service.repair(device)
+        case .rename:
+            return try await service.rename(device, to: extra ?? device.volumeName)
+        case .format:
+            return try await service.format(device)
+        case .eject:
+            return try await service.eject(device)
+        }
+    }
+
+    /// 批量还原、卸载和推出需要等前一个动作结束，再按最新的设备状态决定是否继续。
+    private func readyDevice(_ original: NTFSDevice, for action: DeviceAction) async -> NTFSDevice? {
+        var device = original
+        if isDeviceBusy(device) {
+            switch action {
+            case .restore, .unmount, .eject:
+                guard await waitUntilFree(device) else { return nil }
+                if let live = devices.first(where: {
+                    $0.devicePath == original.devicePath || (action == .eject && $0.disk == original.disk)
+                }) {
+                    device = live
+                } else if action == .eject {
+                    return nil
+                }
+                if (action == .restore && !device.isReadWrite) || (action == .unmount && device.needsMount) {
+                    return nil
+                }
+            default:
+                return nil
+            }
+        }
+        // 自动挂载的上一轮可能已经将该分区转成读写。
+        if action == .mount {
+            if let live = devices.first(where: { $0.devicePath == original.devicePath || $0.disk == original.disk }) {
+                device = live
+            }
+            if device.isReadWrite { return nil }
+        }
+        return device
+    }
+
+    private func waitUntilFree(_ device: NTFSDevice, tries: Int = 200) async -> Bool {
+        var waited = 0
+        while isDeviceBusy(device), waited < tries {
+            try? await Task.sleep(nanoseconds: 150_000_000)
+            waited += 1
+        }
+        return !isDeviceBusy(device)
+    }
+
+    private func deviceErrorMessage(_ error: Error) -> String {
+        if NTFSMountIssue.isUnclean(error) {
+            return L10n.t("messages.mountUnclean")
+        }
+        if let app = error as? AppError, case .unmountNotPermitted = app {
+            return L10n.t("messages.unmountNotPermitted")
+        }
+        // 旧路径仍可能抛 AppError.failed("umount: ... Operation not permitted")。
+        if VolumeUnmount.classify(error.localizedDescription) == .notPermitted {
+            return L10n.t("messages.unmountNotPermitted")
+        }
+        guard let app = error as? AppError, let code = app.code else { return error.localizedDescription }
+        let detailMessages = [
+            ("REPAIR_UNMOUNT_FAILED:", "messages.repairUnmountFailed"),
+            ("REPAIR_FILESYSTEM_FAILED:", "messages.repairFilesystemFailed"),
+            ("REPAIR_REMOUNT_FAILED:", "messages.repairRemountFailed"),
+            ("RENAME_UNMOUNT_FAILED:", "messages.renameUnmountFailed"),
+            ("RENAME_REMOUNT_FAILED:", "messages.renameRemountFailed")
+        ]
+        for (prefix, key) in detailMessages where code.hasPrefix(prefix) {
+            return L10n.t(key, ["error": String(code.dropFirst(prefix.count))])
+        }
+        if code.hasPrefix("RENAME_LABEL_FAILED:") {
+            // 脏卷导致写标失败时，引导用户在 Windows 上进行磁盘检查。
+            return L10n.t("messages.renameFailedNeedChkdsk")
+        }
+        switch code {
+        case "RENAME_INVALID_NAME": return L10n.t("messages.renameInvalidName")
+        case "RENAME_TOOL_MISSING": return L10n.t("messages.renameToolMissing")
+        case "FORMAT_NOT_ALLOWED": return L10n.t("messages.formatNotAllowed")
+        case "FORMAT_TOOL_MISSING": return L10n.t("messages.formatToolMissing")
+        default: return code
+        }
+    }
+}

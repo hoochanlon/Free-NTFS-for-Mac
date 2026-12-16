@@ -1,0 +1,2 @@
+"NSAppleEventsUsageDescription" = "Nigate muss die App „Terminal“ steuern, um die erforderliche Software zu installieren.";
+"NSRemovableVolumesUsageDescription" = "Nigate benötigt Zugriff auf Wechseldatenträger, um NTFS-Volumes zu deaktivieren und mit Lese- und Schreibzugriff erneut zu aktivieren.";

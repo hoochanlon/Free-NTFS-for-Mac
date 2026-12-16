@@ -1,0 +1,2 @@
+"NSAppleEventsUsageDescription" = "Чтобы установить необходимое ПО, Nigate нужно управлять приложением «Терминал».";
+"NSRemovableVolumesUsageDescription" = "Nigate нужен доступ к съёмным дискам, чтобы отключать тома NTFS и снова подключать их для чтения и записи.";

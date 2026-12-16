@@ -1,0 +1,58 @@
+#!/bin/sh
+
+# Terminal-only options must not launch the app. Use the terminal locale even
+# when Nigate is not running, and keep the option names the same in every language.
+usage() {
+    case ${LC_ALL:-${LC_MESSAGES:-${LANG:-}}} in
+        zh_TW*|zh_HK*|zh_Hant*) set -- '開啟主視窗' '開啟 NTFS 卷頁面' '開啟設定' '顯示命令列說明' '顯示應用程式版本' ;;
+        zh*) set -- '打开主窗口' '打开 NTFS 卷页面' '打开设置' '查看命令行帮助' '查看应用版本' ;;
+        de*) set -- 'Hauptfenster öffnen' 'NTFS-Volumes anzeigen' 'Einstellungen öffnen' 'Hilfe anzeigen' 'App-Version anzeigen' ;;
+        fr*) set -- 'Ouvrir la fenêtre principale' 'Afficher les volumes NTFS' 'Ouvrir les réglages' 'Afficher cette aide' 'Afficher la version' ;;
+        es*) set -- 'Abrir la ventana principal' 'Mostrar los volúmenes NTFS' 'Abrir la configuración' 'Mostrar esta ayuda' 'Mostrar la versión' ;;
+        pt*) set -- 'Abrir a janela principal' 'Mostrar volumes NTFS' 'Abrir as configurações' 'Mostrar esta ajuda' 'Mostrar a versão' ;;
+        ja*) set -- 'メインウインドウを開く' 'NTFS ボリュームを表示' '設定を開く' 'ヘルプを表示' 'アプリのバージョンを表示' ;;
+        ko*) set -- '메인 윈도우 열기' 'NTFS 볼륨 보기' '설정 열기' '도움말 보기' '앱 버전 보기' ;;
+        ru*) set -- 'Открыть главное окно' 'Показать тома NTFS' 'Открыть настройки' 'Показать справку' 'Показать версию приложения' ;;
+        uk*) set -- 'Відкрити головне вікно' 'Показати томи NTFS' 'Відкрити налаштування' 'Показати довідку' 'Показати версію програми' ;;
+        *) set -- 'Open the main window' 'Show NTFS volumes' 'Open Settings' 'Show this help' 'Show the app version' ;;
+    esac
+    printf '  %-22s %s\n' 'nigate' "$1" 'nigate --devices, -d' "$2" 'nigate --settings, -s' "$3" \
+        'nigate --help, -h' "$4" 'nigate --version, -v' "$5"
+}
+
+# Normalize a single option before resolving the bundle. Never pass raw arguments to open.
+case "$#:${1-}" in
+    0:) ;;
+    1:--devices|1:-d) set -- --devices ;;
+    1:--settings|1:-s) set -- --settings ;;
+    1:--version|1:-v) set -- --version ;;
+    1:--help|1:-h) usage; exit 0 ;;
+    *) usage >&2; exit 64 ;;
+esac
+
+# Follow /usr/local/bin/nigate to the release that installed it, not another
+# copy of Nigate registered with Launch Services.
+script=$(/usr/bin/readlink -f "$0") || exit 1
+app=Nigate
+case "$script" in
+    *.app/Contents/Resources/bin/nigate)
+        app=${script%/Contents/Resources/bin/nigate}
+        plist="$app/Contents/Info.plist"
+        ;;
+    */Scripts/nigate.sh) plist="${script%/Scripts/nigate.sh}/Info.plist" ;;
+esac
+
+case ${1-} in
+    --version)
+        if [ -z "${plist-}" ] || ! version=$(/usr/bin/plutil -extract CFBundleShortVersionString raw -o - "$plist") || [ -z "$version" ]; then
+            printf '%s\n' 'nigate: cannot read CFBundleShortVersionString' >&2
+            exit 1
+        fi
+        printf 'Nigate %s\n' "$version"
+        ;;
+    --devices|--settings)
+        # Unlike --args, an open-URL event also reaches an existing instance.
+        exec /usr/bin/open -a "$app" "nigate://${1#--}"
+        ;;
+    *) exec /usr/bin/open -a "$app" ;;
+esac

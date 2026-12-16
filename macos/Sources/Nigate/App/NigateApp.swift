@@ -1,0 +1,97 @@
+import SwiftUI
+import AppKit
+
+// swift run 直接启动 SwiftPM 的可执行文件。系统文件选择器还会检查主程序旁的
+// .lproj，不能只依赖嵌入的 Info.plist 或 Nigate_Nigate.bundle 内的 JSON。
+@main
+enum NigateLauncher {
+    @MainActor
+    static func main() {
+        prepareSwiftPMLocalizations()
+        NigateApp.main()
+    }
+
+    private static func prepareSwiftPMLocalizations() {
+        let bundle = Bundle.main
+        let files = FileManager.default
+        guard bundle.bundleURL.pathExtension != "app",
+              let directory = bundle.executableURL?.deletingLastPathComponent(),
+              files.fileExists(atPath: directory.appendingPathComponent("Nigate_Nigate.bundle").path),
+              let languages = bundle.infoDictionary?["CFBundleLocalizations"] as? [String] else { return }
+
+        for language in languages {
+            let url = directory.appendingPathComponent("\(language).lproj", isDirectory: true)
+            do {
+                try files.createDirectory(at: url, withIntermediateDirectories: true)
+            } catch {
+                NSLog("Cannot prepare SwiftPM localization %@: %@", language, error.localizedDescription)
+            }
+        }
+    }
+}
+
+struct NigateApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
+    @Environment(\.openWindow) private var openWindow
+    // 模型由窗口内容观察。场景只持有引用，否则每次切换标签、扫描设备都会重算菜单。
+    private let model = AppModel()
+    private let commandLineTool = CommandLineToolUI()
+    @State private var commandTitles = CommandTitles()
+
+    // 只让语言变化更新 SwiftUI 的命令源，避免打开菜单时用上一次的文案覆盖当前语言。
+    private struct CommandTitles: Equatable {
+        let about = L10n.t("app.about")
+        let quit = L10n.t("menu.quit")
+        let guide = L10n.t("menu.guide")
+        let github = L10n.t("menu.github")
+    }
+
+    var body: some Scene {
+        Window("Nigate", id: "main") {
+            RootView()
+                .environmentObject(model)
+                .environmentObject(commandLineTool)
+                .nigateDisableFullScreen()
+                .onReceive(model.$languageStamp) { _ in
+                    let titles = CommandTitles()
+                    if commandTitles != titles { commandTitles = titles }
+                    appDelegate.menuLocalization.refresh()
+                }
+                .task {
+                    model.noteMainWindowOnScreen()
+                    // 托盘是第一帧 UI，不能等依赖探测 / 设备扫描结束。
+                    TrayController.shared.attach(model)
+                    model.startBootstrap()
+                    commandLineTool.checkFirstLaunch(model: model)
+                }
+        }
+        .defaultSize(width: WindowLayout.width, height: WindowLayout.minHeight)
+        .windowResizability(.contentMinSize)
+        .windowStyle(.hiddenTitleBar)
+        .onChange(of: ObjectIdentifier(model), initial: true) {
+            // URL 冷启动时主窗口可能还没创建，先绑定打开窗口的动作，再交付待处理的路由。
+            model.bindOpenMainWindow { [openWindow] in openWindow(id: "main") }
+            appDelegate.model = model
+        }
+        .commands {
+            CommandGroup(replacing: .undoRedo) {}
+            CommandGroup(replacing: .pasteboard) {}
+            CommandGroup(replacing: .textEditing) {}
+            CommandGroup(replacing: .toolbar) {}
+            CommandGroup(replacing: .sidebar) {}
+            CommandGroup(replacing: .appInfo) {
+                Button(commandTitles.about) { model.aboutOpen = true }
+            }
+            CommandGroup(replacing: .appTermination) {
+                Button(commandTitles.quit) { model.requestQuit() }
+                    .keyboardShortcut("q")
+            }
+            CommandGroup(replacing: .help) {
+                Button(commandTitles.guide) { model.setTab(.help) }
+                Button(commandTitles.github) {
+                    if let url = URL(string: githubRepo + "/issues") { NSWorkspace.shared.open(url) }
+                }
+            }
+        }
+    }
+}

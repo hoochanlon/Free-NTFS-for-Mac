@@ -1,0 +1,185 @@
+import Foundation
+import XCTest
+@testable import Nigate
+
+@MainActor
+final class CommandLineToolTests: XCTestCase {
+    // Mirror the release layout without touching the real /usr/local or requesting authorization.
+    private struct Fixture {
+        let root: URL
+        let app: URL
+        let launcher: URL
+        let link: URL
+        let tool: CommandLineTool
+
+        init() throws {
+            root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+            app = root.appendingPathComponent("Applications/Nigate Dev's.app")
+            launcher = app.appendingPathComponent("Contents/Resources/bin/nigate")
+            link = root.appendingPathComponent("usr/local/bin/nigate")
+            tool = CommandLineTool(bundleURL: app, root: root)
+            try FileManager.default.createDirectory(at: launcher.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try FileManager.default.createDirectory(at: root.appendingPathComponent("usr"), withIntermediateDirectories: true)
+            try Data("#!/bin/sh\nexit 0\n".utf8).write(to: launcher)
+            try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: launcher.path)
+        }
+    }
+
+    private func fixture() throws -> Fixture {
+        let fixture = try Fixture()
+        let root = fixture.root
+        addTeardownBlock { try FileManager.default.removeItem(at: root) }
+        return fixture
+    }
+
+    private func firstLaunchDefaults() throws -> UserDefaults {
+        let suite = "CommandLineToolTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        addTeardownBlock { UserDefaults(suiteName: suite)?.removePersistentDomain(forName: suite) }
+        return defaults
+    }
+
+    func testShowsSettingsOnlyWhenRegistrationOrAliasNeedsAttention() async {
+        XCTAssertFalse(CommandLineToolUI.shouldShowSettings(status: .unavailable, aliasStatus: .absent))
+        XCTAssertFalse(CommandLineToolUI.shouldShowSettings(status: .installed, aliasStatus: .absent))
+        XCTAssertTrue(CommandLineToolUI.shouldShowSettings(status: .available, aliasStatus: .absent))
+        XCTAssertTrue(CommandLineToolUI.shouldShowSettings(status: .available, aliasStatus: .detected))
+        XCTAssertTrue(CommandLineToolUI.shouldShowSettings(status: .conflict, aliasStatus: .absent))
+        XCTAssertTrue(CommandLineToolUI.shouldShowSettings(status: .installed, aliasStatus: .detected))
+        XCTAssertTrue(CommandLineToolUI.shouldShowSettings(status: .installed, aliasStatus: .manual))
+    }
+
+    func testFirstLaunchInstallsOnceAndRespectsExternalRemoval() async throws {
+        let f = try fixture()
+        let defaults = try firstLaunchDefaults()
+        XCTAssertEqual(f.tool.installOnFirstLaunch(defaults: defaults), .installed)
+        XCTAssertEqual(try FileManager.default.destinationOfSymbolicLink(atPath: f.link.path), f.launcher.path)
+        try FileManager.default.removeItem(at: f.link)
+        let nextLaunch = CommandLineTool(bundleURL: f.app, root: f.root)
+        XCTAssertEqual(nextLaunch.installOnFirstLaunch(defaults: defaults), .skipped)
+        XCTAssertEqual(nextLaunch.status(), .available)
+        try await nextLaunch.install()
+        XCTAssertEqual(nextLaunch.status(), .installed)
+    }
+
+    func testExistingInstallationAlsoRespectsExternalRemoval() async throws {
+        let f = try fixture()
+        let defaults = try firstLaunchDefaults()
+        try await f.tool.install()
+        XCTAssertEqual(f.tool.installOnFirstLaunch(defaults: defaults), .installed)
+        try FileManager.default.removeItem(at: f.link)
+        XCTAssertEqual(f.tool.installOnFirstLaunch(defaults: defaults), .skipped)
+        XCTAssertEqual(f.tool.status(), .available)
+    }
+
+    func testLaunchOutsideApplicationsDoesNotConsumeFirstLaunch() async throws {
+        let f = try fixture()
+        let defaults = try firstLaunchDefaults()
+        let moved = f.root.appendingPathComponent("Nigate.app")
+        try FileManager.default.moveItem(at: f.app, to: moved)
+        let outside = CommandLineTool(bundleURL: moved, root: f.root)
+        XCTAssertEqual(outside.installOnFirstLaunch(defaults: defaults), .skipped)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: f.link.path))
+        try FileManager.default.moveItem(at: moved, to: f.app)
+        XCTAssertEqual(f.tool.installOnFirstLaunch(defaults: defaults), .installed)
+    }
+
+    func testFirstLaunchLeavesConflictingCommandIntact() async throws {
+        let f = try fixture()
+        let defaults = try firstLaunchDefaults()
+        try FileManager.default.createDirectory(at: f.link.deletingLastPathComponent(), withIntermediateDirectories: true)
+        let existing = Data("another command".utf8)
+        try existing.write(to: f.link)
+        XCTAssertEqual(f.tool.installOnFirstLaunch(defaults: defaults), .skipped)
+        XCTAssertEqual(try Data(contentsOf: f.link), existing)
+        try FileManager.default.removeItem(at: f.link)
+        XCTAssertEqual(f.tool.installOnFirstLaunch(defaults: defaults), .skipped)
+        XCTAssertEqual(f.tool.status(), .available)
+    }
+
+    func testReadOnlyBinRequestsConsentOnlyOnceWithoutInstalling() async throws {
+        let f = try fixture()
+        let defaults = try firstLaunchDefaults()
+        let fm = FileManager.default
+        let bin = f.link.deletingLastPathComponent()
+        try fm.createDirectory(at: bin, withIntermediateDirectories: true)
+        try fm.setAttributes([.posixPermissions: 0o555], ofItemAtPath: bin.path)
+        defer { try? fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: bin.path) }
+        try XCTSkipIf(fm.isWritableFile(atPath: bin.path), "Current user can bypass directory permissions")
+        XCTAssertEqual(f.tool.installOnFirstLaunch(defaults: defaults), .needsAuthorization)
+        XCTAssertEqual(f.tool.status(), .available)
+        XCTAssertEqual(f.tool.installOnFirstLaunch(defaults: defaults), .skipped)
+        XCTAssertFalse(fm.fileExists(atPath: f.link.path))
+    }
+
+    func testInstallIsIdempotentAndLeavesLauncherIntactAfterExternalRemoval() async throws {
+        let f = try fixture()
+        XCTAssertEqual(f.tool.status(), .available)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: f.link.deletingLastPathComponent().path))
+        try await f.tool.install()
+        try await f.tool.install()
+        XCTAssertEqual(f.tool.status(), .installed)
+        XCTAssertEqual(try FileManager.default.destinationOfSymbolicLink(atPath: f.link.path), f.launcher.path)
+        try FileManager.default.removeItem(at: f.link)
+        XCTAssertEqual(f.tool.status(), .available)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: f.link.path))
+        XCTAssertTrue(FileManager.default.isExecutableFile(atPath: f.launcher.path))
+    }
+
+    func testForeignEntryIsNeverReplacedOrRemoved() async throws {
+        let f = try fixture()
+        let fm = FileManager.default
+        try await f.tool.install()
+        try fm.removeItem(at: f.link)
+        let other = f.root.appendingPathComponent("another-command")
+        try fm.createSymbolicLink(at: f.link, withDestinationURL: other)
+        try await verifyConflict(f.tool)
+        XCTAssertEqual(try fm.destinationOfSymbolicLink(atPath: f.link.path), other.path)
+        try Data("other".utf8).write(to: other)
+        try await verifyConflict(f.tool)
+        XCTAssertEqual(try fm.destinationOfSymbolicLink(atPath: f.link.path), other.path)
+        try fm.removeItem(at: f.link)
+        let existing = Data("unrelated".utf8)
+        try existing.write(to: f.link)
+        try await verifyConflict(f.tool)
+        XCTAssertEqual(try Data(contentsOf: f.link), existing)
+        try fm.removeItem(at: f.link)
+        try fm.createDirectory(at: f.link, withIntermediateDirectories: false)
+        try await verifyConflict(f.tool)
+        XCTAssertEqual(try fm.contentsOfDirectory(atPath: f.link.path), [])
+    }
+
+    func testRedirectedBinDirectoryIsNotModified() async throws {
+        let f = try fixture()
+        let bin = f.link.deletingLastPathComponent()
+        try FileManager.default.createDirectory(at: bin.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try FileManager.default.createSymbolicLink(at: bin, withDestinationURL: f.root)
+        try await verifyConflict(f.tool)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: f.root.appendingPathComponent("nigate").path))
+    }
+
+    func testRequiresInstalledBundleWithExecutableLauncher() async throws {
+        let f = try fixture()
+        let moved = f.root.appendingPathComponent("Nigate.app")
+        try FileManager.default.moveItem(at: f.app, to: moved)
+        XCTAssertEqual(CommandLineTool(bundleURL: moved, root: f.root).status(), .unavailable)
+        XCTAssertEqual(f.tool.status(), .unavailable)
+        try FileManager.default.moveItem(at: moved, to: f.app)
+        try FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: f.launcher.path)
+        XCTAssertEqual(f.tool.status(), .unavailable)
+        do {
+            try await f.tool.install()
+            XCTFail("Missing executable should prevent installation")
+        } catch { }
+        XCTAssertFalse(FileManager.default.fileExists(atPath: f.link.path))
+    }
+
+    private func verifyConflict(_ tool: CommandLineTool) async throws {
+        XCTAssertEqual(tool.status(), .conflict)
+        do {
+            try await tool.install()
+            XCTFail("Installation must reject conflicts")
+        } catch { }
+        XCTAssertEqual(tool.status(), .conflict)
+    }
+}

@@ -1,0 +1,715 @@
+import SwiftUI
+import AppKit
+
+enum HelpScrollTarget: Hashable {
+    case block(Int)
+    case fragment(Int, HelpTextPart)
+}
+
+enum HelpScrollSpace {
+    static let name = "help-scroll"
+}
+
+/// Lazy 容器只上报窗口内的块；章节由阅读线（刚越过视口顶部的块）反推，不能取 minY 最小的旧块。
+enum HelpVisibleBlockKey: PreferenceKey {
+    static let defaultValue: [Int: CGFloat] = [:]
+
+    static func reduce(value: inout [Int: CGFloat], nextValue: () -> [Int: CGFloat]) {
+        value.merge(nextValue(), uniquingKeysWith: { $1 })
+    }
+}
+
+private enum HelpImageLayout {
+    static let width: CGFloat = 520
+
+    static func size(for image: NSImage) -> CGSize {
+        let original = image.size
+        guard original.width > 0, original.height > 0 else {
+            return CGSize(width: width, height: 300)
+        }
+        return CGSize(width: width, height: width * original.height / original.width)
+    }
+}
+
+/// 表头、正文共用列宽；短列先按内容收紧，长列按各自剩余的文字宽度分配空间。
+enum HelpTableColumns {
+    static let minimum: CGFloat = 72
+
+    static func widths(ideal: [CGFloat], available: CGFloat) -> [CGFloat] {
+        guard !ideal.isEmpty else { return [] }
+        let count = CGFloat(ideal.count)
+        let natural = ideal.map { max(minimum, ceil($0)) }
+        let total = natural.reduce(0, +)
+        let width = available.isFinite ? max(available, count * minimum) : total
+        // 先给每列保留一段可读宽度，避免一条特别长的说明挤扁其他列。
+        let allowance = max(minimum, width / count * 0.8)
+        let base = natural.map { min($0, allowance) }
+        let reserved = base.reduce(0, +)
+        var edge: CGFloat = 0
+        return natural.indices.map { column in
+            let start = edge.rounded()
+            if total <= width {
+                edge += width * natural[column] / total
+            } else {
+                let share = (natural[column] - base[column]) / (total - reserved)
+                edge += base[column] + (width - reserved) * share
+            }
+            // 按列边界取整，避免累计误差导致最后一列溢出。
+            return (column == natural.count - 1 ? width : edge.rounded()) - start
+        }
+    }
+}
+
+/// 用未换行的内容估算列宽，再用最终列宽测量每行高度。
+struct HelpTableLayout: Layout {
+    let columnCount: Int
+    var minimumWidth: CGFloat { CGFloat(columnCount) * HelpTableColumns.minimum }
+
+    struct Cache {
+        let ideal: [CGFloat]
+        var width: CGFloat?
+        var frames: [CGRect] = []
+    }
+
+    func makeCache(subviews: Subviews) -> Cache {
+        var ideal = Array(repeating: CGFloat.zero, count: columnCount)
+        for index in subviews.indices {
+            let column = index % columnCount
+            let width = subviews[index].sizeThatFits(.unspecified).width
+            ideal[column] = max(ideal[column], width)
+        }
+        return Cache(ideal: ideal)
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) -> CGSize {
+        let width = proposal.width ?? cache.ideal.reduce(0, +)
+        let frames = cellFrames(width: width, subviews: subviews, cache: &cache)
+        return CGSize(width: frames.last?.maxX ?? 0, height: frames.last?.maxY ?? 0)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) {
+        let frames = cellFrames(width: bounds.width, subviews: subviews, cache: &cache)
+        for (cell, frame) in zip(subviews, frames) {
+            cell.place(
+                at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY),
+                anchor: .topLeading, proposal: ProposedViewSize(frame.size)
+            )
+        }
+    }
+
+    private func cellFrames(width: CGFloat, subviews: Subviews, cache: inout Cache) -> [CGRect] {
+        if cache.width == width { return cache.frames }
+        let widths = HelpTableColumns.widths(ideal: cache.ideal, available: width)
+        var frames: [CGRect] = []
+        var y: CGFloat = 0
+        for start in stride(from: 0, to: subviews.count, by: columnCount) {
+            var height: CGFloat = 0
+            for column in widths.indices {
+                let proposal = ProposedViewSize(width: widths[column], height: nil)
+                height = max(height, ceil(subviews[start + column].sizeThatFits(proposal).height))
+            }
+            var x: CGFloat = 0
+            for width in widths {
+                frames.append(CGRect(x: x, y: y, width: width, height: height))
+                x += width
+            }
+            y += height
+        }
+        cache.width = width
+        cache.frames = frames
+        return frames
+    }
+}
+
+struct HelpMarkdownView: View {
+    let blocks: [HelpBlock]
+    let results: HelpSearchResults
+    let activeMatch: HelpSearchMatch?
+    var anchors = HelpHeadingAnchors()
+
+    var body: some View {
+        LazyVStack(alignment: .leading, spacing: 13) {
+            ForEach(blocks) { block in
+                HelpBlockView(block: block, results: results, activeMatch: activeMatch, anchor: anchors[block.id])
+                    .background {
+                        GeometryReader { geo in
+                            Color.clear.preference(
+                                key: HelpVisibleBlockKey.self,
+                                value: [block.id: geo.frame(in: .named(HelpScrollSpace.name)).minY]
+                            )
+                        }
+                    }
+                    .id(HelpScrollTarget.block(block.id))
+            }
+        }
+        .frame(maxWidth: 740, alignment: .leading)
+        .padding(.horizontal, 34)
+        .padding(.top, 22)
+        .padding(.bottom, 40)
+        .frame(maxWidth: .infinity)
+    }
+}
+
+private struct HelpHeadingLink: ViewModifier {
+    let anchor: String?
+    @State private var hovering = false
+    @FocusState private var focused: Bool
+
+    func body(content: Content) -> some View {
+        if let anchor, let destination = URL(string: anchor) {
+            let hint = L10n.t("help.jumpToHeading")
+            HStack(alignment: .top, spacing: 4) {
+                Link(destination: destination) {
+                    Image(systemName: "link")
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(Color.accentColor)
+                        .frame(width: 26, height: 22)
+                        .opacity(hovering || focused ? 1 : 0)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .focused($focused)
+                .help(hint)
+                .accessibilityLabel(hint)
+                .accessibilityValue(Text(verbatim: anchor))
+                content
+            }
+            // 标题、间隙和图标共享悬停区域，移向图标时不会闪退。
+            .contentShape(Rectangle())
+            .onHover { hovering = $0 }
+            .padding(.leading, -30)
+        } else {
+            content
+        }
+    }
+}
+
+private struct HelpBlockView: View {
+    let block: HelpBlock
+    let results: HelpSearchResults
+    let activeMatch: HelpSearchMatch?
+    let anchor: String?
+
+    private func highlights(_ part: HelpTextPart = .body) -> HelpTextHighlights {
+        results.highlights(blockID: block.id, part: part, current: activeMatch)
+    }
+
+    private var bodyFont: NSFont {
+        .systemFont(ofSize: max(14, NSFont.preferredFont(forTextStyle: .body).pointSize))
+    }
+
+    var body: some View {
+        switch block.content {
+        case let .heading(level, value):
+            heading(value, level: level)
+        case let .paragraph(value):
+            inline(value, font: bodyFont, lineSpacing: 5)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        case let .list(items):
+            VStack(alignment: .leading, spacing: 10) {
+                ForEach(items) { item in
+                    HStack(alignment: .top, spacing: 8) {
+                        Text(marker(for: item.marker))
+                            .font(Font(bodyFont))
+                            .foregroundStyle(.secondary)
+                            .frame(width: 24, alignment: .trailing)
+                        inline(item.text, font: bodyFont, lineSpacing: 5, part: .item(item.id))
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .padding(.leading, CGFloat(item.depth) * 18)
+                    .id(HelpScrollTarget.fragment(block.id, .item(item.id)))
+                }
+            }
+            .padding(.vertical, 2)
+        case let .code(language, source):
+            codeBlock(language: language, source: source)
+        case let .callout(kind, value):
+            callout(kind: kind, text: value)
+        case let .chat(messages):
+            VStack(spacing: 8) {
+                ForEach(messages) { message in
+                    chatRow(message)
+                        .id(HelpScrollTarget.fragment(block.id, .item(message.id)))
+                }
+            }
+        case let .table(rows):
+            table(rows)
+        case let .image(name, alt):
+            imageBlock(name: name, alt: alt)
+        }
+    }
+
+    private func chatRow(_ message: HelpChatMessage) -> some View {
+        let isSystem = message.role == .system
+        let isRight = message.role == .right
+        let text = HelpMarkdownText(
+            source: message.text,
+            font: isSystem ? .preferredFont(forTextStyle: .callout) : bodyFont,
+            color: isSystem ? .secondaryLabelColor : .labelColor,
+            lineSpacing: 2,
+            alignment: isSystem ? .center : .natural,
+            reportsIdealWidth: true,
+            highlights: highlights(.item(message.id))
+        )
+        // 短消息按正文宽度收拢，长译文和窄窗口下允许换行。
+        let content = ViewThatFits(in: .horizontal) {
+            text.fixedSize()
+            text
+        }
+        return Group {
+            if isSystem {
+                HStack(spacing: 5) {
+                    Image(systemName: "bell.fill")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .accessibilityHidden(true)
+                    content
+                }
+                .frame(maxWidth: .infinity, alignment: .center)
+            } else {
+                content
+                    .padding(.horizontal, 13)
+                    .padding(.vertical, 8)
+                    .background(
+                        isRight ? Color.accentColor.opacity(0.16) : Color.primary.opacity(0.08),
+                        in: RoundedRectangle(cornerRadius: 15, style: .continuous)
+                    )
+                    .frame(maxWidth: .infinity, alignment: isRight ? .trailing : .leading)
+                    .padding(isRight ? .leading : .trailing, 40)
+            }
+        }
+    }
+
+    private func heading(_ value: String, level: Int) -> some View {
+        let style: (sizeIncrease: CGFloat, spacing: CGFloat) = switch level {
+        case 1: (12, 0)
+        case 2: (7, 22)
+        case 3: (4, 10)
+        default: (2, 5)
+        }
+        let font = NSFont.systemFont(
+            ofSize: bodyFont.pointSize + style.sizeIncrease,
+            weight: level == 1 ? .bold : .semibold
+        )
+        return inline(value, font: font, color: .labelColor)
+            .accessibilityAddTraits(.isHeader)
+            .modifier(HelpHeadingLink(anchor: anchor))
+            .padding(.top, style.spacing)
+    }
+
+    private func codeBlock(language: String, source: String) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 10) {
+                if !language.isEmpty {
+                    Text(language.uppercased())
+                        .font(.caption.weight(.semibold))
+                        .tracking(0.5)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 0)
+                CopyCommandButton(command: source)
+            }
+            ScrollView(.horizontal) {
+                HighlightedCodeText(source: source, language: language, highlights: highlights())
+                    .padding(.bottom, 16)
+            }
+            .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+        }
+        .padding(.horizontal, 10)
+        .padding(.top, 8)
+        .padding(.bottom, 4)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: 7))
+        .overlay(RoundedRectangle(cornerRadius: 7).stroke(Color.primary.opacity(0.08)))
+    }
+
+    private func callout(kind: HelpCalloutKind, text: String) -> some View {
+        HStack(alignment: .top, spacing: 11) {
+            Image(systemName: kind.symbol)
+                .font(.body.weight(.semibold))
+                .foregroundStyle(kind.tint)
+                .padding(.top, 1)
+            VStack(alignment: .leading, spacing: 5) {
+                Text(kind == .important ? L10n.t("help.important") : kind.rawValue)
+                    .font(.callout.weight(.semibold))
+                    .foregroundStyle(.primary)
+                inline(text, font: bodyFont, lineSpacing: 5)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .padding(13)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(kind.tint.opacity(0.08), in: RoundedRectangle(cornerRadius: 9))
+        .overlay(alignment: .leading) {
+            RoundedRectangle(cornerRadius: 2)
+                .fill(kind.tint)
+                .frame(width: 3)
+                .padding(.vertical, 9)
+        }
+    }
+
+    @ViewBuilder
+    private func table(_ rows: [[String]]) -> some View {
+        if let columns = rows.map(\.count).max(), columns > 0 {
+            let layout = HelpTableLayout(columnCount: columns)
+            let grid = layout {
+                ForEach(rows.indices, id: \.self) { row in
+                    ForEach(0..<columns, id: \.self) { column in
+                        let value = column < rows[row].count ? rows[row][column] : ""
+                        HelpMarkdownText(
+                            source: value,
+                            font: row == 0 ? Self.semibold(.subheadline) : .preferredFont(forTextStyle: .body),
+                            lineSpacing: 2,
+                            reportsIdealWidth: true,
+                            highlights: highlights(.cell(row, column))
+                        )
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 8)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                        .background(row == 0 ? Color.primary.opacity(0.045) : .clear)
+                        .overlay(alignment: .leading) {
+                            if column > 0 { Rectangle().fill(.quaternary).frame(width: 1) }
+                        }
+                        .overlay(alignment: .top) {
+                            if row > 0 { Rectangle().fill(.quaternary).frame(height: 1) }
+                        }
+                        .id(HelpScrollTarget.fragment(block.id, .cell(row, column)))
+                    }
+                }
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 8))
+            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.quaternary))
+
+            // 直接采用正文给出的宽度，只有各列连最小宽度都放不下时才滚动。
+            ViewThatFits(in: .horizontal) {
+                grid.frame(idealWidth: layout.minimumWidth)
+                ScrollView(.horizontal) {
+                    grid.frame(width: layout.minimumWidth)
+                }
+                .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func imageBlock(name: String, alt: String) -> some View {
+        if let url = helpImageURL(name), let nsImage = NSImage(contentsOf: url) {
+            let size = HelpImageLayout.size(for: nsImage)
+            Group {
+                if url.pathExtension.lowercased() == "gif" {
+                    HelpAnimatedImage(url: url, size: size)
+                } else {
+                    Image(nsImage: nsImage)
+                        .resizable()
+                        .interpolation(.high)
+                }
+            }
+            .frame(width: size.width, height: size.height)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(accessibilityAlt(alt))
+            .padding(.vertical, 4)
+            if !highlights().ranges.isEmpty {
+                imageCaption(alt)
+            }
+        } else if showsCaption(alt) || !highlights().ranges.isEmpty {
+            imageCaption(alt)
+        }
+    }
+
+    private func imageCaption(_ alt: String) -> some View {
+        HelpMarkdownText(
+            source: alt, font: .preferredFont(forTextStyle: .callout), color: .secondaryLabelColor,
+            highlights: highlights(), isLiteral: true
+        )
+        .padding(.vertical, 4)
+    }
+
+    private func showsCaption(_ alt: String) -> Bool {
+        let trimmed = alt.trimmingCharacters(in: .whitespacesAndNewlines)
+        return !trimmed.isEmpty && trimmed.compare("Image", options: .caseInsensitive) != .orderedSame
+    }
+
+    private func accessibilityAlt(_ alt: String) -> String {
+        showsCaption(alt) ? alt : ""
+    }
+
+    private func helpImageURL(_ name: String) -> URL? {
+        let file = URL(fileURLWithPath: name).lastPathComponent
+        return L10n.resource("Help/images/\(file)")
+            ?? L10n.resource("Help/\(name)")
+            ?? L10n.resource(name)
+    }
+
+    private func inline(
+        _ source: String,
+        font: NSFont,
+        color: NSColor = .labelColor,
+        lineSpacing: CGFloat = 0,
+        part: HelpTextPart = .body
+    ) -> some View {
+        HelpMarkdownText(
+            source: source,
+            font: font,
+            color: color,
+            lineSpacing: lineSpacing,
+            highlights: highlights(part)
+        )
+    }
+
+    private static func semibold(_ style: NSFont.TextStyle) -> NSFont {
+        let size = NSFont.preferredFont(forTextStyle: style).pointSize
+        return .systemFont(ofSize: size, weight: .semibold)
+    }
+
+    private func marker(for marker: HelpListItem.Marker) -> String {
+        switch marker {
+        case .bullet:
+            "•"
+        case let .numbered(number):
+            "\(number)."
+        }
+    }
+}
+
+/// 测量时使用独立的文本容器，避免 SwiftUI 试探列宽时改变屏幕上的换行位置。
+final class HelpTableTextMeasurement {
+    private let storage: NSTextStorage
+    private let layout = NSLayoutManager()
+    private let container = NSTextContainer(size: NSSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude))
+    let idealWidth: CGFloat
+
+    init(_ text: NSAttributedString) {
+        storage = NSTextStorage(attributedString: text)
+        container.lineFragmentPadding = 0
+        layout.addTextContainer(container)
+        storage.addLayoutManager(layout)
+        layout.ensureLayout(for: container)
+        idealWidth = ceil(layout.usedRect(for: container).width)
+    }
+
+    func size(for width: CGFloat?, minimumHeight: CGFloat) -> CGSize {
+        let width = width.flatMap { $0.isFinite ? $0 : nil } ?? idealWidth
+        container.containerSize = NSSize(width: max(1, width), height: .greatestFiniteMagnitude)
+        layout.ensureLayout(for: container)
+        return CGSize(width: max(0, width), height: max(minimumHeight, ceil(layout.usedRect(for: container).maxY)))
+    }
+}
+
+/// AppKit 文本：SwiftUI `Text` 的 markdown 链接在 macOS 上不会出手形。
+private struct HelpMarkdownText: NSViewRepresentable {
+    let source: String
+    let font: NSFont
+    var color: NSColor = .labelColor
+    var lineSpacing: CGFloat = 0
+    var alignment: NSTextAlignment = .left
+    var reportsIdealWidth = false
+    var highlights = HelpTextHighlights()
+    var isLiteral = false
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator()
+    }
+
+    final class Coordinator {
+        var highlights = HelpTextHighlights()
+        var isLiteral = false
+        var source = ""
+        var fontSize: CGFloat = 0
+        var lineSpacing: CGFloat = -1
+        var alignment: NSTextAlignment = .natural
+        var tableMeasurement: HelpTableTextMeasurement?
+    }
+
+    func makeNSView(context: Context) -> HelpLinkTextView {
+        let view = HelpLinkTextView()
+        view.drawsBackground = false
+        view.backgroundColor = .clear
+        view.isEditable = false
+        view.isSelectable = true
+        view.isRichText = true
+        view.isVerticallyResizable = false
+        view.isHorizontallyResizable = false
+        view.textContainerInset = .zero
+        view.textContainer?.lineFragmentPadding = 0
+        view.textContainer?.widthTracksTextView = true
+        view.textContainer?.heightTracksTextView = false
+        view.displaysLinkToolTips = true
+        view.isAutomaticLinkDetectionEnabled = false
+        view.focusRingType = .none
+        view.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        view.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        view.linkTextAttributes = [
+            .foregroundColor: NSColor.linkColor,
+            .underlineStyle: NSUnderlineStyle.single.rawValue,
+            .cursor: NSCursor.pointingHand
+        ]
+        return view
+    }
+
+    func updateNSView(_ view: HelpLinkTextView, context: Context) {
+        view.openAnchor = context.environment.openURL
+        let changed = context.coordinator.source != source
+            || context.coordinator.isLiteral != isLiteral
+            || context.coordinator.fontSize != font.pointSize
+            || context.coordinator.lineSpacing != lineSpacing
+            || context.coordinator.alignment != alignment
+            || (context.coordinator.tableMeasurement != nil) != reportsIdealWidth
+        if changed {
+            let parsed = isLiteral ? NSAttributedString(string: source) : HelpInlineText.parse(source)
+            let text = Self.attributed(parsed, font: font, color: color, lineSpacing: lineSpacing, alignment: alignment)
+            view.textStorage?.setAttributedString(text)
+            context.coordinator.isLiteral = isLiteral
+            context.coordinator.tableMeasurement = reportsIdealWidth ? HelpTableTextMeasurement(text) : nil
+            context.coordinator.source = source
+            context.coordinator.fontSize = font.pointSize
+            context.coordinator.lineSpacing = lineSpacing
+            context.coordinator.alignment = alignment
+            view.window?.invalidateCursorRects(for: view)
+            view.invalidateIntrinsicContentSize()
+        }
+        guard changed || highlights != context.coordinator.highlights else { return }
+        context.coordinator.highlights = highlights
+        guard let layout = view.layoutManager, let storage = view.textStorage else { return }
+        // 临时属性不影响原有链接、选择、复制内容或表格测量。
+        layout.removeTemporaryAttribute(.backgroundColor, forCharacterRange: NSRange(location: 0, length: storage.length))
+        for range in highlights.ranges where NSMaxRange(range) <= storage.length {
+            let color = range == highlights.current ? NSColor.systemOrange.withAlphaComponent(0.68)
+                : NSColor.systemYellow.withAlphaComponent(0.33)
+            layout.addTemporaryAttribute(.backgroundColor, value: color, forCharacterRange: range)
+        }
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, nsView: HelpLinkTextView, context: Context) -> CGSize? {
+        let minHeight = ceil(font.ascender - font.descender + font.leading + lineSpacing)
+        if let measurement = context.coordinator.tableMeasurement {
+            return measurement.size(for: proposal.width, minimumHeight: minHeight)
+        }
+        let proposed = proposal.width ?? nsView.bounds.width
+        let width = (proposed.isFinite && proposed > 0) ? proposed : HelpImageLayout.width
+        guard let container = nsView.textContainer, let layout = nsView.layoutManager else {
+            return CGSize(width: width, height: font.pointSize)
+        }
+        container.containerSize = NSSize(width: width, height: .greatestFiniteMagnitude)
+        layout.ensureLayout(for: container)
+        let used = layout.usedRect(for: container)
+        return CGSize(width: width, height: max(ceil(used.maxY), minHeight))
+    }
+
+    private static func attributed(
+        _ parsed: NSAttributedString,
+        font: NSFont,
+        color: NSColor,
+        lineSpacing: CGFloat,
+        alignment: NSTextAlignment
+    ) -> NSAttributedString {
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.lineSpacing = lineSpacing
+        paragraph.alignment = alignment
+        paragraph.paragraphSpacing = 0
+        paragraph.paragraphSpacingBefore = 0
+        let result = NSMutableAttributedString(attributedString: parsed)
+        let range = NSRange(location: 0, length: result.length)
+        guard range.length > 0 else { return result }
+        result.addAttribute(.paragraphStyle, value: paragraph, range: range)
+        result.enumerateAttributes(in: range, options: []) { attrs, subrange, _ in
+            if attrs[.font] == nil {
+                result.addAttribute(.font, value: font, range: subrange)
+            }
+            if attrs[.link] == nil, attrs[.foregroundColor] == nil {
+                result.addAttribute(.foregroundColor, value: color, range: subrange)
+            }
+        }
+        HelpInlineText.embedSymbols(in: result, font: font, color: color)
+        return result
+    }
+}
+
+private final class HelpLinkTextView: NSTextView {
+    var openAnchor: OpenURLAction?
+
+    override func clicked(onLink link: Any, at charIndex: Int) {
+        let reference = (link as? URL)?.relativeString ?? (link as? String)
+        if let reference, reference.hasPrefix("#"), let url = URL(string: reference) {
+            openAnchor?(url)
+            return
+        }
+        super.clicked(onLink: link, at: charIndex)
+    }
+
+    override func scrollWheel(with event: NSEvent) {
+        nextResponder?.scrollWheel(with: event)
+    }
+
+    override func resetCursorRects() {
+        super.resetCursorRects()
+        guard let storage = textStorage, let layout = layoutManager, let container = textContainer else { return }
+        let full = NSRange(location: 0, length: storage.length)
+        storage.enumerateAttribute(.link, in: full) { value, range, _ in
+            guard value != nil else { return }
+            let glyphs = layout.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
+            layout.enumerateEnclosingRects(
+                forGlyphRange: glyphs,
+                withinSelectedGlyphRange: NSRange(location: NSNotFound, length: 0),
+                in: container
+            ) { rect, _ in
+                self.addCursorRect(rect, cursor: .pointingHand)
+            }
+        }
+    }
+}
+
+private struct HelpAnimatedImage: NSViewRepresentable {
+    let url: URL
+    let size: CGSize
+
+    func makeNSView(context: Context) -> NSImageView {
+        let view = HelpGIFImageView()
+        view.imageScaling = .scaleAxesIndependently
+        view.animates = true
+        view.canDrawSubviewsIntoLayer = true
+        view.imageFrameStyle = .none
+        view.imageAlignment = .alignCenter
+        view.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        view.setContentCompressionResistancePriority(.defaultLow, for: .vertical)
+        view.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        view.setContentHuggingPriority(.defaultLow, for: .vertical)
+        view.image = NSImage(contentsOf: url)
+        return view
+    }
+
+    func updateNSView(_ nsView: NSImageView, context: Context) {
+        if nsView.image == nil {
+            nsView.image = NSImage(contentsOf: url)
+        }
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, nsView: NSImageView, context: Context) -> CGSize? {
+        size
+    }
+}
+
+private final class HelpGIFImageView: NSImageView {
+    override var intrinsicContentSize: NSSize {
+        NSSize(width: NSView.noIntrinsicMetric, height: NSView.noIntrinsicMetric)
+    }
+}
+
+private extension HelpCalloutKind {
+    var symbol: String {
+        switch self {
+        case .tip: "lightbulb"
+        case .important: "exclamationmark.circle"
+        case .warning, .caution: "exclamationmark.triangle"
+        case .note: "info.circle"
+        }
+    }
+
+    var tint: Color {
+        switch self {
+        case .tip: .green
+        case .important: .orange
+        case .warning, .caution: .red
+        case .note: .accentColor
+        }
+    }
+}
