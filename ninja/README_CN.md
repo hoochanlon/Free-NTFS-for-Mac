@@ -1,5 +1,7 @@
 # 🥷 Ninja
 
+<img src="./fkcn/gogo.jpg" height="450" width="1080">
+
 [English](README.md) · **简体中文**
 
 Ninja 是一组在 macOS 上挂载 NTFS 和 Linux 文件系统的 Bash 脚本。要自动识别接入的 NTFS 设备，请使用 `nigate.sh`；要通过 `anylinuxfs` 挂载 Linux 分区，请使用 `kamui.sh`。
@@ -77,3 +79,5 @@ LANG=zh bash shuriken.sh
 ```
 
 测试记录和讨论见[忍者工具集测试（议题 #39）](https://github.com/hoochanlon/Free-NTFS-for-Mac/issues/39)。
+
+<img src="./fkcn/kill bill.jpg" height="450" width="1080">

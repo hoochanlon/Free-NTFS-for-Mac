@@ -4,7 +4,7 @@
 
 <h1 align="center"> Nigate(Free-NTFS-for-Mac)</h1>
 
-<h6 align="center">Nigate 是一款免费开源的 Mac 工具，让你轻松读写 NTFS 磁盘。</h6>
+<h4 align="center">Nigate 是一款免费开源的 Mac 工具，让你轻松读写 NTFS 磁盘。</h4>
 
 <p align="center">
   <a href="https://github.com/hoochanlon/Free-NTFS-for-Mac"><img src="https://img.shields.io/github/stars/hoochanlon/Free-NTFS-for-Mac?logo=github&style=flat-square" alt="Stars"></a>

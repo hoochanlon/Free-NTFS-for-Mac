@@ -4,7 +4,7 @@
 
 <h1 align="center"> Nigate(Free-NTFS-for-Mac)</h1>
 
-<h6 align="center">Nigate は、Mac で NTFS ドライブの読み書きが手軽にできる無料のオープンソースツールです。</h6>
+<h4 align="center">Nigate は、Mac で NTFS ドライブの読み書きが手軽にできる無料のオープンソースツールです。</h4>
 
 <p align="center">
   <a href="https://github.com/hoochanlon/Free-NTFS-for-Mac"><img src="https://img.shields.io/github/stars/hoochanlon/Free-NTFS-for-Mac?logo=github&style=flat-square" alt="Stars"></a>

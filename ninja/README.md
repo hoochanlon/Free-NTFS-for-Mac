@@ -1,6 +1,6 @@
 # 🥷 Ninja
 
-<img src="./fkcn/ninja.jpg" height="450" width="1080">
+<img src="./fkcn/kill bill.jpg" height="450" width="1080">
 
 **English** · [简体中文](README_CN.md)
 
@@ -80,3 +80,5 @@ LANG=en bash shuriken.sh
 ```
 
 For test results and discussion, see [Ninja toolkit testing (issue #39)](https://github.com/hoochanlon/Free-NTFS-for-Mac/issues/39).
+
+<img src="./fkcn/gogo.jpg" height="450" width="1080">
