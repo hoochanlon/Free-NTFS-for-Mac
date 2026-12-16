@@ -2,7 +2,7 @@
   <img src="./assets/imgs/app icon/nigate.png" alt="Nigate" width="150" height="150" />
 </p>
 
-<h1 align="center"> Nigate(Free-NTFS-for-Mac)</h1>
+<h3 align="center"> Nigate(Free-NTFS-for-Mac)</h3>
 
 <h4 align="center">Nigate 是一款免费开源的 Mac 工具，让你轻松读写 NTFS 磁盘。</h4>
 
