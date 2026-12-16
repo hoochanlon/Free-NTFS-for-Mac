@@ -2,7 +2,7 @@
   <img src="./assets/imgs/app icon/nigate.png" alt="Nigate" width="150" height="150" />
 </p>
 
-<h1 align="center"> Nigate(Free-NTFS-for-Mac)</h1>
+<h3 align="center"> Nigate(Free-NTFS-for-Mac)</h3>
 
 <h4 align="center">Nigate は、Mac で NTFS ドライブの読み書きが手軽にできる無料のオープンソースツールです。</h4>
 

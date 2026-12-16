@@ -2,7 +2,7 @@
   <img src="./assets/imgs/app icon/nigate.png" alt="Nigate" width="150" height="150" />
 </p>
 
-<h1 align="center"> Nigate(Free-NTFS-for-Mac)</h1>
+<h3 align="center"> Nigate(Free-NTFS-for-Mac)</h3>
 
 <h4 align="center">Nigate is a free, open-source tool that makes it easy to read and write to NTFS drives on your Mac.</h4>
 
