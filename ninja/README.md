@@ -1,6 +1,6 @@
 # 🥷 Ninja
 
-<img src="./fkcn/kill bill.jpg" height="450" width="1080">
+<img src="./fkcn/beatrix.jpg" height="450" width="1080">
 
 **English** · [简体中文](README_CN.md)
 
@@ -23,6 +23,9 @@ Languages File
 * [`shuriken-lang.sh`](shuriken-lang.sh) Detects the language and provides English and Simplified Chinese messages for `shuriken.sh`. 
 
 ## Before you start
+
+
+<img align="right" src="./fkcn/kiddo.jpg" width="350">
 
 > [!WARNING]
 > Some operations require administrator privileges. Both `nigate.sh` and `kunai.sh` attempt to disable Gatekeeper, a system-wide security setting. Review the scripts before running them, especially when downloading and executing code in one command.
@@ -81,4 +84,3 @@ LANG=en bash shuriken.sh
 
 For test results and discussion, see [Ninja toolkit testing (issue #39)](https://github.com/hoochanlon/Free-NTFS-for-Mac/issues/39).
 
-<img src="./fkcn/gogo.jpg" height="450" width="1080">

@@ -1,6 +1,6 @@
 # 🥷 Ninja
 
-<img src="./fkcn/gogo.jpg" height="450" width="1080">
+<img src="./fkcn/gogo.webp" height="450" width="1080">
 
 [English](README.md) · **简体中文**
 
@@ -22,6 +22,8 @@ Ninja 是一组在 macOS 上挂载 NTFS 和 Linux 文件系统的 Bash 脚本。
 * [`shuriken-lang.sh`](shuriken-lang.sh) 为 `shuriken.sh` 检测语言并提供简体中文和英文提示。 
 
 ## 运行前须知
+
+<img align="right" src="./fkcn/O-Ren Ishii.jpg" width="350">
 
 > [!WARNING]
 > 部分操作需要管理员权限。`nigate.sh` 和 `kunai.sh` 都会尝试关闭 Gatekeeper，这会影响整个系统的安全设置。请先检查脚本内容，尤其是在使用一键下载并执行的命令时。
@@ -79,5 +81,3 @@ LANG=zh bash shuriken.sh
 ```
 
 测试记录和讨论见[忍者工具集测试（议题 #39）](https://github.com/hoochanlon/Free-NTFS-for-Mac/issues/39)。
-
-<img src="./fkcn/kill bill.jpg" height="450" width="1080">
