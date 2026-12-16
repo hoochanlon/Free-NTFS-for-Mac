@@ -6,22 +6,6 @@
 
 Ninja is a set of Bash scripts for mounting NTFS and Linux volumes on macOS. Use `nigate.sh` to watch for NTFS drives, or `kamui.sh` to work with Linux filesystems through `anylinuxfs`.
 
-## Script reference
-
-| Function File | Purpose |
-| --- | --- |
-| [`nigate.sh`](nigate.sh) | Checks dependencies, watches for NTFS volumes, and remounts them for read/write access with macFUSE and `ntfs-3g`. |
-| [`kamui.sh`](kamui.sh) | Uses `anylinuxfs` to list devices, mount and unmount volumes, and show mount status. |
-| [`kunai.sh`](kunai.sh) | Checks the macOS version, sets up Xcode Command Line Tools, Homebrew, macFUSE, and `ntfs-3g-mac`, and offers to install `fswatch`. |
-| [`ninpo.sh`](ninpo.sh) | Removes NTFS dependencies. Removing Homebrew is optional; Xcode Command Line Tools stay installed. |
-| [`shuriken.sh`](shuriken.sh) | Opens a menu for checking Gatekeeper and System Integrity Protection (SIP) status, reviewing SIP guidance, and managing Gatekeeper and app permissions. |
-
-
-Languages File
-
-* [`kamui-lang.sh`](kamui-lang.sh)  Detects the language and provides English and Simplified Chinese messages for `kamui.sh`. 
-* [`shuriken-lang.sh`](shuriken-lang.sh) Detects the language and provides English and Simplified Chinese messages for `shuriken.sh`. 
-
 ## Before you start
 
 
@@ -81,6 +65,22 @@ To open the security settings menu, run `shuriken.sh` locally with `shuriken-lan
 ```bash
 LANG=en bash shuriken.sh
 ```
+
+## Script reference
+
+| Function File | Purpose |
+| --- | --- |
+| [`nigate.sh`](nigate.sh) | Checks dependencies, watches for NTFS volumes, and remounts them for read/write access with macFUSE and `ntfs-3g`. |
+| [`kamui.sh`](kamui.sh) | Uses `anylinuxfs` to list devices, mount and unmount volumes, and show mount status. |
+| [`kunai.sh`](kunai.sh) | Checks the macOS version, sets up Xcode Command Line Tools, Homebrew, macFUSE, and `ntfs-3g-mac`, and offers to install `fswatch`. |
+| [`ninpo.sh`](ninpo.sh) | Removes NTFS dependencies. Removing Homebrew is optional; Xcode Command Line Tools stay installed. |
+| [`shuriken.sh`](shuriken.sh) | Opens a menu for checking Gatekeeper and System Integrity Protection (SIP) status, reviewing SIP guidance, and managing Gatekeeper and app permissions. |
+
+
+Languages File
+
+* [`kamui-lang.sh`](kamui-lang.sh)  Detects the language and provides English and Simplified Chinese messages for `kamui.sh`. 
+* [`shuriken-lang.sh`](shuriken-lang.sh) Detects the language and provides English and Simplified Chinese messages for `shuriken.sh`. 
 
 For test results and discussion, see [Ninja toolkit testing (issue #39)](https://github.com/hoochanlon/Free-NTFS-for-Mac/issues/39).
 

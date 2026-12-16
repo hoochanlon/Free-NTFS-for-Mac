@@ -6,20 +6,6 @@
 
 Ninja 是一组在 macOS 上挂载 NTFS 和 Linux 文件系统的 Bash 脚本。要自动识别接入的 NTFS 设备，请使用 `nigate.sh`；要通过 `anylinuxfs` 挂载 Linux 分区，请使用 `kamui.sh`。
 
-## 脚本一览
-
-| 功能文件 | 作用 |
-| --- | --- |
-| [`nigate.sh`](nigate.sh) | 检查依赖，持续检测 NTFS 卷，并通过 macFUSE 和 `ntfs-3g` 将其重新挂载为可读写模式。 |
-| [`kamui.sh`](kamui.sh) | 通过 `anylinuxfs` 列出设备、挂载或卸载卷，以及查看挂载状态。 |
-| [`kunai.sh`](kunai.sh) | 检查 macOS 版本，安装 Xcode 命令行工具、Homebrew、macFUSE 和 `ntfs-3g-mac`，可选装 `fswatch`。 |
-| [`ninpo.sh`](ninpo.sh) | 卸载 NTFS 相关依赖，可选择是否卸载 Homebrew，保留 Xcode 命令行工具。 |
-| [`shuriken.sh`](shuriken.sh) | 提供交互式菜单，用于检查 Gatekeeper 和系统完整性保护（SIP）的状态、查看 SIP 说明，以及管理 Gatekeeper 和应用权限。 |
-
-语言文件
-
-* [`kamui-lang.sh`](kamui-lang.sh)  为 `kamui.sh` 检测语言并提供简体中文和英文提示。 
-* [`shuriken-lang.sh`](shuriken-lang.sh) 为 `shuriken.sh` 检测语言并提供简体中文和英文提示。 
 
 ## 运行前须知
 
@@ -79,5 +65,21 @@ LANG=zh /bin/bash -c "$(curl -fsSL https://cdn.jsdelivr.net/gh/hoochanlon/Free-N
 ```bash
 LANG=zh bash shuriken.sh
 ```
+
+## 脚本一览
+
+| 功能文件 | 作用 |
+| --- | --- |
+| [`nigate.sh`](nigate.sh) | 检查依赖，持续检测 NTFS 卷，并通过 macFUSE 和 `ntfs-3g` 将其重新挂载为可读写模式。 |
+| [`kamui.sh`](kamui.sh) | 通过 `anylinuxfs` 列出设备、挂载或卸载卷，以及查看挂载状态。 |
+| [`kunai.sh`](kunai.sh) | 检查 macOS 版本，安装 Xcode 命令行工具、Homebrew、macFUSE 和 `ntfs-3g-mac`，可选装 `fswatch`。 |
+| [`ninpo.sh`](ninpo.sh) | 卸载 NTFS 相关依赖，可选择是否卸载 Homebrew，保留 Xcode 命令行工具。 |
+| [`shuriken.sh`](shuriken.sh) | 提供交互式菜单，用于检查 Gatekeeper 和系统完整性保护（SIP）的状态、查看 SIP 说明，以及管理 Gatekeeper 和应用权限。 |
+
+语言文件
+
+* [`kamui-lang.sh`](kamui-lang.sh)  为 `kamui.sh` 检测语言并提供简体中文和英文提示。 
+* [`shuriken-lang.sh`](shuriken-lang.sh) 为 `shuriken.sh` 检测语言并提供简体中文和英文提示。 
+
 
 测试记录和讨论见[忍者工具集测试（议题 #39）](https://github.com/hoochanlon/Free-NTFS-for-Mac/issues/39)。
