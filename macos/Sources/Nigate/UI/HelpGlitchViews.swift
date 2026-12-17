@@ -4,18 +4,16 @@ import AppKit
 /// 气泡、插图和广播依次撕裂，静止期间不逐帧刷新。
 private struct HelpGlitchPulse<Content: View>: View {
     let delayMilliseconds: Int
-    let highlighted: Bool
+    let paused: Bool
     @ViewBuilder let content: (CGFloat) -> Content
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.controlActiveState) private var activeState
-    @State private var hovering = false
     @State private var shift: CGFloat = 0
 
     var body: some View {
-        let animate = !reduceMotion && activeState != .inactive && !hovering && !highlighted
+        let animate = !reduceMotion && activeState != .inactive && !paused
         content(animate ? shift : 0)
-            .onHover { hovering = $0 }
             .task(id: animate) {
                 shift = 0
                 guard animate else { return }
@@ -38,11 +36,11 @@ struct HelpGlitchImage: View {
     let highlighted: Bool
 
     var body: some View {
-        let source = Image(nsImage: image).resizable().interpolation(.high)
+        let source = Image(nsImage: image).interpolation(.high)
         let cyan = Color(nsColor: HelpGlitchBroadcast.cyan)
         let pink = Color(nsColor: HelpGlitchBroadcast.pink)
-        HelpGlitchPulse(delayMilliseconds: 530, highlighted: highlighted) { shift in
-            source.overlay {
+        HelpGlitchPulse(delayMilliseconds: 530, paused: highlighted) { shift in
+            source.resizable().overlay {
                 if shift != 0 {
                     Canvas { context, size in
                         let original = context.resolve(source)
@@ -73,6 +71,7 @@ struct HelpGlitchImage: View {
                     .accessibilityHidden(true)
                 }
             }
+            .brightness(-Double(abs(shift)) * 0.012)
         }
     }
 }
@@ -81,11 +80,12 @@ struct HelpGlitchMessage: View {
     let message: HelpChatMessage
     let fontSize: CGFloat
     let highlights: HelpTextHighlights
+    @State private var hovering = false
 
     var body: some View {
         let isRight = message.role == .glitchRight
         let delay = message.isGlitchBubble ? (isRight ? 410 : 160) : 650
-        HelpGlitchPulse(delayMilliseconds: delay, highlighted: !highlights.ranges.isEmpty) { shift in
+        HelpGlitchPulse(delayMilliseconds: delay, paused: hovering || !highlights.ranges.isEmpty) { shift in
             if message.isGlitchBubble {
                 bubble(isRight: isRight, offset: isRight ? -shift : shift)
             } else {
@@ -95,6 +95,7 @@ struct HelpGlitchMessage: View {
                 )
             }
         }
+        .onHover { hovering = $0 }
         .frame(maxWidth: .infinity, alignment: isRight ? .trailing : .leading)
     }
 

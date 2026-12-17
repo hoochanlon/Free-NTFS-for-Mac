@@ -208,6 +208,22 @@ private struct HelpHeadingLink: ViewModifier {
     }
 }
 
+private struct HelpHoverReveal: ViewModifier {
+    let isSearchTarget: Bool
+    @State private var hovering = false
+
+    func body(content: Content) -> some View {
+        // 只改变文字透明度，保留段落高度和整行悬停区域。
+        content
+            .opacity(hovering || isSearchTarget ? 1 : 0)
+            .animation(.easeInOut(duration: 0.18), value: hovering)
+            .background(Color.clear)
+            .contentShape(Rectangle())
+            .onHover { hovering = $0 }
+            .onDisappear { hovering = false }
+    }
+}
+
 private struct HelpBlockView: View {
     let block: HelpBlock
     let results: HelpSearchResults
@@ -227,8 +243,13 @@ private struct HelpBlockView: View {
         case let .heading(level, value):
             heading(value, level: level)
         case let .paragraph(value):
-            inline(value, font: bodyFont, lineSpacing: 5)
+            let paragraph = inline(value, font: bodyFont, lineSpacing: 5)
                 .frame(maxWidth: .infinity, alignment: .leading)
+            if block.revealOnHover {
+                paragraph.modifier(HelpHoverReveal(isSearchTarget: activeMatch?.blockID == block.id))
+            } else {
+                paragraph
+            }
         case let .list(items):
             VStack(alignment: .leading, spacing: 10) {
                 ForEach(items) { item in

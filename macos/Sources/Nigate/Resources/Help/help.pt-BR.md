@@ -448,7 +448,9 @@ Que neste mundo David e Lucy possam ir juntos à Lua.
 > [!CHAT-RIGHT] Lucy: David, primeiro desliga o aceite automático de pedidos.
 > [!CHAT-SYSTEM] Sistema: Você recebeu um novo pedido de entrega de comida. Atenda o pedido o quanto antes.
 
+<!-- image-row -->
 ![Prédios altos sob um céu azul](images/sh-1.jpg)
+![Placa que proíbe a entrada de entregadores de comida e encomendas](images/sh-2.jpg)
 
 ![Vista da rua](images/street2027.jpg)
 
@@ -472,22 +474,32 @@ Asfixia, desespero, colapso, loucura, holofotes, ciberpsicose, violência indisc
 ![Ciberpsicose](images/cyberninja.jpg)
 <figcaption>Imagem de Cyberpunk 2077, 2020. Fonte: CD Projekt Red</figcaption>
 
-> [!CHAT-GLITCH] A Kang Tao alerta: não dê crédito às notícias negativas que forças estrangeiras divulgam sobre a nossa empresa! Após apuração, confirmamos que não passam de boatos!
-
 A Night City de Cyberpunk: Mercenários não é uma fantasia sobre um futuro distante. É um retrato da nossa realidade que leva a lógica do capitalismo tardio às últimas consequências. Para Fredric Jameson, o cyberpunk era a expressão literária máxima do capitalismo tardio justamente porque tira da vida tudo o que ela tem de sagrado. Gloria, uma mulher comum, se mata de trabalhar pra manter o filho na escola. Como não tem dinheiro pra pagar a assinatura da Trauma Team, é largada na rua numa noite de chuva. Acaba morrendo por não ter como pagar a cirurgia. Até as cinzas dela saem de uma máquina de cremação de autoatendimento. Assim que ela morre, o sistema bloqueia as contas do aluguel, da água e da luz. A existência de uma pessoa se resume a uma soma de boletos e avisos de cobrança. O capitalismo vai mais longe, atravessa as fronteiras do corpo e entra na fase do “biocapitalismo”. No mercado de trabalho, ter um corpo inteiramente orgânico é quase uma deficiência. Órgãos e nervos viram peças que dá pra remover e trocar por modelos melhores. Ao instalar implantes militares, David oferece como garantia o sistema nervoso central e os anos que ainda tem pela frente. Pede um adiantamento da própria vida em troca de uma vantagem passageira sobre os concorrentes. Só pra continuar vivo, é preciso se vender num contrato sem direito a rescisão.
 
 O poder público sai de cena por completo. No lugar dele, megacorporações como a Arasaka e a Militech instauram uma nova ordem feudal. Elas têm exércitos particulares e gozam de direitos de extraterritorialidade. A polícia de Night City (NCPD) e a Trauma Team prestam serviços de acordo com o plano que você paga. O sistema é feito pra tratar quem está embaixo como material descartável, gente que nem vale a pena socorrer. A divisão vertical da cidade cimenta a segregação de classes. Lá embaixo, ninguém vê a luz do sol. A vida é comer comida sintética e desviar de bala perdida. Lá em cima tem sol, carne de verdade e tecnologia pra prolongar a vida. Dá até pra fugir pra Lua. A educação também fica nas mãos de quem pode pagar pelo equipamento exigido. Pra um garoto pobre, até um chip pirata cobra um preço alto demais. De tanto tentar subir na vida por conta própria, ele só consegue se destruir. Três vezes David se aproxima da Torre Arasaka. No fim, as forças da corporação o esmagam sem o menor esforço. O caminho pra cima já estava fechado fazia tempo.
 
 O sistema fecha o ciclo quando faz as pessoas explorarem a si mesmas, anestesia os sentidos e tira proveito até da revolta. Oficialmente, a ciberpsicose é uma doença do indivíduo. Na prática, é o que acontece quando a necessidade de sobreviver obriga você a dar mais do que tem. David decide instalar cada vez mais implantes e tomar injeções de imunossupressores só pra não ficar pra trás. Quando enfim desmorona, recebe um rótulo e é eliminado. Na “sociedade do desempenho” de que fala Byung-Chul Han, ninguém explora você com mais crueldade do que você mesmo. A neurodança entorpece a raiva com uma dose barata de dopamina, e a passagem pra Lua transforma a própria fuga em mercadoria. Os mercenários parecem rebeldes, mas nas mãos dos intermediários que fazem o serviço sujo das corporações eles são descartáveis. O capital dá um jeito de encaixar na cadeia produtiva até as lendas que se contam sobre eles. No banco de dados da corporação, a luta em que David consome o que lhe resta de vida se resume a dados de teste prontos pra serem extraídos. Só um resto de humanidade escapa a essa lógica fria, algo que não dá pra medir nem converter em dinheiro: a vontade de Lucy de que David viva e viva bem, e a escolha de David de deixar pra ela a chance de viver. A crueldade de Night City mexe tanto com a gente porque amplia o que está bem diante dos nossos olhos: o corpo no limite, o café e os remédios pra dormir, os bicos que um algoritmo controla, os vídeos curtos que a gente vai passando com o dedo até de madrugada. O futuro já chegou. Só não foi distribuído por igual.
 
-### K, o caçador de androides que também é um replicante
+> [!CHAT-GLITCH] A Kang Tao alerta: não dê crédito às notícias negativas que forças estrangeiras divulgam sobre a nossa empresa! Após apuração, confirmamos que não passam de boatos!
+
+### Tempos modernos e cyberpunk
+
+Quando o trabalho serve apenas para garantir a sobrevivência, ele nos aliena do nosso ser genérico. Atormenta o corpo e esmaga o espírito. Não é um trabalho voluntário, mas forçado. Pessoas de carne e osso têm de se submeter às exigências abstratas do processo de produção: se a máquina acelera, os operários têm de acelerar o ritmo também. O ser humano se torna uma peça da máquina, um mero apêndice dela. Para os capitalistas, só há um critério para avaliar o trabalho: quanto se produz em determinado tempo. É assim que a alienação do trabalho leva à alienação do ser humano.
+
+Os operários são tratados não só como material de consumo que se pode substituir a qualquer momento, mas também como cordeiros levados ao matadouro. Tocados pela imensa engrenagem do capitalismo, são reduzidos a meios de produção, a instrumentos de que os capitalistas se servem para ganhar dinheiro numa economia baseada na propriedade privada. Tempos modernos retrata justamente o conflito entre a iniciativa privada e a busca humana pela felicidade na era industrial. Carlitos, o vagabundo, enlouquece, quebra tudo na fábrica, subverte a ordem e volta a sorrir depois de tanto tempo. Naquele instante, já nem se sabe quem é humano de verdade.
+
+<img src="images/modern times.jpg" alt="Fotograma de Tempos modernos" />
+<figcaption>Em Tempos modernos (1936), Carlitos, o vagabundo interpretado por Charlie Chaplin, é engolido pelas engrenagens de uma máquina.</figcaption>
+
+K acaba de perder Joi, sua companheira virtual. Num anúncio holográfico gigantesco, Joi se inclina na direção dele e o chama de “Joe”. K achava que ela tinha escolhido aquele nome só para ele. Foram os humanos que fabricaram o corpo de K, implantaram suas memórias e até programaram a mulher mais próxima dele. Talvez até aquele nome, que ele via como uma prova do amor de Joi, seja uma mentira. K faz o trabalho que os humanos não querem fazer e suporta a crueldade e o desprezo deles. Mas, nestes últimos instantes da minha vida, a neve que cai no meu rosto é de verdade. O que eu sinto é de verdade. Eu sou eu mesmo, de verdade.
 
 <img src="images/blade runner 2049.jpg" alt="K, o caçador de androides" />
-<figcaption>Cena icônica de Blade Runner 2049, 2026. Fonte: [https://www.pinterest.com/](https://www.pinterest.com/)</figcaption>
+<figcaption>Em Blade Runner 2049 (2017), K reconhece em um anúncio holográfico o rosto de Joi, o amor que perdeu.</figcaption>
 
+<!-- reveal-on-hover -->
 O que poderia provar que estou mesmo vivo? O que este mundo significa para mim e o que eu significo para ele? Afinal, que sentido faz ser “eu”?
 
-### A Torre Arasaka em chamas
+### Final 1: A Torre Arasaka em chamas
 
 Somos todos um só. A desgraça dos outros também é a sua. Por isso, não pergunte por quem os sinos dobram. Eles dobram por você. A sociedade é um imenso navio, e estamos todos a bordo. Se hoje a desgraça atinge um de nós, amanhã pode muito bem ser a sua vez. Então, nunca fique indiferente à desgraça e ao sofrimento dos outros. Numa avalanche, nenhum floco de neve é inocente.
 

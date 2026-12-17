@@ -19,6 +19,7 @@ struct HelpBlock: Identifiable {
     let content: Content
     var outlineTitle: String? = nil
     var imageCaption: String? = nil
+    var revealOnHover: Bool = false
 }
 
 struct HelpChatMessage: Identifiable {
@@ -69,6 +70,8 @@ enum HelpCalloutKind: String {
 typealias HelpSlide = (name: String, alt: String)
 
 enum HelpMarkdownParser {
+    private static let revealOnHoverMarker = "<!-- reveal-on-hover -->"
+
     private enum ImageGroupMarker: String {
         case carousel = "<!-- carousel -->"
         case imageRow = "<!-- image-row -->"
@@ -101,7 +104,7 @@ enum HelpMarkdownParser {
             let line = lines[index]
             let trimmed = line.trimmingCharacters(in: .whitespaces)
 
-            if trimmed.isEmpty {
+            if trimmed.isEmpty || trimmed == revealOnHoverMarker {
                 index += 1
             } else if trimmed.hasPrefix("```") {
                 let language = String(trimmed.dropFirst(3)).trimmingCharacters(in: .whitespaces)
@@ -151,8 +154,13 @@ enum HelpMarkdownParser {
                 let items = parseList(at: &index, lines: lines)
                 append(.list(items))
             } else {
+                // 只看段首的上一行，标记不跨空行或其他块生效。
+                let revealOnHover = index > 0 && lines[index - 1].trimmingCharacters(in: .whitespaces) == revealOnHoverMarker
                 let paragraph = parseParagraph(at: &index, lines: lines)
-                if !paragraph.isEmpty { append(.paragraph(paragraph)) }
+                if !paragraph.isEmpty {
+                    blocks.append(HelpBlock(id: blocks.count, content: .paragraph(paragraph),
+                                            revealOnHover: revealOnHover))
+                }
             }
         }
 
@@ -190,6 +198,7 @@ enum HelpMarkdownParser {
         return trimmed.hasPrefix("```")
             || heading(in: trimmed) != nil
             || trimmed.hasPrefix(">")
+            || trimmed == revealOnHoverMarker
             || ImageGroupMarker(rawValue: trimmed) != nil
             || parseImage(in: trimmed) != nil
             || parseListItem(lines[index]) != nil
@@ -304,7 +313,8 @@ enum HelpMarkdownParser {
                 let indentation = line.prefix(while: { $0 == " " || $0 == "\t" })
                     .reduce(into: 0) { count, character in count += character == "\t" ? 2 : 1 }
                 let continuation = line.trimmingCharacters(in: .whitespaces)
-                guard !continuation.isEmpty, indentation > lastIndentation, !items.isEmpty else { break }
+                guard !continuation.isEmpty, continuation != revealOnHoverMarker,
+                      indentation > lastIndentation, !items.isEmpty else { break }
                 items[items.count - 1].text += " " + continuation
                 index += 1
             }

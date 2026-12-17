@@ -72,6 +72,39 @@ final class HelpMarkdownParserTests: XCTestCase {
         XCTAssertEqual(number, 3)
     }
 
+    func testRevealOnHoverOnlyMarksTheAdjacentSearchableParagraph() {
+        let blocks = HelpMarkdownParser.parse("""
+        Before
+        <!-- reveal-on-hover -->
+        **Hidden**
+        text
+
+        After
+        """)
+        guard blocks.count == 3, case .paragraph("Before") = blocks[0].content,
+              case .paragraph("**Hidden** text") = blocks[1].content,
+              case .paragraph("After") = blocks[2].content else {
+            return XCTFail("Expected three paragraphs without the marker")
+        }
+        XCTAssertEqual(blocks.map(\.revealOnHover), [false, true, false])
+        let index = HelpSearchIndex(blocks: blocks)
+        XCTAssertTrue(index.search("reveal-on-hover").matches.isEmpty)
+        XCTAssertEqual(index.search("Hidden text").matches, [
+            HelpSearchMatch(blockID: 1, part: .body, range: NSRange(location: 0, length: 11))
+        ])
+    }
+
+    func testRevealOnHoverDoesNotCrossBlankLinesOrOtherBlocks() {
+        for line in ["", "![Alt](a.jpg)", "### Heading", "- Item", "> Quote"] {
+            let blocks = HelpMarkdownParser.parse("<!-- reveal-on-hover -->\n\(line)\nAfter\n<!-- reveal-on-hover -->")
+            XCTAssertEqual(blocks.count, line.isEmpty ? 1 : 2, line)
+            XCTAssertFalse(blocks.contains(where: \.revealOnHover), line)
+            guard case .paragraph("After")? = blocks.last?.content else {
+                return XCTFail("Expected ordinary paragraph after: \(line)")
+            }
+        }
+    }
+
     func testRadioCalloutKeepsParagraphsAndSearchOffsets() {
         let blocks = HelpMarkdownParser.parse("""
         > [!RADIO]

@@ -42,7 +42,7 @@ extension HelpMarkdownParserTests {
         return L10n.helpMarkdown()
     }
 
-    func testLocalizedGuidesHaveOneStandaloneGlitchBroadcastAfterRadioImage() throws {
+    func testLocalizedGuidesHaveOneStandaloneGlitchBroadcastBeforeModernTimes() throws {
         let previousLanguage = L10n.language
         defer { L10n.apply(previousLanguage) }
 
@@ -55,14 +55,14 @@ extension HelpMarkdownParserTests {
             XCTAssertEqual(roles.filter { $0 == .glitch }.count, 1, language.rawValue)
             XCTAssertTrue(roles.contains(.system), language.rawValue)
 
-            let imageIndex = try XCTUnwrap(blocks.firstIndex { block in
-                if case .image("images/cyberninja.jpg", _) = block.content { return true }
-                return false
+            let broadcast = try XCTUnwrap(blocks.first { block in
+                guard case let .chat(messages) = block.content else { return false }
+                return messages.first?.role == .glitch
             }, language.rawValue)
-            let broadcast = try XCTUnwrap(blocks.dropFirst(imageIndex + 1).first, language.rawValue)
             guard case let .chat(messages) = broadcast.content, messages.count == 1,
-                  let message = messages.first, message.role == .glitch else {
-                XCTFail("Expected a standalone glitch broadcast after the radio image: \(language.rawValue)")
+                  let message = messages.first, message.role == .glitch,
+                  case .heading(3, _)? = blocks.dropFirst(broadcast.id + 1).first?.content else {
+                XCTFail("Expected a standalone glitch broadcast immediately before the Modern Times level-three heading: \(language.rawValue)")
                 continue
             }
 
@@ -105,12 +105,33 @@ extension HelpMarkdownParserTests {
             let sections = outline[7].children.map(\.heading)
             XCTAssertEqual(sections.map(\.level), Array(repeating: 3, count: 8), language.rawValue)
             guard sections.count == 8 else { continue }
+            var modernTimes = blocks[(sections[6].blockID + 1)..<sections[7].blockID].makeIterator()
+            guard case .paragraph? = modernTimes.next()?.content,
+                  case .paragraph? = modernTimes.next()?.content,
+                  case let .image("images/modern times.jpg", stillAlt)? = modernTimes.next()?.content, !stillAlt.isEmpty,
+                  case let .paragraph(introText)? = modernTimes.next()?.content, !introText.isEmpty,
+                  case .image("images/blade runner 2049.jpg", _)? = modernTimes.next()?.content else {
+                XCTFail("Expected two paragraphs and the Modern Times still before the Blade Runner introduction and image: \(language.rawValue)")
+                continue
+            }
+            guard let question = modernTimes.next(), case let .paragraph(text) = question.content,
+                  !text.isEmpty, modernTimes.next() == nil else {
+                XCTFail("Expected one paragraph between the Blade Runner caption and the next heading: \(language.rawValue)")
+                continue
+            }
+            XCTAssertNotNil(blocks[question.id - 1].imageCaption, language.rawValue)
+            XCTAssertEqual(blocks.filter(\.revealOnHover).map(\.id), [question.id], language.rawValue)
+            let markers = markdown.split(separator: "\n").filter { $0 == "<!-- reveal-on-hover -->" }
+            XCTAssertEqual(markers.count, 1, language.rawValue)
             if language == .zhCN || language == .system {
                 XCTAssertEqual(sections.map(\.title), [
                     "用「赛博义眼」换肤", "夜之城电台（ニガテ）", "现实中的大卫与露西",
                     "等我送完这一单", "大卫的一生", "功绩社会的赛博精神病",
-                    "身为复制人的银翼杀手 K", "烈焰燃烧荒坂塔"
+                    "摩登时代与赛博朋克", "结局1：烈焰燃烧荒坂塔"
                 ])
+                XCTAssertTrue(introText.hasPrefix("K 刚失去虚拟伴侣 Joi。"), language.rawValue)
+                XCTAssertTrue(introText.contains("落在我脸上的雪是真的"), language.rawValue)
+                XCTAssertTrue(introText.hasSuffix("我是真的我自己。"), language.rawValue)
             }
             let skin = blocks[sections[0].blockID..<sections[1].blockID]
             let radio = blocks[(sections[1].blockID + 1)..<sections[2].blockID]
@@ -129,9 +150,9 @@ extension HelpMarkdownParserTests {
                   let exchange = cyberpsychosis.dropFirst().first,
                   case let .chat(bubbles) = exchange.content,
                   case .image("images/cyberninja.jpg", _)? = cyberpsychosis.dropFirst(2).first?.content,
-                  case let .chat(intro)? = cyberpsychosis.dropFirst(3).first?.content,
-                  intro.map(\.role) == [.glitch] else {
-                XCTFail("Expected keywords, glitch bubbles, the cyberninja image and a separate broadcast: \(language.rawValue)")
+                  case let .chat(broadcast)? = cyberpsychosis.last?.content,
+                  broadcast.map(\.role) == [.glitch] else {
+                XCTFail("Expected keywords, glitch bubbles, the cyberninja image and a standalone glitch broadcast at the end of the section: \(language.rawValue)")
                 continue
             }
             if language == .zhCN || language == .system {
@@ -148,7 +169,7 @@ extension HelpMarkdownParserTests {
             let finale = blocks[(sections[7].blockID + 1)...]
             for (paragraphs, count) in [
                 (outside.dropLast(), 3), (david.dropLast(), 2),
-                (cyberpsychosis.dropFirst(4), 3), (finale.dropLast(), 2)
+                (cyberpsychosis.dropFirst(3).dropLast(), 3), (finale.dropLast(), 2)
             ] {
                 XCTAssertEqual(paragraphs.count, count, language.rawValue)
                 XCTAssertTrue(paragraphs.allSatisfy { block in
@@ -184,12 +205,13 @@ extension HelpMarkdownParserTests {
             }
             guard case .image("images/cyberpunk2027.jpg", _)? = skin.last?.content,
                   case let .chat(messages)? = story.first?.content,
-                  case let .image("images/sh-1.jpg", skylineAlt)? = story.dropFirst().first?.content,
+                  case let .imageRow(storyImages)? = story.dropFirst().first?.content,
                   case .image("images/street2027.jpg", _)? = story.last?.content else {
-                XCTFail("Expected the skin screenshot, then a chat with skyline and street images: \(language.rawValue)")
+                XCTFail("Expected the skin screenshot, then a chat, an image row and a street image: \(language.rawValue)")
                 continue
             }
-            XCTAssertFalse(skylineAlt.isEmpty, language.rawValue)
+            XCTAssertEqual(storyImages.map(\.name), ["images/sh-1.jpg", "images/sh-2.jpg"], language.rawValue)
+            XCTAssertTrue(storyImages.allSatisfy { !$0.alt.isEmpty }, language.rawValue)
             XCTAssertEqual(messages.map(\.role), [.left, .right, .system], language.rawValue)
             XCTAssertTrue(messages.allSatisfy { !$0.text.isEmpty && !$0.text.contains("[!CHAT-") }, language.rawValue)
         }
@@ -220,27 +242,28 @@ extension HelpMarkdownParserTests {
         let previousLanguage = L10n.language
         defer { L10n.apply(previousLanguage) }
 
-        let pinterest = "https://www.pinterest.com/"
         let expected = [
-            ("images/cyberninja.jpg", "2077", "2020", "CD Projekt Red"),
-            ("images/blade runner 2049.jpg", "2049", "2026", pinterest)
+            ("images/cyberninja.jpg", ["2077", "CD Projekt Red"], ["2020", "CD Projekt Red"]),
+            ("images/modern times.jpg", ["1936"], ["1936"]),
+            ("images/blade runner 2049.jpg", ["2049", "2017"], ["2017"])
         ]
         XCTAssertEqual(AppLanguage.allCases.count, 12)
         for language in AppLanguage.allCases {
             let blocks = HelpMarkdownParser.parse(try loadGuide(language))
             let images = blocks.filter { $0.imageCaption != nil }
             XCTAssertEqual(images.count, expected.count, language.rawValue)
-            for (block, (name, title, year, source)) in zip(images, expected) {
+            for (block, (name, fragments, queries)) in zip(images, expected) {
                 guard case let .image(path, alt) = block.content else {
                     return XCTFail("Expected caption on a single image: \(language.rawValue)")
                 }
                 XCTAssertEqual(path, name, language.rawValue)
                 XCTAssertFalse(alt.isEmpty, language.rawValue)
                 let caption = try XCTUnwrap(block.imageCaption, language.rawValue)
-                XCTAssertTrue(caption.contains(title), language.rawValue)
-                XCTAssertTrue(caption.contains(source == pinterest ? "[\(source)](\(source))" : source), language.rawValue)
+                for fragment in fragments {
+                    XCTAssertTrue(caption.contains(fragment), "\(language.rawValue): \(name) missing \(fragment)")
+                }
                 let index = HelpSearchIndex(blocks: [block])
-                for query in [year, source] {
+                for query in queries {
                     XCTAssertEqual(index.search(query).matches.map(\.part), [.item(0)], language.rawValue)
                 }
             }
@@ -255,9 +278,9 @@ extension HelpMarkdownParserTests {
             "1.jpg", "2.jpg", "3.jpg", "4.jpg", "5.jpg",
             "6.jpg", "7.gif", "8.jpg", "9.jpg", "10.jpg",
             "11.jpg", "12.jpg", "13.jpg", "14.jpg", "15.jpg",
-            "bc-1.jpg", "bc-2.jpg", "bc-3.jpg", "cyberpunk2027.jpg", "street2027.jpg", "sh-1.jpg",
+            "bc-1.jpg", "bc-2.jpg", "bc-3.jpg", "cyberpunk2027.jpg", "street2027.jpg", "sh-1.jpg", "sh-2.jpg",
             "yp-1.jpg", "yp-2.jpg", "yp-3.jpg",
-            "cyberninja.jpg", "blade runner 2049.jpg",
+            "cyberninja.jpg", "modern times.jpg", "blade runner 2049.jpg",
             "wmy-1.gif", "wmy-2.jpg", "gzt-1.jpg", "sz-1.jpg", "Johnny Silverhand.jpg"
         ])
 

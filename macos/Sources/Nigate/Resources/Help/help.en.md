@@ -445,7 +445,9 @@ May David and Lucy make it to the moon together in this world.
 > [!CHAT-RIGHT] Lucy: David, turn off auto-accept first.
 > [!CHAT-SYSTEM] System: You have a new food delivery order. Please respond promptly.
 
+<!-- image-row -->
 ![High-rises against a blue sky](images/sh-1.jpg)
+![Sign prohibiting entry to food delivery workers and couriers](images/sh-2.jpg)
 
 ![Street scene](images/street2027.jpg)
 
@@ -469,22 +471,32 @@ Suffocation, despair, breakdown, madness, the spotlight, cyberpsychosis, indiscr
 ![Cyberpsychosis](images/cyberninja.jpg)
 <figcaption>Still from Cyberpunk 2077, 2020. Image source: CD Projekt Red</figcaption>
 
-> [!CHAT-GLITCH] A reminder from Kang Tao: Do not believe the negative reports foreign forces are spreading about our company! Our investigation has confirmed that these reports are nothing but rumors!
-
 The Night City we see in Cyberpunk: Edgerunners isn’t a fantasy about some distant future. It’s a portrait of the world we live in, with the logic of late capitalism pushed to its limit. Fredric Jameson saw cyberpunk as the supreme literary expression of late capitalism precisely because it strips human life of everything sacred. Gloria, an ordinary woman, works herself to the bone to put her son through school. She can’t afford a Trauma Team subscription, so they leave her on the street in the rain at night. She dies because she can’t pay for surgery. Even her ashes come out of a self-service crematorium. The moment she dies, the system locks her rent and utility accounts. A human life comes down to a stack of bills and past-due notices. Capitalism goes further still, crossing the boundaries of the body into the age of “biocapitalism.” On the job market, having an entirely organic body is practically a disability. Organs and nerves are parts you can swap out and upgrade. When David gets military-grade cyberware, he puts up his central nervous system and the years he has left as collateral. He borrows against his life for a fleeting competitive edge. Just staying alive means signing yourself away for good.
 
 Public authority has withdrawn altogether. In its place, megacorporations like Arasaka and Militech have established a new feudal order. They command private armies and enjoy extraterritorial rights. The NCPD and Trauma Team offer different levels of service depending on what you pay. By design, the people at the bottom are expendable, not worth saving. The city’s vertical layout sets class divisions in stone. Down below, people never see sunlight. They live on synthetic food and dodge stray bullets. Up above, there’s sunshine, real meat, technology that extends your life, even a way out to the moon. The price of the hardware you need for school puts education out of reach, too. For a poor kid, even a pirated chip comes at a terrible cost. Trying to get ahead on your own only destroys you. Three times David draws near Arasaka Tower. In the end, the corporation’s forces crush him without breaking a sweat. The way up was sealed off long ago.
 
 The system comes full circle by turning people into their own exploiters, numbing their senses, and putting even their rebellion to work. Officially, cyberpsychosis is an individual disorder. In reality, it’s what happens when survival demands more than you have to give. David chooses to install more cyberware and inject himself with immunosuppressants just to stay in the running. When he finally breaks, they label him and put him down. In what Byung-Chul Han calls the “achievement society,” no one exploits you more ruthlessly than you do. Braindances dull the anger with a cheap hit of dopamine. A ticket to the moon turns escape itself into a commodity. Edgerunners look like rebels, but to the fixers who do the corps’ dirty work, they’re disposable. Capital finds a place on the production line even for the legends told about them. In a corporate database, the fight that burns through the last of David’s life is just test data waiting to be mined. Only a little of our humanity escapes that cold arithmetic: Lucy’s wish that David live to enjoy his life, and David’s choice to give her a chance to live instead. No one can measure that or put a price on it. Night City’s cruelty hits home because it magnifies the familiar: bodies pushed past exhaustion, coffee and sleeping pills, gig work ruled by algorithms, short videos we scroll through until dawn. The future is already here. It’s just not evenly distributed.
 
-### K, the Replicant Blade Runner
+> [!CHAT-GLITCH] A reminder from Kang Tao: Do not believe the negative reports foreign forces are spreading about our company! Our investigation has confirmed that these reports are nothing but rumors!
+
+### Modern Times and Cyberpunk
+
+When labor serves only to keep us alive, it alienates us from our species-being. It torments the body and crushes the spirit. Such labor is forced, not voluntary. Flesh-and-blood human beings must submit to the abstract demands of the production process: when the machine speeds up, the workers have to speed up with it. A person becomes a cog in the machine, a mere appendage to it. Capitalists judge work by one measure alone: how much gets done in a given time. In this way, the alienation of labor leads to the alienation of human beings.
+
+Workers are treated not only as disposable supplies, easily replaced, but also as lambs led to the slaughter. Driven along by the vast machinery of capitalism, they are reduced to means of production, tools for capitalists to make money in an economy based on private property. Modern Times is about precisely this conflict between private enterprise and the human pursuit of happiness in the industrial age. The Tramp goes mad, smashes up the factory, throws everything into disarray and smiles for the first time in ages. In that moment, it’s suddenly hard to tell who’s truly human.
+
+<img src="images/modern times.jpg" alt="Still from Modern Times" />
+<figcaption>In Modern Times (1936), the Tramp, played by Charlie Chaplin, is pulled into the gears of a machine.</figcaption>
+
+K has just lost his virtual companion, Joi. In a giant holographic ad, Joi leans down and calls him “Joe” — the name he thought she’d chosen just for him. Humans made K’s body, implanted his memories, and even wrote the code for the woman closest to him. Even the name he took as a sign of Joi’s love might be a lie. He does the work humans won’t do and endures their cruelty and contempt. But in these last moments of my life, the snow falling on my face is real. What I feel is real. I am truly myself.
 
 <img src="images/blade runner 2049.jpg" alt="Blade Runner K" />
-<figcaption>Iconic scene from Blade Runner 2049, 2026. Image source: [https://www.pinterest.com/](https://www.pinterest.com/)</figcaption>
+<figcaption>In Blade Runner 2049 (2017), K recognizes his lost love Joi’s face in a holographic ad.</figcaption>
 
+<!-- reveal-on-hover -->
 What would it take to prove I’m truly alive? What does this world mean to me, and what do I mean to it? What does it even mean to be “me”?
 
-### Arasaka Tower in Flames
+### Ending 1: Arasaka Tower in Flames
 
 We’re all part of one whole. Another’s misfortune is your own. So never ask for whom the bell tolls. It tolls for you. Society is a great ship, and we’re all aboard. When misfortune strikes someone on deck, you could well be next. So never turn away from the misfortune and suffering of others. In an avalanche, no snowflake is innocent.
 
