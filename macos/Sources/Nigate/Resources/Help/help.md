@@ -410,9 +410,10 @@ Homebrew 的安装记录不代表 macFUSE 运行库完整。请从官方来源�
 > [!CHAT-RIGHT] 露西：大卫，你先把自动接单关了。
 > [!CHAT-SYSTEM] 系统：您有新的外卖订单，请及时处理。
 
+![蓝天下的高楼](images/sh-1.jpg)
+
 ![街景](images/street2027.jpg)
 
-![蓝天下的高楼](images/sh-1.jpg)
 
 ### 夜之城之外
 

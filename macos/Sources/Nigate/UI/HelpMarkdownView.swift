@@ -571,7 +571,7 @@ private struct HelpBlockView: View {
     private func imageBlock(name: String, alt: String) -> some View {
         if let url = HelpImageLayout.url(for: name), let nsImage = NSImage(contentsOf: url) {
             Group {
-                if url.lastPathComponent.hasPrefix("yp-") {
+                if url.lastPathComponent.hasPrefix("yp-") || url.lastPathComponent == "sh-1.jpg" {
                     HelpIllustrationLayout {
                         Image(nsImage: nsImage)
                             .resizable()

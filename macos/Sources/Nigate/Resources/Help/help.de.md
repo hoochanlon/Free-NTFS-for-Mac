@@ -409,9 +409,9 @@ Klicken Sie in der oberen Symbolleiste auf {icon:cyber-eye} **Cyberauge**, um di
 > [!CHAT-RIGHT] Lucy: David, schalt erst mal die automatische Auftragsannahme aus.
 > [!CHAT-SYSTEM] System: Sie haben eine neue Essensbestellung. Bitte bearbeiten Sie sie umgehend.
 
-![Straßenszene](images/street2027.jpg)
-
 ![Hochhäuser vor blauem Himmel](images/sh-1.jpg)
+
+![Straßenszene](images/street2027.jpg)
 
 ### Jenseits von Night City
 

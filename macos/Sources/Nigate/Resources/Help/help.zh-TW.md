@@ -410,9 +410,10 @@ Homebrew 有安裝紀錄，不代表 macFUSE 的執行階段程式庫完整。�
 > [!CHAT-RIGHT] 露西：大衛，你先把自動接單關掉。
 > [!CHAT-SYSTEM] 系統：您有新的外送訂單，請儘快處理。
 
+![藍天下的高樓](images/sh-1.jpg)
+
 ![街景](images/street2027.jpg)
 
-![藍天下的高樓](images/sh-1.jpg)
 
 ### 夜城之外
 

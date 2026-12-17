@@ -414,9 +414,9 @@ Haz clic en {icon:cyber-eye} **Ojo cibernético** en la barra de herramientas su
 > [!CHAT-RIGHT] Lucy: David, primero desactiva la aceptación automática de pedidos.
 > [!CHAT-SYSTEM] Sistema: Tienes un nuevo pedido de comida a domicilio. Atiéndelo lo antes posible.
 
-![Vista de la calle](images/street2027.jpg)
-
 ![Edificios altos bajo un cielo azul](images/sh-1.jpg)
+
+![Vista de la calle](images/street2027.jpg)
 
 ### Más allá de Night City
 

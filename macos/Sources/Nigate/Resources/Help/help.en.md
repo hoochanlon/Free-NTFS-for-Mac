@@ -408,9 +408,9 @@ Click {icon:cyber-eye} **Cyber Eye** in the top toolbar to open **Background Set
 > [!CHAT-RIGHT] Lucy: David, turn off auto-accept first.
 > [!CHAT-SYSTEM] System: You have a new food delivery order. Please respond promptly.
 
-![Street scene](images/street2027.jpg)
-
 ![High-rises against a blue sky](images/sh-1.jpg)
+
+![Street scene](images/street2027.jpg)
 
 ### Beyond Night City
 

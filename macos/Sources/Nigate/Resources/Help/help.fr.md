@@ -409,9 +409,10 @@ Dans la barre d’outils en haut de la fenêtre, cliquez sur {icon:cyber-eye} **
 > [!CHAT-RIGHT] Lucy : David, commence par désactiver l’acceptation automatique des commandes.
 > [!CHAT-SYSTEM] Système : Vous avez une nouvelle commande de repas à livrer. Merci de la traiter sans tarder.
 
+![Tours sur fond de ciel bleu](images/sh-1.jpg)
+
 ![Scène de rue](images/street2027.jpg)
 
-![Tours sur fond de ciel bleu](images/sh-1.jpg)
 
 ### Au-delà de Night City
 
