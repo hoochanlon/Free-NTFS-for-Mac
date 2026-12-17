@@ -411,6 +411,8 @@ Klicken Sie in der oberen Symbolleiste auf {icon:cyber-eye} **Cyberauge**, um di
 
 ![Straßenszene](images/street2027.jpg)
 
+![Hochhäuser vor blauem Himmel](images/sh-1.jpg)
+
 ### Jenseits von Night City
 
 In Night City hat David ein Sandevistan. Im echten Leben hat er nur ein E-Bike und einen Countdown, der ihm bei jeder Lieferung im Nacken sitzt.
@@ -419,8 +421,24 @@ In Night City träumt Lucy davon, dieser Stadt zu entkommen. Im echten Leben hof
 
 Mögen David und Lucy es in dieser Welt gemeinsam bis zum Mond schaffen.
 
-### Der letzte Monolog
+<!-- image-row -->
+![Nahaufnahme einer Person in gelber Jacke](images/wmy-1.gif)
+![Person in Gelb mit einem Roller am Zebrastreifen](images/wmy-2.jpg)
+
+### Davids Leben
 
 David Martinez wollte nie über Night City herrschen. Nicht einen Augenblick lang. Als er anfangs die Zähne zusammenbiss und sich ein Sandevistan in die Wirbelsäule rammen ließ, wollte er nur den Rest des Schulgelds und der Miete bezahlen, für die sich seine Mom zu Tode geschuftet hatte. Später riskierte er bei einem gefährlichen Auftrag nach dem anderen sein Leben, nur um genug Geld für ein Ticket zum Mond zusammenzukratzen – für Lucy, das Mädchen, das er liebte. Er glaubte, wenn er nur schnell genug rannte, genug einsteckte und sich die teuerste Ausrüstung einbauen ließ, könnte er aus eigener Kraft dieser Stadt entkommen, die Menschen bei lebendigem Leib verschlang.
 
 Doch erst ganz am Ende, als Adam Smasher ihn auf dem Dach des Arasaka Towers zermalmte, begriff er: Auf dieser Rennstrecke sind schon die Regeln so angelegt, dass man immer schneller werden muss, ohne Ende. Wer da als gewöhnlicher Mensch versucht, das Spiel zu gewinnen, indem er seinen Körper über dessen Grenzen treibt, lässt sich auf ein Glücksspiel ein, bei dem von Anfang an feststeht, dass er alles verlieren wird.
+
+<!-- image-row -->
+![Der nachts beleuchtete Canton Tower](images/gzt-1.jpg)
+![Roter Lichtschein in einer engen Gasse zwischen Häusern](images/sz-1.jpg)
+
+### Der Arasaka Tower steht in Flammen
+
+Wir alle sind Teil eines Ganzen. Das Unglück der anderen ist auch dein Unglück. Darum frag nicht, wem die Totenglocke läutet. Sie läutet dir. Die Gesellschaft ist ein großes Schiff, und wir sind alle an Bord. Trifft das Unglück heute einen von uns, kann es morgen schon dich treffen. Darum dürfen dir das Unglück und das Leid anderer nie gleichgültig sein. In einer Lawine ist keine einzige Schneeflocke unschuldig.
+
+Auf wessen Rücken ist dieser Wohlstand aufgebaut? Wem läutet die Totenglocke? Ich will meinen zerschundenen Leib in loderndes Feuer verwandeln!
+
+<img src="images/Johnny Silverhand.jpg" alt="Johnny Silverhand" />

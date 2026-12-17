@@ -411,6 +411,8 @@ Dans la barre d’outils en haut de la fenêtre, cliquez sur {icon:cyber-eye} **
 
 ![Scène de rue](images/street2027.jpg)
 
+![Tours sur fond de ciel bleu](images/sh-1.jpg)
+
 ### Au-delà de Night City
 
 À Night City, David a un Sandevistan. Dans la vraie vie, il n’a qu’un vélo électrique et un compte à rebours qui le talonne sans répit à chaque livraison.
@@ -419,8 +421,24 @@ Dans la barre d’outils en haut de la fenêtre, cliquez sur {icon:cyber-eye} **
 
 Puissent David et Lucy, dans ce monde, aller ensemble sur la Lune.
 
-### Le dernier monologue
+<!-- image-row -->
+![Gros plan sur une personne en veste jaune](images/wmy-1.gif)
+![Personne en jaune avec un scooter près d’un passage piéton](images/wmy-2.jpg)
+
+### La vie de David
 
 David Martinez n’a jamais songé à régner sur Night City. Pas une seule seconde. Au début, s’il a serré les dents pour se faire enfoncer un Sandevistan dans la colonne vertébrale, c’était juste pour finir de payer les frais de scolarité et le loyer à la place de sa mère, qui s’était tuée à la tâche. Plus tard, s’il a risqué sa peau en enchaînant les contrats les plus dangereux, c’était juste pour mettre assez d’argent de côté pour offrir à Lucy, la fille qu’il aimait, un billet pour la Lune. Il croyait qu’en courant assez vite, en encaissant assez de coups et en se faisant greffer le matériel le plus cher, il pourrait, à la seule force de ses bras, s’échapper de cette ville qui dévorait les gens tout crus.
 
 Mais ce n’est qu’à la toute fin, quand Adam Smasher l’a broyé sur le toit de la tour Arasaka, qu’il a compris : sur une piste où les règles mêmes de la course sont conçues pour qu’on ne cesse jamais d’accélérer, tenter de gagner la partie en poussant son corps au-delà de ses limites, pour le commun des mortels, c’est faire un pari où l’on est sûr de tout perdre.
+
+<!-- image-row -->
+![La tour de Canton illuminée la nuit](images/gzt-1.jpg)
+![Lueur rouge dans une ruelle étroite entre les immeubles](images/sz-1.jpg)
+
+### La tour Arasaka s’embrase
+
+Nous ne faisons qu’un. Le malheur des autres est aussi le tien. Ne demande donc pas pour qui sonne le glas : il sonne pour toi. La société, c’est un immense navire. Nous sommes tous à bord. Si le malheur frappe l’un de nous aujourd’hui, il pourrait bien te frapper demain. Alors ne reste jamais indifférent au malheur ni à la souffrance des autres. Dans une avalanche, pas un seul flocon de neige n’est innocent.
+
+Sur le dos de qui a-t-on bâti cette prospérité ? Pour qui sonne le glas ? De mon corps brisé, je ferai un brasier !
+
+<img src="images/Johnny Silverhand.jpg" alt="Johnny Silverhand" />

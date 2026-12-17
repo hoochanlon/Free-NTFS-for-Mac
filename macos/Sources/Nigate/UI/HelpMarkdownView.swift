@@ -1,5 +1,6 @@
 import SwiftUI
 import AppKit
+import QuickLook
 
 enum HelpScrollTarget: Hashable {
     case block(Int)
@@ -179,9 +180,12 @@ private struct HelpImageCarousel: View {
     let results: HelpSearchResults
     let activeMatch: HelpSearchMatch?
     @State private var selection = 0
+    @State private var previewURL: URL?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
+        let urls = slides.map { HelpImageLayout.url(for: $0.name) }
+        let zoomLabel = L10n.t("help.zoomImage")
         VStack(spacing: 8) {
             HStack(spacing: 12) {
                 arrow(-1, symbol: "chevron.left", label: L10n.t("help.previousImage"))
@@ -199,23 +203,35 @@ private struct HelpImageCarousel: View {
                     .accessibilityAddTraits(index == selection ? .isSelected : [])
                 }
                 arrow(1, symbol: "chevron.right", label: L10n.t("help.nextImage"))
+                if urls.indices.contains(selection), let url = urls[selection] {
+                    Button { previewURL = url } label: {
+                        Image(systemName: "plus.magnifyingglass").frame(width: 20, height: 20)
+                    }
+                    .help(zoomLabel)
+                    .accessibilityLabel(Text(verbatim: zoomLabel))
+                    .accessibilityValue(Text(verbatim: slides[selection].alt))
+                }
             }
 
             HelpIllustrationLayout {
                 ForEach(slides.indices, id: \.self) { index in
-                    let slide = slides[index]
-                    if let url = HelpImageLayout.url(for: slide.name), let image = NSImage(contentsOf: url) {
+                    if let url = urls[index], let image = NSImage(contentsOf: url) {
                         Image(nsImage: image)
                             .resizable()
                             .interpolation(.high)
                             .scaledToFit()
                             .clipShape(RoundedRectangle(cornerRadius: 8))
+                            .contentShape(Rectangle())
+                            .onTapGesture { previewURL = url }
+                            .help(zoomLabel)
+                            .allowsHitTesting(index == selection)
                             .opacity(index == selection ? 1 : 0)
                             .accessibilityHidden(true)
                     }
                 }
             }
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.18), value: selection)
+            .quickLookPreview($previewURL, in: urls.compactMap { $0 })
 
             if slides.indices.contains(selection) {
                 let part = HelpTextPart.item(selection)
@@ -336,6 +352,8 @@ private struct HelpBlockView: View {
             imageBlock(name: name, alt: alt)
         case let .carousel(slides):
             HelpImageCarousel(slides: slides, blockID: block.id, results: results, activeMatch: activeMatch)
+        case let .imageRow(slides):
+            imageRow(slides)
         }
     }
 
@@ -491,6 +509,64 @@ private struct HelpBlockView: View {
         }
     }
 
+    private struct RowImage: Identifiable {
+        let id: Int
+        let url: URL
+        let image: NSImage
+        var ratio: CGFloat { image.size.width / image.size.height }
+    }
+
+    private func imageRow(_ slides: [HelpSlide]) -> some View {
+        let images = slides.indices.compactMap { index -> RowImage? in
+            guard let url = HelpImageLayout.url(for: slides[index].name),
+                  let image = NSImage(contentsOf: url), image.size.width > 0, image.size.height > 0 else { return nil }
+            return RowImage(id: index, url: url, image: image)
+        }
+        // 将间距也计入整行宽高比，让动图和静态图随正文宽度等高缩放。
+        let gapRatio: CGFloat = 0.03
+        let ratio = images.reduce(CGFloat.zero) { $0 + $1.ratio } + gapRatio * CGFloat(max(0, images.count - 1))
+        return VStack(spacing: 4) {
+            if !images.isEmpty {
+                GeometryReader { geometry in
+                    let height = geometry.size.height
+                    HStack(alignment: .top, spacing: height * gapRatio) {
+                        ForEach(images) { item in
+                            imageContent(url: item.url, image: item.image,
+                                         size: CGSize(width: height * item.ratio, height: height))
+                                .accessibilityElement(children: .ignore)
+                                .accessibilityLabel(accessibilityAlt(slides[item.id].alt))
+                        }
+                    }
+                }
+                .aspectRatio(ratio, contentMode: .fit)
+                .frame(maxWidth: HelpImageLayout.width)
+            }
+            ForEach(slides.indices, id: \.self) { index in
+                let part = HelpTextPart.item(index)
+                let alt = slides[index].alt
+                if !highlights(part).ranges.isEmpty || (showsCaption(alt) && !images.contains { $0.id == index }) {
+                    imageCaption(alt, part: part)
+                        .id(HelpScrollTarget.fragment(block.id, part))
+                }
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 4)
+    }
+
+    private func imageContent(url: URL, image: NSImage, size: CGSize) -> some View {
+        Group {
+            if url.pathExtension.lowercased() == "gif" {
+                HelpAnimatedImage(url: url, size: size)
+            } else {
+                Image(nsImage: image)
+                    .resizable()
+                    .interpolation(.high)
+            }
+        }
+        .frame(width: size.width, height: size.height)
+    }
+
     @ViewBuilder
     private func imageBlock(name: String, alt: String) -> some View {
         if let url = HelpImageLayout.url(for: name), let nsImage = NSImage(contentsOf: url) {
@@ -502,21 +578,16 @@ private struct HelpBlockView: View {
                             .interpolation(.high)
                             .scaledToFit()
                     }
-                    .frame(maxWidth: .infinity)
                 } else {
                     let size = HelpImageLayout.size(for: nsImage)
-                    Group {
-                        if url.pathExtension.lowercased() == "gif" {
-                            HelpAnimatedImage(url: url, size: size)
-                        } else {
-                            Image(nsImage: nsImage)
-                                .resizable()
-                                .interpolation(.high)
-                        }
+                    GeometryReader { geometry in
+                        imageContent(url: url, image: nsImage, size: geometry.size)
                     }
-                    .frame(width: size.width, height: size.height)
+                    .aspectRatio(size.width / size.height, contentMode: .fit)
+                    .frame(maxWidth: HelpImageLayout.width)
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .center)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(accessibilityAlt(alt))
             .padding(.vertical, 4)
@@ -528,10 +599,10 @@ private struct HelpBlockView: View {
         }
     }
 
-    private func imageCaption(_ alt: String) -> some View {
+    private func imageCaption(_ alt: String, part: HelpTextPart = .body) -> some View {
         HelpMarkdownText(
             source: alt, font: .preferredFont(forTextStyle: .callout), color: .secondaryLabelColor,
-            highlights: highlights(), isLiteral: true
+            highlights: highlights(part), isLiteral: true
         )
         .padding(.vertical, 4)
     }

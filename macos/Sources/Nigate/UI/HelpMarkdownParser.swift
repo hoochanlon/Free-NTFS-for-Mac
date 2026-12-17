@@ -12,6 +12,7 @@ struct HelpBlock: Identifiable {
         case table([[String]])
         case image(name: String, alt: String)
         case carousel([HelpSlide])
+        case imageRow([HelpSlide])
     }
 
     let id: Int
@@ -59,7 +60,10 @@ enum HelpCalloutKind: String {
 typealias HelpSlide = (name: String, alt: String)
 
 enum HelpMarkdownParser {
-    private static let carouselMarker = "<!-- carousel -->"
+    private enum ImageGroupMarker: String {
+        case carousel = "<!-- carousel -->"
+        case imageRow = "<!-- image-row -->"
+    }
 
     private struct ParsedListItem {
         let indentation: Int
@@ -109,8 +113,8 @@ enum HelpMarkdownParser {
                 append(.table(rows))
             } else if trimmed.hasPrefix(">") {
                 append(parseCallout(at: &index, lines: lines))
-            } else if trimmed == carouselMarker {
-                // 只有标记后紧邻的图片参加轮播，空行结束分组，不改变旧手册的独立插图。
+            } else if let marker = ImageGroupMarker(rawValue: trimmed) {
+                // 只分组标记后紧邻的图片，空行结束分组，单图仍作独立插图。
                 index += 1
                 var slides: [HelpSlide] = []
                 while index < lines.count,
@@ -119,7 +123,7 @@ enum HelpMarkdownParser {
                     index += 1
                 }
                 if slides.count > 1 {
-                    append(.carousel(slides))
+                    append(marker == .carousel ? .carousel(slides) : .imageRow(slides))
                 } else if let image = slides.first {
                     append(.image(name: image.name, alt: image.alt))
                 }
@@ -169,7 +173,7 @@ enum HelpMarkdownParser {
         return trimmed.hasPrefix("```")
             || heading(in: trimmed) != nil
             || trimmed.hasPrefix(">")
-            || trimmed == carouselMarker
+            || ImageGroupMarker(rawValue: trimmed) != nil
             || parseImage(in: trimmed) != nil
             || parseListItem(lines[index]) != nil
             || isTableHeader(at: index, lines: lines)
@@ -606,7 +610,7 @@ struct HelpSearchIndex {
                 return [inline(text)]
             case let .code(_, text), let .image(_, text):
                 return [Fragment(blockID: block.id, part: .body, text: text as NSString)]
-            case let .carousel(slides):
+            case let .carousel(slides), let .imageRow(slides):
                 return slides.enumerated().map { index, slide in
                     Fragment(blockID: block.id, part: .item(index), text: slide.alt as NSString)
                 }

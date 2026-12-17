@@ -410,6 +410,8 @@ Click {icon:cyber-eye} **Cyber Eye** in the top toolbar to open **Background Set
 
 ![Street scene](images/street2027.jpg)
 
+![High-rises against a blue sky](images/sh-1.jpg)
+
 ### Beyond Night City
 
 In Night City, David has a Sandevistan. In the real world, all he has is an e-bike and a countdown timer breathing down his neck on every delivery.
@@ -418,8 +420,24 @@ In Night City, Lucy dreams of getting out of the city. In the real world, maybe 
 
 May David and Lucy make it to the moon together in this world.
 
-### The Final Monologue
+<!-- image-row -->
+![Close-up of a person in a yellow jacket](images/wmy-1.gif)
+![Rider in yellow with a scooter by a crosswalk](images/wmy-2.jpg)
+
+### The Life of David
 
 David Martinez never wanted to rule Night City. Not once. When he first gritted his teeth and had a Sandevistan jammed into his spine, all he wanted was to finish paying the tuition and rent his mom had worked herself to death trying to cover. Later, he took on one dangerous gig after another, risking his life just to save up enough to buy Lucy, the girl he loved, a ticket to the moon. He thought that if he ran fast enough, took enough punishment, and had the most expensive gear installed, he could claw his own way out of this city that ate people alive.
 
 But it wasn’t until the very end, when Adam Smasher crushed him on the roof of Arasaka Tower, that he understood: on this track, the very rules of the race were written to make you go faster and faster, without end. For ordinary people, trying to win that game by pushing their bodies past their limits was a gamble that could only end one way. They’d lose everything.
+
+<!-- image-row -->
+![Canton Tower lit up at night](images/gzt-1.jpg)
+![A red glow in a narrow alley between buildings](images/sz-1.jpg)
+
+### Arasaka Tower in Flames
+
+We’re all part of one whole. Another’s misfortune is your own. So never ask for whom the bell tolls. It tolls for you. Society is a great ship, and we’re all aboard. When misfortune strikes someone on deck, you could well be next. So never turn away from the misfortune and suffering of others. In an avalanche, no snowflake is innocent.
+
+On whose backs is this prosperity built? For whom does the bell toll? Let this broken body of mine become a raging fire!
+
+<img src="images/Johnny Silverhand.jpg" alt="Johnny Silverhand" />

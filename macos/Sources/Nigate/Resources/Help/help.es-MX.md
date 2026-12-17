@@ -416,6 +416,8 @@ Haz clic en {icon:cyber-eye} **Ojo cibernético** en la barra de herramientas su
 
 ![Vista de la calle](images/street2027.jpg)
 
+![Edificios altos bajo un cielo azul](images/sh-1.jpg)
+
 ### Más allá de Night City
 
 En Night City, David tiene un Sandevistan. En la vida real, solo tiene una moto eléctrica y una cuenta regresiva que lo trae con el alma en un hilo en cada entrega.
@@ -424,8 +426,24 @@ En Night City, Lucy sueña con escapar de la ciudad. En la vida real, tal vez so
 
 Ojalá en este mundo David y Lucy puedan ir juntos a la Luna.
 
-### El último monólogo
+<!-- image-row -->
+![Primer plano de una persona con chamarra amarilla](images/wmy-1.gif)
+![Persona de amarillo con una motoneta junto al cruce peatonal](images/wmy-2.jpg)
+
+### La vida de David
 
 A David Martínez nunca se le pasó por la cabeza gobernar Night City. Ni una sola vez. Al principio, si apretó los dientes y dejó que le metieran a la fuerza un Sandevistan en la columna, fue solo para terminar de pagar la colegiatura y la renta por las que su mamá se había matado trabajando. Después, si se jugó la vida aceptando un encargo de alto riesgo tras otro, fue solo para juntar lo suficiente para comprarle a Lucy, la chica que amaba, un boleto a la Luna. Creía que si corría lo bastante rápido, aguantaba lo que le echaran y se hacía instalar el equipo más caro, podría salir por su propio esfuerzo de esa ciudad que se comía viva a la gente.
 
 Pero no fue sino hasta el final, cuando Adam Smasher lo hizo pedazos en la azotea de la Torre Arasaka, que lo entendió: en una pista de carreras donde las reglas mismas están diseñadas para obligarte a acelerar sin parar, que alguien común y corriente intente ganar el juego llevando su cuerpo más allá del límite es, de por sí, una apuesta en la que está condenado a perderlo todo.
+
+<!-- image-row -->
+![Torre de Cantón iluminada de noche](images/gzt-1.jpg)
+![Resplandor rojo en un callejón estrecho entre edificios](images/sz-1.jpg)
+
+### Arde la Torre Arasaka
+
+Todos somos uno. La desgracia de los demás también es la tuya. Por eso, no preguntes por quién doblan las campanas. Doblan por ti. La sociedad es un barco enorme y todos vamos en él. Si hoy la desgracia golpea a alguien a bordo, mañana bien podría tocarte a ti. Así que nunca te quedes indiferente ante la desgracia y el sufrimiento de los demás. En una avalancha, ni un solo copo de nieve es inocente.
+
+¿A costa de quién se construyó esta prosperidad? ¿Por quién doblan las campanas? ¡Haré de lo que queda de mi cuerpo una hoguera!
+
+<img src="images/Johnny Silverhand.jpg" alt="Johnny Silverhand" />

@@ -191,7 +191,7 @@ final class HelpMarkdownParserTests: XCTestCase {
         ### 安装
         #### 示例
         ## 特别篇
-        ### 最后的独白
+        ### 大卫的一生
         """)
         return HelpOutlineNavigation(outline: HelpMarkdownIndex.outline(in: blocks))
     }
@@ -614,13 +614,23 @@ final class HelpMarkdownParserTests: XCTestCase {
         XCTAssertTrue(found)
     }
 
-    func testLocalizedGuidesHaveSevenChaptersAndCyberpunkSpecial() {
+    private func loadGuide(_ language: AppLanguage) throws -> String {
+        L10n.apply(language)
+        // 用 .system 单独覆盖回退手册，避免只重复测试本机语言的版本。
+        if language == .system {
+            let url = try XCTUnwrap(L10n.resource("Help/help.md"))
+            return try String(contentsOf: url, encoding: .utf8)
+        }
+        XCTAssertNotNil(L10n.resource("Help/help.\(language.rawValue).md"), language.rawValue)
+        return L10n.helpMarkdown()
+    }
+
+    func testLocalizedGuidesHaveSevenChaptersAndCyberpunkSpecial() throws {
         let previousLanguage = L10n.language
         defer { L10n.apply(previousLanguage) }
 
-        for language in AppLanguage.allCases where language != .system {
-            L10n.apply(language)
-            let markdown = L10n.helpMarkdown()
+        for language in AppLanguage.allCases {
+            let markdown = try loadGuide(language)
             let blocks = HelpMarkdownParser.parse(markdown)
             let outline = HelpMarkdownIndex.outline(in: blocks)
             XCTAssertEqual(outline.count, 8, language.rawValue)
@@ -643,22 +653,58 @@ final class HelpMarkdownParserTests: XCTestCase {
             XCTAssertTrue(markdown.contains("ExFAT"), language.rawValue)
 
             let sections = outline[7].children.map(\.heading)
-            XCTAssertEqual(sections.map(\.level), [3, 3, 3, 3], language.rawValue)
-            guard sections.count == 4 else { continue }
-            let monologue = blocks.dropFirst(sections[3].blockID + 1)
-            XCTAssertEqual(monologue.count, 2, language.rawValue)
-            XCTAssertTrue(monologue.allSatisfy { block in
-                if case .paragraph = block.content { return true }
-                return false
-            }, language.rawValue)
+            XCTAssertEqual(sections.map(\.level), [3, 3, 3, 3, 3], language.rawValue)
+            guard sections.count == 5 else { continue }
+            if language == .zhCN || language == .system {
+                XCTAssertEqual(sections.suffix(3).map(\.title), ["夜之城之外", "大卫的一生", "烈焰燃烧荒坂塔"])
+            }
+            let outside = blocks[(sections[2].blockID + 1)..<sections[3].blockID]
+            let david = blocks[(sections[3].blockID + 1)..<sections[4].blockID]
+            let finale = blocks[(sections[4].blockID + 1)...]
+            for (section, count) in [(outside, 3), (david, 2), (finale, 2)] {
+                let paragraphs = section.dropLast()
+                XCTAssertEqual(paragraphs.count, count, language.rawValue)
+                XCTAssertTrue(paragraphs.allSatisfy { block in
+                    guard case let .paragraph(text) = block.content else { return false }
+                    return !text.isEmpty
+                }, language.rawValue)
+            }
+            for (section, names) in [
+                (outside, ["images/wmy-1.gif", "images/wmy-2.jpg"]),
+                (david, ["images/gzt-1.jpg", "images/sz-1.jpg"])
+            ] {
+                let row = try XCTUnwrap(section.last, language.rawValue)
+                guard case let .imageRow(slides) = row.content else {
+                    XCTFail("Expected an image row ending with \(names): \(language.rawValue)")
+                    continue
+                }
+                XCTAssertEqual(slides.map { $0.name }, names, language.rawValue)
+                let index = HelpSearchIndex(blocks: [row])
+                for (offset, slide) in slides.enumerated() {
+                    XCTAssertFalse(slide.alt.isEmpty, language.rawValue)
+                    XCTAssertTrue(index.search(slide.alt).matches.contains {
+                        $0.blockID == row.id && $0.part == .item(offset)
+                    }, language.rawValue)
+                }
+            }
+            guard case let .image("images/Johnny Silverhand.jpg", alt)? = finale.last?.content else {
+                XCTFail("Expected a standalone Johnny Silverhand image: \(language.rawValue)")
+                continue
+            }
+            XCTAssertFalse(alt.isEmpty, language.rawValue)
+            if language == .zhCN || language == .system {
+                XCTAssertEqual(alt, "强尼·银手")
+            }
             let skin = blocks[sections[0].blockID..<sections[1].blockID]
             let story = blocks[(sections[1].blockID + 1)..<sections[2].blockID]
             guard case .image("images/cyberpunk2027.jpg", _)? = skin.last?.content,
                   case let .chat(messages)? = story.first?.content,
-                  case .image("images/street2027.jpg", _)? = story.dropFirst().first?.content else {
-                XCTFail("Expected the skin screenshot, then a chat section with a street image: \(language.rawValue)")
+                  case .image("images/street2027.jpg", _)? = story.dropFirst().first?.content,
+                  case let .image("images/sh-1.jpg", skylineAlt)? = story.last?.content else {
+                XCTFail("Expected the skin screenshot, then a chat with street and skyline images: \(language.rawValue)")
                 continue
             }
+            XCTAssertFalse(skylineAlt.isEmpty, language.rawValue)
             XCTAssertEqual(messages.map(\.role), [.left, .right, .system], language.rawValue)
             XCTAssertTrue(messages.allSatisfy { !$0.text.isEmpty && !$0.text.contains("[!CHAT-") }, language.rawValue)
         }
@@ -734,6 +780,58 @@ final class HelpMarkdownParserTests: XCTestCase {
         XCTAssertEqual(match.range, NSRange(location: 0, length: 4))
     }
 
+    func testOnlyExplicitConsecutiveImagesFormAnImageRow() {
+        let blocks = HelpMarkdownParser.parse("""
+        Intro
+        <!-- image-row -->
+        ![📁 黄衣特写](images/wmy-1.gif)
+        ![黄衣骑手](images/wmy-2.jpg)
+
+        ![Tower](images/gzt-1.jpg)
+        ![Alley](images/sz-1.jpg)
+        <!-- image-row -->
+        ![Single](images/1.jpg)
+        <!-- image-row -->
+
+        ## End
+        """)
+        XCTAssertEqual(blocks.map(\.id), Array(0..<6))
+        guard blocks.count == 6,
+              case .paragraph("Intro") = blocks[0].content,
+              case let .imageRow(slides) = blocks[1].content,
+              case .image("images/gzt-1.jpg", "Tower") = blocks[2].content,
+              case .image("images/sz-1.jpg", "Alley") = blocks[3].content,
+              case .image("images/1.jpg", "Single") = blocks[4].content,
+              case .heading(2, "End") = blocks[5].content else {
+            return XCTFail("Only the marked pair should form a row")
+        }
+        XCTAssertEqual(slides.map { $0.name }, ["images/wmy-1.gif", "images/wmy-2.jpg"])
+        XCTAssertEqual(slides.map { $0.alt }, ["📁 黄衣特写", "黄衣骑手"])
+
+        let index = HelpSearchIndex(blocks: blocks)
+        XCTAssertEqual(index.search("黄衣").matches, [
+            HelpSearchMatch(blockID: 1, part: .item(0), range: NSRange(location: 3, length: 2)),
+            HelpSearchMatch(blockID: 1, part: .item(1), range: NSRange(location: 0, length: 2))
+        ])
+        XCTAssertEqual(index.search("Single").matches.first?.part, .body)
+        XCTAssertTrue(index.search("image-row").matches.isEmpty)
+        XCTAssertTrue(index.search("wmy-1.gif").matches.isEmpty)
+    }
+
+    func testStandaloneHTMLImagePreservesSpacesAndOnlyIndexesAltText() {
+        let blocks = HelpMarkdownParser.parse("""
+        <img src="images/Johnny Silverhand.jpg" alt="强尼·银手" />
+        """)
+        guard blocks.count == 1, case .image("images/Johnny Silverhand.jpg", "强尼·银手") = blocks[0].content else {
+            return XCTFail("Expected a standalone image with its full path")
+        }
+        let index = HelpSearchIndex(blocks: blocks)
+        XCTAssertEqual(index.search("银手").matches, [
+            HelpSearchMatch(blockID: 0, part: .body, range: NSRange(location: 3, length: 2))
+        ])
+        XCTAssertTrue(index.search("Silverhand").matches.isEmpty)
+    }
+
     func testLocalizedGuidesShareTheSameHelpImages() throws {
         let previousLanguage = L10n.language
         defer { L10n.apply(previousLanguage) }
@@ -742,17 +840,17 @@ final class HelpMarkdownParserTests: XCTestCase {
             "1.jpg", "2.jpg", "3.jpg", "4.jpg", "5.jpg",
             "6.jpg", "7.gif", "8.jpg", "9.jpg", "10.jpg",
             "11.jpg", "12.jpg", "13.jpg", "14.jpg", "15.jpg",
-            "bc-1.jpg", "bc-2.jpg", "bc-3.jpg", "cyberpunk2027.jpg", "street2027.jpg",
-            "yp-1.jpg", "yp-2.jpg", "yp-3.jpg"
+            "bc-1.jpg", "bc-2.jpg", "bc-3.jpg", "cyberpunk2027.jpg", "street2027.jpg", "sh-1.jpg",
+            "yp-1.jpg", "yp-2.jpg", "yp-3.jpg",
+            "wmy-1.gif", "wmy-2.jpg", "gzt-1.jpg", "sz-1.jpg", "Johnny Silverhand.jpg"
         ])
 
-        for language in AppLanguage.allCases where language != .system {
-            L10n.apply(language)
-            let blocks = HelpMarkdownParser.parse(L10n.helpMarkdown())
+        for language in AppLanguage.allCases {
+            let blocks = HelpMarkdownParser.parse(try loadGuide(language))
             let names = blocks.flatMap { block -> [String] in
                 switch block.content {
                 case let .image(name, _): return [name]
-                case let .carousel(slides): return slides.map { $0.name }
+                case let .carousel(slides), let .imageRow(slides): return slides.map { $0.name }
                 default: return []
                 }
             }
@@ -773,14 +871,14 @@ final class HelpMarkdownParserTests: XCTestCase {
                 if case let .image("images/yp-3.jpg", alt) = block.content { return !alt.isEmpty }
                 return false
             }, language.rawValue)
-            for key in ["help.previousImage", "help.nextImage"] {
+            for key in ["help.previousImage", "help.nextImage", "help.zoomImage"] {
                 XCTAssertNotEqual(L10n.t(key), key, language.rawValue)
             }
         }
 
         for name in expected {
             let url = try XCTUnwrap(L10n.resource("Help/images/\(name)"), name)
-            if name.hasPrefix("yp-") { XCTAssertNotNil(NSImage(contentsOf: url), name) }
+            XCTAssertNotNil(NSImage(contentsOf: url), name)
         }
     }
 }

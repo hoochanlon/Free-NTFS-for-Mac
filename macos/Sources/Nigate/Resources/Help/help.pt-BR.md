@@ -416,6 +416,8 @@ Na barra de ferramentas superior, clique em {icon:cyber-eye} **Olho cibernético
 
 ![Vista da rua](images/street2027.jpg)
 
+![Prédios altos sob um céu azul](images/sh-1.jpg)
+
 ### Além de Night City
 
 Em Night City, David tem um Sandevistan. Na vida real, ele só tem uma moto elétrica e uma contagem regressiva que o faz correr como se a vida dele dependesse de cada entrega.
@@ -424,8 +426,24 @@ Em Night City, Lucy sonha em fugir da cidade. Na vida real, talvez ela só queir
 
 Que neste mundo David e Lucy possam ir juntos à Lua.
 
-### O último monólogo
+<!-- image-row -->
+![Close de uma pessoa com jaqueta amarela](images/wmy-1.gif)
+![Pessoa de amarelo com uma scooter junto à faixa de pedestres](images/wmy-2.jpg)
+
+### A vida de David
 
 Nunca passou pela cabeça de David Martinez dominar Night City. Nem por um segundo. No começo, quando cerrou os dentes e deixou que enfiassem à força um Sandevistan na sua coluna, ele só queria terminar de pagar as mensalidades da escola e o aluguel. A mãe dele tinha se matado de trabalhar pra dar conta dessas despesas. Mais tarde, se ele arriscava a vida pegando um serviço de alto risco atrás do outro, era só pra juntar dinheiro suficiente pra dar a Lucy, a garota que ele amava, uma passagem pra Lua. Achava que, se corresse rápido o bastante, aguentasse o tranco e instalasse no corpo o equipamento mais caro, conseguiria escapar por esforço próprio daquela cidade que devorava as pessoas vivas.
 
 Mas foi só no fim, quando Adam Smasher o esmagou no topo da Torre Arasaka, que ele entendeu: numa pista de corrida em que as próprias regras foram feitas para te obrigar a acelerar sem parar, tentar ganhar o jogo levando o corpo além do limite é, para uma pessoa comum, uma aposta em que ela está fadada a perder tudo.
+
+<!-- image-row -->
+![Torre de Cantão iluminada à noite](images/gzt-1.jpg)
+![Brilho vermelho em uma viela estreita entre prédios](images/sz-1.jpg)
+
+### A Torre Arasaka em chamas
+
+Somos todos um só. A desgraça dos outros também é a sua. Por isso, não pergunte por quem os sinos dobram. Eles dobram por você. A sociedade é um imenso navio, e estamos todos a bordo. Se hoje a desgraça atinge um de nós, amanhã pode muito bem ser a sua vez. Então, nunca fique indiferente à desgraça e ao sofrimento dos outros. Numa avalanche, nenhum floco de neve é inocente.
+
+À custa de quem se construiu essa prosperidade? Por quem os sinos dobram? Farei do que resta do meu corpo uma fogueira!
+
+<img src="images/Johnny Silverhand.jpg" alt="Johnny Silverhand" />
