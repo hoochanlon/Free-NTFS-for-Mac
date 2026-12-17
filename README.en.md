@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/hoochanlon/Free-NTFS-for-Mac"><img src="https://img.shields.io/github/stars/hoochanlon/Free-NTFS-for-Mac?logo=github&style=flat-square" alt="Stars"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/hoochanlon/Free-NTFS-for-Mac?style=flat-square" alt="License"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="MIT License"></a>
   <a href="mailto:hoochanlon@outlook.com"><img src="https://img.shields.io/badge/Email-Contact-blue?style=flat-square&logo=gmail&logoColor=white" alt="Email the author"></a>
 </p>
 
@@ -40,6 +40,8 @@ For everyday NTFS read and write access, use the default **ntfs-3g (Compatibilit
 I maintain Nigate as a free, open-source project. The annual Apple Developer Program fee is currently beyond my budget, so I can’t yet distribute a release with the FSKit entitlement in the extension’s signature. Thank you for understanding.
 
 This is a limitation of the current release, not a problem with your Mac. You don’t need to join the developer program or toggle the extension in System Settings. You can still read and write NTFS volumes with `ntfs-3g`.
+
+If you’re a member of the Apple Developer Program and have been granted the FSKit module entitlement, you can modify and build Nigate yourself, then sign the app and extension with your own developer certificate.
 
 If your build includes the required entitlement, enable the Nigate file system extension on macOS 15.4 or later. You can select FSKit once Nigate confirms it’s ready. If mounting fails, Nigate won’t automatically switch to `ntfs-3g`.
 

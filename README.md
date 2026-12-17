@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/hoochanlon/Free-NTFS-for-Mac"><img src="https://img.shields.io/github/stars/hoochanlon/Free-NTFS-for-Mac?logo=github&style=flat-square" alt="Stars"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/hoochanlon/Free-NTFS-for-Mac?style=flat-square" alt="许可证"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="MIT 许可证"></a>
   <a href="mailto:hoochanlon@outlook.com"><img src="https://img.shields.io/badge/Email-联系我-blue?style=flat-square&logo=gmail&logoColor=white" alt="联系作者"></a>
 </p>
 
@@ -42,6 +42,8 @@ Nigate 是我个人维护的免费开源项目。目前预算有限，我暂时�
 我曾在 [xntfs 的 Issue #8](https://github.com/HuanchuanTech/xntfs/issues/8) 中请教：将使用 FSKit 的应用分发给其他 Mac 用户时，开发者是否需要用 Developer ID 签名？xntfs 项目协作者 kkHAIKE [回复道](https://github.com/HuanchuanTech/xntfs/issues/8#issuecomment-6810632539)：「理论上是的，fskit 需要授权」。
 
 这是当前发布版的限制，不是你的 Mac 设置有误。你不需要加入开发者计划，也不必反复开关文件系统扩展。使用 `ntfs-3g` 读写不受此限制。
+
+如果你已加入 Apple Developer Program 并获得 FSKit 模块授权，可以自行修改和编译 Nigate，再用自己的开发者证书为应用和扩展签名。
 
 如果你使用的是带有相应签名授权的构建，需在 macOS 15.4 或更高版本上启用 Nigate 文件系统扩展，待检测就绪后才能选择 FSKit。挂载失败时不会自动切换到 `ntfs-3g`。
 

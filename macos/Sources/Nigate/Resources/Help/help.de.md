@@ -368,7 +368,9 @@ Warten Sie laufende Übertragungen ab. Klicken Sie auf **Aktualisieren**, dann a
 
 Der Signatur der aktuellen Nigate-Version fehlt die FSKit-Berechtigung. Deshalb bleibt FSKit auch bei aktivierter Erweiterung ausgegraut. Sie brauchen kein kostenpflichtiges Apple-Entwicklerkonto. Verwenden Sie wie gewohnt `ntfs-3g` mit macFUSE.
 
-In [xntfs #8](https://github.com/HuanchuanTech/xntfs/issues/8) fragte der Autor von Nigate, ob Entwickler eine App, die FSKit nutzt, vor der Weitergabe an andere Mac-Nutzer mit ihrer Developer ID signieren müssen. [Projektmitarbeiter kkHAIKE antwortete](https://github.com/HuanchuanTech/xntfs/issues/8#issuecomment-6810632539), dass dies theoretisch nötig sei, da FSKit eine Berechtigung erfordere.
+Mit seinem knappen Budget kann sich der Autor den Jahresbeitrag für das Apple Developer Program derzeit nicht leisten. [Diskussion zur Codesignierung für FSKit (xntfs #8)](https://github.com/HuanchuanTech/xntfs/issues/8#issuecomment-6810632539)
+
+Wenn Sie Mitglied im Apple Developer Program sind und die Berechtigung für FSKit-Module erhalten haben, können Sie Nigate selbst anpassen und kompilieren und anschließend die App und die Erweiterung mit Ihrem eigenen Entwicklerzertifikat signieren.
 
 Nur für Versionen, die mit der FSKit-Berechtigung signiert sind:
 
@@ -410,16 +412,6 @@ Klicken Sie in der oberen Symbolleiste auf {icon:cyber-eye} **Cyberauge**, um di
 
 ![Vorschau eines mit dem Cyberauge ausgewählten Skins](images/cyberpunk2027.jpg)
 
-### Sobald ich diese Bestellung ausgeliefert habe
-
-> [!CHAT-LEFT] David: Lucy, sobald ich diese Bestellung ausgeliefert habe, besorg ich uns eine Wohnung in Country Garden.
-> [!CHAT-RIGHT] Lucy: David, schalt erst mal die automatische Auftragsannahme aus.
-> [!CHAT-SYSTEM] System: Sie haben eine neue Essensbestellung. Bitte bearbeiten Sie sie umgehend.
-
-![Hochhäuser vor blauem Himmel](images/sh-1.jpg)
-
-![Straßenszene](images/street2027.jpg)
-
 ### Radio Night City (ニガテ)
 
 > [!RADIO]
@@ -431,15 +423,9 @@ Klicken Sie in der oberen Symbolleiste auf {icon:cyber-eye} **Cyberauge**, um di
 >
 > Und die Dörfer, die die Stadt geschluckt hat? Tja, da ist alles beim Alten.
 >
-> Hier ist euer alter Kumpel Niemand, Schrottsammler auf den Straßen und Vagabund in der U-Bahn. Starten wir gemeinsam in einen neuen Tag in der Stadt der Träume!“
+> Hier ist euer alter Kumpel Niemand, Stadtstreicher und Schrottsammler in der U-Bahn. Starten wir gemeinsam in einen neuen Tag in der Stadt der Träume!“
 
-Atemnot, Verzweiflung, Zusammenbruch, Wahnsinn, Rampenlicht, Cyberpsychose, wahllose Gewalt
-
-![Radio Night City (ニガテ)](images/cyberninja.jpg)
-
-> [!CHAT-GLITCH] Ein Hinweis von Kang Tao: Schenken Sie den negativen Berichten, die ausländische Mächte über unser Unternehmen verbreiten, keinen Glauben! Eine Überprüfung hat ergeben, dass es sich dabei um nichts als Gerüchte handelt!
-
-### Jenseits von Night City
+### David und Lucy im echten Leben
 
 In Night City hat David ein Sandevistan. Im echten Leben hat er nur ein E-Bike und einen Countdown, der ihm bei jeder Lieferung im Nacken sitzt.
 
@@ -451,6 +437,16 @@ Mögen David und Lucy es in dieser Welt gemeinsam bis zum Mond schaffen.
 ![Nahaufnahme einer Person in gelber Jacke](images/wmy-1.gif)
 ![Person in Gelb mit einem Roller am Zebrastreifen](images/wmy-2.jpg)
 
+### Sobald ich diese Bestellung ausgeliefert habe
+
+> [!CHAT-LEFT] David: Lucy, sobald ich diese Bestellung ausgeliefert habe, besorg ich uns eine Wohnung in Country Garden.
+> [!CHAT-RIGHT] Lucy: David, schalt erst mal die automatische Auftragsannahme aus.
+> [!CHAT-SYSTEM] System: Sie haben eine neue Essensbestellung. Bitte bearbeiten Sie sie umgehend.
+
+![Hochhäuser vor blauem Himmel](images/sh-1.jpg)
+
+![Straßenszene](images/street2027.jpg)
+
 ### Davids Leben
 
 David Martinez wollte nie über Night City herrschen. Nicht einen Augenblick lang. Als er anfangs die Zähne zusammenbiss und sich ein Sandevistan in die Wirbelsäule rammen ließ, wollte er nur den Rest des Schulgelds und der Miete bezahlen, für die sich seine Mom zu Tode geschuftet hatte. Später riskierte er bei einem gefährlichen Auftrag nach dem anderen sein Leben, nur um genug Geld für ein Ticket zum Mond zusammenzukratzen – für Lucy, das Mädchen, das er liebte. Er glaubte, wenn er nur schnell genug rannte, genug einsteckte und sich die teuerste Ausrüstung einbauen ließ, könnte er aus eigener Kraft dieser Stadt entkommen, die Menschen bei lebendigem Leib verschlang.
@@ -461,9 +457,28 @@ Doch erst ganz am Ende, als Adam Smasher ihn auf dem Dach des Arasaka Towers zer
 ![Der nachts beleuchtete Canton Tower](images/gzt-1.jpg)
 ![Roter Lichtschein in einer engen Gasse zwischen Häusern](images/sz-1.jpg)
 
+### Cyberpsychose in der Leistungsgesellschaft
+
+Atemnot, Verzweiflung, Zusammenbruch, Wahnsinn, Rampenlicht, Cyberpsychose, wahllose Gewalt – Töte! Töte! Töte!
+
+> [!CHAT-GLITCH-LEFT] ？！@#￥%&×
+> [!CHAT-GLITCH-RIGHT] @#$%^&*()_+~!
+
+![Cyberpsychose](images/cyberninja.jpg)
+<figcaption>Screenshot aus Cyberpunk 2077, 2020. Bildquelle: CD Projekt Red</figcaption>
+
+> [!CHAT-GLITCH] Ein Hinweis von Kang Tao: Schenken Sie den negativen Berichten, die ausländische Mächte über unser Unternehmen verbreiten, keinen Glauben! Eine Überprüfung hat ergeben, dass es sich dabei um nichts als Gerüchte handelt!
+
+Night City, wie wir es in Cyberpunk: Edgerunners sehen, ist keine Fantasie von einer fernen Zukunft. Es ist ein Bild unserer Wirklichkeit, das die Logik des Spätkapitalismus auf die Spitze treibt. Für Fredric Jameson war der Cyberpunk gerade deshalb der höchste literarische Ausdruck des Spätkapitalismus, weil er dem Leben alles Heilige nimmt. Gloria ist eine ganz gewöhnliche Frau. Sie schuftet bis zum Umfallen, damit ihr Sohn zur Schule gehen kann. Weil sie sich kein Abo bei Trauma Team leisten kann, lässt man sie in einer regnerischen Nacht auf der Straße liegen. Am Ende stirbt sie, weil ihr das Geld für die Operation fehlt. Selbst ihre Asche kommt aus einem Selbstbedienungskrematorium. Kaum ist sie tot, sperrt das System ihre Konten für Miete, Strom und Wasser. Was von einem Menschen bleibt, ist eine Summe aus Rechnungen und Mahnungen. Der Kapitalismus überschreitet schließlich sogar die Grenzen des Körpers und tritt in die Phase des „Biokapitalismus“ ein. Auf dem Arbeitsmarkt gilt ein rein organischer Körper schon fast als Behinderung. Organe und Nerven sind Bauteile, die man ausbauen und durch leistungsfähigere ersetzen kann. Als David sich militärische Cyberware einsetzen lässt, verpfändet er sein zentrales Nervensystem und die Jahre, die ihm noch bleiben. Für einen kurzen Vorsprung vor der Konkurrenz nimmt er einen Vorschuss auf sein Leben. Allein um weiterzuleben, muss man sich verkaufen, und der Vertrag ist unkündbar.
+
+Die öffentliche Gewalt hat sich vollständig zurückgezogen. An ihre Stelle sind Megakonzerne wie Arasaka und Militech getreten, die eine neue Feudalordnung errichtet haben. Sie unterhalten Privatarmeen und genießen extraterritoriale Rechte. Was das NCPD und Trauma Team für einen tun, hängt vom gebuchten Tarif ab. Wer ganz unten lebt, ist in diesem System von vornherein als Schwund einkalkuliert. Eine Rettung lohnt sich nicht. Die vertikale Gliederung der Stadt zementiert die Klassentrennung. Unten sieht man nie die Sonne, ernährt sich von synthetischen Lebensmitteln und geht vor Querschlägern in Deckung. Oben gibt es Sonnenlicht, echtes Fleisch und Technik, die das Leben verlängert. Wer will, kann sogar auf den Mond fliehen. Auch den Zugang zu Bildung regelt der Preis der vorgeschriebenen Hardware. Ein Kind aus armen Verhältnissen zahlt selbst für einen raubkopierten Chip einen bitteren Preis. Wer sich aus eigener Kraft hocharbeiten will, richtet sich nur zugrunde. Dreimal kommt David dem Arasaka Tower nahe. Am Ende zermalmen ihn die Truppen des Konzerns mühelos. Der Weg nach oben war längst versperrt.
+
+Der Kreis schließt sich, indem das System die Menschen dazu bringt, sich selbst auszubeuten, ihre Sinne betäubt und sich sogar ihren Widerstand zunutze macht. Offiziell gilt Cyberpsychose als Erkrankung des Einzelnen. Tatsächlich ist sie die Folge davon, dass man sich im Kampf ums Überleben völlig verausgaben muss. David lässt sich aus freien Stücken immer mehr Cyberware einbauen und spritzt sich Immunsuppressiva, nur um nicht aus dem Rennen zu fliegen. Als er schließlich zusammenbricht, verpasst man ihm einen Stempel und beseitigt ihn. In der „Leistungsgesellschaft“, wie Byung-Chul Han sie beschreibt, beutet niemand einen so gnadenlos aus wie man selbst. Braindances betäuben die Wut mit einem billigen Dopaminkick. Das Ticket zum Mond macht die Flucht selbst zur Ware. Die Edgerunner wirken wie Rebellen, doch für die Fixer, die den Dreck der Konzerne wegräumen, sind sie bloß Verschleißmaterial. Selbst die Legenden, die man sich über sie erzählt, verleibt das Kapital seiner Wertschöpfungskette ein. In der Datenbank des Konzerns ist der Kampf, in dem David sein Leben verbrennt, nur noch ein Satz abrufbarer Testdaten. Ein letzter Rest Menschlichkeit entzieht sich dieser kalten Rechnung: Lucy wünscht sich, dass David weiterlebt und es ihm gut geht. David entscheidet sich, ihr die Chance zum Weiterleben zu lassen. Das lässt sich weder messen noch in Geld umrechnen. Die Grausamkeit von Night City trifft uns so sehr, weil wir in der Überzeichnung unseren eigenen Alltag erkennen: ausgelaugte Körper, Kaffee und Schlaftabletten, von Algorithmen vergebene Gelegenheitsjobs, Kurzvideos, durch die wir bis zum Morgengrauen scrollen. Die Zukunft ist schon da. Sie ist nur ungleich verteilt.
+
 ### K, der Blade Runner, der selbst ein Replikant ist
 
 <img src="images/blade runner 2049.jpg" alt="Blade Runner K" />
+<figcaption>Kultszene aus Blade Runner 2049, 2026. Bildquelle: [https://www.pinterest.com/](https://www.pinterest.com/)</figcaption>
 
 Was könnte beweisen, dass ich wirklich lebe? Was bedeutet mir diese Welt, und was bedeute ich ihr? Welchen Sinn hat es überhaupt, »ich« zu sein?
 

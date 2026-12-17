@@ -237,7 +237,7 @@ private struct HelpImageCarousel: View {
                 let part = HelpTextPart.item(selection)
                 HelpMarkdownText(
                     source: slides[selection].alt, font: .preferredFont(forTextStyle: .callout),
-                    color: .secondaryLabelColor,
+                    color: .secondaryLabelColor, alignment: .center,
                     highlights: results.highlights(blockID: blockID, part: part, current: activeMatch),
                     isLiteral: true
                 )
@@ -380,11 +380,8 @@ private struct HelpBlockView: View {
             text
         }
         return Group {
-            if message.role == .glitch {
-                HelpGlitchBroadcast(
-                    source: message.text, font: .systemFont(ofSize: bodyFont.pointSize, weight: .semibold),
-                    highlights: text.highlights
-                )
+            if message.role == .glitch || message.isGlitchBubble {
+                HelpGlitchMessage(message: message, fontSize: bodyFont.pointSize, highlights: text.highlights)
             } else if isSystem {
                 HStack(spacing: 5) {
                     Image(systemName: "bell.fill")
@@ -577,44 +574,55 @@ private struct HelpBlockView: View {
         .frame(width: size.width, height: size.height)
     }
 
-    @ViewBuilder
     private func imageBlock(name: String, alt: String) -> some View {
-        if let url = HelpImageLayout.url(for: name), let nsImage = NSImage(contentsOf: url) {
-            Group {
-                if url.lastPathComponent.hasPrefix("yp-") || url.lastPathComponent == "sh-1.jpg" {
-                    HelpIllustrationLayout {
-                        Image(nsImage: nsImage)
-                            .resizable()
-                            .interpolation(.high)
-                            .scaledToFit()
+        VStack(spacing: 8) {
+            if let url = HelpImageLayout.url(for: name), let nsImage = NSImage(contentsOf: url) {
+                Group {
+                    if url.lastPathComponent.hasPrefix("yp-") || url.lastPathComponent == "sh-1.jpg" {
+                        HelpIllustrationLayout {
+                            Image(nsImage: nsImage)
+                                .resizable()
+                                .interpolation(.high)
+                                .scaledToFit()
+                        }
+                    } else {
+                        let size = HelpImageLayout.size(for: nsImage)
+                        GeometryReader { geometry in
+                            if url.lastPathComponent == "cyberninja.jpg" {
+                                let highlighted = !highlights().ranges.isEmpty || !highlights(.item(0)).ranges.isEmpty
+                                HelpGlitchImage(image: nsImage, highlighted: highlighted)
+                            } else {
+                                imageContent(url: url, image: nsImage, size: geometry.size)
+                            }
+                        }
+                        .aspectRatio(size.width / size.height, contentMode: .fit)
+                        .frame(maxWidth: HelpImageLayout.width)
                     }
-                } else {
-                    let size = HelpImageLayout.size(for: nsImage)
-                    GeometryReader { geometry in
-                        imageContent(url: url, image: nsImage, size: geometry.size)
-                    }
-                    .aspectRatio(size.width / size.height, contentMode: .fit)
-                    .frame(maxWidth: HelpImageLayout.width)
                 }
-            }
-            .frame(maxWidth: .infinity, alignment: .center)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(accessibilityAlt(alt))
-            .padding(.vertical, 4)
-            if !highlights().ranges.isEmpty {
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(accessibilityAlt(alt))
+                if !highlights().ranges.isEmpty {
+                    imageCaption(alt)
+                }
+            } else if showsCaption(alt) || !highlights().ranges.isEmpty {
                 imageCaption(alt)
             }
-        } else if showsCaption(alt) || !highlights().ranges.isEmpty {
-            imageCaption(alt)
+            if let caption = block.imageCaption {
+                let part = HelpTextPart.item(0)
+                imageCaption(caption, part: part, isLiteral: false)
+                    .id(HelpScrollTarget.fragment(block.id, part))
+            }
         }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 4)
     }
 
-    private func imageCaption(_ alt: String, part: HelpTextPart = .body) -> some View {
+    private func imageCaption(_ text: String, part: HelpTextPart = .body, isLiteral: Bool = true) -> some View {
         HelpMarkdownText(
-            source: alt, font: .preferredFont(forTextStyle: .callout), color: .secondaryLabelColor,
-            highlights: highlights(part), isLiteral: true
+            source: text, font: .preferredFont(forTextStyle: .callout), color: .secondaryLabelColor,
+            alignment: .center, highlights: highlights(part), isLiteral: isLiteral
         )
-        .padding(.vertical, 4)
+        .frame(maxWidth: HelpImageLayout.width)
     }
 
     private func showsCaption(_ alt: String) -> Bool {
@@ -681,23 +689,159 @@ final class HelpTableTextMeasurement {
     }
 }
 
-private struct HelpGlitchBroadcast: View {
-    let source: String
-    let font: NSFont
-    let highlights: HelpTextHighlights
+/// 气泡、插图和广播依次撕裂，静止期间不逐帧刷新。
+private struct HelpGlitchPulse<Content: View>: View {
+    let delayMilliseconds: Int
+    let highlighted: Bool
+    @ViewBuilder let content: (CGFloat) -> Content
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.controlActiveState) private var activeState
     @State private var hovering = false
     @State private var shift: CGFloat = 0
 
+    var body: some View {
+        let animate = !reduceMotion && activeState != .inactive && !hovering && !highlighted
+        content(animate ? shift : 0)
+            .onHover { hovering = $0 }
+            .task(id: animate) {
+                shift = 0
+                guard animate else { return }
+                do {
+                    try await Task.sleep(for: .milliseconds(delayMilliseconds))
+                    while !Task.isCancelled {
+                        for step: CGFloat in [3, -6, 8, -6, 8, 2, -1, 0] {
+                            shift = step
+                            try await Task.sleep(for: .milliseconds(65))
+                        }
+                        try await Task.sleep(for: .seconds(5))
+                    }
+                } catch { return }
+            }
+    }
+}
+
+private struct HelpGlitchImage: View {
+    let image: NSImage
+    let highlighted: Bool
+
+    var body: some View {
+        let source = Image(nsImage: image).resizable().interpolation(.high)
+        let cyan = Color(nsColor: HelpGlitchBroadcast.cyan)
+        let pink = Color(nsColor: HelpGlitchBroadcast.pink)
+        HelpGlitchPulse(delayMilliseconds: 530, highlighted: highlighted) { shift in
+            source.overlay {
+                if shift != 0 {
+                    Canvas { context, size in
+                        let original = context.resolve(source)
+                        let bounds = CGRect(origin: .zero, size: size)
+                        let displacement = shift * size.width / HelpImageLayout.width
+
+                        // 只重绘撕裂带；底图留在原位，横移时边缘也不会露白。
+                        func tear(_ top: CGFloat, _ height: CGFloat, _ strength: CGFloat) {
+                            let dx = displacement * strength
+                            let y = (top + shift * 0.003) * size.height
+                            let rect = CGRect(x: 0, y: y, width: size.width, height: max(1, height * size.height))
+                            var strip = context
+                            strip.clip(to: Path(rect))
+                            strip.draw(original, in: bounds.offsetBy(dx: dx, dy: 0))
+                            strip.blendMode = .screen
+                            strip.opacity = Double(abs(shift)) * 0.05
+                            strip.addFilter(.colorMultiply(dx > 0 ? cyan : pink))
+                            strip.draw(original, in: bounds.offsetBy(dx: -dx * 0.5, dy: 0))
+                        }
+
+                        tear(0.18, 0.012, -1.1)
+                        tear(0.34, 0.065, 1.8)
+                        tear(0.41, 0.016, -2.4)
+                        tear(0.56, 0.042, -1.5)
+                        tear(0.73, 0.009, 2.1)
+                    }
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+                }
+            }
+        }
+    }
+}
+
+private struct HelpGlitchMessage: View {
+    let message: HelpChatMessage
+    let fontSize: CGFloat
+    let highlights: HelpTextHighlights
+
+    var body: some View {
+        let isRight = message.role == .glitchRight
+        let delay = message.isGlitchBubble ? (isRight ? 410 : 160) : 650
+        HelpGlitchPulse(delayMilliseconds: delay, highlighted: !highlights.ranges.isEmpty) { shift in
+            if message.isGlitchBubble {
+                bubble(isRight: isRight, offset: isRight ? -shift : shift)
+            } else {
+                HelpGlitchBroadcast(
+                    source: message.text, font: .systemFont(ofSize: fontSize, weight: .semibold),
+                    highlights: highlights, offset: shift
+                )
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: isRight ? .trailing : .leading)
+    }
+
+    private func bubble(isRight: Bool, offset: CGFloat) -> some View {
+        let text = HelpMarkdownText(
+            source: message.text, font: .monospacedSystemFont(ofSize: fontSize + 3, weight: .bold),
+            color: NSColor(white: 0.98, alpha: 1), reportsIdealWidth: true,
+            highlights: highlights, isLiteral: true, glitchShift: offset
+        )
+        return ViewThatFits(in: .horizontal) {
+            text.fixedSize()
+            text
+        }
+        .padding(.horizontal, 24)
+        .padding(.vertical, 13)
+        .background {
+            Canvas { context, size in
+                let cyan = Color(nsColor: HelpGlitchBroadcast.cyan)
+                let pink = Color(nsColor: HelpGlitchBroadcast.pink)
+                let edge = isRight ? pink : cyan
+                let echo = isRight ? cyan : pink
+                let w = size.width - 4, h = size.height - 4
+                var outline = Path()
+                outline.addLines([
+                    CGPoint(x: 11, y: 2), CGPoint(x: w - 10, y: 2), CGPoint(x: w, y: 12),
+                    CGPoint(x: w, y: h), CGPoint(x: 3, y: h), CGPoint(x: 11, y: h - 9)
+                ])
+                outline.closeSubpath()
+                context.stroke(outline.offsetBy(dx: 2 + offset / 3, dy: 2), with: .color(echo), lineWidth: 1.5)
+                context.fill(outline, with: .color(Color(nsColor: HelpGlitchBroadcast.panel)))
+                context.stroke(outline, with: .color(edge), lineWidth: 1.5)
+                context.clip(to: outline)
+                for y in stride(from: CGFloat(5), to: h, by: 4) {
+                    context.fill(Path(CGRect(x: 0, y: y, width: w, height: 1)), with: .color(edge.opacity(0.10)))
+                }
+                for i in 0..<3 {
+                    let x = 16 + CGFloat(i) * 6 + offset / 2
+                    context.fill(Path(CGRect(x: x, y: 2, width: 3, height: 5)), with: .color(HelpCalloutKind.radio.tint))
+                }
+                context.fill(Path(CGRect(x: w - 32 + offset, y: h - 4, width: 24, height: 3)), with: .color(edge))
+            }
+            .scaleEffect(x: isRight ? -1 : 1, y: 1)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+        }
+    }
+}
+
+private struct HelpGlitchBroadcast: View {
+    let source: String
+    let font: NSFont
+    let highlights: HelpTextHighlights
+    let offset: CGFloat
+
     static let panel = NSColor(srgbRed: 0.045, green: 0.05, blue: 0.105, alpha: 1)
     static let cyan = NSColor(srgbRed: 0.16, green: 0.94, blue: 1, alpha: 1)
     static let pink = NSColor(srgbRed: 1, green: 0.18, blue: 0.52, alpha: 1)
 
     var body: some View {
-        let animate = !reduceMotion && activeState != .inactive && !hovering && highlights.ranges.isEmpty
-        let offset = animate ? shift : 0
         HelpMarkdownText(
             source: source, font: font, color: NSColor(white: 0.96, alpha: 1),
             lineSpacing: 3, alignment: .center, highlights: highlights, glitchShift: offset
@@ -731,22 +875,6 @@ private struct HelpGlitchBroadcast: View {
             .accessibilityHidden(true)
         }
         .clipped()
-        .onHover { hovering = $0 }
-        .task(id: animate) {
-            shift = 0
-            guard animate else { return }
-            // 短暂撕裂、卡碟重放、复位。静止期间不逐帧刷新。
-            do {
-                try await Task.sleep(for: .milliseconds(650))
-                while !Task.isCancelled {
-                    for step: CGFloat in [3, -6, 8, -6, 8, 2, -1, 0] {
-                        shift = step
-                        try await Task.sleep(for: .milliseconds(65))
-                    }
-                    try await Task.sleep(for: .seconds(5))
-                }
-            } catch { return }
-        }
     }
 }
 
@@ -758,6 +886,7 @@ struct HelpMarkdownText: NSViewRepresentable {
     var lineSpacing: CGFloat = 0
     var alignment: NSTextAlignment = .left
     var reportsIdealWidth = false
+    var displaysLinkToolTips = true
     var highlights = HelpTextHighlights()
     var isLiteral = false
     var glitchShift: CGFloat = 0
@@ -789,7 +918,6 @@ struct HelpMarkdownText: NSViewRepresentable {
         view.textContainer?.lineFragmentPadding = 0
         view.textContainer?.widthTracksTextView = true
         view.textContainer?.heightTracksTextView = false
-        view.displaysLinkToolTips = true
         view.isAutomaticLinkDetectionEnabled = false
         view.focusRingType = .none
         view.setContentHuggingPriority(.defaultLow, for: .horizontal)
@@ -803,6 +931,7 @@ struct HelpMarkdownText: NSViewRepresentable {
     }
 
     func updateNSView(_ view: HelpLinkTextView, context: Context) {
+        view.displaysLinkToolTips = displaysLinkToolTips
         view.openAnchor = context.environment.openURL
         if view.glitchShift != glitchShift {
             view.glitchShift = glitchShift

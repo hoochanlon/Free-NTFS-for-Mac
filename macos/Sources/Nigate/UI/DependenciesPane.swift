@@ -284,7 +284,7 @@ struct DependenciesPane: View {
                 description: L10n.t("dependencies.fsKit.description"),
                 guide: fsKitGuide,
                 note: fsKitDiagnosticNote,
-                discussion: L10n.t("dependencies.fsKit.signingDiscussion")
+                discussion: fsKitSigningDiscussion
             )
         ]
     }
@@ -336,13 +336,17 @@ struct DependenciesPane: View {
         let d = model.dependencies
         guard d.isProbed else { return L10n.t("dependencies.detecting") }
         switch d.fsKitDiagnostic {
-        case .extensionNotBundled:
-            return L10n.t("dependencies.fsKit.signingNotice")
         case .extensionDisabled, .extensionNotRegistered, nil:
             return L10n.t("dependencies.fsKit.installGuide")
         case let diagnostic?:
             return L10n.fsKitDiagnosticText(diagnostic)
         }
+    }
+
+    private var fsKitSigningDiscussion: String? {
+        let d = model.dependencies
+        guard d.isProbed, d.fsKitDiagnostic == .extensionNotBundled || d.fsKitDiagnostic == .moduleEntitlementMissing else { return nil }
+        return L10n.t("dependencies.fsKit.signingDiscussion")
     }
 
     /// 只有展示启用步骤时，才需要单独补充探测结果。
@@ -437,7 +441,8 @@ struct DependenciesPane: View {
                             source: discussion,
                             font: .preferredFont(forTextStyle: .body),
                             color: .secondaryLabelColor,
-                            lineSpacing: 3
+                            lineSpacing: 3,
+                            displaysLinkToolTips: false
                         )
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }

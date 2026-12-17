@@ -18,6 +18,7 @@ struct HelpBlock: Identifiable {
     let id: Int
     let content: Content
     var outlineTitle: String? = nil
+    var imageCaption: String? = nil
 }
 
 struct HelpChatMessage: Identifiable {
@@ -26,11 +27,17 @@ struct HelpChatMessage: Identifiable {
         case right = "[!CHAT-RIGHT]"
         case system = "[!CHAT-SYSTEM]"
         case glitch = "[!CHAT-GLITCH]"
+        case glitchLeft = "[!CHAT-GLITCH-LEFT]"
+        case glitchRight = "[!CHAT-GLITCH-RIGHT]"
     }
 
     let id: Int
     let role: Role
     let text: String
+
+    var isGlitchBubble: Bool {
+        role == .glitchLeft || role == .glitchRight
+    }
 }
 
 struct HelpListItem: Identifiable {
@@ -82,6 +89,14 @@ enum HelpMarkdownParser {
             blocks.append(HelpBlock(id: blocks.count, content: content))
         }
 
+        // 此时 index 已指向单图的下一行；不跨空行查找图注。
+        func appendImage(_ image: HelpSlide) {
+            let caption = index < lines.count ? parseImageCaption(in: lines[index]) : nil
+            if caption != nil { index += 1 }
+            blocks.append(HelpBlock(id: blocks.count, content: .image(name: image.name, alt: image.alt),
+                                    imageCaption: caption))
+        }
+
         while index < lines.count {
             let line = lines[index]
             let trimmed = line.trimmingCharacters(in: .whitespaces)
@@ -127,11 +142,11 @@ enum HelpMarkdownParser {
                 if slides.count > 1 {
                     append(marker == .carousel ? .carousel(slides) : .imageRow(slides))
                 } else if let image = slides.first {
-                    append(.image(name: image.name, alt: image.alt))
+                    appendImage(image)
                 }
             } else if let image = parseImage(in: trimmed) {
-                append(.image(name: image.name, alt: image.alt))
                 index += 1
+                appendImage(image)
             } else if parseListItem(line) != nil {
                 let items = parseList(at: &index, lines: lines)
                 append(.list(items))
@@ -184,6 +199,15 @@ enum HelpMarkdownParser {
     private static func parseImage(in line: String) -> (name: String, alt: String)? {
         if let markdown = parseMarkdownImage(in: line) { return markdown }
         return parseHTMLImage(in: line)
+    }
+
+    private static func parseImageCaption(in line: String) -> String? {
+        let trimmed = line.trimmingCharacters(in: .whitespaces)
+        let start = "<figcaption>", end = "</figcaption>"
+        guard trimmed.hasPrefix(start), trimmed.hasSuffix(end) else { return nil }
+        let caption = trimmed.dropFirst(start.count).dropLast(end.count).trimmingCharacters(in: .whitespaces)
+        guard !caption.isEmpty, !caption.contains(start), !caption.contains(end) else { return nil }
+        return caption
     }
 
     private static func parseMarkdownImage(in line: String) -> (name: String, alt: String)? {
@@ -610,8 +634,12 @@ struct HelpSearchIndex {
             switch block.content {
             case let .heading(_, text), let .paragraph(text), let .callout(_, text):
                 return [inline(text)]
-            case let .code(_, text), let .image(_, text):
+            case let .code(_, text):
                 return [Fragment(blockID: block.id, part: .body, text: text as NSString)]
+            case let .image(_, alt):
+                let body = Fragment(blockID: block.id, part: .body, text: alt as NSString)
+                guard let caption = block.imageCaption else { return [body] }
+                return [body, inline(caption, part: .item(0))]
             case let .carousel(slides), let .imageRow(slides):
                 return slides.enumerated().map { index, slide in
                     Fragment(blockID: block.id, part: .item(index), text: slide.alt as NSString)
@@ -619,7 +647,13 @@ struct HelpSearchIndex {
             case let .list(items):
                 return items.map { inline($0.text, part: .item($0.id)) }
             case let .chat(messages):
-                return messages.map { inline($0.text, part: .item($0.id)) }
+                return messages.map { message in
+                    let part = HelpTextPart.item(message.id)
+                    if message.isGlitchBubble {
+                        return Fragment(blockID: block.id, part: part, text: message.text as NSString)
+                    }
+                    return inline(message.text, part: part)
+                }
             case let .table(rows):
                 return rows.enumerated().flatMap { row, cells in
                     cells.enumerated().map { column, text in inline(text, part: .cell(row, column)) }

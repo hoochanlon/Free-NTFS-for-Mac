@@ -368,7 +368,9 @@ Attendez la fin des transferts, cliquez sur **Actualiser**, puis sur **Vérifier
 
 La signature de la version actuelle de Nigate ne contient pas le droit requis par FSKit. L’option reste donc grisée même si vous activez l’extension. Vous n’avez pas besoin d’un compte développeur Apple payant. Utilisez le moteur par défaut, `ntfs-3g` avec macFUSE.
 
-Dans [xntfs #8](https://github.com/HuanchuanTech/xntfs/issues/8), l’auteur de Nigate a demandé si les développeurs doivent signer une app qui utilise FSKit avec un certificat Developer ID avant de la distribuer à d’autres utilisateurs de Mac. [kkHAIKE, qui collabore au projet, a répondu](https://github.com/HuanchuanTech/xntfs/issues/8#issuecomment-6810632539) qu’en théorie, oui, car FSKit nécessite une autorisation.
+L’auteur dispose d’un budget limité et ne peut pas payer la cotisation annuelle à l’Apple Developer Program pour le moment. [Discussion sur la signature pour FSKit (xntfs #8)](https://github.com/HuanchuanTech/xntfs/issues/8#issuecomment-6810632539)
+
+Si vous êtes membre de l’Apple Developer Program et que vous avez obtenu l’autorisation requise pour le module FSKit, vous pouvez modifier et compiler Nigate vous-même, puis signer l’application et l’extension avec votre propre certificat de développeur.
 
 Uniquement pour les versions signées avec le droit requis par FSKit :
 
@@ -410,16 +412,6 @@ Dans la barre d’outils en haut de la fenêtre, cliquez sur {icon:cyber-eye} **
 
 ![Aperçu du thème appliqué avec l’Œil cybernétique](images/cyberpunk2027.jpg)
 
-### Dès que j’ai livré cette commande
-
-> [!CHAT-LEFT] David : Lucy, dès que j’ai livré cette commande, je nous trouve un appart à Country Garden.
-> [!CHAT-RIGHT] Lucy : David, commence par désactiver l’acceptation automatique des commandes.
-> [!CHAT-SYSTEM] Système : Vous avez une nouvelle commande de repas à livrer. Merci de la traiter sans tarder.
-
-![Tours sur fond de ciel bleu](images/sh-1.jpg)
-
-![Scène de rue](images/street2027.jpg)
-
 ### Radio Night City (ニガテ)
 
 > [!RADIO]
@@ -431,15 +423,9 @@ Dans la barre d’outils en haut de la fenêtre, cliquez sur {icon:cyber-eye} **
 >
 > Et les villages engloutis par la ville ? Eh bien, dans les villages, rien ne change.
 >
-> Au micro, c’est votre vieux pote l’Anonyme, chiffonnier des rues et vagabond du métro. Allez, c’est parti pour une nouvelle journée ensemble dans la ville des rêves ! »
+> Au micro, c’est votre vieux pote l’Anonyme, vagabond des rues et chiffonnier du métro. Allez, c’est parti pour une nouvelle journée ensemble dans la ville des rêves ! »
 
-Asphyxie, désespoir, effondrement, folie, feux de la rampe, cyberpsychose, violence aveugle
-
-![Radio Night City (ニガテ)](images/cyberninja.jpg)
-
-> [!CHAT-GLITCH] Kang Tao vous rappelle : n’accordez aucun crédit aux informations négatives que des puissances étrangères diffusent au sujet de notre entreprise ! Après vérification, nous confirmons qu’il ne s’agit que de rumeurs !
-
-### Au-delà de Night City
+### David et Lucy dans la vraie vie
 
 À Night City, David a un Sandevistan. Dans la vraie vie, il n’a qu’un vélo électrique et un compte à rebours qui le talonne sans répit à chaque livraison.
 
@@ -451,6 +437,16 @@ Puissent David et Lucy, dans ce monde, aller ensemble sur la Lune.
 ![Gros plan sur une personne en veste jaune](images/wmy-1.gif)
 ![Personne en jaune avec un scooter près d’un passage piéton](images/wmy-2.jpg)
 
+### Dès que j’ai livré cette commande
+
+> [!CHAT-LEFT] David : Lucy, dès que j’ai livré cette commande, je nous trouve un appart à Country Garden.
+> [!CHAT-RIGHT] Lucy : David, commence par désactiver l’acceptation automatique des commandes.
+> [!CHAT-SYSTEM] Système : Vous avez une nouvelle commande de repas à livrer. Merci de la traiter sans tarder.
+
+![Tours sur fond de ciel bleu](images/sh-1.jpg)
+
+![Scène de rue](images/street2027.jpg)
+
 ### La vie de David
 
 David Martinez n’a jamais songé à régner sur Night City. Pas une seule seconde. Au début, s’il a serré les dents pour se faire enfoncer un Sandevistan dans la colonne vertébrale, c’était juste pour finir de payer les frais de scolarité et le loyer à la place de sa mère, qui s’était tuée à la tâche. Plus tard, s’il a risqué sa peau en enchaînant les contrats les plus dangereux, c’était juste pour mettre assez d’argent de côté pour offrir à Lucy, la fille qu’il aimait, un billet pour la Lune. Il croyait qu’en courant assez vite, en encaissant assez de coups et en se faisant greffer le matériel le plus cher, il pourrait, à la seule force de ses bras, s’échapper de cette ville qui dévorait les gens tout crus.
@@ -461,9 +457,28 @@ Mais ce n’est qu’à la toute fin, quand Adam Smasher l’a broyé sur le toi
 ![La tour de Canton illuminée la nuit](images/gzt-1.jpg)
 ![Lueur rouge dans une ruelle étroite entre les immeubles](images/sz-1.jpg)
 
+### La cyberpsychose dans la société de la performance
+
+Asphyxie, désespoir, effondrement, folie, feux de la rampe, cyberpsychose, violence aveugle — Tue ! Tue ! Tue !
+
+> [!CHAT-GLITCH-LEFT] ？！@#￥%&×
+> [!CHAT-GLITCH-RIGHT] @#$%^&*()_+~!
+
+![Cyberpsychose](images/cyberninja.jpg)
+<figcaption>Image tirée de Cyberpunk 2077, 2020. Source : CD Projekt Red</figcaption>
+
+> [!CHAT-GLITCH] Kang Tao vous rappelle : n’accordez aucun crédit aux informations négatives que des puissances étrangères diffusent au sujet de notre entreprise ! Après vérification, nous confirmons qu’il ne s’agit que de rumeurs !
+
+La ville de Night City que dépeint Cyberpunk: Edgerunners n’est pas une fantaisie sur un avenir lointain. C’est un portrait de notre monde qui pousse la logique du capitalisme tardif jusqu’à ses dernières conséquences. Si Fredric Jameson voyait dans le cyberpunk l’expression littéraire suprême du capitalisme tardif, c’est précisément parce qu’il dépouille la vie de tout ce qu’elle a de sacré. Gloria, une femme comme tant d’autres, s’échine à payer les études de son fils. Faute de pouvoir s’offrir un abonnement à la Trauma Team, elle est abandonnée en pleine rue, une nuit, sous la pluie. Elle finit par mourir parce qu’elle n’a pas les moyens de payer l’opération. Même ses cendres, on les récupère dans un crématorium en libre-service. À peine est-elle morte que le système bloque ses comptes de loyer, d’eau et d’électricité. L’existence d’une personne se résume à une addition de factures et de relances pour impayés. Le capitalisme va plus loin encore. Il franchit les frontières du corps et entre dans l’ère du « biocapitalisme ». Sur le marché du travail, avoir un corps entièrement organique est presque un handicap. Organes et nerfs deviennent des pièces qu’on démonte pour en installer de plus performantes. En se faisant greffer des implants militaires, David met en gage son système nerveux central et les années qui lui restent à vivre. Il emprunte sur sa propre vie pour prendre un instant d’avance sur les autres. Rien que pour rester en vie, il faut se vendre par un contrat qu’on ne pourra jamais résilier.
+
+Les pouvoirs publics se sont entièrement effacés. À leur place, des mégacorporations comme Arasaka et Militech ont instauré un nouvel ordre féodal. Elles disposent d’armées privées et jouissent de l’extraterritorialité. Les services du NCPD et de la Trauma Team dépendent du tarif qu’on paie. Tout est prévu pour que ceux d’en bas passent par pertes et profits : ils ne valent pas la peine qu’on leur porte secours. Le découpage vertical de la ville grave la ségrégation sociale dans le béton. En bas, on ne voit jamais le soleil. On se nourrit d’aliments de synthèse et on esquive les balles perdues. En haut, on profite du soleil, de la vraie viande et des techniques qui prolongent la vie. On peut même s’enfuir sur la Lune. Le prix du matériel exigé réserve aussi l’accès aux études à ceux qui en ont les moyens. Pour un gamin pauvre, même une puce piratée se paie au prix fort. À vouloir s’en sortir tout seul, on ne fait que se détruire en pure perte. À trois reprises, David approche de la tour Arasaka. À la fin, les forces de la corpo l’écrasent sans le moindre effort. La voie qui menait aux étages supérieurs était condamnée depuis longtemps.
+
+Le système boucle la boucle en poussant chacun à s’exploiter lui-même, en anesthésiant les sens et en récupérant jusqu’à la révolte. Officiellement, la cyberpsychose est une pathologie individuelle. En réalité, elle survient quand la nécessité de survivre vous oblige à puiser dans vos forces bien au-delà de vos limites. David choisit de multiplier les implants et de s’injecter des immunosuppresseurs à seule fin de rester dans la course. Quand il craque enfin, on lui colle une étiquette et on l’élimine. Dans ce que Byung-Chul Han appelle la « société de la performance », personne ne vous exploite aussi impitoyablement que vous-même. La danse sensorielle émousse la colère à coups de dopamine bon marché. Le billet pour la Lune fait de la fuite elle-même une marchandise. Les edgerunners ont des airs de rebelles, mais pour les fixers qui font le sale boulot des corpos, ils ne sont que du matériel jetable. Le capital intègre à sa chaîne de production jusqu’aux légendes qui se tissent autour d’eux. Dans la base de données de la corpo, le combat où David brûle ce qui lui reste de vie se réduit à des données d’essai prêtes à être exploitées. À cette froide comptabilité n’échappe qu’un reste d’humanité, impossible à chiffrer ou à monnayer : le vœu de Lucy que David vive, qu’il ait une belle vie, et le choix de David de lui laisser à elle une chance de vivre. Si la cruauté de Night City nous touche de si près, c’est qu’elle grossit les traits de notre quotidien : les corps à bout de forces, le café et les somnifères, les petits boulots régis par des algorithmes, les vidéos courtes qu’on fait défiler jusqu’au petit matin. Le futur est déjà là. Il est simplement mal réparti.
+
 ### K, un Blade Runner lui-même réplicant
 
 <img src="images/blade runner 2049.jpg" alt="Le Blade Runner K" />
+<figcaption>Scène culte de Blade Runner 2049, 2026. Source : [https://www.pinterest.com/](https://www.pinterest.com/)</figcaption>
 
 Qu’est-ce qui pourrait prouver que je suis vraiment en vie ? Que représente ce monde pour moi, et moi pour lui ? Au fond, qu’est-ce que ça veut dire, être « moi » ?
 

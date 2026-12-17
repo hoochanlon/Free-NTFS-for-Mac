@@ -368,9 +368,11 @@ Let transfers finish, select **Refresh**, then **Check Dependencies**. Check for
 
 ### Why can’t I select FSKit?
 
-The current release lacks the signing entitlement for the FSKit module. Enabling the extension alone won’t fix that. Nigate is a personal project, and its current budget doesn’t cover the annual Apple Developer Program fee. You don’t need a paid developer account. For everyday use, stick with `ntfs-3g` and macFUSE.
+The current release lacks the signing entitlement for the FSKit module. Enabling the extension alone won’t fix that. You don’t need a paid developer account. For everyday use, stick with `ntfs-3g` and macFUSE.
 
-In [xntfs #8](https://github.com/HuanchuanTech/xntfs/issues/8), Nigate’s author asked whether developers need to sign an app that uses FSKit with a Developer ID certificate before distributing it to other Mac users. [Project collaborator kkHAIKE replied](https://github.com/HuanchuanTech/xntfs/issues/8#issuecomment-6810632539) that in theory they do, because FSKit requires an entitlement.
+The author is on a tight budget and can’t afford the annual Apple Developer Program fee right now. [FSKit signing discussion (xntfs #8)](https://github.com/HuanchuanTech/xntfs/issues/8#issuecomment-6810632539)
+
+If you’re a member of the Apple Developer Program and have been granted the FSKit module entitlement, you can modify and build Nigate yourself, then sign the app and extension with your own developer certificate.
 
 Check the extension only if you’re running macOS 15.4 or later and your Nigate build was signed with the required entitlement:
 
@@ -412,16 +414,6 @@ Click {icon:cyber-eye} **Cyber Eye** in the top toolbar to open **Background Set
 
 ![Cyber Eye skin preview](images/cyberpunk2027.jpg)
 
-### As Soon as I Drop Off This Order
-
-> [!CHAT-LEFT] David: Lucy, as soon as I drop off this order, I’ll get us a place at Country Garden.
-> [!CHAT-RIGHT] Lucy: David, turn off auto-accept first.
-> [!CHAT-SYSTEM] System: You have a new food delivery order. Please respond promptly.
-
-![High-rises against a blue sky](images/sh-1.jpg)
-
-![Street scene](images/street2027.jpg)
-
 ### Night City Radio (ニガテ)
 
 > [!RADIO]
@@ -433,15 +425,9 @@ Click {icon:cyber-eye} **Cyber Eye** in the top toolbar to open **Background Set
 >
 > And the villages swallowed up by the city? Well, same old villages, same old story.
 >
-> It’s your old pal Nobody here, scavenger of the streets and drifter of the subway. Let’s kick off another day in the City of Dreams together!”
+> It’s your old pal Nobody here, drifter of the city and scavenger of the subway. Let’s kick off another day in the City of Dreams together!”
 
-Suffocation, despair, breakdown, madness, the spotlight, cyberpsychosis, indiscriminate violence
-
-![Night City Radio (ニガテ)](images/cyberninja.jpg)
-
-> [!CHAT-GLITCH] A reminder from Kang Tao: Do not believe the negative reports foreign forces are spreading about our company! Our investigation has confirmed that these reports are nothing but rumors!
-
-### Beyond Night City
+### David and Lucy in Real Life
 
 In Night City, David has a Sandevistan. In the real world, all he has is an e-bike and a countdown timer breathing down his neck on every delivery.
 
@@ -453,6 +439,16 @@ May David and Lucy make it to the moon together in this world.
 ![Close-up of a person in a yellow jacket](images/wmy-1.gif)
 ![Rider in yellow with a scooter by a crosswalk](images/wmy-2.jpg)
 
+### As Soon as I Drop Off This Order
+
+> [!CHAT-LEFT] David: Lucy, as soon as I drop off this order, I’ll get us a place at Country Garden.
+> [!CHAT-RIGHT] Lucy: David, turn off auto-accept first.
+> [!CHAT-SYSTEM] System: You have a new food delivery order. Please respond promptly.
+
+![High-rises against a blue sky](images/sh-1.jpg)
+
+![Street scene](images/street2027.jpg)
+
 ### The Life of David
 
 David Martinez never wanted to rule Night City. Not once. When he first gritted his teeth and had a Sandevistan jammed into his spine, all he wanted was to finish paying the tuition and rent his mom had worked herself to death trying to cover. Later, he took on one dangerous gig after another, risking his life just to save up enough to buy Lucy, the girl he loved, a ticket to the moon. He thought that if he ran fast enough, took enough punishment, and had the most expensive gear installed, he could claw his own way out of this city that ate people alive.
@@ -463,9 +459,28 @@ But it wasn’t until the very end, when Adam Smasher crushed him on the roof of
 ![Canton Tower lit up at night](images/gzt-1.jpg)
 ![A red glow in a narrow alley between buildings](images/sz-1.jpg)
 
+### Cyberpsychosis in the Achievement Society
+
+Suffocation, despair, breakdown, madness, the spotlight, cyberpsychosis, indiscriminate violence—Kill! Kill! Kill!
+
+> [!CHAT-GLITCH-LEFT] ？！@#￥%&×
+> [!CHAT-GLITCH-RIGHT] @#$%^&*()_+~!
+
+![Cyberpsychosis](images/cyberninja.jpg)
+<figcaption>Still from Cyberpunk 2077, 2020. Image source: CD Projekt Red</figcaption>
+
+> [!CHAT-GLITCH] A reminder from Kang Tao: Do not believe the negative reports foreign forces are spreading about our company! Our investigation has confirmed that these reports are nothing but rumors!
+
+The Night City we see in Cyberpunk: Edgerunners isn’t a fantasy about some distant future. It’s a portrait of the world we live in, with the logic of late capitalism pushed to its limit. Fredric Jameson saw cyberpunk as the supreme literary expression of late capitalism precisely because it strips human life of everything sacred. Gloria, an ordinary woman, works herself to the bone to put her son through school. She can’t afford a Trauma Team subscription, so they leave her on the street in the rain at night. She dies because she can’t pay for surgery. Even her ashes come out of a self-service crematorium. The moment she dies, the system locks her rent and utility accounts. A human life comes down to a stack of bills and past-due notices. Capitalism goes further still, crossing the boundaries of the body into the age of “biocapitalism.” On the job market, having an entirely organic body is practically a disability. Organs and nerves are parts you can swap out and upgrade. When David gets military-grade cyberware, he puts up his central nervous system and the years he has left as collateral. He borrows against his life for a fleeting competitive edge. Just staying alive means signing yourself away for good.
+
+Public authority has withdrawn altogether. In its place, megacorporations like Arasaka and Militech have established a new feudal order. They command private armies and enjoy extraterritorial rights. The NCPD and Trauma Team offer different levels of service depending on what you pay. By design, the people at the bottom are expendable, not worth saving. The city’s vertical layout sets class divisions in stone. Down below, people never see sunlight. They live on synthetic food and dodge stray bullets. Up above, there’s sunshine, real meat, technology that extends your life, even a way out to the moon. The price of the hardware you need for school puts education out of reach, too. For a poor kid, even a pirated chip comes at a terrible cost. Trying to get ahead on your own only destroys you. Three times David draws near Arasaka Tower. In the end, the corporation’s forces crush him without breaking a sweat. The way up was sealed off long ago.
+
+The system comes full circle by turning people into their own exploiters, numbing their senses, and putting even their rebellion to work. Officially, cyberpsychosis is an individual disorder. In reality, it’s what happens when survival demands more than you have to give. David chooses to install more cyberware and inject himself with immunosuppressants just to stay in the running. When he finally breaks, they label him and put him down. In what Byung-Chul Han calls the “achievement society,” no one exploits you more ruthlessly than you do. Braindances dull the anger with a cheap hit of dopamine. A ticket to the moon turns escape itself into a commodity. Edgerunners look like rebels, but to the fixers who do the corps’ dirty work, they’re disposable. Capital finds a place on the production line even for the legends told about them. In a corporate database, the fight that burns through the last of David’s life is just test data waiting to be mined. Only a little of our humanity escapes that cold arithmetic: Lucy’s wish that David live to enjoy his life, and David’s choice to give her a chance to live instead. No one can measure that or put a price on it. Night City’s cruelty hits home because it magnifies the familiar: bodies pushed past exhaustion, coffee and sleeping pills, gig work ruled by algorithms, short videos we scroll through until dawn. The future is already here. It’s just not evenly distributed.
+
 ### K, the Replicant Blade Runner
 
 <img src="images/blade runner 2049.jpg" alt="Blade Runner K" />
+<figcaption>Iconic scene from Blade Runner 2049, 2026. Image source: [https://www.pinterest.com/](https://www.pinterest.com/)</figcaption>
 
 What would it take to prove I’m truly alive? What does this world mean to me, and what do I mean to it? What does it even mean to be “me”?
 

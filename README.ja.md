@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/hoochanlon/Free-NTFS-for-Mac"><img src="https://img.shields.io/github/stars/hoochanlon/Free-NTFS-for-Mac?logo=github&style=flat-square" alt="Stars"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/hoochanlon/Free-NTFS-for-Mac?style=flat-square" alt="ライセンス"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="MIT ライセンス"></a>
   <a href="mailto:hoochanlon@outlook.com"><img src="https://img.shields.io/badge/Email-お問い合わせ-blue?style=flat-square&logo=gmail&logoColor=white" alt="作者にメールを送る"></a>
 </p>
 
@@ -40,6 +40,8 @@ NTFS ディスクの読み書きには、「設定 → マウントバックエ�
 Nigate は私が個人で開発・保守している無料のオープンソースプロジェクトです。現在は予算の都合で Apple Developer Program の年会費を負担することが難しく、FSKit に必要な権限を付けて署名した機能拡張を配布できていません。ご理解いただければ幸いです。
 
 これは現在の配布版の制約で、Mac の設定に問題があるわけではありません。利用者が開発者プログラムに加入したり、機能拡張のオン・オフを繰り返したりする必要はありません。`ntfs-3g` での読み書きには影響しません。
+
+Apple Developer Program に加入し、FSKit モジュールの権限を付与されている場合は、Nigate を自分で変更してビルドした後、ご自身の開発者証明書でアプリと機能拡張に署名できます。
 
 必要な権限を付けて署名したビルドでは、macOS 15.4 以降で Nigate のファイルシステム機能拡張を有効にし、準備が整うと FSKit を選択できます。マウントに失敗しても `ntfs-3g` には自動で切り替わりません。
 

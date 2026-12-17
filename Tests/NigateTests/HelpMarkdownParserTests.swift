@@ -707,26 +707,53 @@ final class HelpMarkdownParserTests: XCTestCase {
             XCTAssertTrue(markdown.contains("ExFAT"), language.rawValue)
 
             let sections = outline[7].children.map(\.heading)
-            XCTAssertEqual(sections.map(\.level), Array(repeating: 3, count: 7), language.rawValue)
-            guard sections.count == 7 else { continue }
+            XCTAssertEqual(sections.map(\.level), Array(repeating: 3, count: 8), language.rawValue)
+            guard sections.count == 8 else { continue }
             if language == .zhCN || language == .system {
-                XCTAssertEqual(sections.dropFirst(2).map(\.title), [
-                    "夜之城电台（ニガテ）", "夜之城之外", "大卫的一生", "身为复制人的银翼杀手 K", "烈焰燃烧荒坂塔"
+                XCTAssertEqual(sections.map(\.title), [
+                    "用「赛博义眼」换肤", "夜之城电台（ニガテ）", "现实中的大卫与露西",
+                    "等我送完这一单", "大卫的一生", "功绩社会的赛博精神病",
+                    "身为复制人的银翼杀手 K", "烈焰燃烧荒坂塔"
                 ])
             }
-            let radio = blocks[(sections[2].blockID + 1)..<sections[3].blockID]
+            let skin = blocks[sections[0].blockID..<sections[1].blockID]
+            let radio = blocks[(sections[1].blockID + 1)..<sections[2].blockID]
+            let outside = blocks[(sections[2].blockID + 1)..<sections[3].blockID]
+            let story = blocks[(sections[3].blockID + 1)..<sections[4].blockID]
+            let david = blocks[(sections[4].blockID + 1)..<sections[5].blockID]
+            let cyberpsychosis = blocks[(sections[5].blockID + 1)..<sections[6].blockID]
             let broadcasts = blocks.compactMap { block -> Int? in
                 guard case let .callout(.radio, text) = block.content else { return nil }
                 XCTAssertTrue(text.contains("\n\n"), language.rawValue)
                 return block.id
             }
-            XCTAssertEqual(broadcasts, [sections[2].blockID + 1], language.rawValue)
+            XCTAssertEqual(broadcasts, [sections[1].blockID + 1], language.rawValue)
             XCTAssertFalse(radio.isEmpty, language.rawValue)
-            let outside = blocks[(sections[3].blockID + 1)..<sections[4].blockID]
-            let david = blocks[(sections[4].blockID + 1)..<sections[5].blockID]
-            let finale = blocks[(sections[6].blockID + 1)...]
-            for (section, count) in [(outside, 3), (david, 2), (finale, 2)] {
-                let paragraphs = section.dropLast()
+            guard case let .paragraph(keywords)? = cyberpsychosis.first?.content, !keywords.isEmpty,
+                  let exchange = cyberpsychosis.dropFirst().first,
+                  case let .chat(bubbles) = exchange.content,
+                  case .image("images/cyberninja.jpg", _)? = cyberpsychosis.dropFirst(2).first?.content,
+                  case let .chat(intro)? = cyberpsychosis.dropFirst(3).first?.content,
+                  intro.map(\.role) == [.glitch] else {
+                XCTFail("Expected keywords, glitch bubbles, the cyberninja image and a separate broadcast: \(language.rawValue)")
+                continue
+            }
+            if language == .zhCN || language == .system {
+                XCTAssertTrue(keywords.hasSuffix("无差别，杀杀杀！"), language.rawValue)
+            }
+            XCTAssertEqual(bubbles.map(\.role), [.glitchLeft, .glitchRight], language.rawValue)
+            XCTAssertEqual(bubbles.map(\.id), [0, 1], language.rawValue)
+            XCTAssertEqual(bubbles.map(\.text), ["？！@#￥%&×", "@#$%^&*()_+~!"], language.rawValue)
+            let bubbleIndex = HelpSearchIndex(blocks: [exchange])
+            for bubble in bubbles {
+                let matches = bubbleIndex.search(bubble.text).matches
+                XCTAssertEqual(matches.map(\.part), [.item(bubble.id)], language.rawValue)
+            }
+            let finale = blocks[(sections[7].blockID + 1)...]
+            for (paragraphs, count) in [
+                (outside.dropLast(), 3), (david.dropLast(), 2),
+                (cyberpsychosis.dropFirst(4), 3), (finale.dropLast(), 2)
+            ] {
                 XCTAssertEqual(paragraphs.count, count, language.rawValue)
                 XCTAssertTrue(paragraphs.allSatisfy { block in
                     guard case let .paragraph(text) = block.content else { return false }
@@ -759,8 +786,6 @@ final class HelpMarkdownParserTests: XCTestCase {
             if language == .zhCN || language == .system {
                 XCTAssertEqual(alt, "强尼·银手")
             }
-            let skin = blocks[sections[0].blockID..<sections[1].blockID]
-            let story = blocks[(sections[1].blockID + 1)..<sections[2].blockID]
             guard case .image("images/cyberpunk2027.jpg", _)? = skin.last?.content,
                   case let .chat(messages)? = story.first?.content,
                   case let .image("images/sh-1.jpg", skylineAlt)? = story.dropFirst().first?.content,
@@ -882,6 +907,65 @@ final class HelpMarkdownParserTests: XCTestCase {
         XCTAssertTrue(index.search("wmy-1.gif").matches.isEmpty)
     }
 
+    func testSingleImageCaptionsStayOnMarkdownAndHTMLImageBlocks() {
+        let blocks = HelpMarkdownParser.parse("""
+        ![Radio](images/a.jpg)
+        <figcaption>Still, 2020</figcaption>
+        > [!CHAT-GLITCH] Signal
+        <img src="./images/b c.jpg" alt="Film" />
+        <figcaption>2026 · [Source](https://example.org/)</figcaption>
+        ## End
+        """)
+        XCTAssertEqual(blocks.map(\.id), [0, 1, 2, 3])
+        guard blocks.count == 4, case .image("images/a.jpg", "Radio") = blocks[0].content,
+              case let .chat(messages) = blocks[1].content, messages.map(\.role) == [.glitch],
+              case .image("images/b c.jpg", "Film") = blocks[2].content,
+              case .heading(2, "End") = blocks[3].content else {
+            return XCTFail("Captions must preserve image alt text and block order")
+        }
+        XCTAssertEqual(blocks.map(\.imageCaption), [
+            "Still, 2020", nil, "2026 · [Source](https://example.org/)", nil
+        ])
+    }
+
+    func testOnlyAdjacentCompleteSingleLineCaptionsAreConsumed() {
+        let caption = "<figcaption>Text</figcaption>"
+        for suffix in ["\n\(caption)", "\(caption) extra", "<figcaption>Text\ncontinued</figcaption>",
+                       "<figcaption> </figcaption>", "\(caption)\(caption)"] {
+            let blocks = HelpMarkdownParser.parse("![Alt](a.jpg)\n\(suffix)")
+            guard blocks.count == 2, case .image = blocks[0].content,
+                  case let .paragraph(text) = blocks[1].content else {
+                return XCTFail("Expected ordinary paragraph after image: \(suffix)")
+            }
+            XCTAssertNil(blocks[0].imageCaption)
+            XCTAssertEqual(text, suffix.split(separator: "\n").joined(separator: " "))
+        }
+        let group = HelpMarkdownParser.parse("<!-- image-row -->\n![A](a.jpg)\n![B](b.jpg)\n\(caption)")
+        guard group.count == 2, case .imageRow = group[0].content,
+              case let .paragraph(text) = group[1].content else { return XCTFail("Expected uncaptioned row") }
+        XCTAssertNil(group[0].imageCaption)
+        XCTAssertEqual(text, caption)
+    }
+
+    func testImageCaptionSearchUsesVisibleUTF16RangesSeparateFromLiteralAlt() {
+        let blocks = HelpMarkdownParser.parse("""
+        ![**图源**](images/a.jpg)
+        <figcaption>📷 [图源](https://example.org/hidden) 2026</figcaption>
+        """)
+        let index = HelpSearchIndex(blocks: blocks)
+        let results = index.search("图源")
+        XCTAssertEqual(results.matches, [
+            HelpSearchMatch(blockID: 0, part: .body, range: NSRange(location: 2, length: 2)),
+            HelpSearchMatch(blockID: 0, part: .item(0), range: NSRange(location: 3, length: 2))
+        ])
+        XCTAssertEqual(index.search("2026").matches, [
+            HelpSearchMatch(blockID: 0, part: .item(0), range: NSRange(location: 6, length: 4))
+        ])
+        XCTAssertTrue(index.search("example.org").matches.isEmpty)
+        XCTAssertTrue(index.search("figcaption").matches.isEmpty)
+        XCTAssertEqual(HelpMarkdownIndex.matchingBlockIDs(query: "图源", in: blocks), [0])
+    }
+
     func testStandaloneHTMLImagePreservesSpacesAndOnlyIndexesAltText() {
         let blocks = HelpMarkdownParser.parse("""
         <img src="images/Johnny Silverhand.jpg" alt="强尼·银手" />
@@ -894,6 +978,37 @@ final class HelpMarkdownParserTests: XCTestCase {
             HelpSearchMatch(blockID: 0, part: .body, range: NSRange(location: 3, length: 2))
         ])
         XCTAssertTrue(index.search("Silverhand").matches.isEmpty)
+    }
+
+    func testLocalizedGuidesKeepImageCaptionYearsAndSources() throws {
+        let previousLanguage = L10n.language
+        defer { L10n.apply(previousLanguage) }
+
+        let pinterest = "https://www.pinterest.com/"
+        let expected = [
+            ("images/cyberninja.jpg", "2077", "2020", "CD Projekt Red"),
+            ("images/blade runner 2049.jpg", "2049", "2026", pinterest)
+        ]
+        XCTAssertEqual(AppLanguage.allCases.count, 12)
+        for language in AppLanguage.allCases {
+            let blocks = HelpMarkdownParser.parse(try loadGuide(language))
+            let images = blocks.filter { $0.imageCaption != nil }
+            XCTAssertEqual(images.count, expected.count, language.rawValue)
+            for (block, (name, title, year, source)) in zip(images, expected) {
+                guard case let .image(path, alt) = block.content else {
+                    return XCTFail("Expected caption on a single image: \(language.rawValue)")
+                }
+                XCTAssertEqual(path, name, language.rawValue)
+                XCTAssertFalse(alt.isEmpty, language.rawValue)
+                let caption = try XCTUnwrap(block.imageCaption, language.rawValue)
+                XCTAssertTrue(caption.contains(title), language.rawValue)
+                XCTAssertTrue(caption.contains(source == pinterest ? "[\(source)](\(source))" : source), language.rawValue)
+                let index = HelpSearchIndex(blocks: [block])
+                for query in [year, source] {
+                    XCTAssertEqual(index.search(query).matches.map(\.part), [.item(0)], language.rawValue)
+                }
+            }
+        }
     }
 
     func testLocalizedGuidesShareTheSameHelpImages() throws {
