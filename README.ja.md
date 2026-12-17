@@ -73,7 +73,24 @@ swift test                       # テストを実行
 ./macos/Scripts/package-dmg.sh   # アプリをビルドして dist/Nigate-<バージョン>.dmg を作成
 ```
 
-標準ではアドホック署名を使用し、公証には提出しません。アプリとは独立したコマンドラインスクリプトの使い方は [ninja](ninja/README.md) を参照してください。
+標準ではアドホック署名を使用し、公証には提出しません。
+
+## ninja のコマンドラインスクリプト
+
+`ninja/` 内の Bash スクリプトは Nigate アプリとは独立して実行できます。使い方は [Ninja ガイド（英語）](ninja/README.md) を参照してください。
+
+| スクリプト | 用途 |
+| --- | --- |
+| [`nigate.sh`](ninja/nigate.sh) | 新たに接続された NTFS ボリュームを自動検出し、macFUSE と `ntfs-3g` で読み書き可能な状態に再マウントします。 |
+| [`kamui.sh`](ninja/kamui.sh) | `anylinuxfs` を使って Linux パーティションのマウント、アンマウント、マウント状態の確認を行います。 |
+| [`kunai.sh`](ninja/kunai.sh) | macFUSE や `ntfs-3g-mac` など、NTFS の読み書きに必要なソフトウェアをインストールします。 |
+| [`ninpo.sh`](ninja/ninpo.sh) | NTFS 関連の依存ソフトウェアをアンインストールします。Homebrew は残すこともできます。 |
+| [`shuriken.sh`](ninja/shuriken.sh) | Gatekeeper とシステム整合性保護（SIP）の状態を確認し、アプリの実行許可を管理します。 |
+
+`kamui-lang.sh` と `shuriken-lang.sh` は、簡体字中国語と英語のメッセージを表示するための言語ファイルです。それぞれ対応するスクリプトと同じディレクトリに置いてください。個別に実行する必要はありません。
+
+> [!WARNING]
+> `nigate.sh` と `kunai.sh` はシステム全体で Gatekeeper の無効化を試みます。実行前にスクリプトの内容を確認してください。
 
 ## お問い合わせと支援
 

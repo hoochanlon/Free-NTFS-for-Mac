@@ -172,6 +172,7 @@ L’espace disponible indiqué sur la fiche d’un volume dans Nigate correspond
 <!-- carousel -->
 ![La mémoire vive (RAM) sert d’espace de travail temporaire, tandis que le disque conserve les fichiers à long terme](images/yp-1.jpg)
 ![Comparaison des vitesses, des capacités et des interfaces d’un disque dur mécanique (HDD), d’un SSD SATA et d’un SSD M.2 NVMe](images/yp-2.jpg)
+![Usages et débits typiques des disques WD Green, WD Blue, WD Black, WD Red et WD Purple](images/yp-3.jpg)
 
 | Critère | Mémoire vive (RAM) | Stockage (SSD / HDD) |
 | --- | --- | --- |
@@ -193,9 +194,7 @@ Western Digital (WD) utilise des couleurs pour distinguer ses gammes de produits
 | **WD Red / Red Plus / Red Pro** | NAS | Environ 5 400 à 7 200 tr/min | Fonctionnement en continu, optimisé pour le RAID | NAS à plusieurs baies, notamment Synology et QNAP | Moyen à élevé |
 | **WD Black** | Hautes performances | Généralement 7 200 tr/min | Lecture et écriture fréquentes de fichiers volumineux | Jeux, montage vidéo, stations de travail | Élevé |
 
-![Usages et débits typiques des disques WD Green, WD Blue, WD Black, WD Red et WD Purple](images/yp-3.jpg)
-
-Le WD Purple illustré ci-dessus est conçu pour l’écriture en continu, notamment pour les enregistrements de vidéosurveillance. Les vitesses et les prix sont donnés à titre indicatif. La vitesse de rotation et la durée de la garantie dépendent du modèle. **La couleur seule ne permet pas d’estimer la durée de vie d’un disque dur.**
+Le WD Purple, présenté sur la troisième image du carrousel ci-dessus, est conçu pour l’écriture en continu, notamment pour les enregistrements de vidéosurveillance. Les vitesses et les prix sont donnés à titre indicatif. La vitesse de rotation et la durée de la garantie dépendent du modèle. **La couleur seule ne permet pas d’estimer la durée de vie d’un disque dur.**
 
 ## Chapitre 4. Interface et états
 
@@ -369,6 +368,8 @@ Attendez la fin des transferts, cliquez sur **Actualiser**, puis sur **Vérifier
 
 La signature de la version actuelle de Nigate ne contient pas le droit requis par FSKit. L’option reste donc grisée même si vous activez l’extension. Vous n’avez pas besoin d’un compte développeur Apple payant. Utilisez le moteur par défaut, `ntfs-3g` avec macFUSE.
 
+Dans [xntfs #8](https://github.com/HuanchuanTech/xntfs/issues/8), l’auteur de Nigate a demandé si les développeurs doivent signer une app qui utilise FSKit avec un certificat Developer ID avant de la distribuer à d’autres utilisateurs de Mac. [kkHAIKE, qui collabore au projet, a répondu](https://github.com/HuanchuanTech/xntfs/issues/8#issuecomment-6810632539) qu’en théorie, oui, car FSKit nécessite une autorisation.
+
 Uniquement pour les versions signées avec le droit requis par FSKit :
 
 - **Extension non détectée** : vérifiez que vous utilisez macOS 15.4 ou une version ultérieure et que l’extension de Nigate est installée et enregistrée auprès du système.
@@ -421,6 +422,7 @@ Dans la barre d’outils en haut de la fenêtre, cliquez sur {icon:cyber-eye} **
 
 ### Radio Night City (ニガテ)
 
+> [!RADIO]
 > « Bonjour, Night City !
 >
 > Les résultats du loto de la “mort par surmenage” d’hier sont tombés. Trente gagnants, tout rond ! Merci à la fameuse garantie “Livré à l’heure”, une vraie tueuse : rien qu’aux carrefours, dix livreurs y ont laissé leur peau. Et malgré ça, il y a encore des clients qui ont laissé de mauvaises notes. À mon avis, vous allez tous avoir droit à une retenue sur salaire. Le service client de la plateforme ne va quand même pas laisser passer ça !
@@ -434,6 +436,8 @@ Dans la barre d’outils en haut de la fenêtre, cliquez sur {icon:cyber-eye} **
 Asphyxie, désespoir, effondrement, folie, feux de la rampe, cyberpsychose, violence aveugle
 
 ![Radio Night City (ニガテ)](images/cyberninja.jpg)
+
+> [!CHAT-GLITCH] Kang Tao vous rappelle : n’accordez aucun crédit aux informations négatives que des puissances étrangères diffusent au sujet de notre entreprise ! Après vérification, nous confirmons qu’il ne s’agit que de rumeurs !
 
 ### Au-delà de Night City
 

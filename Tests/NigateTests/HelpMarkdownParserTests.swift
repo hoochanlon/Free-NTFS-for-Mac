@@ -157,6 +157,27 @@ final class HelpMarkdownParserTests: XCTestCase {
         XCTAssertEqual(number, 3)
     }
 
+    func testRadioCalloutKeepsParagraphsAndSearchOffsets() {
+        let blocks = HelpMarkdownParser.parse("""
+        > [!RADIO]
+        > 📻 早上好！
+        >
+        > **夜之城**
+
+        > 普通引用
+        """)
+        guard blocks.count == 2, case let .callout(.radio, text) = blocks[0].content,
+              case .callout(.note, _) = blocks[1].content else {
+            return XCTFail("Only the marked quote should become a radio card")
+        }
+        XCTAssertEqual(text, "📻 早上好！\n\n**夜之城**")
+        let index = HelpSearchIndex(blocks: blocks)
+        XCTAssertTrue(index.search("RADIO").matches.isEmpty)
+        XCTAssertEqual(index.search("夜之城").matches, [
+            HelpSearchMatch(blockID: 0, part: .body, range: NSRange(location: 9, length: 3))
+        ])
+    }
+
     func testParsesCalloutAndTableBlocks() {
         let markdown = """
         > [!WARNING]
@@ -625,6 +646,39 @@ final class HelpMarkdownParserTests: XCTestCase {
         return L10n.helpMarkdown()
     }
 
+    func testLocalizedGuidesHaveOneStandaloneGlitchBroadcastAfterRadioImage() throws {
+        let previousLanguage = L10n.language
+        defer { L10n.apply(previousLanguage) }
+
+        for language in AppLanguage.allCases {
+            let blocks = HelpMarkdownParser.parse(try loadGuide(language))
+            let roles = blocks.flatMap { block -> [HelpChatMessage.Role] in
+                guard case let .chat(messages) = block.content else { return [] }
+                return messages.map(\.role)
+            }
+            XCTAssertEqual(roles.filter { $0 == .glitch }.count, 1, language.rawValue)
+            XCTAssertTrue(roles.contains(.system), language.rawValue)
+
+            let imageIndex = try XCTUnwrap(blocks.firstIndex { block in
+                if case .image("images/cyberninja.jpg", _) = block.content { return true }
+                return false
+            }, language.rawValue)
+            let broadcast = try XCTUnwrap(blocks.dropFirst(imageIndex + 1).first, language.rawValue)
+            guard case let .chat(messages) = broadcast.content, messages.count == 1,
+                  let message = messages.first, message.role == .glitch else {
+                XCTFail("Expected a standalone glitch broadcast after the radio image: \(language.rawValue)")
+                continue
+            }
+
+            let index = HelpSearchIndex(blocks: blocks)
+            XCTAssertTrue(index.search("CHAT-").matches.isEmpty, language.rawValue)
+            let text = HelpInlineText.searchableString(message.text) as String
+            XCTAssertTrue(index.search(text).matches.contains {
+                $0.blockID == broadcast.id && $0.part == .item(message.id)
+            }, language.rawValue)
+        }
+    }
+
     func testLocalizedGuidesHaveSevenChaptersAndCyberpunkSpecial() throws {
         let previousLanguage = L10n.language
         defer { L10n.apply(previousLanguage) }
@@ -653,14 +707,24 @@ final class HelpMarkdownParserTests: XCTestCase {
             XCTAssertTrue(markdown.contains("ExFAT"), language.rawValue)
 
             let sections = outline[7].children.map(\.heading)
-            XCTAssertEqual(sections.map(\.level), [3, 3, 3, 3, 3], language.rawValue)
-            guard sections.count == 5 else { continue }
+            XCTAssertEqual(sections.map(\.level), Array(repeating: 3, count: 7), language.rawValue)
+            guard sections.count == 7 else { continue }
             if language == .zhCN || language == .system {
-                XCTAssertEqual(sections.suffix(3).map(\.title), ["夜之城之外", "大卫的一生", "烈焰燃烧荒坂塔"])
+                XCTAssertEqual(sections.dropFirst(2).map(\.title), [
+                    "夜之城电台（ニガテ）", "夜之城之外", "大卫的一生", "身为复制人的银翼杀手 K", "烈焰燃烧荒坂塔"
+                ])
             }
-            let outside = blocks[(sections[2].blockID + 1)..<sections[3].blockID]
-            let david = blocks[(sections[3].blockID + 1)..<sections[4].blockID]
-            let finale = blocks[(sections[4].blockID + 1)...]
+            let radio = blocks[(sections[2].blockID + 1)..<sections[3].blockID]
+            let broadcasts = blocks.compactMap { block -> Int? in
+                guard case let .callout(.radio, text) = block.content else { return nil }
+                XCTAssertTrue(text.contains("\n\n"), language.rawValue)
+                return block.id
+            }
+            XCTAssertEqual(broadcasts, [sections[2].blockID + 1], language.rawValue)
+            XCTAssertFalse(radio.isEmpty, language.rawValue)
+            let outside = blocks[(sections[3].blockID + 1)..<sections[4].blockID]
+            let david = blocks[(sections[4].blockID + 1)..<sections[5].blockID]
+            let finale = blocks[(sections[6].blockID + 1)...]
             for (section, count) in [(outside, 3), (david, 2), (finale, 2)] {
                 let paragraphs = section.dropLast()
                 XCTAssertEqual(paragraphs.count, count, language.rawValue)
@@ -699,9 +763,9 @@ final class HelpMarkdownParserTests: XCTestCase {
             let story = blocks[(sections[1].blockID + 1)..<sections[2].blockID]
             guard case .image("images/cyberpunk2027.jpg", _)? = skin.last?.content,
                   case let .chat(messages)? = story.first?.content,
-                  case .image("images/street2027.jpg", _)? = story.dropFirst().first?.content,
-                  case let .image("images/sh-1.jpg", skylineAlt)? = story.last?.content else {
-                XCTFail("Expected the skin screenshot, then a chat with street and skyline images: \(language.rawValue)")
+                  case let .image("images/sh-1.jpg", skylineAlt)? = story.dropFirst().first?.content,
+                  case .image("images/street2027.jpg", _)? = story.last?.content else {
+                XCTFail("Expected the skin screenshot, then a chat with skyline and street images: \(language.rawValue)")
                 continue
             }
             XCTAssertFalse(skylineAlt.isEmpty, language.rawValue)
@@ -842,6 +906,7 @@ final class HelpMarkdownParserTests: XCTestCase {
             "11.jpg", "12.jpg", "13.jpg", "14.jpg", "15.jpg",
             "bc-1.jpg", "bc-2.jpg", "bc-3.jpg", "cyberpunk2027.jpg", "street2027.jpg", "sh-1.jpg",
             "yp-1.jpg", "yp-2.jpg", "yp-3.jpg",
+            "cyberninja.jpg", "blade runner 2049.jpg",
             "wmy-1.gif", "wmy-2.jpg", "gzt-1.jpg", "sz-1.jpg", "Johnny Silverhand.jpg"
         ])
 
@@ -865,12 +930,9 @@ final class HelpMarkdownParserTests: XCTestCase {
             }
             XCTAssertEqual(groups.count, 1, language.rawValue)
             let slides = try XCTUnwrap(groups.first, language.rawValue)
-            XCTAssertEqual(slides.map { $0.name }, ["images/yp-1.jpg", "images/yp-2.jpg"], language.rawValue)
+            XCTAssertEqual(slides.map { $0.name }, ["images/yp-1.jpg", "images/yp-2.jpg", "images/yp-3.jpg"], language.rawValue)
             XCTAssertTrue(slides.allSatisfy { !$0.alt.isEmpty }, language.rawValue)
-            XCTAssertTrue(diskBlocks.contains { block in
-                if case let .image("images/yp-3.jpg", alt) = block.content { return !alt.isEmpty }
-                return false
-            }, language.rawValue)
+            XCTAssertEqual(names.filter { $0 == "images/yp-3.jpg" }.count, 1, language.rawValue)
             for key in ["help.previousImage", "help.nextImage", "help.zoomImage"] {
                 XCTAssertNotEqual(L10n.t(key), key, language.rawValue)
             }

@@ -283,7 +283,8 @@ struct DependenciesPane: View {
                 tone: rowTone(d.fsKitControlPlaneAvailable, isOptional: true),
                 description: L10n.t("dependencies.fsKit.description"),
                 guide: fsKitGuide,
-                note: fsKitDiagnosticNote
+                note: fsKitDiagnosticNote,
+                discussion: L10n.t("dependencies.fsKit.signingDiscussion")
             )
         ]
     }
@@ -431,6 +432,15 @@ struct DependenciesPane: View {
                     if let note = item.note {
                         guideCallout(note)
                     }
+                    if let discussion = item.discussion {
+                        HelpMarkdownText(
+                            source: discussion,
+                            font: .preferredFont(forTextStyle: .body),
+                            color: .secondaryLabelColor,
+                            lineSpacing: 3
+                        )
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                 }
                 .padding(14)
                 .background(Color.primary.opacity(0.035), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
@@ -528,6 +538,7 @@ private struct DependencyItem: Identifiable {
     var mirrorCommand: String? = nil
     var instructions: [DependencyInstruction] = []
     var note: String? = nil
+    var discussion: String? = nil
 
     var statusColor: Color {
         switch tone {

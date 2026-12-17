@@ -175,6 +175,7 @@ The available space on a Nigate volume card tells you **how much room is left on
 <!-- carousel -->
 ![Memory (RAM) is a temporary workspace, while a drive stores files long term](images/yp-1.jpg)
 ![Speed, capacity, and interface comparison for a hard disk drive (HDD), a SATA SSD, and an M.2 NVMe SSD](images/yp-2.jpg)
+![Common uses and typical transfer rates for WD Green, WD Blue, WD Black, WD Red, and WD Purple drives](images/yp-3.jpg)
 
 | Feature | Memory (RAM) | Storage (SSD / HDD) |
 | --- | --- | --- |
@@ -196,9 +197,7 @@ Western Digital (WD) uses colors to distinguish its product lines. These colors 
 | **WD Red / Red Plus / Red Pro** | NAS | About 5,400 to 7,200 rpm | 24/7 operation, optimized for RAID | Multi-bay NAS systems from Synology, QNAP, and others | Mid to high |
 | **WD Black** | High performance | Usually 7,200 rpm | Frequent reads and writes of large files | Gaming, video editing, workstations | High |
 
-![Common uses and typical transfer rates for WD Green, WD Blue, WD Black, WD Red, and WD Purple drives](images/yp-3.jpg)
-
-WD Purple, shown above, is designed for continuous writes, such as recording surveillance video. Speeds and prices are approximate. Check the specific model for its rotational speed and warranty period. **Color alone can’t tell you how long a drive will last.**
+WD Purple, shown in the third slide of the carousel above, is designed for continuous writes, such as recording surveillance video. Speeds and prices are approximate. Check the specific model for its rotational speed and warranty period. **Color alone can’t tell you how long a drive will last.**
 
 ## Chapter 4. Interface and status
 
@@ -371,6 +370,8 @@ Let transfers finish, select **Refresh**, then **Check Dependencies**. Check for
 
 The current release lacks the signing entitlement for the FSKit module. Enabling the extension alone won’t fix that. Nigate is a personal project, and its current budget doesn’t cover the annual Apple Developer Program fee. You don’t need a paid developer account. For everyday use, stick with `ntfs-3g` and macFUSE.
 
+In [xntfs #8](https://github.com/HuanchuanTech/xntfs/issues/8), Nigate’s author asked whether developers need to sign an app that uses FSKit with a Developer ID certificate before distributing it to other Mac users. [Project collaborator kkHAIKE replied](https://github.com/HuanchuanTech/xntfs/issues/8#issuecomment-6810632539) that in theory they do, because FSKit requires an entitlement.
+
 Check the extension only if you’re running macOS 15.4 or later and your Nigate build was signed with the required entitlement:
 
 - **Extension not detected:** Check that the Nigate FSKit extension is installed and registered with macOS.
@@ -423,6 +424,7 @@ Click {icon:cyber-eye} **Cyber Eye** in the top toolbar to open **Background Set
 
 ### Night City Radio (ニガテ)
 
+> [!RADIO]
 > “Good morning, Night City!
 >
 > The results are in for yesterday’s ‘Death by Overwork’ lottery, and we’ve got exactly thirty winners! Thanks to that ticking time bomb they call the ‘On-Time Delivery Guarantee,’ ten riders bought it at intersections alone. And some customers still left bad reviews. Looks like you’re all getting your pay docked. No way the app’s customer service team is letting that slide.
@@ -436,6 +438,8 @@ Click {icon:cyber-eye} **Cyber Eye** in the top toolbar to open **Background Set
 Suffocation, despair, breakdown, madness, the spotlight, cyberpsychosis, indiscriminate violence
 
 ![Night City Radio (ニガテ)](images/cyberninja.jpg)
+
+> [!CHAT-GLITCH] A reminder from Kang Tao: Do not believe the negative reports foreign forces are spreading about our company! Our investigation has confirmed that these reports are nothing but rumors!
 
 ### Beyond Night City
 

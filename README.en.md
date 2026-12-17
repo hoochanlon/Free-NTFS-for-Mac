@@ -73,7 +73,24 @@ swift test                       # Run tests
 ./macos/Scripts/package-dmg.sh   # Build the app and create dist/Nigate-<version>.dmg
 ```
 
-By default, the scripts use ad hoc signing and skip notarization. For standalone command-line scripts, see [ninja](ninja/README.md).
+By default, the packaging scripts use ad hoc signing and skip notarization.
+
+## ninja command-line scripts
+
+The Bash scripts in `ninja/` run independently of the Nigate app. See the [Ninja guide](ninja/README.md) for usage examples.
+
+| Script | Purpose |
+| --- | --- |
+| [`nigate.sh`](ninja/nigate.sh) | Watches for newly connected NTFS volumes and remounts them for read/write access using macFUSE and `ntfs-3g`. |
+| [`kamui.sh`](ninja/kamui.sh) | Uses `anylinuxfs` to mount and unmount Linux partitions and check their mount status. |
+| [`kunai.sh`](ninja/kunai.sh) | Installs dependencies for NTFS read/write access, including macFUSE and `ntfs-3g-mac`. |
+| [`ninpo.sh`](ninja/ninpo.sh) | Removes NTFS dependencies and lets you keep Homebrew. |
+| [`shuriken.sh`](ninja/shuriken.sh) | Checks the status of Gatekeeper and System Integrity Protection (SIP) and manages app launch permissions. |
+
+`kamui-lang.sh` and `shuriken-lang.sh` provide Simplified Chinese and English prompts. Keep each file alongside its main script. You don’t need to run it separately.
+
+> [!WARNING]
+> `nigate.sh` and `kunai.sh` attempt to disable Gatekeeper system-wide. Review these scripts before running them.
 
 ## Feedback and support
 

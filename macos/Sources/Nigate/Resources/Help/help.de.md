@@ -172,6 +172,7 @@ Der freie Speicherplatz auf einer Volume-Karte in Nigate zeigt, **wie viel Platz
 <!-- carousel -->
 ![Der Arbeitsspeicher (RAM) dient als temporärer Arbeitsbereich, das Laufwerk speichert Dateien dauerhaft](images/yp-1.jpg)
 ![Festplatte (HDD), SATA-SSD und M.2-NVMe-SSD im Vergleich: Geschwindigkeit, Kapazität und Schnittstelle](images/yp-2.jpg)
+![Einsatzbereiche und typische Übertragungsraten von WD Green, WD Blue, WD Black, WD Red und WD Purple](images/yp-3.jpg)
 
 | Merkmal | Arbeitsspeicher (RAM) | Laufwerk (SSD / HDD) |
 | --- | --- | --- |
@@ -193,9 +194,7 @@ Western Digital (WD) kennzeichnet seine Produktreihen mit Farben. Sie haben nich
 | **WD Red / Red Plus / Red Pro** | NAS | Ca. 5.400 bis 7.200 U/min | Dauerbetrieb, für RAID optimiert | NAS mit mehreren Laufwerksschächten, etwa von Synology oder QNAP | Mittel bis hoch |
 | **WD Black** | Hohe Leistung | Meist 7.200 U/min | Häufiges Lesen und Schreiben großer Dateien | Gaming, Videoschnitt, Workstations | Hoch |
 
-![Einsatzbereiche und typische Übertragungsraten von WD Green, WD Blue, WD Black, WD Red und WD Purple](images/yp-3.jpg)
-
-Die abgebildete WD Purple ist für kontinuierliche Schreibvorgänge ausgelegt, etwa bei der Videoüberwachung. Geschwindigkeiten und Preise sind Richtwerte. Drehzahl und Garantiezeit hängen vom Modell ab. **Die Farbe allein sagt nichts über die Lebensdauer einer Festplatte aus.**
+Die WD Purple (drittes Bild im Karussell oben) ist für kontinuierliche Schreibvorgänge ausgelegt, etwa bei der Videoüberwachung. Geschwindigkeiten und Preise sind Richtwerte. Drehzahl und Garantiezeit hängen vom Modell ab. **Die Farbe allein sagt nichts über die Lebensdauer einer Festplatte aus.**
 
 ## Kapitel 4. Oberfläche und Status
 
@@ -369,6 +368,8 @@ Warten Sie laufende Übertragungen ab. Klicken Sie auf **Aktualisieren**, dann a
 
 Der Signatur der aktuellen Nigate-Version fehlt die FSKit-Berechtigung. Deshalb bleibt FSKit auch bei aktivierter Erweiterung ausgegraut. Sie brauchen kein kostenpflichtiges Apple-Entwicklerkonto. Verwenden Sie wie gewohnt `ntfs-3g` mit macFUSE.
 
+In [xntfs #8](https://github.com/HuanchuanTech/xntfs/issues/8) fragte der Autor von Nigate, ob Entwickler eine App, die FSKit nutzt, vor der Weitergabe an andere Mac-Nutzer mit ihrer Developer ID signieren müssen. [Projektmitarbeiter kkHAIKE antwortete](https://github.com/HuanchuanTech/xntfs/issues/8#issuecomment-6810632539), dass dies theoretisch nötig sei, da FSKit eine Berechtigung erfordere.
+
 Nur für Versionen, die mit der FSKit-Berechtigung signiert sind:
 
 - **Erweiterung nicht erkannt:** Prüfen Sie, ob Sie macOS 15.4 oder neuer verwenden und die Nigate-Erweiterung installiert und bei macOS registriert ist.
@@ -421,6 +422,7 @@ Klicken Sie in der oberen Symbolleiste auf {icon:cyber-eye} **Cyberauge**, um di
 
 ### Radio Night City (ニガテ)
 
+> [!RADIO]
 > „Guten Morgen, Night City!
 >
 > Die Ergebnisse der gestrigen Ziehung im ›Tod durch Überarbeitung‹-Lotto sind da. Wir haben sage und schreibe dreißig Gewinner! Dank der mörderischen ›Pünktlichkeitsgarantie‹ hat’s allein an den Kreuzungen zehn Lieferfahrer erwischt. Und trotzdem gab’s noch Kunden, die eine schlechte Bewertung dagelassen haben. Da wird euch wohl allen der Lohn gekürzt. Das lässt der Kundendienst der Lieferplattform doch nicht auf sich sitzen.
@@ -434,6 +436,8 @@ Klicken Sie in der oberen Symbolleiste auf {icon:cyber-eye} **Cyberauge**, um di
 Atemnot, Verzweiflung, Zusammenbruch, Wahnsinn, Rampenlicht, Cyberpsychose, wahllose Gewalt
 
 ![Radio Night City (ニガテ)](images/cyberninja.jpg)
+
+> [!CHAT-GLITCH] Ein Hinweis von Kang Tao: Schenken Sie den negativen Berichten, die ausländische Mächte über unser Unternehmen verbreiten, keinen Glauben! Eine Überprüfung hat ergeben, dass es sich dabei um nichts als Gerüchte handelt!
 
 ### Jenseits von Night City
 

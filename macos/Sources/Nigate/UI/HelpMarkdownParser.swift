@@ -25,6 +25,7 @@ struct HelpChatMessage: Identifiable {
         case left = "[!CHAT-LEFT]"
         case right = "[!CHAT-RIGHT]"
         case system = "[!CHAT-SYSTEM]"
+        case glitch = "[!CHAT-GLITCH]"
     }
 
     let id: Int
@@ -46,6 +47,7 @@ struct HelpListItem: Identifiable {
 
 enum HelpCalloutKind: String {
     case note = "NOTE"
+    case radio = "RADIO"
     case tip = "TIP"
     case important = "IMPORTANT"
     case warning = "WARNING"
@@ -316,7 +318,7 @@ enum HelpMarkdownParser {
         var kind = HelpCalloutKind.note
         if let marker = quoteLines.first,
            marker.range(
-            of: #"^\[!(NOTE|TIP|IMPORTANT|WARNING|WARN|CAUTION)\]$"#,
+            of: #"^\[!(NOTE|RADIO|TIP|IMPORTANT|WARNING|WARN|CAUTION)\]$"#,
             options: [.regularExpression, .caseInsensitive]
            ) != nil {
             kind = HelpCalloutKind(marker: String(marker.dropFirst(2).dropLast()))

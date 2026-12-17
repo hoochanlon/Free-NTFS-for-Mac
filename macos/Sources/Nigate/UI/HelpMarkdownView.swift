@@ -337,6 +337,11 @@ private struct HelpBlockView: View {
             .padding(.vertical, 2)
         case let .code(language, source):
             codeBlock(language: language, source: source)
+        case let .callout(.radio, value):
+            HelpRadioCard(transcript: HelpMarkdownText(
+                source: value, font: bodyFont, color: NSColor(white: 0.94, alpha: 1),
+                lineSpacing: 5, alignment: .natural, highlights: highlights()
+            ))
         case let .callout(kind, value):
             callout(kind: kind, text: value)
         case let .chat(messages):
@@ -375,7 +380,12 @@ private struct HelpBlockView: View {
             text
         }
         return Group {
-            if isSystem {
+            if message.role == .glitch {
+                HelpGlitchBroadcast(
+                    source: message.text, font: .systemFont(ofSize: bodyFont.pointSize, weight: .semibold),
+                    highlights: text.highlights
+                )
+            } else if isSystem {
                 HStack(spacing: 5) {
                     Image(systemName: "bell.fill")
                         .font(.caption)
@@ -671,8 +681,77 @@ final class HelpTableTextMeasurement {
     }
 }
 
+private struct HelpGlitchBroadcast: View {
+    let source: String
+    let font: NSFont
+    let highlights: HelpTextHighlights
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.controlActiveState) private var activeState
+    @State private var hovering = false
+    @State private var shift: CGFloat = 0
+
+    static let panel = NSColor(srgbRed: 0.045, green: 0.05, blue: 0.105, alpha: 1)
+    static let cyan = NSColor(srgbRed: 0.16, green: 0.94, blue: 1, alpha: 1)
+    static let pink = NSColor(srgbRed: 1, green: 0.18, blue: 0.52, alpha: 1)
+
+    var body: some View {
+        let animate = !reduceMotion && activeState != .inactive && !hovering && highlights.ranges.isEmpty
+        let offset = animate ? shift : 0
+        HelpMarkdownText(
+            source: source, font: font, color: NSColor(white: 0.96, alpha: 1),
+            lineSpacing: 3, alignment: .center, highlights: highlights, glitchShift: offset
+        )
+        .padding(.horizontal, 18)
+        .padding(.vertical, 11)
+        .background(Color(nsColor: Self.panel))
+        .overlay {
+            Canvas { context, size in
+                let cyan = Color(nsColor: Self.cyan)
+                let pink = Color(nsColor: Self.pink)
+                let yellow = HelpCalloutKind.radio.tint
+                func bar(_ x: CGFloat, _ y: CGFloat, _ width: CGFloat, _ height: CGFloat, _ color: Color) {
+                    context.fill(Path(CGRect(x: x, y: y, width: width, height: height)), with: .color(color))
+                }
+                bar(0, 0, 3, size.height, cyan)
+                bar(3, 0, 32, 2, yellow)
+                bar(size.width - 3, 0, 3, size.height, pink)
+                bar(size.width - 35, size.height - 2, 32, 2, yellow)
+                guard offset != 0 else { return }
+                // 彩条与字形使用同一拍，倒带时一起跳回上一帧。
+                let x = size.width * (0.5 + offset / 24)
+                bar(x - 32, 4, 56, 2, cyan)
+                bar(x + 28, 4, 9, 2, pink)
+                bar(size.width - x, size.height - 7, 44, 3, pink)
+                bar(size.width - x - 18, size.height - 6, 14, 1, yellow)
+                bar(0, size.height * 0.35 + offset, 12, 3, pink)
+                bar(size.width - 14, size.height * 0.65 - offset, 14, 2, cyan)
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+        }
+        .clipped()
+        .onHover { hovering = $0 }
+        .task(id: animate) {
+            shift = 0
+            guard animate else { return }
+            // 短暂撕裂、卡碟重放、复位。静止期间不逐帧刷新。
+            do {
+                try await Task.sleep(for: .milliseconds(650))
+                while !Task.isCancelled {
+                    for step: CGFloat in [3, -6, 8, -6, 8, 2, -1, 0] {
+                        shift = step
+                        try await Task.sleep(for: .milliseconds(65))
+                    }
+                    try await Task.sleep(for: .seconds(5))
+                }
+            } catch { return }
+        }
+    }
+}
+
 /// AppKit 文本：SwiftUI `Text` 的 markdown 链接在 macOS 上不会出手形。
-private struct HelpMarkdownText: NSViewRepresentable {
+struct HelpMarkdownText: NSViewRepresentable {
     let source: String
     let font: NSFont
     var color: NSColor = .labelColor
@@ -681,6 +760,7 @@ private struct HelpMarkdownText: NSViewRepresentable {
     var reportsIdealWidth = false
     var highlights = HelpTextHighlights()
     var isLiteral = false
+    var glitchShift: CGFloat = 0
 
     func makeCoordinator() -> Coordinator {
         Coordinator()
@@ -724,6 +804,10 @@ private struct HelpMarkdownText: NSViewRepresentable {
 
     func updateNSView(_ view: HelpLinkTextView, context: Context) {
         view.openAnchor = context.environment.openURL
+        if view.glitchShift != glitchShift {
+            view.glitchShift = glitchShift
+            view.needsDisplay = true
+        }
         let changed = context.coordinator.source != source
             || context.coordinator.isLiteral != isLiteral
             || context.coordinator.fontSize != font.pointSize
@@ -800,8 +884,40 @@ private struct HelpMarkdownText: NSViewRepresentable {
     }
 }
 
-private final class HelpLinkTextView: NSTextView {
+final class HelpLinkTextView: NSTextView {
     var openAnchor: OpenURLAction?
+    var glitchShift: CGFloat = 0
+
+    override func draw(_ dirtyRect: NSRect) {
+        super.draw(dirtyRect)
+        guard glitchShift != 0, selectedRange().length == 0,
+              let layout = layoutManager, let container = textContainer,
+              let context = NSGraphicsContext.current?.cgContext else { return }
+
+        // 只重绘每行的两条窄带。复用排版后的字形，不改正文、换行和选区。
+        let origin = textContainerOrigin
+        let shift = glitchShift
+        let range = layout.glyphRange(for: container)
+        let panel = HelpGlitchBroadcast.panel.cgColor
+        let cyan = HelpGlitchBroadcast.cyan.cgColor
+        let pink = HelpGlitchBroadcast.pink.cgColor
+        layout.enumerateLineFragments(forGlyphRange: range) { line, _, _, glyphs, _ in
+            func slice(at fraction: CGFloat, height: CGFloat, dx: CGFloat, tint: CGColor) {
+                let y = origin.y + line.minY + (line.height * fraction).rounded()
+                let band = CGRect(x: origin.x + line.minX, y: y, width: line.width, height: height)
+                guard band.intersects(dirtyRect) else { return }
+                context.saveGState()
+                context.clip(to: band)
+                context.setFillColor(panel)
+                context.fill(band)
+                context.setShadow(offset: CGSize(width: -dx * 0.65, height: 0), blur: 0, color: tint)
+                layout.drawGlyphs(forGlyphRange: glyphs, at: CGPoint(x: origin.x + dx, y: origin.y))
+                context.restoreGState()
+            }
+            slice(at: 0.32 + shift / 80, height: 3, dx: shift, tint: cyan)
+            slice(at: 0.67 - shift / 100, height: 2, dx: -shift * 0.75, tint: pink)
+        }
+    }
 
     override func clicked(onLink link: Any, at charIndex: Int) {
         let reference = (link as? URL)?.relativeString ?? (link as? String)
@@ -870,9 +986,102 @@ private final class HelpGIFImageView: NSImageView {
     }
 }
 
+private struct HelpRadioCard: View {
+    let transcript: HelpMarkdownText
+
+    private let cyan = Color(red: 0.22, green: 0.93, blue: 0.98)
+    private let panel = Panel(cut: 16)
+
+    private struct Panel: Shape {
+        let cut: CGFloat
+
+        func path(in rect: CGRect) -> Path {
+            let inset = min(cut, rect.width / 2, rect.height / 2)
+            var path = Path()
+            path.addLines([
+                CGPoint(x: rect.minX, y: rect.minY),
+                CGPoint(x: rect.maxX - inset, y: rect.minY),
+                CGPoint(x: rect.maxX, y: rect.minY + inset),
+                CGPoint(x: rect.maxX, y: rect.maxY),
+                CGPoint(x: rect.minX + inset, y: rect.maxY),
+                CGPoint(x: rect.minX, y: rect.maxY - inset)
+            ])
+            path.closeSubpath()
+            return path
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 13) {
+            HStack(spacing: 12) {
+                HStack(spacing: 7) {
+                    Image(systemName: HelpCalloutKind.radio.symbol)
+                    Text(verbatim: "NIGATE FM").tracking(1.3)
+                }
+                .font(.system(size: 13, weight: .black, design: .monospaced))
+                .foregroundStyle(.black)
+                .padding(.horizontal, 11)
+                .padding(.vertical, 5)
+                .background(HelpCalloutKind.radio.tint, in: Panel(cut: 6))
+                .fixedSize()
+
+                waveform
+
+                HStack(spacing: 6) {
+                    Circle().frame(width: 7, height: 7)
+                    Text(verbatim: "ON AIR").tracking(1)
+                        .font(.system(size: 11, weight: .bold, design: .monospaced))
+                }
+                .foregroundStyle(Color(red: 1, green: 0.36, blue: 0.42))
+                .fixedSize()
+            }
+            .accessibilityHidden(true)
+
+            transcript.frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 15)
+        .padding(.bottom, 19)
+        .background(LinearGradient(
+            colors: [Color(red: 0.04, green: 0.12, blue: 0.17), Color(red: 0.05, green: 0.04, blue: 0.10)],
+            startPoint: .topLeading, endPoint: .bottomTrailing
+        ), in: panel)
+        .overlay {
+            panel.stroke(cyan.opacity(0.6), lineWidth: 1).allowsHitTesting(false)
+        }
+        .overlay(alignment: .bottomTrailing) {
+            HStack(spacing: 4) {
+                ForEach(0..<3) { _ in
+                    Rectangle().frame(width: 5, height: 3)
+                }
+                Rectangle().frame(width: 44, height: 3)
+            }
+            .foregroundStyle(HelpCalloutKind.radio.tint)
+            .padding(.trailing, 20)
+            .accessibilityHidden(true)
+        }
+        .environment(\.colorScheme, .dark)
+    }
+
+    // 波形只占台标与状态之间的剩余宽度，不随时间刷新。
+    private var waveform: some View {
+        Canvas { context, size in
+            let levels: [CGFloat] = [2, 4, 3, 7, 12, 5, 9, 4, 2, 3, 6, 3, 5, 9, 14, 20, 12, 6, 10, 5, 2, 4, 2]
+            var bars = Path()
+            for index in 0..<Int(size.width / 4) {
+                let height = levels[index % levels.count]
+                bars.addRect(CGRect(x: CGFloat(index) * 4, y: (size.height - height) / 2, width: 2, height: height))
+            }
+            context.fill(bars, with: .color(cyan))
+        }
+        .frame(height: 22)
+    }
+}
+
 private extension HelpCalloutKind {
     var symbol: String {
         switch self {
+        case .radio: "antenna.radiowaves.left.and.right"
         case .tip: "lightbulb"
         case .important: "exclamationmark.circle"
         case .warning, .caution: "exclamationmark.triangle"
@@ -882,6 +1091,7 @@ private extension HelpCalloutKind {
 
     var tint: Color {
         switch self {
+        case .radio: Color(red: 0.98, green: 0.97, blue: 0.10)
         case .tip: .green
         case .important: .orange
         case .warning, .caution: .red

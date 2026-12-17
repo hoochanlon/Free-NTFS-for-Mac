@@ -75,7 +75,24 @@ swift test                       # 运行测试
 ./macos/Scripts/package-dmg.sh   # 构建应用并生成 dist/Nigate-<版本>.dmg
 ```
 
-打包脚本默认使用临时签名，不提交公证。独立的命令行脚本及用法见 [ninja](ninja/README_CN.md)。
+打包脚本默认使用临时签名，不提交公证。
+
+## ninja 命令行脚本
+
+`ninja/` 下的 Bash 脚本可独立于 Nigate 应用运行。具体用法见 [Ninja 使用说明](ninja/README_CN.md)。
+
+| 脚本 | 用途 |
+| --- | --- |
+| [`nigate.sh`](ninja/nigate.sh) | 持续检测新接入的 NTFS 卷，通过 macFUSE 和 `ntfs-3g` 重新挂载为可读写模式。 |
+| [`kamui.sh`](ninja/kamui.sh) | 通过 `anylinuxfs` 挂载或卸载 Linux 分区，查看挂载状态。 |
+| [`kunai.sh`](ninja/kunai.sh) | 安装 macFUSE、`ntfs-3g-mac` 等 NTFS 读写依赖。 |
+| [`ninpo.sh`](ninja/ninpo.sh) | 卸载 NTFS 相关依赖，可选择保留 Homebrew。 |
+| [`shuriken.sh`](ninja/shuriken.sh) | 查看 Gatekeeper 和系统完整性保护（SIP）的状态，管理应用运行权限。 |
+
+`kamui-lang.sh` 和 `shuriken-lang.sh` 为各自的主脚本提供简体中文和英文提示，请与主脚本放在同一目录，无需单独运行。
+
+> [!WARNING]
+> `nigate.sh` 和 `kunai.sh` 会尝试在整个系统范围内关闭 Gatekeeper。运行前请先检查脚本内容。
 
 ## 反馈与支持
 
