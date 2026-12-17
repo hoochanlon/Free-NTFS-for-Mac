@@ -282,7 +282,7 @@ struct DependenciesPane: View {
                 status: fsKitStatusText,
                 tone: rowTone(d.fsKitControlPlaneAvailable, isOptional: true),
                 description: L10n.t("dependencies.fsKit.description"),
-                guide: L10n.t("dependencies.fsKit.installGuide"),
+                guide: fsKitGuide,
                 note: fsKitDiagnosticNote
             )
         ]
@@ -319,6 +319,9 @@ struct DependenciesPane: View {
         if !d.fsKitSupported {
             return L10n.t("dependencies.unsupported")
         }
+        if d.fsKitDiagnostic == .extensionNotBundled || d.fsKitDiagnostic == .moduleEntitlementMissing {
+            return L10n.t("dependencies.fsKit.statusUnavailable")
+        }
         if !d.fsKitExtensionInstalled {
             return L10n.t("dependencies.fsKit.statusNotDetected")
         }
@@ -328,11 +331,24 @@ struct DependenciesPane: View {
         return L10n.t("dependencies.fsKit.statusUnavailable")
     }
 
-    /// 探测结果单独放在说明区，避免和“如何启用”步骤混成一条必装故障。
-    private var fsKitDiagnosticNote: String? {
-        guard model.dependencies.isProbed, let diagnostic = model.dependencies.fsKitDiagnostic else {
-            return nil
+    private var fsKitGuide: String {
+        let d = model.dependencies
+        guard d.isProbed else { return L10n.t("dependencies.detecting") }
+        switch d.fsKitDiagnostic {
+        case .extensionNotBundled:
+            return L10n.t("dependencies.fsKit.signingNotice")
+        case .extensionDisabled, .extensionNotRegistered, nil:
+            return L10n.t("dependencies.fsKit.installGuide")
+        case let diagnostic?:
+            return L10n.fsKitDiagnosticText(diagnostic)
         }
+    }
+
+    /// 只有展示启用步骤时，才需要单独补充探测结果。
+    private var fsKitDiagnosticNote: String? {
+        let d = model.dependencies
+        guard d.isProbed, let diagnostic = d.fsKitDiagnostic,
+              diagnostic == .extensionDisabled || diagnostic == .extensionNotRegistered else { return nil }
         return L10n.fsKitDiagnosticText(diagnostic)
     }
 

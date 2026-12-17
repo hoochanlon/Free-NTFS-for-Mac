@@ -26,7 +26,12 @@ final class MountBackendPolicyTests: XCTestCase {
         XCTAssertEqual(reloaded.confirmEject, model.settings.confirmEject)
         XCTAssertEqual(reloaded.mountBackend, .fsKit)
 
-        // 不可用时保留已有选择，允许手动切回，但禁止重新选择 FSKit。
+        // 探测确认缺少授权后仍保留已有选择，允许手动切回，但禁止重新选择 FSKit。
+        let denied = FSKitControlPlaneService.evaluate(
+            client: nil, plugin: nil, bundledExtension: URL(fileURLWithPath: "/Mock.app/Contents/Extensions/NigateFSKitExtension.appex")
+        ) { _ in false }
+        MountBackendPolicy.updateControlPlaneState(denied)
+        XCTAssertFalse(MountBackendPolicy.canUseFSKit())
         model.selectMountBackend(.fsKit)
         XCTAssertEqual(model.settings.mountBackend, .fsKit)
         model.selectMountBackend(.ntfs3gCompatibility)

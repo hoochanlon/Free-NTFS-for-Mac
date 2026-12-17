@@ -144,7 +144,8 @@
       "diagnosticUnavailable": "Ob die FSKit-Erweiterung von Nigate bereit ist, lässt sich derzeit nicht feststellen. Die Standardmethode mit ntfs-3g ist davon nicht betroffen. Wenn Sie FSKit nutzen möchten, starten Sie die App neu und prüfen Sie den Status erneut.",
       "diagnosticUnsupportedSystem": "FSKit erfordert macOS 15.4 oder neuer. Sie verwenden macOS {version}. FSKit ist optional und hat keinen Einfluss auf die Standardmethode mit ntfs-3g.",
       "diagnosticExtensionDisabled": "Die FSKit-Erweiterung von Nigate wurde erkannt, ist aber nicht aktiviert. Die Standardmethode mit ntfs-3g ist davon nicht betroffen. Für FSKit prüfen Sie die Signatur der Erweiterung und folgen Sie den Anweisungen, wenn macOS die Aktivierung anbietet. Ein fehlender Eintrag in den Systemeinstellungen bedeutet nicht, dass die Erweiterung im App-Paket fehlt.",
-      "signingNotice": "Das Projektbudget reicht derzeit nicht für den Jahresbeitrag zum Apple Developer Program. Daher fehlt der Signatur der Erweiterung in dieser Version die für FSKit erforderliche Berechtigung. Verwenden Sie „ntfs-3g (Kompatibilität)“ mit macFUSE. Sie müssen weder die Systemeinstellungen ändern noch für einen Entwickleraccount bezahlen.",
+      "diagnosticExtensionNotBundled": "Diese Version enthält keine FSKit-Erweiterung. Verwenden Sie ntfs-3g mit macFUSE. Für FSKit müssen Sie die Systemeinstellungen nicht ändern.",
+      "signingNotice": "Das Projektbudget reicht derzeit nicht für den Jahresbeitrag zum Apple Developer Program. Da die erforderliche Signaturberechtigung fehlt, enthält diese Version keine FSKit-Erweiterung. Verwenden Sie ntfs-3g mit macFUSE. Für FSKit müssen Sie weder die Systemeinstellungen ändern noch für einen Entwickleraccount bezahlen.",
       "diagnosticModuleEntitlementMissing": "In dieser Version fehlt der Signatur der Erweiterung die Berechtigung für FSKit-Module (com.apple.developer.fskit.fsmodule). Es reicht nicht aus, die Erweiterung zu aktivieren. Verwenden Sie „ntfs-3g (Kompatibilität)“.",
       "diagnosticModuleSignatureUnverified": "Identität, Signatur oder Modulberechtigung der FSKit-Erweiterung von Nigate konnten nicht überprüft werden. Prüfen Sie, welche Kopie registriert ist, oder installieren Sie Nigate mit einer für FSKit-Module signierten Erweiterung neu.",
       "diagnosticExtensionNotRegistered": "Keine registrierte FSKit-Erweiterung von Nigate erkannt. Die Standardmethode mit ntfs-3g ist davon nicht betroffen. Prüfen Sie das App-Paket, die Signatur und die Registrierung nur, wenn Sie FSKit nutzen möchten."
@@ -393,6 +394,7 @@
     "mountBackend": "Methode zum Aktivieren von Volumes",
     "fsKitBackend": "FSKit (nativ)",
     "fsKitBackendUnavailable": "Derzeit nicht verfügbar",
+    "fsKitSigningUnavailable": "Dieser Version fehlt die Signaturberechtigung für FSKit. Verwenden Sie ntfs-3g mit macFUSE. Die Systemeinstellungen müssen Sie nicht ändern.",
     "ntfs3gCompatibilityBackend": "ntfs-3g (Kompatibilität)",
     "mountBackendDesc": "Standard ist ntfs-3g. FSKit erfordert macOS 15.4 oder neuer sowie die installierte und aktivierte FSKit-Erweiterung von Nigate.",
     "mountBackendUnavailableDesc": "Standardmäßig wird ntfs-3g verwendet. FSKit ist nur verfügbar, wenn die Erweiterung mit der erforderlichen Berechtigung signiert und einsatzbereit ist.",

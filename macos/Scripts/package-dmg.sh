@@ -90,16 +90,21 @@ else
   "$MACOS_ROOT/Scripts/build.sh" "$CONFIGURATION"
 fi
 
-FSKIT_EXTENSION="$APP/Contents/Extensions/NigateFSKitExtension.appex"
-if [[ ! -d "$FSKIT_EXTENSION" || ! -f "$FSKIT_EXTENSION/Contents/MacOS/NigateFSKitExtension" ]]; then
-  echo "Built app does not contain a real FSKit extension bundle: $FSKIT_EXTENSION" >&2
-  exit 1
-fi
-
 rm -rf "$STAGING_ROOT"
 mkdir -p "$STAGING_DIR/.background" "$DIST_DIR"
 cp -R "$APP" "$STAGING_DIR/Nigate.app"
 cp -R "$ASSET_DIR"/. "$STAGING_DIR/"
+
+FSKIT_EXTENSION="$STAGING_DIR/Nigate.app/Contents/Extensions/NigateFSKitExtension.appex"
+if [[ "${FSKIT_RESTRICTED_ENTITLEMENTS:-0}" == "1" ]]; then
+  if [[ ! -x "$FSKIT_EXTENSION/Contents/MacOS/NigateFSKitExtension" ]]; then
+    echo "Missing FSKit extension executable in staged app: $FSKIT_EXTENSION" >&2
+    exit 1
+  fi
+elif [[ -e "$FSKIT_EXTENSION" ]]; then
+  echo "Unexpected FSKit extension in default DMG: $FSKIT_EXTENSION" >&2
+  exit 1
+fi
 
 # Finder only accepts a background picture from the mounted, writable image.
 sips -s format png "$ASSET_DIR/dmg-background.svg" --out "$BACKGROUND_IMAGE" >/dev/null

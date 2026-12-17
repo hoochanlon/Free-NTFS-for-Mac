@@ -18,14 +18,9 @@ require_command() {
   fi
 }
 
-for command in swift xcodebuild codesign plutil ditto file; do
+for command in swift codesign plutil ditto file; do
   require_command "$command"
 done
-
-if [[ ! -d "$EXTENSION_PROJECT" ]]; then
-  printf 'FSKit extension project not found: %s\n' "$EXTENSION_PROJECT" >&2
-  exit 1
-fi
 
 if [[ "$CONFIGURATION" != "release" && "$CONFIGURATION" != "debug" ]]; then
   printf 'Usage: %s [release|debug]\n' "$0" >&2
@@ -34,7 +29,6 @@ fi
 
 # 只有显式启用 FSKit 才让 Xcode 用已安装的扩展 profile 签名；不自动申请权限。
 USE_RESTRICTED_ENTITLEMENTS="${FSKIT_RESTRICTED_ENTITLEMENTS-0}"
-XCODE_BUILD_ROOT="$PROJECT_ROOT/.build/xcode-${CONFIGURATION}"
 case "$USE_RESTRICTED_ENTITLEMENTS" in
   1)
     if [[ -z "$SIGNING_IDENTITY" || "$SIGNING_IDENTITY" == "-" || ! ${DEVELOPMENT_TEAM:-} =~ ^[A-Za-z0-9]{10}$ ||
@@ -42,10 +36,14 @@ case "$USE_RESTRICTED_ENTITLEMENTS" in
       printf '%s\n' 'FSKIT_RESTRICTED_ENTITLEMENTS=1 需要非 ad-hoc 的 DEVELOPER_ID_APPLICATION、10 位 DEVELOPMENT_TEAM 和 FSKIT_PROVISIONING_PROFILE_SPECIFIER（已安装的扩展描述文件名称或 UUID）。' >&2
       exit 1
     fi
+    require_command xcodebuild
     require_command security
     require_command python3
-    # 不与本地构建共用含签名和 embedded.provisionprofile 的增量产物。
-    XCODE_BUILD_ROOT="${XCODE_BUILD_ROOT}-fskit"
+    if [[ ! -d "$EXTENSION_PROJECT" ]]; then
+      printf 'FSKit extension project not found: %s\n' "$EXTENSION_PROJECT" >&2
+      exit 1
+    fi
+    XCODE_BUILD_ROOT="$PROJECT_ROOT/.build/xcode-${CONFIGURATION}-fskit"
     XCODE_SIGNING_SETTINGS=(
       CODE_SIGN_IDENTITY="$SIGNING_IDENTITY"
       DEVELOPMENT_TEAM="$DEVELOPMENT_TEAM"
@@ -54,12 +52,11 @@ case "$USE_RESTRICTED_ENTITLEMENTS" in
     )
     ;;
   0)
-    XCODE_SIGNING_SETTINGS=(CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO)
     if [[ -z "$SIGNING_IDENTITY" || "$SIGNING_IDENTITY" == "-" ]]; then
       SIGNING_IDENTITY=""
       printf '%s\n' '本地构建使用 ad-hoc 签名。' >&2
     fi
-    printf '%s\n' '警告：此构建不含模块授权，不能使用 FSKit。需要 FSKit 时请配置签名并设置 FSKIT_RESTRICTED_ENTITLEMENTS=1。' >&2
+    printf '%s\n' '默认构建不打包 FSKit 扩展。需要 FSKit 时请配置签名并设置 FSKIT_RESTRICTED_ENTITLEMENTS=1。' >&2
     ;;
   *)
     printf '%s\n' 'FSKIT_RESTRICTED_ENTITLEMENTS 只能为 0 或 1。' >&2
@@ -80,25 +77,22 @@ if [[ -z "$MARKETING_VERSION" || -z "$CURRENT_PROJECT_VERSION" || "$MARKETING_VE
   exit 1
 fi
 
-XCODE_CONFIGURATION="$(tr '[:lower:]' '[:upper:]' <<< "${CONFIGURATION:0:1}")${CONFIGURATION:1}"
-XCODE_PRODUCT_DIR="$XCODE_BUILD_ROOT/Build/Products/$XCODE_CONFIGURATION"
-xcodebuild \
-  -project "$EXTENSION_PROJECT" \
-  -target NigateFSKitExtension \
-  -configuration "$XCODE_CONFIGURATION" \
-  -sdk macosx \
-  OBJROOT="$XCODE_BUILD_ROOT/Build/Intermediates" \
-  SYMROOT="$XCODE_BUILD_ROOT/Build/Products" \
-  CONFIGURATION_BUILD_DIR="$XCODE_PRODUCT_DIR" \
-  MARKETING_VERSION="$MARKETING_VERSION" \
-  CURRENT_PROJECT_VERSION="$CURRENT_PROJECT_VERSION" \
-  "${XCODE_SIGNING_SETTINGS[@]}" \
-  build
-EXTENSION_PRODUCT="$XCODE_PRODUCT_DIR/NigateFSKitExtension.appex"
-
-if [[ ! -f "$APP_BINARY" || ! -d "$EXTENSION_PRODUCT" ]]; then
-  printf 'Build products are missing: app=%s extension=%s\n' "$APP_BINARY" "$EXTENSION_PRODUCT" >&2
-  exit 1
+if [[ "$USE_RESTRICTED_ENTITLEMENTS" == "1" ]]; then
+  XCODE_CONFIGURATION="$(tr '[:lower:]' '[:upper:]' <<< "${CONFIGURATION:0:1}")${CONFIGURATION:1}"
+  XCODE_PRODUCT_DIR="$XCODE_BUILD_ROOT/Build/Products/$XCODE_CONFIGURATION"
+  xcodebuild \
+    -project "$EXTENSION_PROJECT" \
+    -target NigateFSKitExtension \
+    -configuration "$XCODE_CONFIGURATION" \
+    -sdk macosx \
+    OBJROOT="$XCODE_BUILD_ROOT/Build/Intermediates" \
+    SYMROOT="$XCODE_BUILD_ROOT/Build/Products" \
+    CONFIGURATION_BUILD_DIR="$XCODE_PRODUCT_DIR" \
+    MARKETING_VERSION="$MARKETING_VERSION" \
+    CURRENT_PROJECT_VERSION="$CURRENT_PROJECT_VERSION" \
+    "${XCODE_SIGNING_SETTINGS[@]}" \
+    build
+  EXTENSION_PRODUCT="$XCODE_PRODUCT_DIR/NigateFSKitExtension.appex"
 fi
 
 validate_macho_executable() {
@@ -134,14 +128,9 @@ validate_plist_value() {
 }
 
 APP="$PROJECT_ROOT/dist/Nigate.app"
-# FSKit 同行（xntfs / Volisle / TT NTFS）一律用 Contents/Extensions，不用经典 PlugIns。
-# 系统设置「文件系统扩展」列表也按 Extensions 目录约定扫描宿主 app。
-EXTENSION="$APP/Contents/Extensions/NigateFSKitExtension.appex"
 APP_PLIST="$APP/Contents/Info.plist"
-EXTENSION_PLIST="$EXTENSION/Contents/Info.plist"
-EXTENSION_LOCAL_ENTITLEMENTS="$MACOS_ROOT/Sources/NigateFSKitExtension/NigateFSKitExtension-local.entitlements"
 rm -rf "$APP"
-mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources/bin" "$APP/Contents/Extensions"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources/bin"
 printf 'APPL????' > "$APP/Contents/PkgInfo"
 
 cp "$APP_BINARY" "$APP/Contents/MacOS/Nigate"
@@ -158,64 +147,48 @@ if [[ -d "$BIN_DIR/Nigate_Nigate.bundle" ]]; then
   cp -R "$BIN_DIR/Nigate_Nigate.bundle" "$APP/Contents/Resources/"
 fi
 
-ditto "$EXTENSION_PRODUCT" "$EXTENSION"
-EXTENSION_PLIST="$EXTENSION/Contents/Info.plist"
-EXTENSION_BINARY="$EXTENSION/Contents/MacOS/NigateFSKitExtension"
-validate_macho_executable "$APP/Contents/MacOS/Nigate"
-validate_macho_executable "$EXTENSION_BINARY"
+# macOS 会列出包内的文件系统扩展，即使它没有可用的模块授权。
+EXTENSION="$APP/Contents/Extensions/NigateFSKitExtension.appex"
+if [[ "$USE_RESTRICTED_ENTITLEMENTS" == "1" ]]; then
+  mkdir -p "$APP/Contents/Extensions"
+  ditto "$EXTENSION_PRODUCT" "$EXTENSION"
+  EXTENSION_PLIST="$EXTENSION/Contents/Info.plist"
+  validate_macho_executable "$EXTENSION/Contents/MacOS/NigateFSKitExtension"
+  plutil -lint "$EXTENSION_PLIST"
+  validate_plist_value "$EXTENSION_PLIST" "CFBundlePackageType" "XPC!"
+  validate_plist_value "$EXTENSION_PLIST" "CFBundleExecutable" "NigateFSKitExtension"
+  validate_plist_value "$EXTENSION_PLIST" "LSMinimumSystemVersion" "15.4"
+  validate_plist_value "$EXTENSION_PLIST" \
+    "EXAppExtensionAttributes.EXExtensionPointIdentifier" "com.apple.fskit.fsmodule"
+  validate_plist_value "$EXTENSION_PLIST" \
+    "EXAppExtensionAttributes.FSSupportsBlockResources" "true"
+  validate_plist_value "$EXTENSION_PLIST" "CFBundleShortVersionString" "$MARKETING_VERSION"
+  validate_plist_value "$EXTENSION_PLIST" "CFBundleVersion" "$CURRENT_PROJECT_VERSION"
+else
+  plutil -insert NigateFSKitExcluded -bool true "$APP_PLIST"
+fi
 
-plutil -lint "$APP_PLIST" "$EXTENSION_PLIST"
+validate_macho_executable "$APP/Contents/MacOS/Nigate"
+plutil -lint "$APP_PLIST"
 validate_plist_value "$APP_PLIST" "CFBundlePackageType" "APPL"
 validate_plist_value "$APP_PLIST" "LSMinimumSystemVersion" "14.0"
-validate_plist_value "$EXTENSION_PLIST" "CFBundlePackageType" "XPC!"
-validate_plist_value "$EXTENSION_PLIST" "CFBundleExecutable" "NigateFSKitExtension"
-validate_plist_value "$EXTENSION_PLIST" "LSMinimumSystemVersion" "15.4"
-validate_plist_value "$EXTENSION_PLIST" \
-  "EXAppExtensionAttributes.EXExtensionPointIdentifier" "com.apple.fskit.fsmodule"
-validate_plist_value "$EXTENSION_PLIST" \
-  "EXAppExtensionAttributes.FSSupportsBlockResources" "true"
 validate_plist_value "$APP_PLIST" "CFBundleShortVersionString" "$MARKETING_VERSION"
 validate_plist_value "$APP_PLIST" "CFBundleVersion" "$CURRENT_PROJECT_VERSION"
-validate_plist_value "$EXTENSION_PLIST" "CFBundleShortVersionString" "$MARKETING_VERSION"
-validate_plist_value "$EXTENSION_PLIST" "CFBundleVersion" "$CURRENT_PROJECT_VERSION"
 
-sign_bundle() {
-  local target="$1"
-  local entitlements="${2:-}"
-  local identity="-"
-  local -a args=(--force)
-
-  if [[ -n "$SIGNING_IDENTITY" ]]; then
-    identity="$SIGNING_IDENTITY"
-    args+=(--options runtime --timestamp)
-  fi
-  if [[ -n "$entitlements" ]]; then
-    args+=(--entitlements "$entitlements")
-  fi
-  codesign "${args[@]}" --sign "$identity" "$target"
-}
-
-entitlements_contain() {
-  local target="$1"
-  local key="$2"
-  codesign -d --entitlements - "$target" 2>/dev/null | grep -Fq "$key"
-}
-
-# 正式扩展已由 Xcode 校验签名身份和 profile 并完成签名。ditto 后不得重签扩展，
-# 也不要用 --deep 签宿主。通过系统 mount -F 挂载不需要宿主声明 fskit.mount。
-if [[ "$USE_RESTRICTED_ENTITLEMENTS" == "0" ]]; then
-  sign_bundle "$EXTENSION" "$EXTENSION_LOCAL_ENTITLEMENTS"
+# 正式扩展已由 Xcode 签名；不要用 --deep 重签。通过 mount -F 挂载无需宿主声明 fskit.mount。
+SIGNING_ARGS=(--force --sign "${SIGNING_IDENTITY:--}")
+if [[ -n "$SIGNING_IDENTITY" ]]; then
+  SIGNING_ARGS+=(--options runtime --timestamp)
 fi
-sign_bundle "$APP"
-
-codesign --verify --deep --strict "$EXTENSION"
+codesign "${SIGNING_ARGS[@]}" "$APP"
 codesign --verify --deep --strict "$APP"
-if entitlements_contain "$APP" "com.apple.developer.fskit.mount"; then
+if codesign -d --entitlements - "$APP" 2>/dev/null | grep -Fq 'com.apple.developer.fskit.mount'; then
   printf '%s\n' '主应用签名不应包含 com.apple.developer.fskit.mount。' >&2
   exit 1
 fi
 
 if [[ "$USE_RESTRICTED_ENTITLEMENTS" == "1" ]]; then
+  codesign --verify --deep --strict "$EXTENSION"
   # --strict 本身也接受 ad-hoc。对宿主和扩展的实际证书另验 Apple 信任链和团队。
   codesign --verify -R="anchor apple generic and certificate leaf[subject.OU] = \"$DEVELOPMENT_TEAM\"" \
     "$EXTENSION" "$APP" || {
@@ -267,8 +240,8 @@ require(app_id == allowed.get("com.apple.application-identifier") and
         any(app_id == prefix + "." + bundle_id for prefix in profile.get("ApplicationIdentifierPrefix", [])),
         "扩展签名、profile 与 Bundle ID 不匹配：" + bundle_id)
 PY
-elif entitlements_contain "$EXTENSION" "com.apple.developer.fskit.fsmodule"; then
-  printf '%s\n' '非 FSKit 构建不应包含 com.apple.developer.fskit.fsmodule。' >&2
+elif [[ -e "$EXTENSION" ]]; then
+  printf '%s\n' '默认构建不应包含 Nigate FSKit 扩展。' >&2
   exit 1
 fi
 

@@ -22,6 +22,25 @@ final class FSKitControlPlaneTests: XCTestCase {
         ]
     }
 
+    func testBuildWithoutExtensionIgnoresSystemRegistration() async {
+        let state = await Probe.probe(
+            version: NigateSystemVersion(major: 15, minor: 4, patch: 0), extensionExcluded: true
+        )
+        XCTAssertEqual(state.diagnostic, .extensionNotBundled)
+        XCTAssertTrue(state.systemSupported)
+        XCTAssertEqual(state.source, .none)
+        XCTAssertFalse(state.extensionInstalled)
+        XCTAssertFalse(state.extensionEnabled)
+        XCTAssertNil(state.hasModuleEntitlement)
+        XCTAssertFalse(state.isControlPlaneAvailable)
+    }
+
+    func testUnsupportedSystemTakesPriorityOverExcludedExtension() async {
+        let version = NigateSystemVersion(major: 15, minor: 3, patch: 0)
+        let state = await Probe.probe(version: version, extensionExcluded: true)
+        XCTAssertEqual(state, .unsupportedSystem(version))
+    }
+
     func testEnabledRegistrationWithOnlySandboxIsNotReady() throws {
         let line = "+    \(identifier)(5.0.1)\tUUID\tdate\t\(url.path)\n (1 plug-in)"
         let plugin = try XCTUnwrap(PluginKitProbe.parse(line, moduleIdentifier: identifier))
@@ -49,6 +68,31 @@ final class FSKitControlPlaneTests: XCTestCase {
         info = signingInfo([key: true])
         info[kSecCodeInfoPList as String] = ["CFBundleIdentifier": "other.extension"]
         XCTAssertNil(Probe.signedModuleEntitlement(in: info))
+    }
+
+    func testUnregisteredBundleOnlyExplainsConfirmedMissingEntitlement() {
+        for entitlement: Bool? in [false, true, nil] {
+            let state = Probe.evaluate(client: nil, plugin: nil, bundledExtension: url) { target in
+                XCTAssertEqual(target, url)
+                return entitlement
+            }
+            XCTAssertFalse(state.extensionInstalled)
+            XCTAssertFalse(state.extensionEnabled)
+            XCTAssertFalse(state.isControlPlaneAvailable)
+            XCTAssertEqual(state.diagnostic, entitlement == false ? .moduleEntitlementMissing : .extensionNotRegistered)
+            XCTAssertEqual(state.hasModuleEntitlement, entitlement == false ? false : nil)
+        }
+    }
+
+    func testRegisteredExtensionTakesPrecedenceOverBundledCopy() {
+        let registered = URL(fileURLWithPath: "/Other.app/Contents/Extensions/NigateFSKitExtension.appex")
+        let plugin = PluginKitMatch(election: .use, url: registered)
+        let state = Probe.evaluate(client: nil, plugin: plugin, bundledExtension: url) { target in
+            XCTAssertEqual(target, registered)
+            return nil
+        }
+        XCTAssertEqual(state.diagnostic, .moduleSignatureUnverified)
+        XCTAssertFalse(state.isControlPlaneAvailable)
     }
 
     func testAmbiguousMissingAndConflictingPathsNeverBorrowAuthorization() {

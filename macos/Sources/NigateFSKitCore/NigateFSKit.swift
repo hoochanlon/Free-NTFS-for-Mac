@@ -79,6 +79,7 @@ public enum NigateFSKitControlPlaneDiagnostic: Codable, Equatable, Sendable {
     case controlPlaneUnavailable
     case unsupportedSystem(current: NigateSystemVersion)
     case extensionDisabled
+    case extensionNotBundled
     case extensionNotRegistered
     case moduleEntitlementMissing
     case moduleSignatureUnverified

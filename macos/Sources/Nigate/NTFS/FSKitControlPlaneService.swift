@@ -12,24 +12,39 @@ enum FSKitControlPlaneService {
     static let extensionPoint = "com.apple.fskit.fsmodule"
     static let moduleEntitlement = "com.apple.developer.fskit.fsmodule"
 
-    static func probe() async -> NigateFSKitControlPlaneState {
-        let version = NigateSystemVersion(ProcessInfo.processInfo.operatingSystemVersion)
+    static func probe(
+        version: NigateSystemVersion = NigateSystemVersion(ProcessInfo.processInfo.operatingSystemVersion),
+        extensionExcluded: Bool = Bundle.main.object(forInfoDictionaryKey: "NigateFSKitExcluded") as? Bool == true
+    ) async -> NigateFSKitControlPlaneState {
         guard NigateFSKit.isSupported(version) else {
             return .unsupportedSystem(version)
+        }
+        // 默认包不提供扩展，不能把其他副本或旧版本的注册记录当作本版本的能力。
+        if extensionExcluded {
+            return NigateFSKitControlPlaneState(
+                systemSupported: true, extensionInstalled: false, extensionEnabled: false,
+                diagnostic: .extensionNotBundled
+            )
         }
 
         let plugin = await PluginKitProbe.lookup(moduleIdentifier: NigateFSKit.moduleIdentifier)
         let client = await FSClientProbe.lookup(moduleIdentifier: NigateFSKit.moduleIdentifier)
-        return evaluate(client: client, plugin: plugin, checkSignature: checkSignature)
+        let bundledExtension = Bundle.main.bundleURL
+            .appendingPathComponent("Contents/Extensions/NigateFSKitExtension.appex")
+        return evaluate(client: client, plugin: plugin, bundledExtension: bundledExtension, checkSignature: checkSignature)
     }
 
     static func evaluate(
-        client: FSClientMatch?, plugin: PluginKitMatch?, checkSignature: (URL) -> Bool?
+        client: FSClientMatch?, plugin: PluginKitMatch?, bundledExtension: URL? = nil,
+        checkSignature: (URL) -> Bool?
     ) -> NigateFSKitControlPlaneState {
         guard client != nil || plugin != nil else {
+            // 包内副本只能解释缺少授权，不能用来证明系统已注册或启用了扩展。
+            let missing = bundledExtension.flatMap(checkSignature) == false
             return NigateFSKitControlPlaneState(
                 systemSupported: true, extensionInstalled: false, extensionEnabled: false,
-                diagnostic: .extensionNotRegistered
+                hasModuleEntitlement: missing ? false : nil,
+                diagnostic: missing ? .moduleEntitlementMissing : .extensionNotRegistered
             )
         }
 

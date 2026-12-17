@@ -384,25 +384,37 @@ struct SettingsPane: View {
             Text(L10n.t("settings.preventSleepDesc"))
         }
         .disabled(model.protectLocked)
-        Picker(selection: mountBackendBinding) {
-            Text(L10n.t("settings.ntfs3gCompatibilityBackend")).tag(NigateMountBackend.ntfs3gCompatibility)
-            Text(fsKitLabel).tag(NigateMountBackend.fsKit)
-                .disabled(!fsKitSelectable)
+        LabeledContent {
+            // macOS 的 Picker 不一定会把选项上的 disabled 传给菜单项。
+            Menu {
+                backendOption(.ntfs3gCompatibility, title: L10n.t("settings.ntfs3gCompatibilityBackend"))
+                backendOption(.fsKit, title: fsKitLabel)
+                    .disabled(!fsKitSelectable)
+            } label: {
+                Text(model.settings.mountBackend == .fsKit ? fsKitLabel : L10n.t("settings.ntfs3gCompatibilityBackend"))
+            }
+            .fixedSize()
         } label: {
             VStack(alignment: .leading, spacing: 2) {
                 Text(L10n.t("settings.mountBackend"))
-                Text(L10n.t(fsKitSelectable ? "settings.mountBackendDesc" : "settings.mountBackendUnavailableDesc"))
+                Text(mountBackendDescription)
                     .font(.callout)
                     .foregroundStyle(.secondary)
-                if !fsKitSelectable, let diagnostic = model.fsKitControlPlane.diagnostic {
-                    Text(L10n.fsKitDiagnosticText(diagnostic))
-                        .font(.caption)
-                        .foregroundStyle(.tertiary)
-                }
             }
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    private var mountBackendDescription: String {
+        if fsKitSelectable { return L10n.t("settings.mountBackendDesc") }
+        guard let diagnostic = model.fsKitControlPlane.diagnostic else {
+            return L10n.t("settings.mountBackendUnavailableDesc")
+        }
+        if diagnostic == .moduleEntitlementMissing {
+            return L10n.t("settings.fsKitSigningUnavailable")
+        }
+        return L10n.fsKitDiagnosticText(diagnostic)
     }
 
     private var fsKitLabel: String {
@@ -410,11 +422,16 @@ struct SettingsPane: View {
         return fsKitSelectable ? base : "\(base) — \(L10n.t("settings.fsKitBackendUnavailable"))"
     }
 
-    private var mountBackendBinding: Binding<NigateMountBackend> {
-        Binding(
-            get: { model.settings.mountBackend },
-            set: { model.selectMountBackend($0) }
-        )
+    private func backendOption(_ backend: NigateMountBackend, title: String) -> some View {
+        Button {
+            model.selectMountBackend(backend)
+        } label: {
+            if model.settings.mountBackend == backend {
+                Label(title, systemImage: "checkmark")
+            } else {
+                Text(title)
+            }
+        }
     }
 
     private func bind<T>(_ keyPath: WritableKeyPath<AppSettings, T>) -> Binding<T> {
