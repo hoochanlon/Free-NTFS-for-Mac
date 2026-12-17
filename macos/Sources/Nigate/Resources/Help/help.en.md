@@ -6,12 +6,12 @@ Start with what Nigate does and the risks involved, then check that dependencies
 
 ### About and safety
 
-Nigate is a native macOS app built with Swift and SwiftUI. It uses macOS disk services to identify NTFS volumes. There are two ways to mount them for writing:
+Nigate is a native macOS app built with Swift and SwiftUI. It uses macOS disk services to identify NTFS volumes. For everyday read-write access, use the default `ntfs-3g` backend with macFUSE.
 
 | Mount Backend | System | Requirements |
 | --- | --- | --- |
 | ntfs-3g (Compatibility), default | macOS 14+ | macFUSE and `ntfs-3g`; `fswatch` is optional. |
-| FSKit (Native), optional | macOS 15.4+ | The Nigate FSKit extension must be installed, registered with macOS, enabled, and ready. |
+| FSKit (Native) | macOS 15.4+ | The current release lacks the signing entitlement required for the FSKit module, so this option is grayed out and can’t be selected. |
 
 FSKit changes only how volumes are mounted. Repair and formatting may still require external tools.
 
@@ -23,7 +23,7 @@ Nigate does not disable Gatekeeper or change global security settings. Verify th
 ### First use and dependencies
 
 1. In **System Dependencies**, select **Check Dependencies**. For the default backend, choose **Install Missing Dependencies** and follow the Terminal and macOS prompts to install missing components, including Xcode Command Line Tools and Homebrew if needed.
-2. After installation or extension approval, select **Check Dependencies** again. To use FSKit, enable the extension as described in Chapter 2. Once it's ready, choose **Settings → Mount Backend → FSKit (Native)**.
+2. After installing macFUSE or approving its extension, select **Check Dependencies** again. Confirm that macFUSE and `ntfs-3g` are ready. You don’t need to enable FSKit.
 3. Connect the drive, select **Refresh** in **NTFS Devices**, and check the volume name and identifier. To write to a read-only volume, select **Read-Write** and authorize the operation when prompted.
 
 ## Chapter 2. Preparing your Mac
@@ -81,9 +81,14 @@ If macOS blocks the extension during installation, check the installer’s sourc
 
 ![](images/15.jpg)
 
-### Enabling the optional Nigate FSKit extension
+### Enabling the Nigate FSKit extension
 
-Only do this if you want to use FSKit on macOS 15.4 or later. In **System Dependencies**, select **Open File System Extensions**, or go to **System Settings → General → Login Items & Extensions → File System Extensions**. Enable the **Nigate** extension, return to the app, and select **Check Dependencies**. Wait for **FSKit available** before switching backends.
+**Skip this step in the current release.** Enabling the extension can’t add the missing signing entitlement.
+
+Follow these steps only on macOS 15.4 or later with a Nigate build signed with the required FSKit module entitlement:
+
+1. Go to **System Settings → General → Login Items & Extensions → File System Extensions** and enable **Nigate**.
+2. Return to Nigate and select **System Dependencies → Check Dependencies**. Once you see **FSKit available**, you can switch manually under **Settings → Mount Backend → FSKit (Native)**.
 
 ![](images/5.jpg)
 
@@ -314,7 +319,7 @@ Under **Operations & Safety**, turn on **Remember Password Until Quit** to reuse
 
 **Advanced** is collapsed by default. Click anywhere on the heading row to expand or collapse it. **Smart Sleep Prevention** controls only smart mode (teal). To select Never Sleep (coffee brown), click the coffee cup in the title bar.
 
-**Mount Backend** defaults to `ntfs-3g` (Compatibility). FSKit requires macOS 15.4 or later with the Nigate FSKit extension installed and enabled. Even after you enable it in System Settings, you can’t select FSKit until the extension is ready.
+**Mount Backend** defaults to `ntfs-3g` (Compatibility). **FSKit (Native)** is grayed out in the current release. You can switch to FSKit manually only on macOS 15.4 or later, once the build has the required signing entitlement and the extension is ready.
 
 **Command Line Tool: the built-in `nigate` launcher**
 
@@ -364,9 +369,13 @@ Let transfers finish, select **Refresh**, then **Check Dependencies**. Check for
 
 ### Why can’t I select FSKit?
 
-- **Extension not detected:** Check for macOS 15.4 or later and a Nigate build that includes an extension registered with macOS.
+The current release lacks the signing entitlement for the FSKit module. Enabling the extension alone won’t fix that. Nigate is a personal project, and its current budget doesn’t cover the annual Apple Developer Program fee. You don’t need a paid developer account. For everyday use, stick with `ntfs-3g` and macFUSE.
+
+Check the extension only if you’re running macOS 15.4 or later and your Nigate build was signed with the required entitlement:
+
+- **Extension not detected:** Check that the Nigate FSKit extension is installed and registered with macOS.
 - **Disabled:** Enable Nigate in **File System Extensions** (Chapter 2).
-- **Enabled but not ready:** Select **Check Dependencies** again. Ad-hoc signed builds can’t obtain the restricted entitlement FSKit needs. Enabling the extension alone won’t fix that.
+- **Enabled but not ready:** Return to Nigate and select **Check Dependencies** again.
 
 ### `Resource busy` or `umount: Operation not permitted`
 

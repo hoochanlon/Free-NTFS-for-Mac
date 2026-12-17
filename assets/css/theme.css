@@ -80,12 +80,8 @@ html {
 }
 
 .markdown-body img[alt='demo'] {
-  display: block;
-  width: auto;
+  max-width: 100%;
   height: auto;
-  max-width: min(100%, 480px);
-  max-height: 60vh;
-  margin-inline: auto;
 }
 
 .markdown-body table {
