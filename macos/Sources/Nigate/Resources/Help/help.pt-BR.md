@@ -424,6 +424,22 @@ Na barra de ferramentas superior, clique em {icon:cyber-eye} **Olho cibernético
 
 ![Vista da rua](images/street2027.jpg)
 
+### Rádio Night City (ニガテ)
+
+> “Bom dia, Night City!
+>
+> Saiu o resultado do sorteio de ontem da ‘Loteria da Morte por Excesso de Trabalho’. Foram trinta ganhadores, nem um a mais, nem um a menos! Graças a essa sentença de morte chamada ‘Garantia de Entrega no Prazo’, só nos cruzamentos foram dez entregadores pro saco. E ainda teve cliente que deu nota baixa! Pelo jeito, vai rolar desconto no pagamento de todo mundo. O pessoal do atendimento do aplicativo não vai engolir essa, né?
+>
+> Mais um caso de ‘queda livre’ num colégio de elite. A polícia já isolou a área em frente ao prédio. Qual dos nossos craques em resolver simulados aprontou essa desta vez? Enquanto isso, no pronto-socorro do hospital ali perto, a equipe ainda luta pra salvar os escravos do trampo que desabaram sob o peso das horas extras e das metas de desempenho.
+>
+> E as vilas que a cidade engoliu? Pois é, nas vilas continua tudo na mesma.
+>
+> Aqui quem fala é o Anônimo, seu velho parceiro, catador das ruas e andarilho do metrô. Bora começar juntos mais um dia na Cidade dos Sonhos!”
+
+Asfixia, desespero, colapso, loucura, holofotes, ciberpsicose, violência indiscriminada
+
+![Rádio Night City (ニガテ)](images/cyberninja.jpg)
+
 ### Além de Night City
 
 Em Night City, David tem um Sandevistan. Na vida real, ele só tem uma moto elétrica e uma contagem regressiva que o faz correr como se a vida dele dependesse de cada entrega.
@@ -445,6 +461,12 @@ Mas foi só no fim, quando Adam Smasher o esmagou no topo da Torre Arasaka, que 
 <!-- image-row -->
 ![Torre de Cantão iluminada à noite](images/gzt-1.jpg)
 ![Brilho vermelho em uma viela estreita entre prédios](images/sz-1.jpg)
+
+### K, o caçador de androides que também é um replicante
+
+<img src="images/blade runner 2049.jpg" alt="K, o caçador de androides" />
+
+O que poderia provar que estou mesmo vivo? O que este mundo significa para mim e o que eu significo para ele? Afinal, que sentido faz ser “eu”?
 
 ### A Torre Arasaka em chamas
 

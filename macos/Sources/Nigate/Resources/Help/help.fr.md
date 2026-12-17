@@ -419,6 +419,21 @@ Dans la barre d’outils en haut de la fenêtre, cliquez sur {icon:cyber-eye} **
 
 ![Scène de rue](images/street2027.jpg)
 
+### Radio Night City (ニガテ)
+
+> « Bonjour, Night City !
+>
+> Les résultats du loto de la “mort par surmenage” d’hier sont tombés. Trente gagnants, tout rond ! Merci à la fameuse garantie “Livré à l’heure”, une vraie tueuse : rien qu’aux carrefours, dix livreurs y ont laissé leur peau. Et malgré ça, il y a encore des clients qui ont laissé de mauvaises notes. À mon avis, vous allez tous avoir droit à une retenue sur salaire. Le service client de la plateforme ne va quand même pas laisser passer ça !
+>
+> Encore une “chute libre” dans un lycée d’élite. La police a bouclé les abords du bâtiment. Alors, c’est l’œuvre de quelle petite machine à passer des concours, cette fois ? Pendant ce temps, aux urgences de l’hôpital voisin, on se bat toujours pour sauver les forçats du boulot qui se sont écroulés sous le poids des heures sup et des objectifs de performance.
+>
+> Et les villages engloutis par la ville ? Eh bien, dans les villages, rien ne change.
+>
+> Au micro, c’est votre vieux pote l’Anonyme, chiffonnier des rues et vagabond du métro. Allez, c’est parti pour une nouvelle journée ensemble dans la ville des rêves ! »
+
+Asphyxie, désespoir, effondrement, folie, feux de la rampe, cyberpsychose, violence aveugle
+
+![Radio Night City (ニガテ)](images/cyberninja.jpg)
 
 ### Au-delà de Night City
 
@@ -441,6 +456,12 @@ Mais ce n’est qu’à la toute fin, quand Adam Smasher l’a broyé sur le toi
 <!-- image-row -->
 ![La tour de Canton illuminée la nuit](images/gzt-1.jpg)
 ![Lueur rouge dans une ruelle étroite entre les immeubles](images/sz-1.jpg)
+
+### K, un Blade Runner lui-même réplicant
+
+<img src="images/blade runner 2049.jpg" alt="Le Blade Runner K" />
+
+Qu’est-ce qui pourrait prouver que je suis vraiment en vie ? Que représente ce monde pour moi, et moi pour lui ? Au fond, qu’est-ce que ça veut dire, être « moi » ?
 
 ### La tour Arasaka s’embrase
 

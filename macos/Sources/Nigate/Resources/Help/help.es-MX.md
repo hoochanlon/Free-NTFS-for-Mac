@@ -424,6 +424,22 @@ Haz clic en {icon:cyber-eye} **Ojo cibernético** en la barra de herramientas su
 
 ![Vista de la calle](images/street2027.jpg)
 
+### Radio Night City (ニガテ)
+
+> “¡Buenos días, Night City!
+>
+> ¡Ya salieron los resultados del sorteo de ayer de la ‘Lotería de la Muerte por Exceso de Trabajo’! Ni uno más ni uno menos: ¡treinta ganadores! Gracias a esa sentencia de muerte que llaman ‘Garantía de entrega a tiempo’, nomás en los cruceros se nos fueron diez repartidores. Y aun así hubo clientes que les pusieron mala calificación. Se me hace que a todos les van a descontar de la paga. Ni modo que los de atención al cliente de la plataforma se queden con la espinita.
+>
+> Otra ‘caída libre’ en una de las prepas de élite. La policía ya acordonó el edificio. ¿A cuál de esos cerebritos que se la viven resolviendo exámenes le debemos el numerito de hoy? Mientras tanto, en urgencias del hospital de al lado siguen tratando de salvar a los esclavos de la chamba que se desplomaron bajo el peso de las horas extra y las metas de rendimiento.
+>
+> ¿Y los pueblos que se tragó la ciudad? Pues ahí siguen, igual que siempre.
+>
+> Les habla su compa de siempre, el Anónimo, pepenador de las calles y vagabundo del Metro. ¡Arranquemos juntos un nuevo día en la Ciudad de los Sueños!”
+
+Asfixia, desesperación, colapso, locura, los reflectores, ciberpsicosis, violencia indiscriminada
+
+![Radio Night City (ニガテ)](images/cyberninja.jpg)
+
 ### Más allá de Night City
 
 En Night City, David tiene un Sandevistan. En la vida real, solo tiene una moto eléctrica y una cuenta regresiva que lo trae con el alma en un hilo en cada entrega.
@@ -445,6 +461,12 @@ Pero no fue sino hasta el final, cuando Adam Smasher lo hizo pedazos en la azote
 <!-- image-row -->
 ![Torre de Cantón iluminada de noche](images/gzt-1.jpg)
 ![Resplandor rojo en un callejón estrecho entre edificios](images/sz-1.jpg)
+
+### K, el Blade Runner que también es un replicante
+
+<img src="images/blade runner 2049.jpg" alt="El Blade Runner K" />
+
+¿Qué podría demostrar que de verdad estoy vivo? ¿Qué significa este mundo para mí y qué significo yo para él? A fin de cuentas, ¿qué sentido tiene ser «yo»?
 
 ### Arde la Torre Arasaka
 

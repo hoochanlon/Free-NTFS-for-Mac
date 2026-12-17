@@ -39,6 +39,8 @@ Nigate 也支持自动挂载、批量切换读写模式，并可在传输文件�
 
 Nigate 是我个人维护的免费开源项目。目前预算有限，我暂时无法承担 Apple Developer Program 的年费，因此还无法为大家提供带有 FSKit 模块授权签名的发布版。感谢你的理解。
 
+我曾在 [xntfs 的 Issue #8](https://github.com/HuanchuanTech/xntfs/issues/8) 中请教：将使用 FSKit 的应用分发给其他 Mac 用户时，开发者是否需要用 Developer ID 签名？xntfs 项目协作者 kkHAIKE [回复道](https://github.com/HuanchuanTech/xntfs/issues/8#issuecomment-6810632539)：「理论上是的，fskit 需要授权」。
+
 这是当前发布版的限制，不是你的 Mac 设置有误。你不需要加入开发者计划，也不必反复开关文件系统扩展。使用 `ntfs-3g` 读写不受此限制。
 
 如果你使用的是带有相应签名授权的构建，需在 macOS 15.4 或更高版本上启用 Nigate 文件系统扩展，待检测就绪后才能选择 FSKit。挂载失败时不会自动切换到 `ntfs-3g`。

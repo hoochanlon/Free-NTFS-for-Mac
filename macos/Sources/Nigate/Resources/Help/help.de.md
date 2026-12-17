@@ -419,6 +419,22 @@ Klicken Sie in der oberen Symbolleiste auf {icon:cyber-eye} **Cyberauge**, um di
 
 ![Straßenszene](images/street2027.jpg)
 
+### Radio Night City (ニガテ)
+
+> „Guten Morgen, Night City!
+>
+> Die Ergebnisse der gestrigen Ziehung im ›Tod durch Überarbeitung‹-Lotto sind da. Wir haben sage und schreibe dreißig Gewinner! Dank der mörderischen ›Pünktlichkeitsgarantie‹ hat’s allein an den Kreuzungen zehn Lieferfahrer erwischt. Und trotzdem gab’s noch Kunden, die eine schlechte Bewertung dagelassen haben. Da wird euch wohl allen der Lohn gekürzt. Das lässt der Kundendienst der Lieferplattform doch nicht auf sich sitzen.
+>
+> An einem unserer Elitegymnasien gab’s mal wieder einen Fall von ›freiem Fall‹. Vor dem Schulgebäude flattert das Absperrband der Polizei. Na, welche kleine Prüfungsmaschine hat das denn diesmal angestellt? Derweil kämpfen die Ärzte in der Notaufnahme gleich um die Ecke immer noch um das Leben der Lohnsklaven, die unter Überstunden und Leistungsvorgaben zusammengebrochen sind.
+>
+> Und die Dörfer, die die Stadt geschluckt hat? Tja, da ist alles beim Alten.
+>
+> Hier ist euer alter Kumpel Niemand, Schrottsammler auf den Straßen und Vagabund in der U-Bahn. Starten wir gemeinsam in einen neuen Tag in der Stadt der Träume!“
+
+Atemnot, Verzweiflung, Zusammenbruch, Wahnsinn, Rampenlicht, Cyberpsychose, wahllose Gewalt
+
+![Radio Night City (ニガテ)](images/cyberninja.jpg)
+
 ### Jenseits von Night City
 
 In Night City hat David ein Sandevistan. Im echten Leben hat er nur ein E-Bike und einen Countdown, der ihm bei jeder Lieferung im Nacken sitzt.
@@ -440,6 +456,12 @@ Doch erst ganz am Ende, als Adam Smasher ihn auf dem Dach des Arasaka Towers zer
 <!-- image-row -->
 ![Der nachts beleuchtete Canton Tower](images/gzt-1.jpg)
 ![Roter Lichtschein in einer engen Gasse zwischen Häusern](images/sz-1.jpg)
+
+### K, der Blade Runner, der selbst ein Replikant ist
+
+<img src="images/blade runner 2049.jpg" alt="Blade Runner K" />
+
+Was könnte beweisen, dass ich wirklich lebe? Was bedeutet mir diese Welt, und was bedeute ich ihr? Welchen Sinn hat es überhaupt, »ich« zu sein?
 
 ### Der Arasaka Tower steht in Flammen
 

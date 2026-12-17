@@ -421,6 +421,22 @@ Click {icon:cyber-eye} **Cyber Eye** in the top toolbar to open **Background Set
 
 ![Street scene](images/street2027.jpg)
 
+### Night City Radio (ニガテ)
+
+> “Good morning, Night City!
+>
+> The results are in for yesterday’s ‘Death by Overwork’ lottery, and we’ve got exactly thirty winners! Thanks to that ticking time bomb they call the ‘On-Time Delivery Guarantee,’ ten riders bought it at intersections alone. And some customers still left bad reviews. Looks like you’re all getting your pay docked. No way the app’s customer service team is letting that slide.
+>
+> Another case of ‘free fall’ at one of our top high schools. There’s police tape outside the school building. Which little test-taking machine pulled that one off this time? Meanwhile, over in the ER at the nearest hospital, doctors are still fighting to save the wage slaves who buckled under all that overtime and those KPIs.
+>
+> And the villages swallowed up by the city? Well, same old villages, same old story.
+>
+> It’s your old pal Nobody here, scavenger of the streets and drifter of the subway. Let’s kick off another day in the City of Dreams together!”
+
+Suffocation, despair, breakdown, madness, the spotlight, cyberpsychosis, indiscriminate violence
+
+![Night City Radio (ニガテ)](images/cyberninja.jpg)
+
 ### Beyond Night City
 
 In Night City, David has a Sandevistan. In the real world, all he has is an e-bike and a countdown timer breathing down his neck on every delivery.
@@ -442,6 +458,12 @@ But it wasn’t until the very end, when Adam Smasher crushed him on the roof of
 <!-- image-row -->
 ![Canton Tower lit up at night](images/gzt-1.jpg)
 ![A red glow in a narrow alley between buildings](images/sz-1.jpg)
+
+### K, the Replicant Blade Runner
+
+<img src="images/blade runner 2049.jpg" alt="Blade Runner K" />
+
+What would it take to prove I’m truly alive? What does this world mean to me, and what do I mean to it? What does it even mean to be “me”?
 
 ### Arasaka Tower in Flames
 
