@@ -26,7 +26,9 @@
 
 自動マウントや複数のボリュームの読み取り専用・読み書きの一括切り替えに対応し、ファイル転送中は Mac のスリープを防ぐこともできます。画面と[内蔵ガイド](macos/Sources/Nigate/Resources/Help/help.ja.md)は 11 言語に対応しています。初期設定ではシステムの言語を使用します。「設定 → 言語」で変更できます。
 
-<img width="1318" height="892" alt="demo" src="https://github.com/user-attachments/assets/3e4edd8a-4101-4619-9a30-59a832b6617f" />
+<p align="center">
+  <img width="480" alt="demo" src="https://github.com/user-attachments/assets/3e4edd8a-4101-4619-9a30-59a832b6617f" />
+</p>
 
 *デモは旧バージョンの画面です。現在のボタン名や配置とは異なる場合があります。*
 

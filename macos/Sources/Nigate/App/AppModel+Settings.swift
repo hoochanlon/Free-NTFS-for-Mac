@@ -65,14 +65,12 @@ extension AppModel {
         persist()
     }
 
-    /// 启动探测和实际挂载都要纠正不可用的 FSKit 选择。
-    func resolvedMountBackend() -> NigateMountBackend {
-        let resolved = MountBackendPolicy.sanitize(settings.mountBackend)
-        if resolved != settings.mountBackend {
-            settings.mountBackend = resolved
-            persist()
-        }
-        return resolved
+    /// 可用性只限制新选择，不改写已保存的 FSKit 偏好。
+    func selectMountBackend(_ backend: NigateMountBackend) {
+        guard backend != settings.mountBackend else { return }
+        guard backend != .fsKit || MountBackendPolicy.canUseFSKit() else { return }
+        settings.mountBackend = backend
+        persist()
     }
 
     func applyAppearance() {

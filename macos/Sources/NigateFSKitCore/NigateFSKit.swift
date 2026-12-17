@@ -80,17 +80,18 @@ public enum NigateFSKitControlPlaneDiagnostic: Codable, Equatable, Sendable {
     case unsupportedSystem(current: NigateSystemVersion)
     case extensionDisabled
     case extensionNotRegistered
+    case moduleEntitlementMissing
+    case moduleSignatureUnverified
 }
 
-/// 控制面探测结果：系统能力 + 扩展身份 + 启用态。
-///
-/// `isControlPlaneAvailable` 的判定是：
-/// 系统支持 ∧ 数据面已实现 ∧ 扩展已安装 ∧ 扩展已启用。
+/// 注册和启用不代表签名中具有 FSKit 模块授权。
 public struct NigateFSKitControlPlaneState: Codable, Equatable, Sendable {
     public var systemSupported: Bool
     public var dataPlaneImplemented: Bool
     public var extensionInstalled: Bool
     public var extensionEnabled: Bool
+    /// 仅来自目标扩展的实际签名；nil 表示无法核实（包括旧快照）。
+    public var hasModuleEntitlement: Bool?
     public var moduleURL: String?
     public var election: NigateFSKitExtensionElection
     public var source: NigateFSKitControlPlaneSource
@@ -101,6 +102,7 @@ public struct NigateFSKitControlPlaneState: Codable, Equatable, Sendable {
         dataPlaneImplemented: Bool = NigateFSKit.isDataPlaneImplemented,
         extensionInstalled: Bool,
         extensionEnabled: Bool,
+        hasModuleEntitlement: Bool? = nil,
         moduleURL: String? = nil,
         election: NigateFSKitExtensionElection = .unknown,
         source: NigateFSKitControlPlaneSource = .none,
@@ -110,6 +112,7 @@ public struct NigateFSKitControlPlaneState: Codable, Equatable, Sendable {
         self.dataPlaneImplemented = dataPlaneImplemented
         self.extensionInstalled = extensionInstalled
         self.extensionEnabled = extensionEnabled
+        self.hasModuleEntitlement = hasModuleEntitlement
         self.moduleURL = moduleURL
         self.election = election
         self.source = source
@@ -121,6 +124,7 @@ public struct NigateFSKitControlPlaneState: Codable, Equatable, Sendable {
             && dataPlaneImplemented
             && extensionInstalled
             && extensionEnabled
+            && hasModuleEntitlement == true
     }
 
     public static let unavailable = NigateFSKitControlPlaneState(

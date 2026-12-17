@@ -1,19 +1,17 @@
 import Foundation
 import NigateFSKitCore
+import Security
 
 #if canImport(FSKit)
 import FSKit
 #endif
 
-/// 主应用侧 FSKit 控制面探测。
-///
-/// 证据优先级：
-/// 1. FSClient.installedExtensions（能看到本模块时，以 isEnabled 为准）
-/// 2. pluginkit 选举态（+ use / - ignore / 空格 default）
-///
-/// 注意：未持有有效 Developer ID + fskit.mount 时，FSClient 可能只返回 Apple 模块；
-/// 此时仍以 pluginkit 作为安装/选举证据，避免把已注册扩展误判为“未安装”。
+/// FSClient 可能只返回 Apple 模块。pluginkit 可以补充注册与选举证据，
+/// 但两者都不能替代已注册扩展自身的代码签名。
 enum FSKitControlPlaneService {
+    static let extensionPoint = "com.apple.fskit.fsmodule"
+    static let moduleEntitlement = "com.apple.developer.fskit.fsmodule"
+
     static func probe() async -> NigateFSKitControlPlaneState {
         let version = NigateSystemVersion(ProcessInfo.processInfo.operatingSystemVersion)
         guard NigateFSKit.isSupported(version) else {
@@ -22,52 +20,84 @@ enum FSKitControlPlaneService {
 
         let plugin = await PluginKitProbe.lookup(moduleIdentifier: NigateFSKit.moduleIdentifier)
         let client = await FSClientProbe.lookup(moduleIdentifier: NigateFSKit.moduleIdentifier)
+        return evaluate(client: client, plugin: plugin, checkSignature: checkSignature)
+    }
 
-        if let client {
-            let enabled = client.isEnabled && plugin?.election != .ignore
+    static func evaluate(
+        client: FSClientMatch?, plugin: PluginKitMatch?, checkSignature: (URL) -> Bool?
+    ) -> NigateFSKitControlPlaneState {
+        guard client != nil || plugin != nil else {
             return NigateFSKitControlPlaneState(
-                systemSupported: true,
-                dataPlaneImplemented: NigateFSKit.isDataPlaneImplemented,
-                extensionInstalled: true,
-                extensionEnabled: enabled,
-                moduleURL: client.url?.absoluteString ?? plugin?.url,
-                election: plugin?.election ?? (client.isEnabled ? .use : .ignore),
-                source: plugin == nil ? .fsClient : .combined,
-                diagnostic: enabled ? nil : .extensionDisabled
+                systemSupported: true, extensionInstalled: false, extensionEnabled: false,
+                diagnostic: .extensionNotRegistered
             )
         }
 
-        if let plugin {
-            let enabled = plugin.election != .ignore
-            return NigateFSKitControlPlaneState(
-                systemSupported: true,
-                dataPlaneImplemented: NigateFSKit.isDataPlaneImplemented,
-                extensionInstalled: true,
-                extensionEnabled: enabled,
-                moduleURL: plugin.url,
-                election: plugin.election,
-                source: .pluginKit,
-                diagnostic: enabled ? nil : .extensionDisabled
-            )
+        let election = plugin?.election ?? (client?.isEnabled == true ? .use : .ignore)
+        let enabled = client?.isEnabled != false && election != .ignore && election != .superseded
+        // 两个来源若指向不同副本，不能拿其中一个的授权证明另一个可用。
+        let urls = [client?.url, plugin?.url].compactMap { $0 }
+        var entitlement: Bool?
+        if client?.ambiguous != true, election != .unknown, let url = urls.first, urls.allSatisfy({
+            $0.isFileURL && ($0.host ?? "").isEmpty && $0.pathExtension == "appex"
+                && $0.resolvingSymlinksInPath().path == url.resolvingSymlinksInPath().path
+        }) {
+            entitlement = checkSignature(url)
         }
 
+        let diagnostic: NigateFSKitControlPlaneDiagnostic?
+        // 即使扩展同时被停用，也优先告知用户：仅启用无法补上已知缺失的授权。
+        if entitlement == false {
+            diagnostic = .moduleEntitlementMissing
+        } else if !enabled {
+            diagnostic = .extensionDisabled
+        } else {
+            diagnostic = entitlement == nil ? .moduleSignatureUnverified : nil
+        }
         return NigateFSKitControlPlaneState(
             systemSupported: true,
-            dataPlaneImplemented: NigateFSKit.isDataPlaneImplemented,
-            extensionInstalled: false,
-            extensionEnabled: false,
-            source: .none,
-            diagnostic: .extensionNotRegistered
+            extensionInstalled: true,
+            extensionEnabled: enabled,
+            hasModuleEntitlement: entitlement,
+            moduleURL: client?.url?.absoluteString ?? plugin?.url?.path,
+            election: election,
+            source: client == nil ? .pluginKit : (plugin == nil ? .fsClient : .combined),
+            diagnostic: diagnostic
         )
+    }
+
+    private static func checkSignature(_ url: URL) -> Bool? {
+        var code: SecStaticCode?
+        var info: CFDictionary?
+        let flags = SecCSFlags(rawValue: kSecCSSigningInformation)
+        guard SecStaticCodeCreateWithPath(url as CFURL, [], &code) == errSecSuccess, let code,
+              SecStaticCodeCheckValidity(code, [], nil) == errSecSuccess,
+              SecCodeCopySigningInformation(code, flags, &info) == errSecSuccess,
+              let info = info as? [String: Any] else { return nil }
+        return signedModuleEntitlement(in: info)
+    }
+
+    static func signedModuleEntitlement(in info: [String: Any]) -> Bool? {
+        guard info[kSecCodeInfoIdentifier as String] as? String == NigateFSKit.moduleIdentifier,
+              let plist = info[kSecCodeInfoPList as String] as? [String: Any],
+              plist["CFBundleIdentifier"] as? String == NigateFSKit.moduleIdentifier,
+              let attributes = plist["EXAppExtensionAttributes"] as? [String: Any],
+              attributes["EXExtensionPointIdentifier"] as? String == extensionPoint,
+              attributes["FSShortName"] as? String == NigateFSKit.shortName,
+              let entitlements = info[kSecCodeInfoEntitlementsDict as String] as? [String: Any] else { return nil }
+        guard let value = entitlements[moduleEntitlement] else { return false }
+        // NSNumber(1) 也能桥接成 Bool，只接受签名中的布尔 true。
+        guard CFGetTypeID(value as CFTypeRef) == CFBooleanGetTypeID() else { return nil }
+        return value as? Bool
     }
 }
 
-private struct PluginKitMatch: Sendable {
+struct PluginKitMatch: Sendable {
     var election: NigateFSKitExtensionElection
-    var url: String?
+    var url: URL?
 }
 
-private enum PluginKitProbe {
+enum PluginKitProbe {
     static func lookup(moduleIdentifier: String) async -> PluginKitMatch? {
         await Task.detached(priority: .utility) {
             let process = Process()
@@ -75,20 +105,20 @@ private enum PluginKitProbe {
             process.arguments = [
                 "-m",
                 "-v",
-                "-p", "com.apple.fskit.fsmodule",
+                "-p", FSKitControlPlaneService.extensionPoint,
                 "-i", moduleIdentifier
             ]
             let pipe = Pipe()
             process.standardOutput = pipe
-            process.standardError = Pipe()
+            process.standardError = FileHandle.nullDevice
             do {
                 try process.run()
-                process.waitUntilExit()
             } catch {
                 return nil
             }
             let data = pipe.fileHandleForReading.readDataToEndOfFile()
-            guard let text = String(data: data, encoding: .utf8), !text.isEmpty else {
+            process.waitUntilExit()
+            guard process.terminationStatus == 0, let text = String(data: data, encoding: .utf8) else {
                 return nil
             }
             return parse(text, moduleIdentifier: moduleIdentifier)
@@ -96,36 +126,36 @@ private enum PluginKitProbe {
     }
 
     static func parse(_ text: String, moduleIdentifier: String) -> PluginKitMatch? {
+        var result: PluginKitMatch?
         for rawLine in text.split(whereSeparator: \.isNewline) {
-            let line = String(rawLine)
-            guard line.contains(moduleIdentifier) else { continue }
+            let line = rawLine.trimmingCharacters(in: .whitespaces)
             let election: NigateFSKitExtensionElection
-            if line.hasPrefix("+") {
-                election = .use
-            } else if line.hasPrefix("-") {
-                election = .ignore
-            } else if line.hasPrefix("!") {
-                election = .debugger
-            } else if line.hasPrefix("=") {
-                election = .superseded
-            } else if line.hasPrefix("?") {
-                election = .unknown
-            } else {
-                election = .defaulted
+            switch line.first {
+            case "+": election = .use
+            case "-": election = .ignore
+            case "!": election = .debugger
+            case "=": election = .superseded
+            case "?": election = .unknown
+            default: election = .defaulted
             }
-            let url = line
-                .split(separator: "\t")
-                .map(String.init)
-                .first(where: { $0.hasPrefix("/") })
-            return PluginKitMatch(election: election, url: url)
+            let fields = line.dropFirst(election == .defaulted ? 0 : 1)
+                .split(separator: "\t").map { $0.trimmingCharacters(in: .whitespaces) }
+            guard let name = fields.first,
+                  name == moduleIdentifier || name.hasPrefix(moduleIdentifier + "(") else { continue }
+            // -v 的最后一列为绝对路径，应用名可能包含空格。
+            let path = fields.last ?? ""
+            let url = path.hasPrefix("/") ? URL(fileURLWithPath: path) : nil
+            if result != nil { return PluginKitMatch(election: .unknown, url: nil) }
+            result = PluginKitMatch(election: election, url: url)
         }
-        return nil
+        return result
     }
 }
 
-private struct FSClientMatch: Sendable {
+struct FSClientMatch: Sendable {
     var isEnabled: Bool
     var url: URL?
+    var ambiguous = false
 }
 
 private enum FSClientProbe {
@@ -134,8 +164,10 @@ private enum FSClientProbe {
             #if canImport(FSKit)
             do {
                 let modules = try await FSClient.shared.installedExtensions
-                guard let match = modules.first(where: { $0.bundleIdentifier == moduleIdentifier }) else {
-                    return nil
+                let matches = modules.filter { $0.bundleIdentifier == moduleIdentifier }
+                guard let match = matches.first else { return nil }
+                guard matches.count == 1 else {
+                    return FSClientMatch(isEnabled: match.isEnabled, url: nil, ambiguous: true)
                 }
                 return FSClientMatch(isEnabled: match.isEnabled, url: match.url)
             } catch {

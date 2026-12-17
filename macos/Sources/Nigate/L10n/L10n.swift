@@ -110,6 +110,10 @@ enum L10n {
             return t("dependencies.fsKit.diagnosticExtensionDisabled")
         case .extensionNotRegistered:
             return t("dependencies.fsKit.diagnosticExtensionNotRegistered")
+        case .moduleEntitlementMissing:
+            return t("dependencies.fsKit.diagnosticModuleEntitlementMissing")
+        case .moduleSignatureUnverified:
+            return t("dependencies.fsKit.diagnosticModuleSignatureUnverified")
         }
     }
 

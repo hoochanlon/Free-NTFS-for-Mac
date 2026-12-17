@@ -31,9 +31,8 @@ enum SettingsStore {
         }
         settings.deviceCardOrder = raw[AppSettings.CodingKeys.deviceCardOrder.rawValue] as? [String]
         if let value = raw["mountBackend"] as? String {
-            let parsed = NigateMountBackend(rawValue: value) ?? .ntfs3gCompatibility
-            // 控制面未接通时，历史 fsKit 选择不可用，纠正为兼容后端
-            settings.mountBackend = MountBackendPolicy.sanitize(parsed)
+            // 首次探测晚于偏好加载；后端可用性由 MountService 在操作时校验。
+            settings.mountBackend = NigateMountBackend(rawValue: value) ?? .ntfs3gCompatibility
         }
         if let value = raw["themeIsLight"] as? Bool { settings.themeIsLight = value }
         if let id = raw[AppSettings.CodingKeys.skinID.rawValue] as? String {

@@ -3,6 +3,48 @@ import XCTest
 import NigateFSKitCore
 
 final class MountBackendPolicyTests: XCTestCase {
+    @MainActor
+    func testSavedFSKitSurvivesColdStartBeforeFirstProbe() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let previousState = MountBackendPolicy.controlPlaneState
+        let previousLanguage = L10n.language
+        defer {
+            MountBackendPolicy.updateControlPlaneState(previousState)
+            L10n.apply(previousLanguage)
+            try? FileManager.default.removeItem(at: url)
+        }
+
+        try Data(#"{"mountBackend":"fsKit"}"#.utf8).write(to: url)
+        MountBackendPolicy.updateControlPlaneState(.unavailable)
+        let model = AppModel(settings: SettingsStore.load(from: url)) { SettingsStore.save($0, to: url) }
+        XCTAssertEqual(model.settings.mountBackend, .fsKit)
+
+        // 首次探测前保存其他偏好，也不能把 FSKit 改回兼容后端。
+        model.settings.confirmEject.toggle()
+        model.persist()
+        let reloaded = SettingsStore.load(from: url)
+        XCTAssertEqual(reloaded.confirmEject, model.settings.confirmEject)
+        XCTAssertEqual(reloaded.mountBackend, .fsKit)
+
+        // 不可用时保留已有选择，允许手动切回，但禁止重新选择 FSKit。
+        model.selectMountBackend(.fsKit)
+        XCTAssertEqual(model.settings.mountBackend, .fsKit)
+        model.selectMountBackend(.ntfs3gCompatibility)
+        XCTAssertEqual(SettingsStore.load(from: url).mountBackend, .ntfs3gCompatibility)
+        model.selectMountBackend(.fsKit)
+        XCTAssertEqual(model.settings.mountBackend, .ntfs3gCompatibility)
+        XCTAssertEqual(SettingsStore.load(from: url).mountBackend, .ntfs3gCompatibility)
+    }
+
+    func testMissingOrUnknownBackendDefaultsToCompatibility() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: url) }
+        for json in ["{}", #"{"mountBackend":"unknown"}"#] {
+            try Data(json.utf8).write(to: url)
+            XCTAssertEqual(SettingsStore.load(from: url).mountBackend, .ntfs3gCompatibility)
+        }
+    }
+
     func testFSKitFailsClosedBelowSupportedSystemVersion() {
         XCTAssertThrowsError(try MountBackendPolicy.validate(
             .fsKit,

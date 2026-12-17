@@ -26,7 +26,9 @@
 
 Nigate can also mount volumes automatically, switch multiple volumes between read-only and read-write modes, and keep your Mac awake during transfers. The interface and [built-in guide](macos/Sources/Nigate/Resources/Help/help.en.md) support 11 languages. Nigate uses your system language by default. To change it, go to **Settings → Language**.
 
-<img width="1318" height="892" alt="demo" src="https://github.com/user-attachments/assets/3e4edd8a-4101-4619-9a30-59a832b6617f" />
+<p align="center">
+  <img width="480" alt="demo" src="https://github.com/user-attachments/assets/3e4edd8a-4101-4619-9a30-59a832b6617f" />
+</p>
 
 *The demo shows an earlier version. Button labels and locations may differ.*
 

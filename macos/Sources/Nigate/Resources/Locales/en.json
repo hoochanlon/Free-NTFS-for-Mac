@@ -144,6 +144,8 @@
       "diagnosticUnavailable": "Nigate could not confirm that the FSKit extension is ready. Default ntfs-3g mounting is unaffected. If you want to use FSKit, restart the app and check again.",
       "diagnosticUnsupportedSystem": "FSKit requires macOS 15.4 or later; the current system version is {version}. This optional feature does not affect default ntfs-3g mounting.",
       "diagnosticExtensionDisabled": "The Nigate FSKit extension was detected but is not enabled. Default ntfs-3g mounting is unaffected. To use FSKit, check the extension's signature and follow any system options to enable it. Absence from System Settings does not mean the extension is missing from the app bundle.",
+      "diagnosticModuleEntitlementMissing": "The Nigate extension’s signature lacks the FSKit module entitlement (com.apple.developer.fskit.fsmodule). Enabling the extension won’t add it. Install a version of Nigate whose extension is signed with this entitlement.",
+      "diagnosticModuleSignatureUnverified": "Could not verify the identity, signature, or module entitlement of the Nigate FSKit extension. Check which copy is registered or reinstall a version of Nigate whose extension is signed with the FSKit module entitlement.",
       "diagnosticExtensionNotRegistered": "No registered Nigate FSKit extension was detected. Default ntfs-3g mounting is unaffected. Check the app bundle, signature, and extension registration only if you want to use FSKit."
     },
     "swift": {

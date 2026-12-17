@@ -79,6 +79,15 @@ html {
   background: #ffffff;
 }
 
+.markdown-body img[alt='demo'] {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(100%, 480px);
+  max-height: 60vh;
+  margin-inline: auto;
+}
+
 .markdown-body table {
   width: fit-content;
   max-width: 100%;

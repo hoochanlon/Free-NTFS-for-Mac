@@ -144,6 +144,8 @@
       "diagnosticUnavailable": "現在、Nigate の FSKit 機能拡張が利用可能か確認できません。デフォルトの ntfs-3g でのマウントには影響しません。FSKit を使う場合はアプリを再起動して再確認してください。",
       "diagnosticUnsupportedSystem": "FSKit には macOS 15.4 以降が必要です。現在のバージョンは {version} です。FSKit はオプションで、デフォルトの ntfs-3g でのマウントには影響しません。",
       "diagnosticExtensionDisabled": "Nigate の FSKit 機能拡張は検出されましたが、無効です。デフォルトの ntfs-3g でのマウントには影響しません。FSKit を使う場合は機能拡張の署名を確認し、有効化のオプションが表示されたら案内に従って有効にしてください。システム設定の一覧に表示されなくても、アプリ内に機能拡張がないとは限りません。",
+      "diagnosticModuleEntitlementMissing": "Nigate 機能拡張の署名に FSKit モジュールの権限（com.apple.developer.fskit.fsmodule）がありません。機能拡張を有効にするだけでは解決しません。この権限を付けて機能拡張に署名したバージョンの Nigate をインストールしてください。",
+      "diagnosticModuleSignatureUnverified": "Nigate FSKit 機能拡張の識別情報、署名、またはモジュールの権限を確認できません。登録されている機能拡張を確認するか、FSKit モジュールの権限を付けて機能拡張に署名したバージョンの Nigate を再インストールしてください。",
       "diagnosticExtensionNotRegistered": "登録済みの Nigate の FSKit 機能拡張が検出されませんでした。デフォルトの ntfs-3g でのマウントには影響しません。FSKit を使う場合のみ、アプリのパッケージ、署名、機能拡張の登録状況を確認してください。"
     },
     "swift": {

@@ -232,7 +232,6 @@ final class AppModel: ObservableObject {
         let state = await FSKitControlPlaneService.probe()
         fsKitControlPlane = state
         MountBackendPolicy.updateControlPlaneState(state)
-        _ = resolvedMountBackend()
     }
 
     func refreshDependencies(quiet: Bool = false) async {

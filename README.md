@@ -26,7 +26,9 @@
 
 Nigate 也支持自动挂载、批量切换读写模式，并可在传输文件时防止 Mac 休眠。界面和[内置指南](macos/Sources/Nigate/Resources/Help/help.zh-CN.md)支持 11 种语言，默认跟随系统，可在「设置 → 语言」中切换。
 
-<img width="1318" height="892" alt="demo" src="https://github.com/user-attachments/assets/3e4edd8a-4101-4619-9a30-59a832b6617f" />
+<p align="center">
+  <img width="480" alt="demo" src="https://github.com/user-attachments/assets/3e4edd8a-4101-4619-9a30-59a832b6617f" />
+</p>
 
 *演示图使用旧版界面，按钮名称和位置以当前版本为准。*
 
@@ -47,7 +49,7 @@ Nigate 也支持自动挂载、批量切换读写模式，并可在传输文件�
 
 休眠或快速启动可能让 NTFS 卷无法写入。请先在 Windows 中完全关机，再将磁盘接回 Mac。
 
-### macOS 阻止打开应用？### 
+### macOS 阻止打开应用？ 
 
 确认来源可信后，仅在「系统设置 → 隐私与安全性」中放行该应用，不要全局关闭 Gatekeeper。
 

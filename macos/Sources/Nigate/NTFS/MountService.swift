@@ -6,6 +6,7 @@ struct MountService {
     let backend: NigateMountBackend
     /// 仅报告实际执行阶段。探测、输入和目标复核都不算执行。
     var executionChanged: @MainActor (Bool) -> Void = { _ in }
+    var probeFSKit: @MainActor () async -> NigateFSKitControlPlaneState = { await FSKitControlPlaneService.probe() }
     var askPassword: (String, [String: String]) async throws -> String
 
     /// 只排除明确的用户取消，不按错误文案或任务状态推断。
@@ -18,7 +19,8 @@ struct MountService {
     private struct CancelledAfterRepair: Error {}
 
     func mount(_ device: NTFSDevice, passwordOverride: String? = nil) async throws -> String {
-        try validateBackend()
+        // 点击时先检查，不让旧快照掩盖具体原因，也不为不可用的扩展索取密码。
+        try await assertControlPlaneReady()
         let probePassword = try await assertNTFSPartitionForMount(device, passwordOverride: passwordOverride)
         let password: String
         if let passwordOverride {
@@ -52,7 +54,7 @@ struct MountService {
         } else {
             password = try await askPassword("messages.passwordDialog.mountDevice", ["name": device.volumeName])
         }
-        executionChanged(true)
+        try await beginMountExecution()
         if device.isMounted && !device.isUnmounted {
             try await unmountIfPresent(device, password: &password, refreshKey: "messages.passwordDialog.mountDevice")
         }
@@ -115,7 +117,6 @@ struct MountService {
     }
 
     func unmount(_ device: NTFSDevice) async throws -> String {
-        try validateBackend()
         try await assertNTFSPartition(device)
         var password = try await askPassword("messages.passwordDialog.unmountDevice", ["name": device.volumeName])
         executionChanged(true)
@@ -130,10 +131,10 @@ struct MountService {
     }
 
     func restore(_ device: NTFSDevice) async throws -> String {
-        try validateBackend()
+        try await assertControlPlaneReady()
         try await assertNTFSPartition(device)
         var password = try await askPassword("messages.passwordDialog.restoreToReadOnly", ["name": device.volumeName])
-        executionChanged(true)
+        try await beginMountExecution()
         try await unmountUntilGone(
             device,
             password: &password,
@@ -166,7 +167,6 @@ struct MountService {
     }
 
     func eject(_ device: NTFSDevice) async throws -> String {
-        try validateBackend()
         try await assertNTFSPartition(device, forEject: true)
         executionChanged(true)
         let result = await Shell.runQuiet("/usr/sbin/diskutil", ["eject", device.devicePath], timeout: 12)
@@ -330,27 +330,22 @@ struct MountService {
         return L10n.t("messages.formatSuccess", ["name": volumeName])
     }
 
-    private func validateBackend() throws {
-        do {
-            try MountBackendPolicy.validate(
-                backend,
-                systemVersion: NigateSystemVersion(ProcessInfo.processInfo.operatingSystemVersion),
-                isFSKitControlPlaneAvailable: MountBackendPolicy.isControlPlaneAvailable
-            )
-        } catch let error as MountBackendPolicyError {
-            switch error {
-            case .fsKitRequiresMacOS15_4:
-                throw AppError.fsKitRequiresMacOS15_4
-            case .fsKitControlPlaneUnavailable:
-                throw AppError.fsKitUnavailable
-            case .compatibilityBackendNotSelected:
-                throw AppError.ntfs3gCompatibilityNotSelected
-            }
+    private func assertControlPlaneReady() async throws {
+        guard backend == .fsKit else { return }
+        let state = await probeFSKit()
+        MountBackendPolicy.updateControlPlaneState(state)
+        guard state.isControlPlaneAvailable else {
+            throw AppError.failed(L10n.fsKitDiagnosticText(state.diagnostic ?? .controlPlaneUnavailable))
         }
     }
 
+    /// 密码窗口可能停留很久。重新核实后才能进入执行阶段、卸载原卷或清除标记。
+    func beginMountExecution() async throws {
+        try await assertControlPlaneReady()
+        executionChanged(true)
+    }
+
     private func requireCompatibilityBackend() throws {
-        try validateBackend()
         guard backend == .ntfs3gCompatibility else {
             throw AppError.ntfs3gCompatibilityNotSelected
         }

@@ -32,6 +32,41 @@ if [[ "$CONFIGURATION" != "release" && "$CONFIGURATION" != "debug" ]]; then
   exit 2
 fi
 
+# 只有显式启用 FSKit 才让 Xcode 用已安装的扩展 profile 签名；不自动申请权限。
+USE_RESTRICTED_ENTITLEMENTS="${FSKIT_RESTRICTED_ENTITLEMENTS-0}"
+XCODE_BUILD_ROOT="$PROJECT_ROOT/.build/xcode-${CONFIGURATION}"
+case "$USE_RESTRICTED_ENTITLEMENTS" in
+  1)
+    if [[ -z "$SIGNING_IDENTITY" || "$SIGNING_IDENTITY" == "-" || ! ${DEVELOPMENT_TEAM:-} =~ ^[A-Za-z0-9]{10}$ ||
+          -z "${FSKIT_PROVISIONING_PROFILE_SPECIFIER:-}" ]]; then
+      printf '%s\n' 'FSKIT_RESTRICTED_ENTITLEMENTS=1 需要非 ad-hoc 的 DEVELOPER_ID_APPLICATION、10 位 DEVELOPMENT_TEAM 和 FSKIT_PROVISIONING_PROFILE_SPECIFIER（已安装的扩展描述文件名称或 UUID）。' >&2
+      exit 1
+    fi
+    require_command security
+    require_command python3
+    # 不与本地构建共用含签名和 embedded.provisionprofile 的增量产物。
+    XCODE_BUILD_ROOT="${XCODE_BUILD_ROOT}-fskit"
+    XCODE_SIGNING_SETTINGS=(
+      CODE_SIGN_IDENTITY="$SIGNING_IDENTITY"
+      DEVELOPMENT_TEAM="$DEVELOPMENT_TEAM"
+      FSKIT_PROVISIONING_PROFILE_SPECIFIER="$FSKIT_PROVISIONING_PROFILE_SPECIFIER"
+      OTHER_CODE_SIGN_FLAGS=--timestamp
+    )
+    ;;
+  0)
+    XCODE_SIGNING_SETTINGS=(CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO)
+    if [[ -z "$SIGNING_IDENTITY" || "$SIGNING_IDENTITY" == "-" ]]; then
+      SIGNING_IDENTITY=""
+      printf '%s\n' '本地构建使用 ad-hoc 签名。' >&2
+    fi
+    printf '%s\n' '警告：此构建不含模块授权，不能使用 FSKit。需要 FSKit 时请配置签名并设置 FSKIT_RESTRICTED_ENTITLEMENTS=1。' >&2
+    ;;
+  *)
+    printf '%s\n' 'FSKIT_RESTRICTED_ENTITLEMENTS 只能为 0 或 1。' >&2
+    exit 2
+    ;;
+esac
+
 # SwiftPM 只负责主应用；FSKit 必须由 ExtensionKit target 生成真实 .appex。
 swift build -c "$CONFIGURATION" --product Nigate
 BIN_DIR="$(swift build --show-bin-path -c "$CONFIGURATION")"
@@ -46,7 +81,6 @@ if [[ -z "$MARKETING_VERSION" || -z "$CURRENT_PROJECT_VERSION" || "$MARKETING_VE
 fi
 
 XCODE_CONFIGURATION="$(tr '[:lower:]' '[:upper:]' <<< "${CONFIGURATION:0:1}")${CONFIGURATION:1}"
-XCODE_BUILD_ROOT="$PROJECT_ROOT/.build/xcode-${CONFIGURATION}"
 XCODE_PRODUCT_DIR="$XCODE_BUILD_ROOT/Build/Products/$XCODE_CONFIGURATION"
 xcodebuild \
   -project "$EXTENSION_PROJECT" \
@@ -58,8 +92,7 @@ xcodebuild \
   CONFIGURATION_BUILD_DIR="$XCODE_PRODUCT_DIR" \
   MARKETING_VERSION="$MARKETING_VERSION" \
   CURRENT_PROJECT_VERSION="$CURRENT_PROJECT_VERSION" \
-  CODE_SIGNING_ALLOWED=NO \
-  CODE_SIGNING_REQUIRED=NO \
+  "${XCODE_SIGNING_SETTINGS[@]}" \
   build
 EXTENSION_PRODUCT="$XCODE_PRODUCT_DIR/NigateFSKitExtension.appex"
 
@@ -106,12 +139,7 @@ APP="$PROJECT_ROOT/dist/Nigate.app"
 EXTENSION="$APP/Contents/Extensions/NigateFSKitExtension.appex"
 APP_PLIST="$APP/Contents/Info.plist"
 EXTENSION_PLIST="$EXTENSION/Contents/Info.plist"
-EXTENSION_ENTITLEMENTS="$MACOS_ROOT/Sources/NigateFSKitExtension/NigateFSKitExtension.entitlements"
 EXTENSION_LOCAL_ENTITLEMENTS="$MACOS_ROOT/Sources/NigateFSKitExtension/NigateFSKitExtension-local.entitlements"
-APP_ENTITLEMENTS="$MACOS_ROOT/Sources/Nigate/Nigate.entitlements"
-# fskit.mount / fskit.fsmodule 是受限 entitlement。ad-hoc 或未获 Apple 授权的签名
-# 一旦写入，taskgated 会在启动时 SIGKILL（Code Signature Invalid）。
-USE_RESTRICTED_ENTITLEMENTS="${FSKIT_RESTRICTED_ENTITLEMENTS:-0}"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources/bin" "$APP/Contents/Extensions"
 printf 'APPL????' > "$APP/Contents/PkgInfo"
@@ -173,33 +201,76 @@ entitlements_contain() {
   codesign -d --entitlements - "$target" 2>/dev/null | grep -Fq "$key"
 }
 
-if [[ "$USE_RESTRICTED_ENTITLEMENTS" == "1" ]]; then
-  if [[ -z "$SIGNING_IDENTITY" ]]; then
-    printf '%s\n' 'FSKIT_RESTRICTED_ENTITLEMENTS=1 需要 DEVELOPER_ID_APPLICATION；ad-hoc 不能声明 fskit.mount。' >&2
-    exit 1
-  fi
-  sign_bundle "$EXTENSION" "$EXTENSION_ENTITLEMENTS"
-  sign_bundle "$APP" "$APP_ENTITLEMENTS"
-else
-  if [[ -z "$SIGNING_IDENTITY" ]]; then
-    printf '%s\n' 'Warning: DEVELOPER_ID_APPLICATION 未设置，使用 ad-hoc 签名。' >&2
-  fi
-  printf '%s\n' '未嵌入 fskit.mount / fskit.fsmodule。受限 entitlement 会让 taskgated 在启动时 SIGKILL。' >&2
-  if [[ -f "$EXTENSION_LOCAL_ENTITLEMENTS" ]]; then
-    sign_bundle "$EXTENSION" "$EXTENSION_LOCAL_ENTITLEMENTS"
-  else
-    sign_bundle "$EXTENSION"
-  fi
-  sign_bundle "$APP"
-  if entitlements_contain "$APP" "com.apple.developer.fskit.mount" || \
-     entitlements_contain "$EXTENSION" "com.apple.developer.fskit.fsmodule"; then
-    printf '%s\n' '签名后仍检测到受限 FSKit entitlement，已中止以免生成秒退的 .app。' >&2
-    exit 1
-  fi
+# 正式扩展已由 Xcode 校验签名身份和 profile 并完成签名。ditto 后不得重签扩展，
+# 也不要用 --deep 签宿主。通过系统 mount -F 挂载不需要宿主声明 fskit.mount。
+if [[ "$USE_RESTRICTED_ENTITLEMENTS" == "0" ]]; then
+  sign_bundle "$EXTENSION" "$EXTENSION_LOCAL_ENTITLEMENTS"
 fi
+sign_bundle "$APP"
 
 codesign --verify --deep --strict "$EXTENSION"
 codesign --verify --deep --strict "$APP"
+if entitlements_contain "$APP" "com.apple.developer.fskit.mount"; then
+  printf '%s\n' '主应用签名不应包含 com.apple.developer.fskit.mount。' >&2
+  exit 1
+fi
+
+if [[ "$USE_RESTRICTED_ENTITLEMENTS" == "1" ]]; then
+  # --strict 本身也接受 ad-hoc。对宿主和扩展的实际证书另验 Apple 信任链和团队。
+  codesign --verify -R="anchor apple generic and certificate leaf[subject.OU] = \"$DEVELOPMENT_TEAM\"" \
+    "$EXTENSION" "$APP" || {
+      printf '%s\n' 'FSKit 构建要求宿主和扩展均使用指定团队的 Apple 签发证书。' >&2
+      exit 1
+    }
+  # 检查最终包内的签名与嵌入的 profile，而不是源模板。plistlib 按完整键名和布尔类型解析。
+  python3 - "$EXTENSION" "$DEVELOPMENT_TEAM" "$FSKIT_PROVISIONING_PROFILE_SPECIFIER" <<'PY'
+import datetime
+import plistlib
+import subprocess
+import sys
+from pathlib import Path
+
+
+def require(condition, message):
+    if not condition:
+        sys.exit("FSKit 签名检查失败：" + message)
+
+
+def read_plist(command, label):
+    try:
+        return plistlib.loads(subprocess.check_output(command))
+    except (subprocess.CalledProcessError, plistlib.InvalidFileException):
+        sys.exit("FSKit 签名检查失败：无法读取" + label)
+
+
+extension, team, specifier = sys.argv[1:]
+contents = Path(extension) / "Contents"
+profile_path = contents / "embedded.provisionprofile"
+require(profile_path.is_file(), "扩展缺少 embedded.provisionprofile")
+profile = read_plist(["security", "cms", "-D", "-i", str(profile_path)], "扩展 profile")
+require(specifier in (profile.get("Name"), profile.get("UUID")), "嵌入的 profile 与指定名称或 UUID 不符")
+require(team in profile.get("TeamIdentifier", []), "profile 不属于指定团队")
+now = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
+require(profile.get("ExpirationDate", datetime.datetime.min) > now, "profile 已过期或缺少有效期")
+
+signed = read_plist(["codesign", "-d", "--entitlements", "-", "--xml", extension], "扩展签名 entitlements")
+allowed = profile.get("Entitlements", {})
+module = "com.apple.developer.fskit.fsmodule"
+require(allowed.get(module) is True, "profile 未授权 " + module)
+require(signed.get(module) is True, "扩展实际签名缺少布尔 true 的 " + module)
+require(signed.get("com.apple.security.app-sandbox") is True, "扩展未启用 sandbox")
+require(signed.get("com.apple.developer.team-identifier") == team, "扩展签名团队不符")
+
+bundle_id = plistlib.loads((contents / "Info.plist").read_bytes())["CFBundleIdentifier"]
+app_id = signed.get("com.apple.application-identifier")
+require(app_id == allowed.get("com.apple.application-identifier") and
+        any(app_id == prefix + "." + bundle_id for prefix in profile.get("ApplicationIdentifierPrefix", [])),
+        "扩展签名、profile 与 Bundle ID 不匹配：" + bundle_id)
+PY
+elif entitlements_contain "$EXTENSION" "com.apple.developer.fskit.fsmodule"; then
+  printf '%s\n' '非 FSKit 构建不应包含 com.apple.developer.fskit.fsmodule。' >&2
+  exit 1
+fi
 
 if [[ "$NOTARIZE" == "1" ]]; then
   if [[ -z "$SIGNING_IDENTITY" || -z "$NOTARY_PROFILE" ]]; then

@@ -144,6 +144,8 @@
       "diagnosticUnavailable": "Nigate no pudo confirmar si la extensión de FSKit está lista. Esto no afecta el montaje predeterminado con ntfs-3g. Si quieres usar FSKit, reinicia la app y vuelve a verificarlo.",
       "diagnosticUnsupportedSystem": "FSKit requiere macOS 15.4 o posterior. La versión actual del sistema es {version}. Esta función opcional no afecta el montaje predeterminado con ntfs-3g.",
       "diagnosticExtensionDisabled": "Se detectó la extensión de FSKit de Nigate, pero no está activada. Esto no afecta el montaje predeterminado con ntfs-3g. Para usar FSKit, verifica la firma de la extensión y sigue las indicaciones del sistema para activarla. Si no aparece en Configuración del Sistema, no significa que falte en el paquete de la app.",
+      "diagnosticModuleEntitlementMissing": "La firma de la extensión de Nigate no incluye el permiso de módulo de FSKit (com.apple.developer.fskit.fsmodule). Activarla no agrega este permiso. Instala una versión de Nigate cuya extensión esté firmada con ese permiso.",
+      "diagnosticModuleSignatureUnverified": "No se pudo verificar la identidad, la firma o el permiso de módulo de la extensión de FSKit de Nigate. Revisa qué copia está registrada o reinstala una versión de Nigate cuya extensión esté firmada con el permiso de módulo de FSKit.",
       "diagnosticExtensionNotRegistered": "No se detectó ninguna extensión de FSKit registrada para Nigate. Esto no afecta el montaje predeterminado con ntfs-3g. Revisa el paquete de la app, la firma y el registro de la extensión solo si quieres usar FSKit."
     },
     "swift": {

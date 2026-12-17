@@ -387,6 +387,7 @@ struct SettingsPane: View {
         Picker(selection: mountBackendBinding) {
             Text(L10n.t("settings.ntfs3gCompatibilityBackend")).tag(NigateMountBackend.ntfs3gCompatibility)
             Text(fsKitLabel).tag(NigateMountBackend.fsKit)
+                .disabled(!fsKitSelectable)
         } label: {
             VStack(alignment: .leading, spacing: 2) {
                 Text(L10n.t("settings.mountBackend"))
@@ -409,15 +410,10 @@ struct SettingsPane: View {
         return fsKitSelectable ? base : "\(base) — \(L10n.t("settings.fsKitBackendUnavailable"))"
     }
 
-    /// 控制面未接通时禁止选回 FSKit，避免再次落入不可用状态。
     private var mountBackendBinding: Binding<NigateMountBackend> {
         Binding(
-            get: { MountBackendPolicy.sanitize(model.settings.mountBackend) },
-            set: { value in
-                let next = MountBackendPolicy.sanitize(value)
-                model.settings.mountBackend = next
-                model.persist()
-            }
+            get: { model.settings.mountBackend },
+            set: { model.selectMountBackend($0) }
         )
     }
 

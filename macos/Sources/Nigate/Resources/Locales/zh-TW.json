@@ -144,6 +144,8 @@
       "diagnosticUnavailable": "目前無法確認 Nigate FSKit 延伸功能已就緒。預設的 ntfs-3g 掛載不受影響；如需使用 FSKit，請重新啟動應用程式後再檢查。",
       "diagnosticUnsupportedSystem": "FSKit 需要 macOS 15.4 或更新版本；目前系統版本為 {version}。此項為選用功能，不影響預設的 ntfs-3g 掛載。",
       "diagnosticExtensionDisabled": "已偵測到 Nigate FSKit 延伸功能，但目前未啟用，不影響預設的 ntfs-3g 掛載。如需使用 FSKit，請檢查延伸功能簽章，並在系統提供啟用選項時依提示啟用；未出現在系統設定清單中不代表應用程式套件內沒有延伸功能。",
+      "diagnosticModuleEntitlementMissing": "Nigate 延伸功能的簽章缺少 FSKit 模組授權（com.apple.developer.fskit.fsmodule）。僅啟用延伸功能無法解決。請安裝延伸功能簽章包含此授權的 Nigate 版本。",
+      "diagnosticModuleSignatureUnverified": "無法確認 Nigate FSKit 延伸功能的身分、簽章或模組授權。請確認系統註冊的是正確的延伸功能，或重新安裝延伸功能簽章包含 FSKit 模組授權的 Nigate 版本。",
       "diagnosticExtensionNotRegistered": "目前未偵測到已註冊的 Nigate FSKit 延伸功能，不影響預設的 ntfs-3g 掛載。只有需要使用 FSKit 時，才需進一步檢查應用程式套件、簽章與延伸功能註冊狀態。"
     },
     "swift": {

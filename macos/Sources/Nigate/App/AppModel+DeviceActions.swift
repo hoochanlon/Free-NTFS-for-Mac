@@ -183,7 +183,7 @@ extension AppModel {
         }
         let progress = deviceExecutionChanged(action, on: device, remaining: remaining)
         let service = MountService(
-            backend: resolvedMountBackend(),
+            backend: settings.mountBackend,
             executionChanged: { [weak self] executing in
                 // 首次真正执行才上屏，卷间刷新和再次授权不收起。其他进度显示仍逐卷更新。
                 if executing, let self, let batch, !self.islandBatches.contains(where: { $0.id == batch.id }) {
