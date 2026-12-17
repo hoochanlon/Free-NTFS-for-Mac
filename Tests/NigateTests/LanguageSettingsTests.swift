@@ -194,6 +194,29 @@ final class LanguageSettingsTests: XCTestCase {
         }
     }
 
+    func testFSKitMountFailureHintsUseOnlyVolumeNameInEveryLanguage() throws {
+        let previous = L10n.language
+        defer { L10n.apply(previous) }
+        let name = "toshiba 32"
+        let cases = [("fsKitMountReadOnlyFallback", "macOS"), ("fsKitMountUnverified", "NigateNTFS")]
+
+        for language in AppLanguage.allCases where language != .system {
+            L10n.apply(language)
+            let url = try XCTUnwrap(L10n.resource("Locales/\(language.rawValue).json"))
+            let json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+            let messages = try XCTUnwrap(json["messages"] as? [String: Any])
+            for (key, product) in cases {
+                let context = "\(language): messages.\(key)"
+                let template = try XCTUnwrap(messages[key] as? String, context)
+                let placeholders = template.matches(of: /\{\w+\}/).map { String($0.output) }
+                XCTAssertEqual(placeholders, ["{name}"], context)
+                let hint = L10n.t("messages.\(key)", ["name": name])
+                XCTAssertEqual(hint, template.replacingOccurrences(of: "{name}", with: name), context)
+                XCTAssertTrue(hint.contains(product), context)
+            }
+        }
+    }
+
     func testDynamicIslandHintsDefaultsOnForNewAndLegacySettings() throws {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).json")
         defer { try? FileManager.default.removeItem(at: url) }

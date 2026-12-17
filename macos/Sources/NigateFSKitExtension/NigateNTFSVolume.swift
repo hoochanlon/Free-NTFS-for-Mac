@@ -14,9 +14,20 @@ private let log = Logger(subsystem: NigateFSKit.moduleIdentifier, category: "vol
 final class BlockIOBox {
     let resource: FSBlockDeviceResource
     private let lock = NSLock()
+    private var writesBlocked: Bool
 
-    init(resource: FSBlockDeviceResource) {
+    init(resource: FSBlockDeviceResource, readOnly: Bool) {
         self.resource = resource
+        self.writesBlocked = readOnly
+    }
+
+    // 卷操作与底层写回调共用同一个只读限制，本次加载期间不再放宽。
+    var isReadOnly: Bool {
+        lock.withLock { writesBlocked || !resource.isWritable }
+    }
+
+    func restrictToReadOnly() {
+        lock.withLock { writesBlocked = true }
     }
 
     func makeIO() -> NigateBlockIO {
@@ -56,7 +67,7 @@ final class BlockIOBox {
             error: &error
         )
         if let error {
-            log.error("block pread failed offset=\(offset) err=\(error.localizedDescription, privacy: .public)")
+            log.error("block pread failed device=\(self.resource.bsdName, privacy: .public) code=\(error.code, privacy: .public)")
             return -1
         }
         return Int64(n)
@@ -65,7 +76,7 @@ final class BlockIOBox {
     private func pwrite(buf: UnsafeRawPointer, count: Int64, offset: Int64) -> Int64 {
         lock.lock()
         defer { lock.unlock() }
-        guard resource.isWritable else { return -1 }
+        guard !writesBlocked, resource.isWritable else { return -1 }
         var error: NSError?
         let n = resource.__write(
             from: UnsafeMutableRawPointer(mutating: buf),
@@ -74,7 +85,7 @@ final class BlockIOBox {
             error: &error
         )
         if let error {
-            log.error("block pwrite failed offset=\(offset) err=\(error.localizedDescription, privacy: .public)")
+            log.error("block pwrite failed device=\(self.resource.bsdName, privacy: .public) code=\(error.code, privacy: .public)")
             return -1
         }
         return Int64(n)
@@ -99,20 +110,24 @@ final class NigateNTFSVolume: FSVolume, FSVolume.Operations, FSVolume.OpenCloseO
     private let ioBox: BlockIOBox
     private var engine: OpaquePointer?
     private let engineLock = NSLock()
-    private var readOnly: Bool
+    private var readOnly: Bool { ioBox.isReadOnly }
     private let caps = FSVolume.SupportedCapabilities()
     private let stats: FSStatFSResult
     private var rootItem: NigateNTFSItem!
     private var itemCache: [UInt64: NigateNTFSItem] = [:]
 
     init(resource: FSBlockDeviceResource, readOnly: Bool) throws {
+        let requestedRO = readOnly || !resource.isWritable
+        let box = BlockIOBox(resource: resource, readOnly: requestedRO)
         self.resource = resource
-        self.ioBox = BlockIOBox(resource: resource)
-        self.readOnly = readOnly || !resource.isWritable
+        self.ioBox = box
 
-        var io = ioBox.makeIO()
+        var io = box.makeIO()
         var err = [CChar](repeating: 0, count: 256)
-        guard let mounted = nigate_ntfs_mount(&io, self.readOnly, &err, err.count) else {
+        errno = 0
+        guard let mounted = nigate_ntfs_mount(&io, requestedRO, &err, err.count) else {
+            let code = errno
+            log.error("engine mount failed device=\(resource.bsdName, privacy: .public) requestedRO=\(requestedRO, privacy: .public) errno=\(code, privacy: .public)")
             let message = stringFromBytes(err)
             throw NSError(
                 domain: NigateFSKit.moduleIdentifier,
@@ -121,6 +136,9 @@ final class NigateNTFSVolume: FSVolume, FSVolume.Operations, FSVolume.OpenCloseO
             )
         }
         self.engine = mounted
+        let engineRO = nigate_ntfs_is_read_only(mounted)
+        if engineRO { box.restrictToReadOnly() }
+        log.notice("engine opened device=\(resource.bsdName, privacy: .public) requestedRO=\(requestedRO, privacy: .public) engineRO=\(engineRO, privacy: .public)")
 
         let volName = String(cString: nigate_ntfs_volume_name(mounted))
         let volumeID = FSVolume.Identifier(uuid: UUID())
@@ -171,7 +189,21 @@ final class NigateNTFSVolume: FSVolume, FSVolume.Operations, FSVolume.OpenCloseO
 
     var enableOpenUnlinkEmulation: Bool { true }
 
+    // FSKit 在 mount 回复后读取该选项。空集合不覆盖系统自己的挂载限制。
+    @available(macOS 26.4, *)
+    var requestedMountOptions: FSVolume.MountOptions {
+        readOnly ? .readOnly : []
+    }
+
+    // activate / mount 可能晚于引擎打开才收到只读选项，只收紧，不重新打开设备。
+    private func applyMountRestrictions(_ options: FSTaskOptions, phase: String) {
+        if options.nigateRequiresReadOnly(for: resource, phase: phase) {
+            ioBox.restrictToReadOnly()
+        }
+    }
+
     func mount(options: FSTaskOptions, replyHandler reply: @escaping ((any Error)?) -> Void) {
+        applyMountRestrictions(options, phase: "mount")
         reply(nil)
     }
 
@@ -218,6 +250,7 @@ final class NigateNTFSVolume: FSVolume, FSVolume.Operations, FSVolume.OpenCloseO
     }
 
     func activate(options: FSTaskOptions, replyHandler reply: @escaping (FSItem?, (any Error)?) -> Void) {
+        applyMountRestrictions(options, phase: "activate")
         reply(rootItem, nil)
     }
 

@@ -163,6 +163,38 @@ Only NTFS volumes get action cards, so only SanDisk has one here. The shared bor
 
 Switching to **Read-write** or choosing **Unmount** affects only SanDisk. **Eject** disconnects the entire device, including Ventoy. **Format permanently erases all partitions and data on `disk5`, even partitions missing from the list. Back up the entire disk first.** In either dialog, check that the target is the whole disk (`disk5`), not a partition such as `disk5s2`.
 
+### What’s the difference between memory and storage? <!-- toc: Memory vs. storage -->
+
+The available space on a Nigate volume card tells you **how much room is left on that volume for files**, not how much free memory your Mac has. When you open a photo, the app processes it in memory. Save your edits to an external drive, quit the app, then eject the drive. The next time you connect it, you can open the edited photo again.
+
+<!-- carousel -->
+![Memory (RAM) is a temporary workspace, while a drive stores files long term](images/yp-1.jpg)
+![Speed, capacity, and interface comparison for a hard disk drive (HDD), a SATA SSD, and an M.2 NVMe SSD](images/yp-2.jpg)
+
+| Feature | Memory (RAM) | Storage (SSD / HDD) |
+| --- | --- | --- |
+| **Purpose** | Temporarily holds the programs and data the CPU is using | Stores the operating system, apps, and files long term |
+| **When power is off** | Data in memory is lost | Saved data is retained |
+| **Read/write speed** | Access times are typically measured in nanoseconds | NVMe SSDs can read and write sequentially at several thousand MB/s. HDDs are usually slower. |
+| **Typical capacity** | 16 GB, 32 GB | 512 GB, 1 TB, 2 TB or more |
+| **Main impact** | How smoothly multiple apps run at once | How fast your Mac starts up and loads apps, how many apps you can install, and how many files you can store |
+| **Common types** | DDR4 or DDR5 modules, or onboard memory | M.2 NVMe SSD, SATA SSD, HDD |
+
+### What do the colors on hard drives mean? <!-- toc: WD drive colors -->
+
+Western Digital (WD) uses colors to distinguish its product lines. These colors are unrelated to Nigate’s status lights. **The drive label tells you what the drive is designed for. The volume card tells you whether you can write to it right now.**
+
+| Series | Focus | Typical speed | Workload | Common uses | Relative price |
+| --- | --- | --- | --- | --- | --- |
+| **WD Green** | Energy efficiency | About 5,400 rpm | Light, occasional use | Rarely accessed files, downloads | Low |
+| **WD Blue** | General home use | 5,400 or 7,200 rpm | Everyday reads and writes | Home and office computers | Low |
+| **WD Red / Red Plus / Red Pro** | NAS | About 5,400 to 7,200 rpm | 24/7 operation, optimized for RAID | Multi-bay NAS systems from Synology, QNAP, and others | Mid to high |
+| **WD Black** | High performance | Usually 7,200 rpm | Frequent reads and writes of large files | Gaming, video editing, workstations | High |
+
+![Common uses and typical transfer rates for WD Green, WD Blue, WD Black, WD Red, and WD Purple drives](images/yp-3.jpg)
+
+WD Purple, shown above, is designed for continuous writes, such as recording surveillance video. Speeds and prices are approximate. Check the specific model for its rotational speed and warranty period. **Color alone can’t tell you how long a drive will last.**
+
 ## Chapter 4. Interface and status
 
 The title bar, menu bar, and volume cards share the same icons and colors.

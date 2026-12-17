@@ -285,7 +285,6 @@ NigateNTFSVolume *nigate_ntfs_mount(const NigateBlockIO *io, bool read_only, cha
         return NULL;
     }
     wrap->io = *io;
-    wrap->read_only = read_only;
     snprintf(wrap->name, sizeof(wrap->name), "NigateNTFS");
 
     NigateDevPriv *priv = calloc(1, sizeof(*priv));
@@ -308,13 +307,20 @@ NigateNTFSVolume *nigate_ntfs_mount(const NigateBlockIO *io, bool read_only, cha
     ntfs_mount_flags flags = read_only ? NTFS_MNT_RDONLY : 0;
     ntfs_volume *vol = ntfs_device_mount(dev, flags);
     if (!vol) {
+        int mount_errno = errno;
         /* device_mount may free device on failure depending on version; free carefully */
         ntfs_device_free(dev);
         free(wrap);
         copy_err(err, err_cap, "ntfs_device_mount failed");
+        errno = mount_errno;
         return NULL;
     }
     wrap->vol = vol;
+    /* 请求只读不可放宽；设备和卷的实际打开状态也都能限制写入。 */
+    wrap->read_only = read_only || NDevReadOnly(dev);
+#ifdef NVolReadOnly
+    if (NVolReadOnly(vol)) wrap->read_only = true;
+#endif
     /* vol_name 在 ntfs-3g 里是 char*（已转码的卷名） */
     if (vol->vol_name && vol->vol_name[0]) {
         snprintf(wrap->name, sizeof(wrap->name), "%s", vol->vol_name);

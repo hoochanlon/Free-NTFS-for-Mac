@@ -11,6 +11,7 @@ struct HelpBlock: Identifiable {
         case chat([HelpChatMessage])
         case table([[String]])
         case image(name: String, alt: String)
+        case carousel([HelpSlide])
     }
 
     let id: Int
@@ -55,7 +56,11 @@ enum HelpCalloutKind: String {
     }
 }
 
+typealias HelpSlide = (name: String, alt: String)
+
 enum HelpMarkdownParser {
+    private static let carouselMarker = "<!-- carousel -->"
+
     private struct ParsedListItem {
         let indentation: Int
         let marker: HelpListItem.Marker
@@ -104,6 +109,20 @@ enum HelpMarkdownParser {
                 append(.table(rows))
             } else if trimmed.hasPrefix(">") {
                 append(parseCallout(at: &index, lines: lines))
+            } else if trimmed == carouselMarker {
+                // 只有标记后紧邻的图片参加轮播，空行结束分组，不改变旧手册的独立插图。
+                index += 1
+                var slides: [HelpSlide] = []
+                while index < lines.count,
+                      let image = parseImage(in: lines[index].trimmingCharacters(in: .whitespaces)) {
+                    slides.append(image)
+                    index += 1
+                }
+                if slides.count > 1 {
+                    append(.carousel(slides))
+                } else if let image = slides.first {
+                    append(.image(name: image.name, alt: image.alt))
+                }
             } else if let image = parseImage(in: trimmed) {
                 append(.image(name: image.name, alt: image.alt))
                 index += 1
@@ -150,6 +169,7 @@ enum HelpMarkdownParser {
         return trimmed.hasPrefix("```")
             || heading(in: trimmed) != nil
             || trimmed.hasPrefix(">")
+            || trimmed == carouselMarker
             || parseImage(in: trimmed) != nil
             || parseListItem(lines[index]) != nil
             || isTableHeader(at: index, lines: lines)
@@ -586,6 +606,10 @@ struct HelpSearchIndex {
                 return [inline(text)]
             case let .code(_, text), let .image(_, text):
                 return [Fragment(blockID: block.id, part: .body, text: text as NSString)]
+            case let .carousel(slides):
+                return slides.enumerated().map { index, slide in
+                    Fragment(blockID: block.id, part: .item(index), text: slide.alt as NSString)
+                }
             case let .list(items):
                 return items.map { inline($0.text, part: .item($0.id)) }
             case let .chat(messages):

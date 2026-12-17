@@ -56,6 +56,8 @@ struct MountService {
         if device.isMounted && !device.isUnmounted {
             try await unmountIfPresent(device, password: &password, refreshKey: "messages.passwordDialog.mountDevice")
         }
+        // 旧标记不能跨越这次重挂载，只有挂载表确认读写后才能重新写入。
+        clearMarker(device.disk)
         let message = try await mountFSKitVolume(device, readOnly: readOnly, password: &password)
         writeMarker(device.disk)
         return message

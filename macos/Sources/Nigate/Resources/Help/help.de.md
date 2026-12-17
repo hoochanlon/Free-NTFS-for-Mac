@@ -163,6 +163,38 @@ Nur NTFS-Volumes erhalten Aktionskarten, daher hat hier nur SanDisk eine. Der ge
 
 **Lese-/Schreibzugriff** oder **Aushängen** betrifft nur SanDisk. **Auswerfen** trennt das gesamte Gerät, einschließlich Ventoy. **Formatieren löscht unwiderruflich alle Partitionen und Daten auf `disk5`, auch nicht aufgeführte Partitionen. Sichern Sie zuerst das gesamte Laufwerk.** Prüfen Sie in beiden Dialogen, dass das Ziel das gesamte Laufwerk (`disk5`) ist, nicht eine Partition wie `disk5s2`.
 
+### Was ist der Unterschied zwischen Arbeitsspeicher und Speicherplatz? <!-- toc: Arbeitsspeicher und Speicherplatz -->
+
+Der freie Speicherplatz auf einer Volume-Karte in Nigate zeigt, **wie viel Platz auf diesem Volume noch für Dateien verfügbar ist**, nicht wie viel Arbeitsspeicher Ihr Mac noch frei hat. Wenn Sie ein Foto öffnen, verarbeitet die App das Bild im Arbeitsspeicher. Speichern Sie die Änderungen auf einem externen Laufwerk, beenden Sie die App und werfen Sie das Laufwerk aus. Beim nächsten Anschließen können Sie das bearbeitete Foto wieder öffnen.
+
+<!-- carousel -->
+![Der Arbeitsspeicher (RAM) dient als temporärer Arbeitsbereich, das Laufwerk speichert Dateien dauerhaft](images/yp-1.jpg)
+![Festplatte (HDD), SATA-SSD und M.2-NVMe-SSD im Vergleich: Geschwindigkeit, Kapazität und Schnittstelle](images/yp-2.jpg)
+
+| Merkmal | Arbeitsspeicher (RAM) | Laufwerk (SSD / HDD) |
+| --- | --- | --- |
+| **Aufgabe** | Hält Programme und Daten bereit, die die CPU gerade verwendet | Speichert Betriebssystem, Apps und Dateien dauerhaft |
+| **Ohne Strom** | Daten gehen verloren | Gespeicherte Daten bleiben erhalten |
+| **Lese- und Schreibgeschwindigkeit** | Zugriffszeiten meist im Nanosekundenbereich | NVMe-SSDs erreichen beim sequenziellen Lesen und Schreiben mehrere Tausend MB/s. HDDs sind meist langsamer. |
+| **Übliche Kapazität** | 16 GB, 32 GB | 512 GB, 1 TB, 2 TB oder mehr |
+| **Einfluss auf den Alltag** | Wie flüssig mehrere Apps gleichzeitig laufen | Wie schnell der Mac und Apps starten und wie viele Apps und Dateien auf das Laufwerk passen |
+| **Gängige Varianten** | DDR4- oder DDR5-Module oder fest verlöteter Speicher | M.2-NVMe-SSD, SATA-SSD, Festplatte (HDD) |
+
+### Was bedeuten die Farben auf Festplatten? <!-- toc: Farben von WD-Festplatten -->
+
+Western Digital (WD) kennzeichnet seine Produktreihen mit Farben. Sie haben nichts mit den Statusanzeigen in Nigate zu tun. **Am Etikett erkennen Sie, wofür die Festplatte ausgelegt ist. Auf der Volume-Karte sehen Sie, ob Sie gerade auf das Volume schreiben können.**
+
+| Serie | Schwerpunkt | Übliche Drehzahl | Belastung | Typische Einsatzbereiche | Preisniveau |
+| --- | --- | --- | --- | --- | --- |
+| **WD Green** | Energieeffizienz | Ca. 5.400 U/min | Geringe, gelegentliche Nutzung | Selten benötigte Daten, Downloads | Niedrig |
+| **WD Blue** | Allrounder für zu Hause | 5.400 oder 7.200 U/min | Alltägliche Lese- und Schreibzugriffe | PCs zu Hause und im Büro | Niedrig |
+| **WD Red / Red Plus / Red Pro** | NAS | Ca. 5.400 bis 7.200 U/min | Dauerbetrieb, für RAID optimiert | NAS mit mehreren Laufwerksschächten, etwa von Synology oder QNAP | Mittel bis hoch |
+| **WD Black** | Hohe Leistung | Meist 7.200 U/min | Häufiges Lesen und Schreiben großer Dateien | Gaming, Videoschnitt, Workstations | Hoch |
+
+![Einsatzbereiche und typische Übertragungsraten von WD Green, WD Blue, WD Black, WD Red und WD Purple](images/yp-3.jpg)
+
+Die abgebildete WD Purple ist für kontinuierliche Schreibvorgänge ausgelegt, etwa bei der Videoüberwachung. Geschwindigkeiten und Preise sind Richtwerte. Drehzahl und Garantiezeit hängen vom Modell ab. **Die Farbe allein sagt nichts über die Lebensdauer einer Festplatte aus.**
+
 ## Kapitel 4. Oberfläche und Status
 
 Titelleiste, Menüleiste und Volume-Karten nutzen dieselben Symbole und Farben.

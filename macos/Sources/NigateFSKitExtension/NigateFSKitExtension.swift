@@ -11,6 +11,30 @@ import NigateNTFSEngine
 private let log = Logger(subsystem: NigateFSKit.moduleIdentifier, category: "fs")
 
 @available(macOS 15.4, *)
+extension FSTaskOptions {
+    // 只记录访问模式，避免把卷名、路径或其他原始参数写进公开日志。
+    func nigateRequiresReadOnly(for resource: FSBlockDeviceResource, phase: String) -> Bool {
+        var modes: [String] = []
+        var optionRO = false
+        for argument in taskOptions {
+            for token in argument.split(separator: ",") {
+                let mode = token.trimmingCharacters(in: .whitespaces).lowercased()
+                switch mode {
+                case "rdonly", "ro", "readonly": optionRO = true
+                case "rw": break
+                default: continue
+                }
+                modes.append(mode)
+            }
+        }
+        let access = modes.isEmpty ? "default" : modes.joined(separator: ",")
+        let writable = resource.isWritable
+        log.notice("\(phase, privacy: .public) device=\(resource.bsdName, privacy: .public) access=\(access, privacy: .public) writable=\(writable, privacy: .public)")
+        return optionRO || !writable
+    }
+}
+
+@available(macOS 15.4, *)
 final class NigateFSFileSystem: FSUnaryFileSystem, FSUnaryFileSystemOperations, FSManageableResourceMaintenanceOperations {
     private var loadedVolume: NigateNTFSVolume?
 
@@ -23,17 +47,21 @@ final class NigateFSFileSystem: FSUnaryFileSystem, FSUnaryFileSystemOperations, 
             return
         }
 
-        let ioBox = BlockIOBox(resource: block)
+        let ioBox = BlockIOBox(resource: block, readOnly: true)
         var io = ioBox.makeIO()
         var nameBuf = [CChar](repeating: 0, count: 256)
-        let rc = nigate_ntfs_probe_boot(&io, &nameBuf, nameBuf.count)
+        let rc = withExtendedLifetime(ioBox) {
+            nigate_ntfs_probe_boot(&io, &nameBuf, nameBuf.count)
+        }
         switch rc {
         case 1:
             let name = stringFromBytes(nameBuf)
             let container = FSContainerIdentifier()
             let display = name.isEmpty ? NigateFSKit.fileSystemName : name
             // 可写资源声明 usable；只读/受限声明 limited，避免强行 RW。
-            if block.isWritable {
+            let writable = block.isWritable
+            log.info("probe NTFS device=\(block.bsdName, privacy: .public) writable=\(writable, privacy: .public)")
+            if writable {
                 replyHandler(.usable(name: display, containerID: container), nil)
             } else {
                 replyHandler(.usableButLimited(name: display, containerID: container), nil)
@@ -41,6 +69,7 @@ final class NigateFSFileSystem: FSUnaryFileSystem, FSUnaryFileSystemOperations, 
         case 0:
             replyHandler(.notRecognized, nil)
         default:
+            log.error("probe failed device=\(block.bsdName, privacy: .public) rc=\(rc, privacy: .public)")
             replyHandler(nil, posixError(EIO))
         }
     }
@@ -62,20 +91,12 @@ final class NigateFSFileSystem: FSUnaryFileSystem, FSUnaryFileSystemOperations, 
             return
         }
 
-        // 选项里若带 rdonly/ro，强制只读。
-        let optionTokens = Set(options.taskOptions.map { $0.lowercased() })
-        let wantRO = optionTokens.contains("rdonly")
-            || optionTokens.contains("ro")
-            || optionTokens.contains("readonly")
-            || !block.isWritable
-
+        let requestedRO = options.nigateRequiresReadOnly(for: block, phase: "load")
         do {
-            let volume = try NigateNTFSVolume(resource: block, readOnly: wantRO)
+            let volume = try NigateNTFSVolume(resource: block, readOnly: requestedRO)
             loadedVolume = volume
-            log.info("loaded NTFS on \(block.bsdName, privacy: .public) ro=\(wantRO)")
             replyHandler(volume, nil)
         } catch {
-            log.error("loadResource failed: \(error.localizedDescription, privacy: .public)")
             replyHandler(nil, error)
         }
     }

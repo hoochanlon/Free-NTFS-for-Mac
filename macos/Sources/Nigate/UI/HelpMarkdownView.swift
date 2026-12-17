@@ -22,12 +22,35 @@ enum HelpVisibleBlockKey: PreferenceKey {
 private enum HelpImageLayout {
     static let width: CGFloat = 520
 
+    static func url(for name: String) -> URL? {
+        let file = URL(fileURLWithPath: name).lastPathComponent
+        return L10n.resource("Help/images/\(file)")
+            ?? L10n.resource("Help/\(name)")
+            ?? L10n.resource(name)
+    }
+
     static func size(for image: NSImage) -> CGSize {
         let original = image.size
         guard original.width > 0, original.height > 0 else {
             return CGSize(width: width, height: 300)
         }
         return CGSize(width: width, height: width * original.height / original.width)
+    }
+}
+
+/// 科普图以最宽的一张为准等高显示；窗口变窄时整组等比例缩小。
+private struct HelpIllustrationLayout: Layout {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = min(proposal.width ?? HelpImageLayout.width, HelpImageLayout.width)
+        let heights = subviews.map { $0.sizeThatFits(.init(width: width, height: nil)).height }
+        return CGSize(width: width, height: min(480, heights.min() ?? 0))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let top = CGPoint(x: bounds.midX, y: bounds.minY)
+        for image in subviews {
+            image.place(at: top, anchor: .top, proposal: ProposedViewSize(bounds.size))
+        }
     }
 }
 
@@ -150,6 +173,81 @@ struct HelpMarkdownView: View {
     }
 }
 
+private struct HelpImageCarousel: View {
+    let slides: [HelpSlide]
+    let blockID: Int
+    let results: HelpSearchResults
+    let activeMatch: HelpSearchMatch?
+    @State private var selection = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        VStack(spacing: 8) {
+            HStack(spacing: 12) {
+                arrow(-1, symbol: "chevron.left", label: L10n.t("help.previousImage"))
+                ForEach(slides.indices, id: \.self) { index in
+                    Button { selection = index } label: {
+                        Circle()
+                            .fill(index == selection ? Color.accentColor : Color.secondary.opacity(0.4))
+                            .frame(width: 8, height: 8)
+                            .frame(width: 20, height: 24)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .help(slides[index].alt)
+                    .accessibilityLabel(Text(verbatim: slides[index].alt))
+                    .accessibilityAddTraits(index == selection ? .isSelected : [])
+                }
+                arrow(1, symbol: "chevron.right", label: L10n.t("help.nextImage"))
+            }
+
+            HelpIllustrationLayout {
+                ForEach(slides.indices, id: \.self) { index in
+                    let slide = slides[index]
+                    if let url = HelpImageLayout.url(for: slide.name), let image = NSImage(contentsOf: url) {
+                        Image(nsImage: image)
+                            .resizable()
+                            .interpolation(.high)
+                            .scaledToFit()
+                            .clipShape(RoundedRectangle(cornerRadius: 8))
+                            .opacity(index == selection ? 1 : 0)
+                            .accessibilityHidden(true)
+                    }
+                }
+            }
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.18), value: selection)
+
+            if slides.indices.contains(selection) {
+                let part = HelpTextPart.item(selection)
+                HelpMarkdownText(
+                    source: slides[selection].alt, font: .preferredFont(forTextStyle: .callout),
+                    color: .secondaryLabelColor,
+                    highlights: results.highlights(blockID: blockID, part: part, current: activeMatch),
+                    isLiteral: true
+                )
+                .id(HelpScrollTarget.fragment(blockID, part))
+            }
+        }
+        .frame(maxWidth: HelpImageLayout.width)
+        .frame(maxWidth: .infinity)
+        .onChange(of: activeMatch, initial: true) { _, match in
+            guard let match, match.blockID == blockID, case let .item(index) = match.part,
+                  slides.indices.contains(index) else { return }
+            selection = index
+        }
+    }
+
+    private func arrow(_ step: Int, symbol: String, label: String) -> some View {
+        Button {
+            selection = (selection + step + slides.count) % slides.count
+        } label: {
+            Image(systemName: symbol).frame(width: 20, height: 20)
+        }
+        .help(label)
+        .accessibilityLabel(label)
+    }
+}
+
 private struct HelpHeadingLink: ViewModifier {
     let anchor: String?
     @State private var hovering = false
@@ -236,6 +334,8 @@ private struct HelpBlockView: View {
             table(rows)
         case let .image(name, alt):
             imageBlock(name: name, alt: alt)
+        case let .carousel(slides):
+            HelpImageCarousel(slides: slides, blockID: block.id, results: results, activeMatch: activeMatch)
         }
     }
 
@@ -393,18 +493,30 @@ private struct HelpBlockView: View {
 
     @ViewBuilder
     private func imageBlock(name: String, alt: String) -> some View {
-        if let url = helpImageURL(name), let nsImage = NSImage(contentsOf: url) {
-            let size = HelpImageLayout.size(for: nsImage)
+        if let url = HelpImageLayout.url(for: name), let nsImage = NSImage(contentsOf: url) {
             Group {
-                if url.pathExtension.lowercased() == "gif" {
-                    HelpAnimatedImage(url: url, size: size)
+                if url.lastPathComponent.hasPrefix("yp-") {
+                    HelpIllustrationLayout {
+                        Image(nsImage: nsImage)
+                            .resizable()
+                            .interpolation(.high)
+                            .scaledToFit()
+                    }
+                    .frame(maxWidth: .infinity)
                 } else {
-                    Image(nsImage: nsImage)
-                        .resizable()
-                        .interpolation(.high)
+                    let size = HelpImageLayout.size(for: nsImage)
+                    Group {
+                        if url.pathExtension.lowercased() == "gif" {
+                            HelpAnimatedImage(url: url, size: size)
+                        } else {
+                            Image(nsImage: nsImage)
+                                .resizable()
+                                .interpolation(.high)
+                        }
+                    }
+                    .frame(width: size.width, height: size.height)
                 }
             }
-            .frame(width: size.width, height: size.height)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(accessibilityAlt(alt))
             .padding(.vertical, 4)
@@ -431,13 +543,6 @@ private struct HelpBlockView: View {
 
     private func accessibilityAlt(_ alt: String) -> String {
         showsCaption(alt) ? alt : ""
-    }
-
-    private func helpImageURL(_ name: String) -> URL? {
-        let file = URL(fileURLWithPath: name).lastPathComponent
-        return L10n.resource("Help/images/\(file)")
-            ?? L10n.resource("Help/\(name)")
-            ?? L10n.resource(name)
     }
 
     private func inline(

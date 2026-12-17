@@ -163,6 +163,38 @@ Solo los volúmenes NTFS tienen tarjetas de acciones, así que aquí solo SanDis
 
 Pasar a **Lectura y escritura** o elegir **Desmontar** afecta solo a SanDisk. **Expulsar** desconecta todo el dispositivo, incluido Ventoy. **Formatear borra de forma permanente todas las particiones y datos de `disk5`, incluso las que no aparecen en la lista. Primero respalda todo el disco.** En cualquiera de los dos cuadros, verifica que el destino sea el disco completo (`disk5`), no una partición como `disk5s2`.
 
+### ¿Qué diferencia hay entre la memoria y el almacenamiento? <!-- toc: Memoria y almacenamiento -->
+
+El espacio disponible que muestra la tarjeta de Nigate indica **cuánto espacio queda en ese volumen para guardar archivos**, no cuánta memoria libre tiene tu Mac. Cuando abres una foto, la app la procesa en la memoria. Si guardas los cambios en un disco externo, cierras la app y expulsas el disco, podrás volver a abrir la foto con los cambios la próxima vez que lo conectes.
+
+<!-- carousel -->
+![La memoria RAM es un espacio de trabajo temporal y el disco guarda los archivos a largo plazo](images/yp-1.jpg)
+![Comparación de velocidad, capacidad e interfaces de un disco duro (HDD), un SSD SATA y un SSD M.2 NVMe](images/yp-2.jpg)
+
+| Característica | Memoria (RAM) | Almacenamiento (SSD / HDD) |
+| --- | --- | --- |
+| **Función** | Guarda temporalmente los programas y datos que usa la CPU | Conserva el sistema, las apps y los archivos a largo plazo |
+| **Al cortar la corriente** | Se pierden los datos de la memoria | Se conservan los datos guardados |
+| **Velocidad de lectura y escritura** | El tiempo de acceso suele medirse en nanosegundos | Un SSD NVMe puede alcanzar miles de MB/s en lectura y escritura secuenciales. Un HDD suele ser más lento |
+| **Capacidades comunes** | 16 GB, 32 GB | 512 GB, 1 TB, 2 TB o más |
+| **En qué influye** | En la fluidez al usar varias apps a la vez | En la velocidad de arranque y carga, y en cuántas apps puedes instalar y cuántos archivos puedes guardar |
+| **Tipos comunes** | Módulos DDR4 o DDR5, o memoria integrada en la placa | SSD M.2 NVMe, SSD SATA, disco duro mecánico |
+
+### ¿Qué significan los colores de los discos duros? <!-- toc: Colores de los discos WD -->
+
+Western Digital (WD) usa colores para distinguir sus líneas de productos. No tienen relación con los indicadores de estado de Nigate. **La etiqueta del disco indica para qué se diseñó. Consulta la tarjeta del volumen para saber si puedes escribir en él en este momento.**
+
+| Serie | Enfoque | Velocidad de giro habitual | Carga de trabajo | Usos típicos | Precio relativo |
+| --- | --- | --- | --- | --- | --- |
+| **WD Green (verde)** | Ahorro de energía | Unas 5400 rpm | Uso ligero e intermitente | Datos de consulta poco frecuente, descargas | Bajo |
+| **WD Blue (azul)** | Uso doméstico general | 5400 o 7200 rpm | Lectura y escritura diarias | Computadoras de casa y oficina | Bajo |
+| **WD Red / Red Plus / Red Pro (rojo)** | NAS | De 5400 a 7200 rpm aprox. | Funcionamiento continuo, optimizado para RAID | NAS de varias bahías, como los de Synology o QNAP | Medio a alto |
+| **WD Black (negro)** | Alto rendimiento | Por lo general, 7200 rpm | Lectura y escritura frecuentes de archivos grandes | Videojuegos, edición de video, estaciones de trabajo | Alto |
+
+![Usos y velocidades de transferencia típicas de los discos WD Green, WD Blue, WD Black, WD Red y WD Purple](images/yp-3.jpg)
+
+El disco morado (WD Purple) de la imagen está diseñado para la escritura continua, como la grabación de video de vigilancia. Las velocidades y los precios que se muestran son solo una referencia. La velocidad de giro y el plazo de garantía dependen del modelo. **El color por sí solo no indica cuánto durará un disco.**
+
 ## Capítulo 4. Interfaz y estado
 
 La barra de título, la barra de menús y las tarjetas de volumen usan los mismos íconos y colores.

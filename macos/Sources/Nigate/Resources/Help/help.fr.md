@@ -163,6 +163,38 @@ Seuls les volumes NTFS ont une fiche d’actions, donc ici seul SanDisk en a une
 
 Passer en **Lecture et écriture** ou choisir **Démonter** n’affecte que SanDisk. **Éjecter** déconnecte tout le périphérique, y compris Ventoy. **Formater efface définitivement toutes les partitions et données de `disk5`, y compris les partitions absentes de la liste. Sauvegardez d’abord l’ensemble du disque.** Dans les deux fenêtres, vérifiez que la cible est le disque entier (`disk5`), et non une partition comme `disk5s2`.
 
+### Quelle est la différence entre mémoire vive et stockage ? <!-- toc: Mémoire vive et stockage -->
+
+L’espace disponible indiqué sur la fiche d’un volume dans Nigate correspond à **la place qu’il reste sur ce volume pour vos fichiers**, et non à la mémoire vive disponible sur votre Mac. Lorsque vous ouvrez une photo, l’app la traite en mémoire vive. Enregistrez vos modifications sur un disque externe, quittez l’app, puis éjectez le disque. Vous pourrez rouvrir la photo modifiée la prochaine fois que vous brancherez le disque.
+
+<!-- carousel -->
+![La mémoire vive (RAM) sert d’espace de travail temporaire, tandis que le disque conserve les fichiers à long terme](images/yp-1.jpg)
+![Comparaison des vitesses, des capacités et des interfaces d’un disque dur mécanique (HDD), d’un SSD SATA et d’un SSD M.2 NVMe](images/yp-2.jpg)
+
+| Critère | Mémoire vive (RAM) | Stockage (SSD / HDD) |
+| --- | --- | --- |
+| **Rôle** | Contient temporairement les programmes et les données utilisés par le processeur | Conserve le système, les apps et les fichiers à long terme |
+| **Hors tension** | Les données sont perdues | Les données enregistrées sont conservées |
+| **Vitesse de lecture et d’écriture** | Temps d’accès généralement de l’ordre de la nanoseconde | Les SSD NVMe peuvent atteindre plusieurs milliers de Mo/s en lecture et en écriture séquentielles. Les HDD sont généralement plus lents. |
+| **Capacités courantes** | 16 Go, 32 Go | 512 Go, 1 To, 2 To ou plus |
+| **Effet principal** | Fluidité lorsque plusieurs apps fonctionnent en même temps | Vitesse de démarrage et de chargement, nombre d’apps et de fichiers que le disque peut contenir |
+| **Types courants** | Barrettes DDR4 ou DDR5, ou mémoire intégrée à la carte mère | SSD M.2 NVMe, SSD SATA, disque dur mécanique (HDD) |
+
+### Que signifient les couleurs des disques durs ? <!-- toc: Couleurs des disques WD -->
+
+Western Digital (WD) utilise des couleurs pour distinguer ses gammes de produits. Elles n’ont aucun lien avec les voyants d’état de Nigate. **L’étiquette indique l’usage prévu du disque. La fiche du volume vous indique si vous pouvez actuellement y écrire.**
+
+| Gamme | Orientation | Vitesse de rotation courante | Charge de travail | Usages typiques | Prix relatif |
+| --- | --- | --- | --- | --- | --- |
+| **WD Green** | Économies d’énergie | Environ 5 400 tr/min | Utilisation légère et occasionnelle | Données rarement consultées, téléchargements | Bas |
+| **WD Blue** | Usage domestique polyvalent | 5 400 ou 7 200 tr/min | Lectures et écritures quotidiennes | Ordinateurs personnels, bureautique | Bas |
+| **WD Red / Red Plus / Red Pro** | NAS | Environ 5 400 à 7 200 tr/min | Fonctionnement en continu, optimisé pour le RAID | NAS à plusieurs baies, notamment Synology et QNAP | Moyen à élevé |
+| **WD Black** | Hautes performances | Généralement 7 200 tr/min | Lecture et écriture fréquentes de fichiers volumineux | Jeux, montage vidéo, stations de travail | Élevé |
+
+![Usages et débits typiques des disques WD Green, WD Blue, WD Black, WD Red et WD Purple](images/yp-3.jpg)
+
+Le WD Purple illustré ci-dessus est conçu pour l’écriture en continu, notamment pour les enregistrements de vidéosurveillance. Les vitesses et les prix sont donnés à titre indicatif. La vitesse de rotation et la durée de la garantie dépendent du modèle. **La couleur seule ne permet pas d’estimer la durée de vie d’un disque dur.**
+
 ## Chapitre 4. Interface et états
 
 La barre de titre, la barre des menus et les fiches de volume partagent les mêmes icônes et couleurs.
