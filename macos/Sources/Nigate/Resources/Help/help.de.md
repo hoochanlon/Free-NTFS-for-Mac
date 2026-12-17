@@ -6,7 +6,14 @@ Klären Sie zuerst, wofür Nigate da ist und welche Risiken bestehen; prüfen Si
 
 ### Über die App und Sicherheit
 
-Nigate ist eine native macOS-App auf Basis von Swift und SwiftUI und benötigt macOS 14 oder neuer. NTFS-Partitionen werden über die macOS-Datenträgerdienste erkannt; für den Lese-/Schreibzugriff verwendet die App MacFUSE und `ntfs-3g`.
+Nigate ist eine native macOS-App auf Basis von Swift und SwiftUI. Sie erkennt NTFS-Volumes über die macOS-Datenträgerdienste. Für den Schreibzugriff gibt es zwei Möglichkeiten:
+
+| Methode | System | Voraussetzungen |
+| --- | --- | --- |
+| ntfs-3g (Kompatibilität), Standard | macOS 14+ | macFUSE und `ntfs-3g`, optional `fswatch`. |
+| FSKit (nativ), optional | macOS 15.4+ | Die FSKit-Erweiterung von Nigate ist installiert, bei macOS registriert, aktiviert und einsatzbereit. |
+
+FSKit ändert nur die Art des Einhängens. Für Reparaturen und zum Formatieren können weiterhin externe Werkzeuge nötig sein.
 
 > [!IMPORTANT]
 > Einhängen, Reparieren und Formatieren können die Daten auf dem Datenträger beeinflussen. Sichern Sie wichtige Dateien vorher. Trennen Sie das Gerät während einer Übertragung nicht und beenden Sie die App nicht zwangsweise. `ntfsfix` behebt nur bestimmte NTFS-Probleme und ersetzt Windows `chkdsk` nicht.
@@ -15,116 +22,68 @@ Die App deaktiviert Gatekeeper nicht und ändert keine globalen Sicherheitseinst
 
 ### Erste Schritte und Abhängigkeiten
 
-1. Öffnen Sie **Abhängigkeiten** und wählen Sie **Abhängigkeiten prüfen**, um macOS, Xcode Command Line Tools, Homebrew, MacFUSE, `ntfs-3g` und das optionale `fswatch` zu überprüfen.
-2. Für NTFS-Lese-/Schreibzugriff sind macOS 14 oder neuer, MacFUSE und `ntfs-3g` erforderlich. Zweck und Status der weiteren Komponenten werden in der Liste angezeigt.
-3. **Alles installieren** richtet fehlende Xcode Command Line Tools, Homebrew, MacFUSE, `ntfs-3g` und optional `fswatch` der Reihe nach ein; Vorhandenes wird übersprungen. macOS kann ein Installationsfenster zeigen und nach dem Passwort fragen. Die MacFUSE-Systemerweiterung nur nach den macOS-Hinweisen freigeben.
-4. Prüfen Sie die Abhängigkeiten nach Installation und Freigabe erneut. NTFS-Lese-/Schreibzugriff und zugehörige Aktionen sind erst möglich, wenn MacFUSE und `ntfs-3g` bereit sind. Wenn macOS die App als beschädigt blockiert oder Dateisystem- bzw. Kernel-Erweiterungen bestätigt werden müssen, lesen Sie die folgenden Abschnitte.
+1. Wählen Sie unter **Systemabhängigkeiten** die Option **Abhängigkeiten prüfen**. Für die Standardmethode klicken Sie auf **Abhängigkeiten installieren**. Folgen Sie den Hinweisen in Terminal und macOS, um fehlende Komponenten wie die Xcode Command Line Tools und Homebrew zu installieren.
+2. Klicken Sie nach der Installation oder Freigabe erneut auf **Abhängigkeiten prüfen**. Für FSKit aktivieren Sie die Erweiterung wie in Kapitel 2 beschrieben. Sobald sie bereit ist, wählen Sie **Einstellungen → Methode zum Aktivieren von Volumes → FSKit (nativ)**.
+3. Schließen Sie das Laufwerk an, klicken Sie unter **NTFS-Geräte** auf **Aktualisieren** und prüfen Sie Name und Kennung des Volumes. Für Schreibzugriff wählen Sie **Lesen & Schreiben** und bestätigen die Anfrage.
 
 ## Kapitel 2. Den Mac vorbereiten
 
-### Quarantäne nur für eine App entfernen vs Gatekeeper global deaktivieren
+> [!IMPORTANT]
+> Die Bildschirmfotos und die Animation zeigen ältere Versionen und sind keine Installationsanleitung. Übernehmen Sie weder die Befehle noch die Sicherheitseinstellungen aus den Bildern.
 
-#### „Die Datei ist beschädigt, in den Papierkorb legen“
+### Nigate lässt sich nicht öffnen
 
-Weil [Apple übertragene Software hinter einem Installationsschutz hält](https://developer.apple.com/developer-id/), kann beim Start die Meldung erscheinen, die Software sei beschädigt und gehöre in den Papierkorb. Wählen Sie Abbrechen.
+Prüfen Sie die Quelle. Ist sie nicht vertrauenswürdig oder meldet macOS, die App sei beschädigt, brechen Sie ab. Laden Sie Nigate von der offiziellen Veröffentlichungsseite erneut herunter und prüfen Sie den Download. Erzwingen Sie das Öffnen nicht, wenn die Meldung bestehen bleibt.
 
 ![](images/1.jpg)
 
-Unter **App → Terminal** heben Sie die Quarantäne mit diesem Befehl auf:
-
-```bash
-xattr -cr /Applications/nigate.app
-```
+Kann macOS lediglich den Entwickler nicht verifizieren und haben Sie die Vertrauenswürdigkeit der App geprüft, öffnen Sie nach dem ersten Startversuch **Systemeinstellungen → Datenschutz & Sicherheit**. Wählen Sie, falls angeboten, **Dennoch öffnen** nur für Nigate. Lassen Sie Gatekeeper aktiviert.
 
 ![](images/2.jpg)
 
-Gehen Sie wie im Screenshot vor.
-
 ![](images/3.jpg)
-
-#### Beliebige Quellen erlauben
-
-Gatekeeper global deaktivieren:
-
-```bash
-sudo spctl --master-disable
-```
-
-Erscheint `Globally disabling the assessment system needs to be confirmed in System Settings.`, folgen Sie dem Screenshot.
 
 ![](images/4.jpg)
 
-#### Kurzfassung
+### macFUSE-Erweiterung freigeben
 
-`xattr -cr`: gezielt freigeben, präzise und sicherer — behebt nur das aktuelle App-Problem. (⭐⭐⭐⭐⭐ bevorzugt)
-
-`spctl --master-disable`: global aus, sehr hohes Risiko — das Sicherheitstor des Mac wird vollständig geöffnet. (⭐⭐⭐ nicht empfohlen, aber für IT-Fachleute nutzbar)
-
-### Kernel-Erweiterungen von Drittanbietern zulassen
-
-Wenn der Dialog **System Extension Blocked** erscheint, öffnen Sie in den Systemeinstellungen **Datenschutz & Sicherheit** und erlauben Sie die Systemerweiterung von „Benjamin Fleischer“.
+Blockiert macOS bei der Installation die Erweiterung, vergleichen Sie Quelle und Entwickler des Pakets mit den offiziellen macFUSE-Angaben. Nur bei Übereinstimmung geben Sie diese Erweiterung gemäß den aktuellen Systemhinweisen frei. Sichern Sie Ihre Arbeit vor einem erforderlichen Neustart.
 
 ![](images/bc-3.jpg)
 
-Klicken Sie im Bereich Sicherheit unter Datenschutz & Sicherheit, um die Systemerweiterung zu aktivieren.
-
 ![](images/bc-1.jpg)
-
-Anschließend werden Sie aufgefordert, den Mac auszuschalten und in den Wiederherstellungsmodus zu wechseln. Klicken Sie auf **Ausschalten** und fahren Sie mit dem Abschnitt **SIP deaktivieren** fort.
 
 ![](images/bc-2.jpg)
 
-### SIP deaktivieren
+#### Startsicherheit auf Macs mit Apple-Chip
 
-SIP steht für System Integrity Protection (Systemintegritätsschutz). Damit soll selbst das Root-Konto das System nicht vollständig kontrollieren können; das Verfahren heißt auch Rootless. SIP ist standardmäßig eingeschaltet. Wie im Screenshot zu sehen, ist das hier eindeutig der Fall.
+**„Reduzierte Sicherheit“ schaltet den Systemintegritätsschutz (SIP) nicht aus und gehört nicht zur normalen Installation von Nigate.** Nur wenn Ihre macFUSE-Version tatsächlich eine Kernel-Erweiterung laden muss, prüfen Sie anhand der offiziellen Hinweise von Apple und macFUSE, ob die Startsicherheitsrichtlinie geändert werden muss. Lassen Sie SIP aktiviert.
 
 ![](images/6.jpg)
 
-Halten Sie nach dem Herunterfahren die Ein/Aus-Taste gedrückt, bis **Startoptionen werden geladen** erscheint.
-
 ![](images/7.gif)
-
-Halten Sie die Ein/Aus-Taste weiter gedrückt.
 
 ![](images/8.jpg)
 
-Jetzt können Sie die Taste loslassen.
-
 ![](images/9.jpg)
-
-Wählen Sie das Konto, klicken Sie auf **Weiter** und geben Sie das Mac-Passwort ein.
 
 ![](images/10.jpg)
 
-Klicken Sie auf **Optionen** und fahren Sie fort.
-
 ![](images/11.jpg)
 
-Wählen Sie in der Menüleiste **Dienstprogramme → Startsicherheitsdienstprogramm**.
+**Diese älteren Ansichten der macOS-Wiederherstellung dienen nur zur Orientierung. Übernehmen Sie die Einstellungen nicht.**
 
 ![](images/12.jpg)
 
-Alternativ können Sie im Terminal `csrutil disable` eingeben, den Vorgang beenden und den Mac neu starten (Methode 2).
-
-Wir bleiben bei Methode 1 und klicken auf **Sicherheitsrichtlinie**.
-
 ![](images/13.jpg)
-
-Setzen Sie die Richtlinie auf **Reduzierte Sicherheit**, aktivieren Sie **Benutzerverwaltung von Kernel-Erweiterungen identifizierter Entwickler zulassen** und bestätigen Sie.
 
 ![](images/14.jpg)
 
-Mit `csrutil status` im Terminal sehen Sie, ob SIP disable oder enable ist.
-
 ![](images/15.jpg)
 
-### Dateisystemerweiterungen aktivieren
+### Optionale FSKit-Erweiterung von Nigate aktivieren
 
-Öffnen Sie in den **Allgemein**-Einstellungen nacheinander **Anmeldeobjekte & Erweiterungen** > **Erweiterungen** > **Nach Kategorie** > **Dateisystemerweiterungen**. Klicken Sie anschließend auf das Informationssymbol des Eintrags, oder springen Sie mit dem folgenden Befehl zu **Dateisystemerweiterungen**, und aktivieren Sie ntfs-3g (falls vorhanden), macFUSE und verwandte Optionen.
-
-```shell
-open "x-apple.systempreferences:com.apple.ExtensionsPreferences?extensionPointIdentifier=com.apple.fskit.fsmodule"
-```
+Nur für FSKit ab macOS 15.4: Klicken Sie unter **Systemabhängigkeiten** auf **Einstellungen für Dateisystemerweiterungen öffnen** oder wählen Sie **Systemeinstellungen → Allgemein → Anmeldeobjekte & Erweiterungen → Dateisystemerweiterungen**. Aktivieren Sie die Erweiterung von **Nigate** und klicken Sie in der App auf **Abhängigkeiten prüfen**. Wechseln Sie erst bei **FSKit verfügbar** zu FSKit.
 
 ![](images/5.jpg)
 
@@ -146,6 +105,8 @@ open "x-apple.systempreferences:com.apple.ExtensionsPreferences?extensionPointId
 | Einhängepunkt | `/Volumes/Untitled` | Pfad, über den Sie nach dem Einhängen auf die Dateien zugreifen. Beim Aushängen bleiben das Volume und seine Dateien auf dem Laufwerk. |
 
 Beim **Einhängen** bindet macOS das Volume in die Ordnerstruktur ein, sodass Sie es im Finder öffnen können. Ein eingehängtes Volume kann schreibgeschützt sein oder Lese- und Schreibzugriff erlauben. „Ausgehängt“ bedeutet weder „schreibgeschützt“ noch „vom Mac getrennt“.
+
+**Format prüfen:** Wählen Sie das Volume im Festplattendienstprogramm aus. APFS und exFAT sind keine NTFS-Dateisysteme und erhalten deshalb keine eigene Karte. **Formatieren Sie den Datenträger nicht, nur damit Nigate ihn anzeigt.**
 
 ### Was bedeuten /dev/disk4, disk4s1 und disk4s2?
 
@@ -210,21 +171,16 @@ Titelleiste, Menüleiste und Volume-Karten nutzen dieselben Symbole und Farben.
 
 **Navigation**
 
-- {sf:puzzlepiece.extension} Abhängigkeiten
-- {sf:externaldrive} NTFS-Geräte
-- {sf:questionmark.circle} Hilfe
-- {sf:gearshape} Einstellungen
+- {sf:puzzlepiece.extension} Abhängigkeiten　·　{sf:externaldrive} NTFS-Geräte
+- {sf:questionmark.circle} Hilfe　·　{sf:gearshape} Einstellungen
 
 **Titelleiste**
 
 - {sf:cup.and.saucer.fill} Ruhezustandsschutz wechseln
 - {sf:lock.shield} Statusschutz umschalten (3 Sekunden gedrückt halten)
-- {sf:power} Beenden
-- {sf:heart.fill} Unterstützung
-- {icon:cyber-eye} Cyberauge
-- {sf:info.circle} Über die App
-- {sf:sun.max.fill} Helles Erscheinungsbild
-- {sf:moon.fill} Dunkles Erscheinungsbild
+- {sf:power} Beenden　·　{sf:heart.fill} Unterstützung
+- {icon:cyber-eye} Cyberauge　·　{sf:info.circle} Über die App
+- {sf:sun.max.fill} Helles Erscheinungsbild　·　{sf:moon.fill} Dunkles Erscheinungsbild
 
 **Statuspunkt**: der kleine Punkt neben dem Titel.
 
@@ -237,14 +193,10 @@ Mehrere Zustände erscheinen in gleich breiten Segmenten von links nach rechts: 
 
 **Geräteaktionen**
 
-- {sf:arrow.clockwise} Aktualisieren
-- {sf:externaldrive} Einhängen
-- {sf:pencil} Lese-/Schreibzugriff
-- {sf:eye} Schreibschutz wiederherstellen
-- {sf:eject} Volume aushängen
-- {sf:externaldrive.badge.xmark} gesamtes Gerät auswerfen
-- {sf:wrench.and.screwdriver} Reparieren
-- {sf:character.cursor.ibeam} Umbenennen
+- {sf:arrow.clockwise} Aktualisieren　·　{sf:externaldrive} Einhängen
+- {sf:pencil} Lese-/Schreibzugriff　·　{sf:eye} Schreibschutz wiederherstellen
+- {sf:eject} Volume aushängen　·　{sf:externaldrive.badge.xmark} gesamtes Gerät auswerfen
+- {sf:wrench.and.screwdriver} Reparieren　·　{sf:character.cursor.ibeam} Umbenennen
 - {sf:internaldrive} gesamtes Laufwerk formatieren
 
 Jedes Aktionssymbol hat eine Textbezeichnung. Laufwerkssymbol und Status auf der Karte sind grün bei Lese-/Schreibzugriff, orange bei Schreibschutz und grau bei ausgehängt.
@@ -271,18 +223,20 @@ Die Option **Fortschrittsring in der Menüleiste** ist unter **Einstellungen →
 Beim Formatieren gibt es eine Besonderheit:
 
 - Nach **Formatieren** erscheint der Ring **sobald der Bestätigungsdialog da ist**. Die Platte wird noch nicht gelöscht; der Ring bedeutet nur, dass Nigate auf die Bestätigung wartet.
-- Abbrechen, den Dialog schließen oder das Fenster schließen beendet den Ring.
+- Wenn Sie abbrechen, den Dialog verwerfen oder das Fenster schließen, erlischt der Ring. Sind Hinweise und Abbruchmeldungen in der Dynamic Island aktiv, erscheint oben kurz der Name des abgebrochenen Vorgangs. Die Meldung bestätigt nur den Abbruch der Rückfrage und macht bereits ausgeführte Schritte nicht rückgängig.
 - Nach dem Bestätigen bleibt der Ring, bis die Formatierung der ganzen Platte fertig ist.
 
 ## Kapitel 5. Die Volume-Liste verwenden
 
 Nach dem Anschließen eines NTFS-Laufwerks scannt Nigate die erkannten Volumes und zeigt sie unter **NTFS-Geräte** an. Jede Karte zeigt Volume-Name, Kennung, Einhängepunkt sowie verfügbaren und gesamten Speicherplatz des Volumes. Mit **Aktualisieren** können Sie erneut suchen. Über die Sammelaktionen lassen sich geeignete Volumes einhängen, wieder auf schreibgeschützten Zugriff umstellen oder aushängen. Ausgeworfen werden immer ganze Laufwerke.
 
+**Eingeklappte Gruppen** zählen nur NTFS-Volumes und deren Speicherbelegung. Auf- und Zuklappen ändert nicht den Umfang der Aktionen. **Alle auswerfen trennt sämtliche Volumes der betroffenen Laufwerke, auch solche mit anderen Dateisystemen.** Speichern Sie Ihre Dateien und warten Sie das Ende aller Übertragungen ab.
+
 ### Bedeutung der Aktionen
 
 - **Schreibgeschützt**: Dateien können gelesen, aber nicht geändert werden. Windows-Schnellstart oder Ruhezustand kann NTFS in einem unsicheren Zustand hinterlassen. Fahren Sie Windows vollständig herunter, bevor Sie das Laufwerk erneut am Mac anschließen.
-- **Lese-/Schreibzugriff**: Wählen Sie **Lese-/Schreibzugriff** und bestätigen Sie den Administratoreingriff. Das vorhandene Mount wird entfernt und das Volume anschließend mit `ntfs-3g` eingehängt. Schließen Sie zuerst Apps, die auf das Volume zugreifen.
-- **Schreibschutz wiederherstellen**: Entfernt das Lese-/Schreib-Mount und lässt macOS das Volume schreibgeschützt einhängen. Die manuelle Auswahl verhindert vorübergehend, dass Auto-Einhängen den Modus wieder ändert.
+- **Lesen & Schreiben**: Schließen Sie Apps mit Zugriff auf das Volume und bestätigen Sie die Anfrage. Nigate hängt das Volume mit der gewählten Methode beschreibbar ein. Schlägt das Einhängen mit FSKit fehl, wechselt Nigate nicht automatisch zu `ntfs-3g`.
+- **Zurück zu „Nur Lesen“**: Hängt das Volume mit der aktuellen Methode schreibgeschützt ein. Das repariert es nicht und macht Schreibvorgänge nicht rückgängig.
 - **Aushängen**: Entfernt nur das Dateisystem-Mount; das Gerät bleibt angeschlossen. Aktualisieren Sie die Liste, um es erneut einzuhängen.
 - **Auswerfen**: Bittet macOS, das Gerät auszuwerfen. Warten Sie auf den erfolgreichen Abschluss, bevor Sie es trennen. Schließen Sie vorher Apps, die das Laufwerk verwenden.
 - **Reparieren**: Sichern Sie Ihre Daten vorher, da Daten verloren gehen können. Nach Bestätigung durch einen Administrator hängt Nigate das Volume aus, unterbricht damit laufende Lese- und Schreibvorgänge und behebt mit `ntfsfix` einfache Fehler. Danach wird das Volume bei Erfolg immer schreibgeschützt eingehängt. Aktivieren Sie den Schreibzugriff bei Bedarf manuell. Notieren Sie bei einem Fehler die Meldung und vermeiden Sie wiederholte Reparaturversuche bei wichtigen Daten.
@@ -305,9 +259,13 @@ Aus Sicherheitsgründen ist das Formatieren nur erlaubt, wenn macOS das Ziel als
 
 ### Automatischer Lese-/Schreibzugriff
 
-Beim Scan verarbeitet Nigate NTFS-Volumes, die **bereits eingehängt und aktuell schreibgeschützt** sind, und hängt sie mit Schreibzugriff neu ein. Das Fenster muss nicht geöffnet sein. Nicht eingehängte, bereits beschreibbare oder nicht erkannte Geräte sind keine Kandidaten. Für automatische Einhängeaktionen kann eine Administratorbestätigung erforderlich sein.
+Nigate prüft die Volumes bei jedem Scan, auch bei geschlossenem Fenster. Prüfen Sie den Vorgang, falls macOS eine Administratorbestätigung anfordert.
 
-Das Wiederherstellen des Schreibschutzes ändert nur den Mount-Modus, ohne das Volume zu reparieren. Danach und nach einer erfolgreichen manuellen Reparatur bleibt das Volume für die aktuelle Verbindung schreibgeschützt, bis Sie den Schreibzugriff manuell aktivieren.
+| NTFS-Volume | Automatischer Lese-/Schreibzugriff |
+| --- | --- |
+| Schreibgeschützt eingehängt | Nigate versucht, das Volume mit Schreibzugriff neu einzuhängen. |
+| Bereits beschreibbar oder nicht eingehängt | Wird unverändert übersprungen. |
+| Schreibschutz manuell wiederhergestellt oder manuelle Reparatur erfolgreich | Bleibt für diese Verbindung schreibgeschützt, bis Sie **Lesen & Schreiben** wählen. |
 
 ## Kapitel 6. App-Einstellungen
 
@@ -317,7 +275,7 @@ Start bei der Anmeldung, Sprache, Darstellung und Ruhezustandsschutz finden Sie 
 
 Unter **Allgemein** wählen Sie die Sprache und legen die Optionen **Beim Anmelden öffnen** und **Tab beim Start** fest.
 
-Unter **Status und Hinweise** können Sie die Optionen **Hinweise in der Dynamic Island**, **Fortschrittsring in der Menüleiste** und **Dynamische Statusanzeige in der Menüleiste** unabhängig voneinander ein- und ausschalten. Die Dynamic Island zeigt oben im Hauptfenster den Fortschritt von Vorgängen und kurze Meldungen an. Der Ring ist standardmäßig aktiviert. Beim Deaktivieren wird nur der Ring in der Menüleiste ausgeblendet.
+Unter **Status und Hinweise** steuern Sie die **Hinweise in der Dynamic Island** oben im Hauptfenster. **Abbrüche in der Dynamic Island anzeigen** ist standardmäßig aus und zeigt nur bei aktivierten Hinweisen kurz an, welcher Vorgang abgebrochen wurde. **Fortschrittsring in der Menüleiste** (standardmäßig an) und **Dynamische Statusanzeige in der Menüleiste** lassen sich getrennt einstellen.
 
 Aktivieren Sie unter **Aktionen und Sicherheit** die Option **Passwort bis zum Beenden merken**, damit Nigate das Administratorpasswort beim Aktivieren von Volumes und bei anderen Aktionen wiederverwenden kann. Nigate behält es nur bis zum Beenden im Arbeitsspeicher und legt es nicht im Schlüsselbund ab. Solange kein Passwort im Speicher vorliegt, ist die Taste **Gemerktes Passwort löschen** rechts neben **Aktuelles Passwort** deaktiviert. Wenn Sie die Option ausschalten oder das Passwort löschen, fragt Nigate bei der nächsten Autorisierung erneut danach.
 
@@ -326,6 +284,22 @@ Unter **Aktionen und Sicherheit** ist **Sammelaktionen bestätigen** standardmä
 **Erweitert** ist standardmäßig eingeklappt. Klicken Sie zum Auf- oder Zuklappen auf eine beliebige Stelle in der Überschriftszeile. Der Schalter **Intelligentes Wachhalten** steuert nur den intelligenten Modus (türkis). Für **Nie Ruhezustand** (kaffeebraun) klicken Sie auf die Kaffeetasse in der Titelleiste.
 
 Als **Methode zum Aktivieren von Volumes** ist `ntfs-3g` (Kompatibilität) voreingestellt. FSKit erfordert macOS 15.4 oder neuer sowie die installierte und aktivierte FSKit-Erweiterung von Nigate. Auch nach der Aktivierung in den Systemeinstellungen können Sie FSKit erst auswählen, wenn die Erweiterung einsatzbereit ist.
+
+**Befehlszeilenwerkzeug: das integrierte Startprogramm `nigate`**
+
+Verwenden Sie im Terminal höchstens eine Option pro Aufruf. Das Startprogramm öffnet nur die App oder eine Ansicht oder gibt Informationen aus. Es hängt keine Volumes ein und ist nicht das eigenständige Skript in `ninja/`.
+
+| Befehl | Funktion |
+| --- | --- |
+| `nigate` | Hauptfenster öffnen. |
+| `nigate -d` oder `nigate --devices` | **NTFS-Geräte** öffnen. |
+| `nigate -s` oder `nigate --settings` | **Einstellungen** öffnen. |
+| `nigate -h` oder `nigate --help` | Hilfe im Terminal anzeigen. |
+| `nigate -v` oder `nigate --version` | Version anzeigen. |
+
+Beim ersten Start aus `/Applications/Nigate.app` versucht Nigate, unter `/usr/local/bin/nigate` einen Link anzulegen, sofern das Startprogramm ausführbar und der Pfad frei ist. Ein Start vom Disk-Image zählt nicht. Nigate fragt bei Bedarf nach Administratorrechten und überschreibt keinen vorhandenen Befehl.
+
+Das **Befehlszeilenwerkzeug** erscheint in den **Einstellungen** nur bei ausstehender Installation, einem Konflikt oder einem zu prüfenden alten Alias. Wählen Sie **Installieren**, **Installieren und reparieren** oder **Alias reparieren**. Die Reparatur kommentiert den alten Alias für `nigate.shortcut` in `~/.zshrc` aus. Öffnen Sie danach das Terminal neu.
 
 Beim Schließen des Fensters bleibt Nigate in der Menüleiste und wird nicht beendet. Über das Menüleisten-Symbol können Sie das Fenster wieder öffnen oder NTFS-Geräte verwalten. Sprache und Darstellung werden automatisch gespeichert. Der Ruhezustandsschutz lässt sich auch in der Titelleiste steuern.
 
@@ -339,46 +313,55 @@ Klicken Sie auf das Kaffeetassen-Symbol in der Titelleiste, um zwischen **Ruhezu
 
 - **Ruhezustand erlaubt**: Nigate verhindert den Ruhezustand nicht.
 - **Nie Ruhezustand**: Verhindert den Ruhezustand dauerhaft, auch wenn das Laufwerk gerade nicht verwendet wird. Geeignet für lange Aufgaben.
-- **Intelligenter Ruhezustandsschutz**: Überwacht nur eingehängte Datenträger. Bei Festplattenaktivität wird der Ruhezustand verhindert; etwa 20 Sekunden nach Ende der Aktivität wieder erlaubt. Ohne eingehängte Datenträger wird er nicht dauerhaft verhindert.
+- **Intelligenter Ruhezustandsschutz**: Überwacht nur eingehängte NTFS-Volumes. Lese- und Schreibzugriffe verhindern den Ruhezustand bis etwa 20 Sekunden nach Ende der Aktivität. Ohne eingehängte NTFS-Volumes bleibt der Mac dadurch nicht wach.
 
 Beim Beenden der App wird der Ruhezustandsschutz beendet. Halten Sie das Schildsymbol in der Titelleiste 3 Sekunden gedrückt, um den Statusschutz ein- oder auszuschalten. Er verhindert versehentliche Änderungen, schützt aber nicht vor Defekten oder Datenverlust.
 
 ## Kapitel 7. Fehlerbehebung
 
+### Warum sehe ich das Volume nur im Finder?
+
+Prüfen Sie das Format im Festplattendienstprogramm. Nur erkannte NTFS-Volumes erhalten Karten, nicht APFS oder exFAT. Klicken Sie bei NTFS auf **Aktualisieren** und klappen Sie die Gruppe auf.
+
 ### Warum ist das Volume schreibgeschützt?
 
-macOS hängt NTFS standardmäßig schreibgeschützt ein. Prüfen Sie auf der Seite **Abhängigkeiten**, ob MacFUSE und `ntfs-3g` bereit sind, und wählen Sie dann **Lese-/Schreibzugriff**. Falls Windows-Schnellstart oder Ruhezustand verwendet wurde, schließen Sie das Laufwerk an Windows an und fahren Sie Windows vollständig herunter.
+macOS hängt NTFS standardmäßig schreibgeschützt ein. Sobald die gewählte Methode bereit ist, wählen Sie **Lesen & Schreiben**. Nach Windows-Schnellstart oder Ruhezustand schließen Sie das Laufwerk wieder an Windows an und fahren Windows vollständig herunter.
 
-### Einhängen schlägt fehl oder läuft in ein Timeout
+### Einhängen schlägt fehl oder dauert zu lange
 
-Prüfen Sie die Abhängigkeiten erneut, schließen Sie andere Apps mit Zugriff auf das Laufwerk und kontrollieren Sie die Administratorbestätigung. Ein nicht ordnungsgemäß beendetes Windows kann ebenfalls Inkonsistenzen verursachen. Aktualisieren Sie nach einem Timeout die Geräteliste, bevor Sie es erneut versuchen, und wiederholen Sie den Vorgang nicht während einer Übertragung.
+Warten Sie laufende Übertragungen ab. Klicken Sie auf **Aktualisieren**, dann auf **Abhängigkeiten prüfen**. Prüfen Sie, ob das Volume belegt ist oder eine Bestätigung aussteht. Falls FSKit nicht verfügbar ist und macFUSE und `ntfs-3g` bereit sind, wählen Sie manuell **Einstellungen → Methode zum Aktivieren von Volumes → ntfs-3g (Kompatibilität)**.
 
-### Fehler `Resource busy`
+### Warum kann ich FSKit nicht auswählen?
 
-Schließen Sie Finder-Fenster und Apps, die das Volume verwenden, und wiederholen Sie den ursprünglichen Vorgang. Vermuten Sie einen Dateisystemfehler, sichern Sie zuerst wichtige Daten. Wählen Sie dann **Reparieren** auf der Gerätekarte und bestätigen Sie als Administrator. Falls der Fehler bestehen bleibt, notieren Sie ihn und wenden Sie sich an den Support, statt destruktive Terminalbefehle auf eine unsichere Gerätekennung anzuwenden.
+- **Erweiterung nicht erkannt:** Prüfen Sie, ob Sie macOS 15.4 oder neuer verwenden und Ihre Nigate-Version die bei macOS registrierte Erweiterung enthält.
+- **Deaktiviert:** Aktivieren Sie Nigate unter **Dateisystemerweiterungen** (Kapitel 2).
+- **Aktiviert, aber nicht bereit:** Klicken Sie erneut auf **Abhängigkeiten prüfen**. Ad-hoc-signierte Versionen erhalten die für FSKit erforderliche Sonderberechtigung nicht. Aktivieren allein reicht dann nicht.
 
-### `umount: Operation not permitted` trotz richtigem Passwort
+### `Resource busy` oder `umount: Operation not permitted`
 
-Das Passwort ist nicht falsch. Vor dem Lese-/Schreibzugriff muss das vorhandene Volume ausgehängt werden. Auf neueren macOS-Versionen lehnt Disk Arbitration `sudo umount` oft ab; Nigate verwendet dann `diskutil unmount`. Falls es weiterhin fehlschlägt:
-
-1. Finder-Fenster und Apps mit Zugriff auf den Datenträger schließen.
-2. Unter **Systemeinstellungen → Datenschutz & Sicherheit** Nigate den Zugriff auf Wechseldatenträger erlauben.
-3. Bei Bedarf vollen Festplattenzugriff erteilen, Nigate vollständig beenden und neu starten.
-4. Das macOS-Anmeldepasswort verwenden, nicht das iCloud-Passwort oder eine separate Sperrbildschirm-PIN.
+Schließen Sie Finder-Fenster und Apps, die das Volume verwenden. Die zweite Meldung bedeutet nicht unbedingt, dass das Passwort falsch ist. Meldet macOS ausdrücklich eine Zugriffsbeschränkung, prüfen Sie nur die benötigte Berechtigung für Wechseldatenträger. Notieren Sie bei erneutem Fehler die vollständige Meldung, statt das Aushängen wiederholt zu erzwingen.
 
 ### Warum ist das Volume nach der Reparatur schreibgeschützt?
 
-Nach erfolgreicher manueller Reparatur ist das normal. Aktivieren Sie den Schreibzugriff bei Bedarf manuell. Falls das nicht gelingt, beachten Sie Folgendes: `ntfsfix` hat nur begrenzte Fähigkeiten und kann möglicherweise nur einige Metadaten reparieren. Prüfen Sie das Laufwerk unter Windows mit Administratorrechten mit `chkdsk`. Sind wichtige Daten nicht erreichbar, schreiben Sie nichts mehr auf das Laufwerk und priorisieren Sie die Datenrettung.
+Wählen Sie nach erfolgreicher manueller Reparatur bei Bedarf **Lesen & Schreiben**. `ntfsfix` behebt nur bestimmte Fehler. Prüfen Sie das Laufwerk gegebenenfalls unter Windows mit `chkdsk`. **Sind wichtige Daten nicht erreichbar, schreiben Sie nichts mehr auf das Laufwerk. Die Datenrettung geht vor.**
 
-### MacFUSE ist nach einem macOS-Upgrade veraltet oder die Erweiterung wird blockiert
+### Warum ist macFUSE laut Homebrew installiert, aber nicht verfügbar?
 
-Klappen Sie MacFUSE auf der Seite **Abhängigkeiten** auf und folgen Sie dort den Schritten zum Aktualisieren der offiziellen Version. Bestätigen Sie die verifizierte Erweiterung unter **Systemeinstellungen → Datenschutz & Sicherheit**. Die Bezeichnungen unterscheiden sich je nach macOS-Version. Lassen Sie Gatekeeper nicht dauerhaft deaktiviert. Falls die Anleitung eine vorübergehende Sicherheitsänderung verlangt, beachten Sie den Warnhinweis und stellen Sie die Einstellung sofort danach wieder her. Kann ein Mac mit Apple-Chip die Kernel-Erweiterung weiterhin nicht laden, siehe **SIP deaktivieren** oben.
+Der Installationseintrag von Homebrew garantiert keine vollständige macFUSE-Laufzeitumgebung. Aktualisieren oder installieren Sie eine kompatible Version aus offizieller Quelle, prüfen Sie die Freigabe der Erweiterung (Kapitel 2) und klicken Sie auf **Abhängigkeiten prüfen**.
 
 ### Wo finde ich das Gerät nach dem Aushängen?
 
-Aushängen entfernt nur das Dateisystem-Mount; das Gerät bleibt angeschlossen. Aktualisieren Sie die Liste, um es wieder einzuhängen. Verwenden Sie **Auswerfen**, bevor Sie es trennen.
+Das Gerät bleibt angeschlossen. Aktualisieren Sie die Liste, um das Volume wieder einzuhängen. Verwenden Sie **Auswerfen**, bevor Sie das Gerät trennen.
 
-Weitere Hilfe finden Sie im [Fehlerbehebungszentrum](https://github.com/hoochanlon/Free-NTFS-for-Mac/issues/9). Geben Sie bei einer Meldung macOS-Version, Gerätedetails, ausgeführte Aktion und die vollständige Fehlermeldung an. Veröffentlichen Sie keine Kennwörter oder privaten Dateiinhalte.
+### Beendet das Schließen des Fensters Nigate?
+
+Nein, Nigate bleibt in der Menüleiste aktiv. Warten Sie alle Datenträgervorgänge ab und wählen Sie dort **Beenden**.
+
+### Warum startet `nigate` noch den alten Kurzbefehl?
+
+Ein alter Alias kann Vorrang haben. Prüfen Sie das **Befehlszeilenwerkzeug** (Kapitel 6), reparieren Sie den Alias und öffnen Sie das Terminal neu.
+
+Weitere Hilfe finden Sie im [Fehlerbehebungszentrum](https://github.com/hoochanlon/Free-NTFS-for-Mac/issues). Geben Sie bei einer Meldung macOS-Version, Gerätedetails, ausgeführte Aktion und die vollständige Fehlermeldung an. Veröffentlichen Sie keine Kennwörter oder privaten Dateiinhalte.
 
 ## Spezial: Cyberpunk 2027
 

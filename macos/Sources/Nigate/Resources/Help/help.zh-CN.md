@@ -6,125 +6,84 @@
 
 ### 关于与安全
 
-Nigate 是使用 Swift 和 SwiftUI 构建的原生 macOS 应用，最低支持 macOS 14。它通过 macOS 磁盘服务识别 NTFS 分区，并使用 MacFUSE 与 `ntfs-3g` 提供读写挂载能力。
+Nigate 是用 Swift 和 SwiftUI 构建的原生 macOS 应用，通过 macOS 磁盘服务识别 NTFS 卷。读写挂载有两种方式：
+
+| 挂载后端 | 系统要求 | 需要准备 |
+| --- | --- | --- |
+| ntfs-3g（兼容，默认） | macOS 14+ | macFUSE 和 `ntfs-3g`；`fswatch` 可选。 |
+| FSKit（原生，可选） | macOS 15.4+ | Nigate FSKit 扩展已安装并在系统中注册、已启用且就绪。 |
+
+选择 FSKit 只改变挂载方式。修复、格式化等操作仍可能需要外部工具。
 
 > [!IMPORTANT]
 > 挂载、修复和格式化都可能影响磁盘数据。操作前请备份重要文件；传输过程中不要拔出设备或强制退出应用。`ntfsfix` 只能处理部分 NTFS 问题，不能替代 Windows 的 `chkdsk`。
 
-应用不会关闭 Gatekeeper，也不会修改全局安全策略。安装 MacFUSE 或系统扩展时，只按 macOS 当前显示的提示操作，并确认安装来源可信。
+应用不会关闭 Gatekeeper，也不会修改全局安全策略。安装 macFUSE 或系统扩展前，请确认来源可信。
 
 ### 首次使用与依赖
 
-1. 打开“依赖”页，点击“检查依赖”查看 macOS 版本、Xcode Command Line Tools、Homebrew、MacFUSE、`ntfs-3g` 和可选 `fswatch` 的状态。
-2. 读写挂载需要 macOS 14 或更新版本、MacFUSE 与 `ntfs-3g`。其他组件的用途和是否必需会显示在依赖列表中。
-3. 「一键安装依赖」会按顺序安装缺失的 Xcode Command Line Tools、Homebrew、MacFUSE、`ntfs-3g` 和可选 `fswatch`；已安装的会跳过。过程中会弹出系统安装窗口、可能要输入密码；MacFUSE 的系统扩展按 macOS 提示批准。
-4. 安装或批准扩展后，返回应用重新检查依赖。MacFUSE 与 `ntfs-3g` 未就绪时，NTFS 读写挂载和相关操作无法使用。打开应用若提示已损坏，或需要启用文件系统扩展、批准内核扩展，见下面几节。
+1. 在「系统依赖」中点「检查依赖」。使用默认后端时，可点「一键安装依赖」，按终端和系统提示补齐缺少的组件，包括安装所需的 Xcode Command Line Tools 和 Homebrew。
+2. 安装或批准扩展后，再点「检查依赖」。如要改用 FSKit，按第 2 章启用扩展，等它就绪后在「设置」的「挂载后端」中选择「FSKit（原生）」。
+3. 接入磁盘，在「NTFS 卷」中点「刷新」，核对卷名和标识符。需要写入时，点只读卷上的「读写」，按提示授权。
 
 ## 第 2 章　系统准备
 
-### 单独移除隔离属性 vs 全局关闭 Gatekeeper
+> [!IMPORTANT]
+> 本章截图和动图均为旧版示意，不是安装步骤。请勿照抄图中的命令或安全设置。
 
-#### “文件损坏扔入废纸篓”
+### Nigate 打不开
 
-由于[苹果对软件迁移有安装门禁的原因](https://developer.apple.com/cn/developer-id/)，所以软件版在使用时，会有“此软件已损坏，扔入废纸篓”的提示弹窗，点击取消。
+先核对下载来源。来源不可信或系统提示应用「已损坏」时，请停止打开，从官方发布页重新下载并核实。仍提示损坏时，不要强行打开。
 
 ![](images/1.jpg)
 
-在“App” -> “终端”使用该指令解除：
-
-```bash
-xattr -cr /Applications/nigate.app
-```
+如果只是 macOS 无法验证开发者，且你已确认应用可信，请在尝试打开后前往「系统设置」>「隐私与安全性」。若系统提供「仍要打开」，只为 Nigate 单独授权，保留 Gatekeeper 保护。
 
 ![](images/2.jpg)
 
-如图操作
-
 ![](images/3.jpg)
-
-#### 允许任何来源
-
-全局关闭 Gatekeeper，运行如下代码
-
-```bash
-sudo spctl --master-disable
-```
-
-出现 `Globally disabling the assessment system needs to be confirmed in System Settings.` 提示后，如图操作
 
 ![](images/4.jpg)
 
-#### 小结
+### 批准 macFUSE 扩展
 
-`xattr -cr`：局部放行，精准安全，只解决眼前这个 App 的问题。（⭐⭐⭐⭐⭐ 首选）
-
-`spctl --master-disable`：全局关闭，风险极高，相当于把 Mac 的安全大门彻底敞开。（⭐⭐⭐ 不推荐，但适合IT专业用户）
-
-### 允许第三方内核扩展加载
-
-出现 System Extension Blocked 弹窗时，打开系统设置的“隐私与安全性”，允许“Benjamin Fleischer”的系统扩展。
+如果安装 macFUSE 时系统提示扩展被阻止，先核对安装包来源和开发者信息。确认与官方版本相符后，再按当前系统提示批准该扩展；如需重启，请先保存工作。
 
 ![](images/bc-3.jpg)
 
-在隐私与安全性中的安全性区域点击启用系统扩展
-
 ![](images/bc-1.jpg)
-
-提示关机并进入恢复模式, 点击关机，接着进入到关闭SIP操作内容。
 
 ![](images/bc-2.jpg)
 
-### 关闭SIP
+#### Apple 芯片 Mac 的启动安全策略
 
-SIP 是 System Integrity Protection 的简写，译为系统完整性保护。目的是为了限制 root 账户对系统的完全控制权，也叫 Rootless 保护机制。Mac 系统中 SIP 状态默认是开启的。 如图，该情况显然是开启的。
+**「降低安全性」不等于关闭系统完整性保护（SIP），也不是安装 Nigate 的默认步骤。** 只有在确认所用的 macFUSE 确实需要加载内核扩展时，才参照 Apple 和 macFUSE 的官方说明评估是否需要更改启动安全策略。请保持 SIP 开启。
 
 ![](images/6.jpg)
 
-关机后，按住电源键不放，直到出现正在载入启动选项。
-
 ![](images/7.gif)
-
-当前要继续保持按住电源按钮
 
 ![](images/8.jpg)
 
-此时可以松开电源按钮了
-
 ![](images/9.jpg)
-
-选择账户，然后点击"下一步"，再输入Mac电脑密码。
 
 ![](images/10.jpg)
 
-点击选项然后继续。
-
 ![](images/11.jpg)
 
-在上方菜单栏选择实用工具 -> 选择启动安全性实用工具
+**以下旧版恢复环境画面仅供辨认，不要求按图更改设置。**
 
 ![](images/12.jpg)
 
-或者选择终端输入 `csrutil disable` 直接结束，重启电脑（此为，方式二）
-
-我们继续方式一，点击安全策略
-
 ![](images/13.jpg)
-
-将安全策略设置为降低安全性，并勾选允许用户管理来自被认可开发者的内核扩展→ 确定。
 
 ![](images/14.jpg)
 
-终端输入 `csrutil status` 即可看到 SIP 的状态是 disable 还是 enable 。
-
 ![](images/15.jpg)
 
-### 开启文件系统扩展
+### 启用 Nigate FSKit 扩展
 
-在“通用”设置中，依次选择“登录项与扩展” > “扩展” > “按类别” > “文件系统扩展”。随后点击该项对应的信息图标，或使用如下命令跳转到“文件系统扩展”，并启用 ntfs-3g（如存在）及 macFUSE 等相关选项。
-
-```shell
-open "x-apple.systempreferences:com.apple.ExtensionsPreferences?extensionPointIdentifier=com.apple.fskit.fsmodule"
-```
+仅在 macOS 15.4 或更高版本上选用 FSKit 时需要。在「系统依赖」中点「打开文件系统扩展选项」，或前往「系统设置」>「通用」>「登录项与扩展」>「文件系统扩展」。启用 **Nigate** 的扩展，返回应用点「检查依赖」。显示「FSKit 可用」后再切换后端。
 
 ![](images/5.jpg)
 
@@ -146,6 +105,8 @@ open "x-apple.systempreferences:com.apple.ExtensionsPreferences?extensionPointId
 | 挂载点 | `/Volumes/Untitled` | 挂载后访问卷内文件的路径。卸载后，卷和文件仍在磁盘上。 |
 
 **挂载**就是让 macOS 把卷接入文件目录，方便你在“访达”中打开它。只读和可读写都是已挂载状态；已卸载不等于只读，也不等于已拔出设备。
+
+**辨认格式**：在「磁盘工具」中选中卷，查看格式。APFS 常用于 Mac，exFAT 常用于在 Mac 和 Windows 之间共享文件。两者都不是 NTFS，**不要为了让 Nigate 识别而格式化磁盘**。
 
 ### 读懂 /dev/disk4、disk4s1 和 disk4s2 <!-- toc: 磁盘标识符 -->
 
@@ -210,21 +171,14 @@ open "x-apple.systempreferences:com.apple.ExtensionsPreferences?extensionPointId
 
 **页面导航**
 
-- {sf:puzzlepiece.extension} 系统依赖
-- {sf:externaldrive} NTFS 卷
-- {sf:questionmark.circle} 指南手册
-- {sf:gearshape} 设置
+- {sf:puzzlepiece.extension} 系统依赖　·　{sf:externaldrive} NTFS 卷
+- {sf:questionmark.circle} 指南手册　·　{sf:gearshape} 设置
 
 **顶部工具栏**
 
-- {sf:cup.and.saucer.fill} 切换防止休眠
-- {sf:lock.shield} 长按 3 秒切换状态保护
-- {sf:power} 退出
-- {sf:heart.fill} 支持
-- {icon:cyber-eye} 赛博义眼
-- {sf:info.circle} 关于
-- {sf:sun.max.fill} 浅色外观
-- {sf:moon.fill} 深色外观
+- {sf:cup.and.saucer.fill} 切换防止休眠　·　{sf:lock.shield} 长按 3 秒切换状态保护
+- {sf:power} 退出　·　{sf:heart.fill} 支持　·　{icon:cyber-eye} 赛博义眼
+- {sf:info.circle} 关于　·　{sf:sun.max.fill} 浅色外观　·　{sf:moon.fill} 深色外观
 
 **状态圆点**：标题栏标题旁的小圆点。
 
@@ -237,15 +191,9 @@ open "x-apple.systempreferences:com.apple.ExtensionsPreferences?extensionPointId
 
 **卡片操作**
 
-- {sf:arrow.clockwise} 刷新
-- {sf:externaldrive} 挂载
-- {sf:pencil} 读写
-- {sf:eye} 还原为只读
-- {sf:eject} 卸载卷
-- {sf:externaldrive.badge.xmark} 推出整个设备
-- {sf:wrench.and.screwdriver} 修复
-- {sf:character.cursor.ibeam} 重命名
-- {sf:internaldrive} 格式化整盘
+- {sf:arrow.clockwise} 刷新　·　{sf:externaldrive} 挂载　·　{sf:pencil} 读写
+- {sf:eye} 还原为只读　·　{sf:eject} 卸载卷　·　{sf:externaldrive.badge.xmark} 推出整个设备
+- {sf:wrench.and.screwdriver} 修复　·　{sf:character.cursor.ibeam} 重命名　·　{sf:internaldrive} 格式化整盘
 
 操作图标旁都有文字。卡上的磁盘图标和状态标签：绿色读写、橙色只读、灰色已卸载。
 
@@ -271,18 +219,20 @@ open "x-apple.systempreferences:com.apple.ExtensionsPreferences?extensionPointId
 格式化时，进度环的显示规则略有不同：
 
 - 点「格式化」后，**确认框一出现，进度环就会亮起**。此时磁盘还没有开始抹除，环只表示正在等待确认。
-- 点「取消」、划掉确认框或关闭窗口，环立刻熄灭。
+- 点「取消」、划掉确认框或关闭窗口，环立刻熄灭。若已开启灵动岛提示和取消操作提示，主窗口顶部会短暂显示「已取消」和操作名称。这只是取消确认的反馈，不能撤销已经执行的操作。
 - 点确认后，环会一直转到整盘格式化结束。
 
 ## 第 5 章　使用卷列表
 
 连接存储设备后，“NTFS 卷”页会为每个识别到的 NTFS 卷显示一张卡片，列出卷名、标识符、挂载点和可用/总容量。点击“刷新”可重新扫描。顶部批量操作可挂载符合条件的卷、还原为只读、卸载，或推出这些卷所在的设备。
 
+**同盘展开与折叠**：折叠时，卷数和容量用量只统计这块盘上的 NTFS 卷。展开或折叠只改变显示，不改变单卷或批量操作的范围。**「全推出」会断开每台目标设备上的所有卷，包括非 NTFS 卷。** 请先保存文件，等所有传输结束。
+
 ### 各操作含义
 
 - **只读**：只能读取文件，不能写入。Windows 快速启动或休眠可能使文件系统处于不安全状态；遇到此情况，请在 Windows 中完整关机后再连接到 Mac。
-- **读写挂载**：点击“读写”并按提示授权管理员操作。它会先卸载现有挂载，再由 `ntfs-3g` 以读写模式挂载。若卷正在使用，先关闭正在访问它的应用。
-- **还原为只读**：卸载读写挂载，再交由 macOS 以只读方式重新挂载。手动选择会暂时阻止自动读写再次改动该卷。
+- **读写挂载**：先关闭正在访问该卷的应用，点「读写」，按提示授权。Nigate 会按所选后端将卷重新挂载为可读写。FSKit 挂载失败不会自动切换到 `ntfs-3g`。
+- **还原为只读**：按当前后端的方式将所选卷重新挂载为只读，不会修复卷，也不会撤销已写入的内容。
 - **卸载**：只卸载当前卷，设备仍连接在 Mac 上。之后可刷新卷列表并重新挂载。
 - **推出**：请求 macOS 推出当前卷所在的整个设备。请先关闭同盘所有卷上打开的文件，等待传输结束和推出成功后再拔出设备。
 - **修复**：修复可能导致数据丢失，请先备份。经管理员授权后，Nigate 会卸载该卷，中断正在进行的读写，再用 `ntfsfix` 做基础修复。成功后始终以只读方式重新挂载，如需写入，请手动开启“读写”。若失败，请记录错误，不要对重要数据反复尝试修复。
@@ -305,9 +255,13 @@ open "x-apple.systempreferences:com.apple.ExtensionsPreferences?extensionPointId
 
 ### 自动读写
 
-应用会在扫描时处理**已挂载且当前为只读**的 NTFS 卷，自动改挂为读写。窗口不必打开。未挂载、已读写或无法识别的卷不会作为候选项。自动挂载需要管理员授权；遇到密码提示时按系统账户密码完成授权。
+Nigate 扫描卷时会尝试自动读写，主窗口不必打开。如系统要求管理员授权，请先核对操作。
 
-“还原为只读”只切换挂载模式，不执行修复。手动还原为只读或手动修复成功后，本次连接期间该卷会保持只读，直到你手动开启“读写”。
+| NTFS 卷的状态 | 自动读写如何处理 |
+| --- | --- |
+| 已挂载且只读 | 尝试重新挂载为可读写。 |
+| 已可读写或未挂载 | 跳过，不改变挂载状态。 |
+| 已手动还原为只读，或手动修复成功 | 本次连接保持只读，直到你主动点「读写」。 |
 
 ## 第 6 章　应用设置
 
@@ -317,9 +271,10 @@ open "x-apple.systempreferences:com.apple.ExtensionsPreferences?extensionPointId
 
 「常规」：选择界面语言，设置「系统自启」和「启动时打开的标签页」。
 
-「状态与提示」中的三个开关可以分别设置：
+「状态与提示」可分别设置以下选项：
 
 - **灵动岛提示**：在主窗口顶部显示操作进度和临时消息。
+- **在灵动岛显示取消操作提示**：默认关闭。需同时开启「灵动岛提示」，取消时才会短暂显示操作名称。
 - **菜单栏进度环**：磁盘操作期间，在菜单栏图标上显示旋转的圆环，颜色随操作类型变化。默认开启。
 - **菜单栏动态状态**：通过图标颜色表示磁盘挂载状态，读写或删除数据时呈现呼吸效果。
 
@@ -330,6 +285,22 @@ open "x-apple.systempreferences:com.apple.ExtensionsPreferences?extensionPointId
 「高级」默认收起，点击标题行任意位置即可展开或收起。「智能防止休眠」开关只控制智能模式（标题栏图标为青色），要切换到永不休眠（咖啡棕色），请点击标题栏的咖啡杯图标。
 
 「挂载后端」默认使用 `ntfs-3g`（兼容）。FSKit 需要 macOS 15.4 或更高版本，并须安装和启用 Nigate FSKit 扩展。即使已在系统设置中启用，也要等扩展就绪后才能选择 FSKit。
+
+**命令行工具：内置启动器 `nigate`**
+
+在终端中使用，每次最多带一个选项。它不是挂载命令，也不是项目 `ninja/` 目录中的独立脚本。
+
+| 命令 | 用途 |
+| --- | --- |
+| `nigate` | 打开 Nigate 主窗口。 |
+| `nigate -d` 或 `nigate --devices` | 打开「NTFS 卷」。 |
+| `nigate -s` 或 `nigate --settings` | 打开「设置」。 |
+| `nigate -h` 或 `nigate --help` | 在终端显示用法。 |
+| `nigate -v` 或 `nigate --version` | 显示版本。 |
+
+将应用放到 `/Applications/Nigate.app` 后首次启动时，若内置启动器可执行且路径空闲，应用会尝试在 `/usr/local/bin/nigate` 创建链接。直接从磁盘映像启动不计入这次尝试。需要管理员权限时由你确认，不会覆盖同名命令。
+
+只有需要安装、处理冲突或检查旧别名时，「设置」里才会出现「命令行工具」。按需点「安装」「安装并修复」或「修复别名」。修复会将 `~/.zshrc` 中指向 `nigate.shortcut` 的旧别名注释掉。完成后请重新打开终端。
 
 关闭窗口时应用会留在菜单栏，不会退出。可通过菜单栏图标打开主窗口或管理 NTFS 设备。语言或主题设置会自动保存。防止休眠也可从标题栏开关控制。
 
@@ -343,46 +314,55 @@ open "x-apple.systempreferences:com.apple.ExtensionsPreferences?extensionPointId
 
 - **允许休眠**：应用不阻止系统休眠。
 - **永不休眠**：持续阻止空闲休眠，适合长时间任务；设备空闲时也会保持开启。
-- **智能防止休眠**：只监视已挂载的磁盘。检测到磁盘读写活动时阻止休眠，活动停止约 20 秒后恢复允许休眠；没有已挂载磁盘时不会持续阻止休眠。
+- **智能防止休眠**：只监视已挂载的 NTFS 卷。有读写活动时阻止休眠，活动停止约 20 秒后恢复允许休眠；没有挂载的 NTFS 卷时不会持续阻止休眠。
 
 退出应用会停止防止休眠。长按标题栏盾牌图标 3 秒可开启或解除状态保护；它用于避免误触，不会保护磁盘免受故障或数据丢失。
 
 ## 第 7 章　常见问题
 
+### 访达看得到，为什么列表里没有？
+
+在「磁盘工具」中确认卷的格式。Nigate 只列出识别到的 NTFS 卷，不会为 APFS 或 exFAT 单独建卡。确认是 NTFS 后，点「刷新」并展开同盘卷。
+
 ### 为什么设备是只读？
 
-macOS 默认以只读方式挂载 NTFS。确认依赖页中的 MacFUSE 与 `ntfs-3g` 已就绪，再点击“读写”。若 Windows 曾启用快速启动或休眠，请将磁盘接回 Windows 并完整关机后再试。
+macOS 默认以只读方式挂载 NTFS。确认所选后端就绪后点「读写」。若 Windows 曾启用快速启动或休眠，请接回 Windows，完整关机后再试。
 
 ### 挂载失败或超时怎么办？
 
-先在“依赖”页重新检查依赖，确认设备没有被其他应用占用，并检查管理员授权是否成功。Windows 未完整关机也可能导致文件系统不一致。超时后请先刷新设备列表；不要在仍有文件传输时反复重试。
+先等传输结束，点「刷新」核对当前状态，再到「系统依赖」点「检查依赖」。确认卷未被占用、所需授权已完成。若 FSKit 无法使用，确认 macFUSE 和 `ntfs-3g` 就绪后，可在「设置」的「挂载后端」中手动选「ntfs-3g（兼容）」。
 
-### 出现 `Resource busy` 怎么办？
+### 为什么选不了 FSKit？
 
-先关闭正在访问该卷的 Finder 窗口和应用，再重试原操作。若怀疑文件系统有问题，请先备份重要数据，再在卷卡片上选择“修复”并授予管理员权限。若仍失败，请记录错误并寻求支持，不要对不确定的磁盘标识运行破坏性终端命令。
+- **未检测到扩展**：确认系统为 macOS 15.4 或更高版本，且安装的 Nigate 包含已向系统注册的扩展。
+- **扩展已禁用**：按第 2 章在「文件系统扩展」中启用 Nigate。
+- **已启用但未就绪**：再点「检查依赖」。临时签名（ad-hoc）的构建无法取得 FSKit 所需的受限授权，仅打开开关不能解决。
 
-### 提示 `umount: Operation not permitted`，密码怎么输都不对？
+### 出现 `Resource busy` 或 `umount: Operation not permitted` 怎么办？
 
-这不是密码错误。读写挂载会先卸掉现有挂载，`sudo umount` 在较新的 macOS 上常被 Disk Arbitration 直接拒绝，应用会改走 `diskutil unmount`。若仍失败，按顺序处理：
-
-1. 关闭该磁盘的 Finder 窗口和正在访问它的应用。
-2. 打开「系统设置 → 隐私与安全性」，允许 Nigate 访问「可移动卷」。
-3. 仍失败时再授予「完全磁盘访问权限」，然后完全退出并重新打开 Nigate。
-4. 密码框输入的是当前 Mac 用户的登录密码，不是 iCloud 密码，也不是锁屏 PIN（两者分开设置时）。
+先关闭访问该卷的访达窗口和应用。后者不一定是密码错误；如系统明确提示访问受限，只核对该操作所需的可移动卷权限。仍失败时记录完整错误，不要反复强制卸载。
 
 ### 修复后为什么还是只读？
 
-手动修复成功后，卷会以只读方式重新挂载，这是正常现象。如需写入，请手动开启“读写”。若仍无法开启，请在 Windows 中以管理员权限运行 `chkdsk` 检查磁盘。`ntfsfix` 只能修复部分元数据。重要数据无法访问时，先停止写入并优先恢复数据。
+手动修复成功后会以只读方式重新挂载，如需写入请主动点「读写」。`ntfsfix` 只能修复部分问题，必要时在 Windows 中用 `chkdsk` 检查。**重要数据无法访问时，先停止写入并优先恢复数据。**
 
-### MacFUSE 在 macOS 更新后提示版本过旧或扩展被阻止？
+### Homebrew 显示已安装，为什么 macFUSE 仍不可用？
 
-在“依赖”页展开 MacFUSE，按页面给出的升级步骤更新官方版本，并在“系统设置 → 隐私与安全性”中批准经确认的扩展。不同 macOS 版本的设置名称可能不同。不要为了安装而长期关闭 Gatekeeper；如流程要求临时调整系统安全设置，请遵照页面警告并在完成后立即恢复。Apple 芯片若仍无法加载内核扩展，见上文「关闭SIP」。
+Homebrew 的安装记录不代表 macFUSE 运行库完整。请从官方来源更新或重新安装兼容版本，按第 2 章核对扩展批准情况，再点「检查依赖」。
 
 ### 卸载后在哪里找到设备？
 
 卸载只解除文件系统挂载，设备仍连接着。刷新设备列表后可重新挂载；准备拔出时使用“推出”。
 
-更多故障排查请查看[疑难解答中心](https://github.com/hoochanlon/Free-NTFS-for-Mac/issues/9)。如需报告问题，请附上 macOS 版本、设备信息、执行的操作和完整错误提示，并避免公开密码或个人文件内容。
+### 关闭窗口就是退出吗？
+
+不是。Nigate 仍在菜单栏运行。请等磁盘操作完成，再从菜单栏选择「退出」。
+
+### 为什么 `nigate` 仍打开旧快捷指令？
+
+旧别名可能优先于启动器。按第 6 章检查「命令行工具」，修复别名后重新打开终端。
+
+更多故障排查请查看[疑难解答中心](https://github.com/hoochanlon/Free-NTFS-for-Mac/issues)。如需报告问题，请附上 macOS 版本、设备信息、执行的操作和完整错误提示，并避免公开密码或个人文件内容。
 
 ## 特别篇：赛博朋克 2027
 

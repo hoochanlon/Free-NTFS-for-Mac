@@ -39,9 +39,17 @@ Choose a backend in **Settings → Mount Backend**:
 
 ## Troubleshooting and data safety
 
-- **Drive missing?** Check the volume format in Disk Utility. Nigate lists only NTFS volumes. macOS can read and write APFS and exFAT volumes without Nigate.
-- **Drive still read-only after using Windows?** Hibernation or Fast Startup can prevent writes to NTFS volumes. Shut Windows down completely before reconnecting the drive to your Mac.
-- **macOS blocked the app?** If you trust the source, allow only this app in **System Settings → Privacy & Security**. Do not disable Gatekeeper system-wide.
+### Drive missing?
+
+Check the volume format in Disk Utility. Nigate lists only NTFS volumes. macOS can read and write APFS and exFAT volumes without Nigate.
+
+### Drive still read-only after using Windows?
+
+Hibernation or Fast Startup can prevent writes to NTFS volumes. Shut Windows down completely before reconnecting the drive to your Mac.
+
+### macOS blocked the app?
+
+ If you trust the source, allow only this app in **System Settings → Privacy & Security**. Do not disable Gatekeeper system-wide.
 
 > [!WARNING]
 > Back up important files first and wait for transfers to finish before ejecting the drive. **Formatting permanently erases every partition and all data on the entire drive.** Nigate only formats external physical drives that are not startup disks.

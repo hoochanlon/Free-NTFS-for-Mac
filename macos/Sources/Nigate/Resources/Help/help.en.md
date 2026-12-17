@@ -6,125 +6,84 @@ Start with what Nigate does and the risks involved, then check that dependencies
 
 ### About and safety
 
-Nigate is a native macOS app built with Swift and SwiftUI, requiring macOS 14 or later. It discovers NTFS partitions through macOS disk services and uses MacFUSE with `ntfs-3g` for read-write mounting.
+Nigate is a native macOS app built with Swift and SwiftUI. It uses macOS disk services to identify NTFS volumes. There are two ways to mount them for writing:
+
+| Mount Backend | System | Requirements |
+| --- | --- | --- |
+| ntfs-3g (Compatibility), default | macOS 14+ | macFUSE and `ntfs-3g`; `fswatch` is optional. |
+| FSKit (Native), optional | macOS 15.4+ | The Nigate FSKit extension must be installed, registered with macOS, enabled, and ready. |
+
+FSKit changes only how volumes are mounted. Repair and formatting may still require external tools.
 
 > [!IMPORTANT]
 > Mounting, repairing, and formatting can affect disk data. Back up important files first; do not disconnect a drive or force-quit the app during transfers. `ntfsfix` handles only a limited set of NTFS issues and is not a replacement for Windows `chkdsk`.
 
-The app does not disable Gatekeeper or change global security settings. When installing MacFUSE or a system extension, follow the prompts shown by macOS and verify that the installation source is trusted.
+Nigate does not disable Gatekeeper or change global security settings. Verify the source before installing macFUSE or a system extension.
 
 ### First use and dependencies
 
-1. Open **Dependencies** and select **Check Dependencies** to review macOS, Xcode Command Line Tools, Homebrew, MacFUSE, `ntfs-3g`, and optional `fswatch`.
-2. Read-write mounting requires macOS 14 or later, MacFUSE, and `ntfs-3g`. The dependency list describes the purpose and requirement status of each other component.
-3. **Install All Dependencies** installs any missing Xcode Command Line Tools, Homebrew, MacFUSE, `ntfs-3g`, and optional `fswatch`, skipping what is already present. macOS may show an installer window and ask for a password. Approve the MacFUSE system extension only as prompted by macOS.
-4. After installation or approval, check dependencies again. NTFS read-write mounting and related actions are unavailable until MacFUSE and `ntfs-3g` are ready. If macOS says the app is damaged, or you need to enable file system extensions or approve a kernel extension, see the next sections.
+1. In **System Dependencies**, select **Check Dependencies**. For the default backend, choose **Install Missing Dependencies** and follow the Terminal and macOS prompts to install missing components, including Xcode Command Line Tools and Homebrew if needed.
+2. After installation or extension approval, select **Check Dependencies** again. To use FSKit, enable the extension as described in Chapter 2. Once it's ready, choose **Settings → Mount Backend → FSKit (Native)**.
+3. Connect the drive, select **Refresh** in **NTFS Devices**, and check the volume name and identifier. To write to a read-only volume, select **Read-Write** and authorize the operation when prompted.
 
 ## Chapter 2. Preparing your Mac
 
-### Remove quarantine for one app vs disable Gatekeeper globally
+> [!IMPORTANT]
+> The screenshots and animation in this chapter show older versions. They are not installation instructions. Do not copy the commands or security settings shown.
 
-#### “The file is damaged, move it to the Trash”
+### If Nigate won’t open
 
-Because [Apple gates software that has been transferred](https://developer.apple.com/developer-id/), a downloaded app may show “this software is damaged and should be moved to the Trash”. Choose Cancel.
+Check where you downloaded Nigate. If you don’t trust the source or macOS says the app is damaged, stop and download a fresh copy from the official releases page. Verify the download. If the warning persists, don’t force the app to open.
 
 ![](images/1.jpg)
 
-In **App → Terminal**, run this command to remove the quarantine:
-
-```bash
-xattr -cr /Applications/nigate.app
-```
+If macOS only says it can’t verify the developer and you’ve confirmed the app is trustworthy, try opening it once, then go to **System Settings → Privacy & Security**. If **Open Anyway** is available, use it for Nigate only. Keep Gatekeeper enabled.
 
 ![](images/2.jpg)
 
-Follow the screenshot.
-
 ![](images/3.jpg)
-
-#### Allow apps from anywhere
-
-Disable Gatekeeper globally by running:
-
-```bash
-sudo spctl --master-disable
-```
-
-When you see `Globally disabling the assessment system needs to be confirmed in System Settings.`, follow the screenshot.
 
 ![](images/4.jpg)
 
-#### Summary
+### Approving the macFUSE extension
 
-`xattr -cr`: scoped allow, precise and safer — it only unblocks this app. (⭐⭐⭐⭐⭐ preferred)
-
-`spctl --master-disable`: global off, high risk — it opens the Mac’s security gate completely. (⭐⭐⭐ not recommended, but usable for IT professionals)
-
-### Allow third-party kernel extensions
-
-When the System Extension Blocked dialog appears, open **Privacy & Security** in System Settings and allow the system extension from “Benjamin Fleischer”.
+If macOS blocks the extension during installation, check the installer’s source and developer against the official macFUSE release. Only then follow the current macOS prompts to approve that extension. Save your work before restarting if prompted.
 
 ![](images/bc-3.jpg)
 
-In the Security area of Privacy & Security, click to enable the system extension.
-
 ![](images/bc-1.jpg)
-
-You are then asked to shut down and enter Recovery. Click **Shut Down**, then continue with the Disable SIP steps below.
 
 ![](images/bc-2.jpg)
 
-### Disable SIP
+#### Startup security on Macs with Apple silicon
 
-SIP stands for System Integrity Protection. It limits even the root account’s control of the system (also called Rootless). SIP is enabled by default. As shown below, it is clearly on.
+**Reduced Security is not the same as disabling System Integrity Protection (SIP). It’s not a standard step in installing Nigate.** Only if your version of macFUSE needs to load a kernel extension should you consult Apple’s and macFUSE’s official guidance to decide whether to change the startup security policy. Keep SIP enabled.
 
 ![](images/6.jpg)
 
-After shutting down, press and hold the power button until **Loading startup options** appears.
-
 ![](images/7.gif)
-
-Keep holding the power button.
 
 ![](images/8.jpg)
 
-You can release the power button now.
-
 ![](images/9.jpg)
-
-Select an account, click **Next**, then enter the Mac password.
 
 ![](images/10.jpg)
 
-Click **Options** and continue.
-
 ![](images/11.jpg)
 
-From the menu bar, choose **Utilities → Startup Security Utility**.
+**These older macOS Recovery screens are for reference only. Don’t change settings to match them.**
 
 ![](images/12.jpg)
 
-Alternatively, open Terminal and run `csrutil disable`, then restart (method 2).
-
-Continue with method 1: click **Security Policy**.
-
 ![](images/13.jpg)
-
-Set the policy to **Reduced Security**, enable **Allow user management of kernel extensions from identified developers**, then confirm.
 
 ![](images/14.jpg)
 
-In Terminal, run `csrutil status` to see whether SIP is disable or enable.
-
 ![](images/15.jpg)
 
-### Enable file system extensions
+### Enabling the optional Nigate FSKit extension
 
-In **General** settings, open **Login Items & Extensions → Extensions → By Category → File System Extensions**. Then click the information icon for that item, or run the command below to jump there, and enable ntfs-3g (if present), macFUSE, and related options.
-
-```shell
-open "x-apple.systempreferences:com.apple.ExtensionsPreferences?extensionPointIdentifier=com.apple.fskit.fsmodule"
-```
+Only do this if you want to use FSKit on macOS 15.4 or later. In **System Dependencies**, select **Open File System Extensions**, or go to **System Settings → General → Login Items & Extensions → File System Extensions**. Enable the **Nigate** extension, return to the app, and select **Check Dependencies**. Wait for **FSKit available** before switching backends.
 
 ![](images/5.jpg)
 
@@ -146,6 +105,8 @@ open "x-apple.systempreferences:com.apple.ExtensionsPreferences?extensionPointId
 | Mount point | `/Volumes/Untitled` | The path to the files while the volume is mounted. Unmounting leaves the volume and its files on the disk. |
 
 **Mounting** makes the volume accessible through a folder on your Mac so you can open it in Finder. Both read-only and writable volumes are mounted. An unmounted volume is not the same as a read-only volume, and its device can still be connected.
+
+**Check the format** in Disk Utility. APFS is common on Macs, and exFAT is often used to share files with Windows. Neither is NTFS, so Nigate doesn’t list them separately. **Don’t format a disk just to make it appear in Nigate.**
 
 ### How to read /dev/disk4, disk4s1, and disk4s2
 
@@ -210,21 +171,16 @@ The title bar, menu bar, and volume cards share the same icons and colors.
 
 **Navigation**
 
-- {sf:puzzlepiece.extension} Dependencies
-- {sf:externaldrive} NTFS Devices
-- {sf:questionmark.circle} Help
-- {sf:gearshape} Settings
+- {sf:puzzlepiece.extension} Dependencies　·　{sf:externaldrive} NTFS Devices
+- {sf:questionmark.circle} Help　·　{sf:gearshape} Settings
 
 **Title bar**
 
 - {sf:cup.and.saucer.fill} Cycle sleep-prevention modes
 - {sf:lock.shield} Toggle status protection (press and hold for 3 seconds)
-- {sf:power} Quit
-- {sf:heart.fill} Support
-- {icon:cyber-eye} Cyber Eye
-- {sf:info.circle} About
-- {sf:sun.max.fill} Light appearance
-- {sf:moon.fill} Dark appearance
+- {sf:power} Quit　·　{sf:heart.fill} Support
+- {icon:cyber-eye} Cyber Eye　·　{sf:info.circle} About
+- {sf:sun.max.fill} Light appearance　·　{sf:moon.fill} Dark appearance
 
 **Status dot**: the small indicator next to the title.
 
@@ -237,15 +193,10 @@ Multiple states appear in equal-width segments from left to right: green, orange
 
 **Device actions**
 
-- {sf:arrow.clockwise} Refresh
-- {sf:externaldrive} Mount
-- {sf:pencil} Read-write
-- {sf:eye} Restore read-only
-- {sf:eject} Unmount volume
-- {sf:externaldrive.badge.xmark} Eject entire device
-- {sf:wrench.and.screwdriver} Repair
-- {sf:character.cursor.ibeam} Rename
-- {sf:internaldrive} Format entire disk
+- {sf:arrow.clockwise} Refresh　·　{sf:externaldrive} Mount
+- {sf:pencil} Read-write　·　{sf:eye} Restore read-only
+- {sf:eject} Unmount volume　·　{sf:externaldrive.badge.xmark} Eject entire device
+- {sf:wrench.and.screwdriver} Repair　·　{sf:character.cursor.ibeam} Rename　·　{sf:internaldrive} Format entire disk
 
 Each action icon has a text label. The drive icon and status label on each card are green for read-write, orange for read-only, and gray for unmounted.
 
@@ -271,18 +222,20 @@ During mounting, copying, or unmounting, Nigate shows progress in the main windo
 Formatting works a little differently:
 
 - After you click **Format**, **the ring appears as soon as the confirmation dialog does**. The disk is not being erased yet; the ring only means Nigate is waiting for confirmation.
-- Cancel, dismiss the dialog, or close the window, and the ring stops.
+- Cancel, dismiss the dialog, or close the window, and the ring stops. If both Dynamic Island hints and cancellation notices are enabled, the top of the window briefly shows which operation you cancelled. This only confirms you dismissed the prompt; it doesn’t undo anything already done.
 - Confirm, and the ring stays until the whole-disk format finishes.
 
 ## Chapter 5. Using the volume list
 
 After you connect a drive, Nigate displays one card per recognized NTFS volume on **NTFS Devices**. Each card shows the volume name, identifier, mount point, and available/total capacity. Select **Refresh** to scan again. Batch actions can mount eligible volumes, restore read-only mode, unmount volumes, or eject the devices that contain them.
 
+**Collapsed groups** show counts and space usage for NTFS volumes only. Expanding or collapsing a group doesn’t change which volumes an action affects. **Eject All disconnects every volume on each target drive, including non-NTFS volumes.** Save your files and wait for transfers to finish first.
+
 ### What each action does
 
 - **Read-only**: Files can be read but not changed. Windows Fast Startup or hibernation can leave a filesystem in an unsafe state; fully shut Windows down before reconnecting the drive to your Mac.
-- **Read-write mount**: Select **Read-Write** and authorize the administrator operation. Nigate unmounts the existing volume before mounting it through `ntfs-3g`. Close apps that are using the volume first.
-- **Restore read-only**: Removes the read-write mount and asks macOS to mount the volume read-only. A manual choice temporarily prevents auto-mount from changing it back.
+- **Read-Write**: Close apps using the volume, select **Read-Write**, and authorize the operation when prompted. Nigate remounts the volume using the selected backend. If FSKit fails to mount it, Nigate won’t automatically switch to `ntfs-3g`.
+- **Restore to Read-Only**: The current backend remounts the selected volume read-only. This neither repairs the volume nor undoes previous writes.
 - **Unmount**: Removes the filesystem mount while leaving the device connected. Refresh the device list to mount it again.
 - **Eject**: Asks macOS to eject the device. Wait for the system operation to succeed before disconnecting it. Close apps that are using the drive first.
 - **Repair**: Back up first. Repair can cause data loss. With administrator authorization, Nigate unmounts the volume, interrupting reads and writes, then runs `ntfsfix` for basic repairs. On success, the volume is always remounted read-only. To write to it, select **Read-Write** manually. If repair fails, note the error and avoid repeated attempts on important data.
@@ -305,9 +258,13 @@ For safety, formatting is allowed only when macOS confirms that the target is an
 
 ### Automatic read-write mounting
 
-Nigate processes NTFS volumes that are **already mounted and currently read-only** when it scans, remounting them read-write. The window does not need to be open. Unmounted, already read-write, or unrecognized devices are not candidates. Automatic mounting may request administrator authorization.
+Nigate checks for eligible volumes during scans, even when the window is closed. Review the operation if macOS requests administrator authorization.
 
-**Restore read-only** changes the mount mode without repairing the volume. After you select it or a manual repair succeeds, the volume stays read-only for the current connection unless you select **Read-Write** manually.
+| NTFS volume state | Automatic read-write mounting |
+| --- | --- |
+| Mounted read-only | Tries to remount it read-write. |
+| Already writable or unmounted | Skips it without changing its state. |
+| Manually restored to read-only or successfully repaired by hand | Stays read-only for this connection unless you select **Read-Write**. |
 
 ## Chapter 6. App settings
 
@@ -317,7 +274,7 @@ Login launch, language, appearance, and sleep prevention are here.
 
 Under **General**, choose the interface language, set **Launch at Login**, and select the **Startup Tab**.
 
-Under **Status and Hints**, you can turn **Dynamic Island Hints**, **Menu Bar Progress Ring**, and **Dynamic Menu Bar Status** on or off independently. The Dynamic Island shows progress and brief messages at the top of the main window. The ring is on by default. Turning it off hides only the menu bar ring.
+Under **Status and Hints**, **Dynamic Island Hints** shows progress and brief messages at the top of the main window. **Show Cancellations in the Dynamic Island** is off by default and requires hints to be on. It briefly names the cancelled operation. **Menu Bar Progress Ring** (on by default) and **Dynamic Menu Bar Status** control the ring and the icon’s activity colors independently.
 
 Under **Operations & Safety**, turn on **Remember Password Until Quit** to reuse the administrator password for mounting and other actions. Nigate keeps it only in memory until you quit, never in Keychain. **Forget Password**, to the right of **Current Password**, is disabled when no password is cached. If you forget the password or turn off the switch, Nigate asks again the next time it needs authorization.
 
@@ -326,6 +283,22 @@ Under **Operations & Safety**, turn on **Remember Password Until Quit** to reuse
 **Advanced** is collapsed by default. Click anywhere on the heading row to expand or collapse it. **Smart Sleep Prevention** controls only smart mode (teal). To select Never Sleep (coffee brown), click the coffee cup in the title bar.
 
 **Mount Backend** defaults to `ntfs-3g` (Compatibility). FSKit requires macOS 15.4 or later with the Nigate FSKit extension installed and enabled. Even after you enable it in System Settings, you can’t select FSKit until the extension is ready.
+
+**Command Line Tool: the built-in `nigate` launcher**
+
+In Terminal, use at most one option at a time. The launcher only opens the app, navigates to a page, or prints information. It doesn’t mount volumes and isn’t the standalone script in `ninja/`.
+
+| Command | Action |
+| --- | --- |
+| `nigate` | Open the main window. |
+| `nigate -d` or `nigate --devices` | Open **NTFS Devices**. |
+| `nigate -s` or `nigate --settings` | Open **Settings**. |
+| `nigate -h` or `nigate --help` | Print usage in Terminal. |
+| `nigate -v` or `nigate --version` | Print the version. |
+
+On first launch from `/Applications/Nigate.app`, Nigate tries to create a link at `/usr/local/bin/nigate` if the launcher is executable and the path is free. Opening the app from a disk image doesn’t count. Nigate asks for administrator approval if needed and never overwrites an existing command.
+
+**Command Line Tool** appears in **Settings** only if installation, a conflict, or an old alias needs attention. Choose **Install**, **Install and Repair**, or **Repair Alias** as appropriate. Repair comments out the old alias pointing to `nigate.shortcut` in `~/.zshrc`. Reopen Terminal afterward.
 
 Closing the window keeps Nigate in the menu bar instead of quitting. Use the menu-bar icon to reopen the window or manage NTFS devices. Language and appearance choices are saved automatically. Sleep prevention can also be controlled from the title bar.
 
@@ -339,46 +312,55 @@ Click the title-bar coffee-cup icon to cycle through **Allow Sleep → Never Sle
 
 - **Allow Sleep**: Nigate does not prevent system sleep.
 - **Never Sleep**: Continuously prevents idle sleep, including when the drive is idle. Use it for long-running work.
-- **Smart Prevent Sleep**: Monitors mounted disks only. Sleep is prevented while disk activity is detected and allowed again about 20 seconds after activity stops. With no mounted disks, sleep is not continuously prevented.
+- **Smart Prevent Sleep**: Monitors only mounted NTFS volumes. Reads and writes prevent sleep until about 20 seconds after activity stops. With no NTFS volumes mounted, this mode doesn’t keep your Mac awake.
 
 Sleep prevention stops when the app quits. Long-press the title-bar shield for 3 seconds to enable or remove status protection. This helps prevent accidental changes; it does not protect disks from failure or data loss.
 
 ## Chapter 7. Troubleshooting
 
+### Why can I see a volume in Finder but not in Nigate?
+
+Check the format in Disk Utility. Only recognized NTFS volumes get cards, not APFS or exFAT volumes. For NTFS, select **Refresh** and expand the drive’s group.
+
 ### Why is my volume read-only?
 
-macOS mounts NTFS read-only by default. Make sure MacFUSE and `ntfs-3g` are ready on the Dependencies page, then select **Read-Write**. If Windows Fast Startup or hibernation was used, reconnect the drive to Windows and fully shut it down first.
+macOS mounts NTFS read-only by default. Check that the selected backend is ready, then select **Read-Write**. If Windows used Fast Startup or hibernation, reconnect the drive to Windows and shut it down fully first.
 
 ### Mount fails or times out
 
-Recheck dependencies, close other apps using the drive, and verify administrator authorization. An unclean Windows shutdown can also leave the filesystem inconsistent. After a timeout, refresh the device list before trying again; do not repeatedly retry during file transfers.
+Let transfers finish, select **Refresh**, then **Check Dependencies**. Check for apps using the volume and any pending authorization requests. If FSKit is unavailable, verify that macFUSE and `ntfs-3g` are ready, then manually choose **Settings → Mount Backend → ntfs-3g (Compatibility)**.
 
-### `Resource busy` error
+### Why can’t I select FSKit?
 
-Close Finder windows and apps using the volume, then retry the original operation. If you suspect a filesystem problem, back up important data before selecting **Repair** on the device card and authorizing it as an administrator. If it still fails, record the error and seek support rather than running destructive terminal commands against an uncertain disk identifier.
+- **Extension not detected:** Check for macOS 15.4 or later and a Nigate build that includes an extension registered with macOS.
+- **Disabled:** Enable Nigate in **File System Extensions** (Chapter 2).
+- **Enabled but not ready:** Select **Check Dependencies** again. Ad-hoc signed builds can’t obtain the restricted entitlement FSKit needs. Enabling the extension alone won’t fix that.
 
-### `umount: Operation not permitted` even with the correct password
+### `Resource busy` or `umount: Operation not permitted`
 
-This is not a wrong password. Read-write mounting first unmounts the existing volume. On newer macOS releases, `sudo umount` is often denied by Disk Arbitration; Nigate then uses `diskutil unmount`. If it still fails:
-
-1. Close Finder windows and apps using the disk.
-2. Allow Nigate to access **Removable Volumes** under **System Settings → Privacy & Security**.
-3. If needed, also grant **Full Disk Access**, then fully quit and reopen Nigate.
-4. Enter your Mac login password, not your iCloud password or a separate lock-screen PIN.
+Close Finder windows and apps using the volume. The second message doesn’t necessarily mean the password is wrong. If macOS explicitly reports an access restriction, check only the removable volume permission needed for this operation. If it still fails, record the full error rather than repeatedly forcing an unmount.
 
 ### Why is the volume read-only after repair?
 
-This is expected after a successful manual repair. To write to the volume, select **Read-Write** manually. If that fails, note that `ntfsfix` has limited capabilities and may repair only some metadata. Check the drive in Windows with administrator privileges using `chkdsk`. If important data is inaccessible, stop writing to the drive and prioritize data recovery.
+After a successful manual repair, select **Read-Write** to write again. `ntfsfix` can only fix some problems. If necessary, check the drive with `chkdsk` in Windows. **If important data is inaccessible, stop writing to the drive and prioritize data recovery.**
 
-### MacFUSE is outdated or its extension is blocked after a macOS update
+### Why is macFUSE unavailable if Homebrew says it’s installed?
 
-Expand MacFUSE on the Dependencies page and follow the upgrade steps there. Approve the verified extension under **System Settings → Privacy & Security**. Labels vary by macOS release. Do not leave Gatekeeper disabled; if a documented step requires a temporary security change, follow its warning and restore the setting immediately afterward. If an Apple silicon Mac still cannot load the kernel extension, see **Disable SIP** above.
+Homebrew’s installation record doesn’t guarantee that the macFUSE runtime is intact. Update or reinstall a compatible release from the official source, check extension approval (Chapter 2), then select **Check Dependencies**.
 
 ### Where is my device after unmounting?
 
 Unmounting only removes the filesystem mount; the device remains connected. Refresh the device list to mount it again. Use **Eject** before disconnecting it.
 
-For more help, see the [troubleshooting center](https://github.com/hoochanlon/Free-NTFS-for-Mac/issues/9). When reporting an issue, include the macOS version, device details, operation, and full error message; never include passwords or personal file contents.
+### Does closing the window quit Nigate?
+
+No. Nigate stays in the menu bar. Wait for disk operations to finish, then choose **Quit** there.
+
+### Why does `nigate` still run an old shortcut?
+
+An old alias can take precedence over the launcher. Check **Command Line Tool** (Chapter 6), repair the alias, and reopen Terminal.
+
+For more help, see the [troubleshooting center](https://github.com/hoochanlon/Free-NTFS-for-Mac/issues). When reporting an issue, include the macOS version, device details, operation, and full error message; never include passwords or personal file contents.
 
 ## Special Feature: Cyberpunk 2027
 
