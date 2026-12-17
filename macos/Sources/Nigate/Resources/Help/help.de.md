@@ -6,12 +6,12 @@ Klären Sie zuerst, wofür Nigate da ist und welche Risiken bestehen; prüfen Si
 
 ### Über die App und Sicherheit
 
-Nigate ist eine native macOS-App auf Basis von Swift und SwiftUI. Sie erkennt NTFS-Volumes über die macOS-Datenträgerdienste. Für den Schreibzugriff gibt es zwei Möglichkeiten:
+Nigate ist eine native macOS-App auf Basis von Swift und SwiftUI. Sie erkennt NTFS-Volumes über die macOS-Datenträgerdienste. Für den Schreibzugriff verwendet Nigate standardmäßig `ntfs-3g` mit macFUSE.
 
 | Methode | System | Voraussetzungen |
 | --- | --- | --- |
 | ntfs-3g (Kompatibilität), Standard | macOS 14+ | macFUSE und `ntfs-3g`, optional `fswatch`. |
-| FSKit (nativ), optional | macOS 15.4+ | Die FSKit-Erweiterung von Nigate ist installiert, bei macOS registriert, aktiviert und einsatzbereit. |
+| FSKit (nativ) | macOS 15.4+ | In der aktuellen Version ausgegraut und nicht auswählbar. Der Signatur fehlt die nötige FSKit-Berechtigung. |
 
 FSKit ändert nur die Art des Einhängens. Für Reparaturen und zum Formatieren können weiterhin externe Werkzeuge nötig sein.
 
@@ -23,7 +23,7 @@ Die App deaktiviert Gatekeeper nicht und ändert keine globalen Sicherheitseinst
 ### Erste Schritte und Abhängigkeiten
 
 1. Wählen Sie unter **Systemabhängigkeiten** die Option **Abhängigkeiten prüfen**. Für die Standardmethode klicken Sie auf **Abhängigkeiten installieren**. Folgen Sie den Hinweisen in Terminal und macOS, um fehlende Komponenten wie die Xcode Command Line Tools und Homebrew zu installieren.
-2. Klicken Sie nach der Installation oder Freigabe erneut auf **Abhängigkeiten prüfen**. Für FSKit aktivieren Sie die Erweiterung wie in Kapitel 2 beschrieben. Sobald sie bereit ist, wählen Sie **Einstellungen → Methode zum Aktivieren von Volumes → FSKit (nativ)**.
+2. Klicken Sie nach der Installation oder Freigabe erneut auf **Abhängigkeiten prüfen**. Prüfen Sie, ob `ntfs-3g` und macFUSE bereit sind. In der aktuellen Version können Sie den FSKit-Schritt in Kapitel 2 überspringen.
 3. Schließen Sie das Laufwerk an, klicken Sie unter **NTFS-Geräte** auf **Aktualisieren** und prüfen Sie Name und Kennung des Volumes. Für Schreibzugriff wählen Sie **Lesen & Schreiben** und bestätigen die Anfrage.
 
 ## Kapitel 2. Den Mac vorbereiten
@@ -81,9 +81,11 @@ Blockiert macOS bei der Installation die Erweiterung, vergleichen Sie Quelle und
 
 ![](images/15.jpg)
 
-### Optionale FSKit-Erweiterung von Nigate aktivieren
+### FSKit-Erweiterung von Nigate aktivieren (nur mit FSKit-Berechtigung)
 
-Nur für FSKit ab macOS 15.4: Klicken Sie unter **Systemabhängigkeiten** auf **Einstellungen für Dateisystemerweiterungen öffnen** oder wählen Sie **Systemeinstellungen → Allgemein → Anmeldeobjekte & Erweiterungen → Dateisystemerweiterungen**. Aktivieren Sie die Erweiterung von **Nigate** und klicken Sie in der App auf **Abhängigkeiten prüfen**. Wechseln Sie erst bei **FSKit verfügbar** zu FSKit.
+In der aktuellen Version bleibt FSKit auch dann gesperrt, wenn Sie die Erweiterung aktivieren. Überspringen Sie diesen Schritt.
+
+Nur wenn Ihre Nigate-Version mit der FSKit-Berechtigung signiert ist und Sie macOS 15.4 oder neuer verwenden: Aktivieren Sie **Nigate** unter **Systemeinstellungen → Allgemein → Anmeldeobjekte & Erweiterungen → Dateisystemerweiterungen**. Klicken Sie in Nigate auf **Abhängigkeiten prüfen**. Wählen Sie erst bei **FSKit verfügbar** die Option **Einstellungen → Methode zum Aktivieren von Volumes → FSKit (nativ)**.
 
 ![](images/5.jpg)
 
@@ -315,7 +317,7 @@ Unter **Aktionen und Sicherheit** ist **Sammelaktionen bestätigen** standardmä
 
 **Erweitert** ist standardmäßig eingeklappt. Klicken Sie zum Auf- oder Zuklappen auf eine beliebige Stelle in der Überschriftszeile. Der Schalter **Intelligentes Wachhalten** steuert nur den intelligenten Modus (türkis). Für **Nie Ruhezustand** (kaffeebraun) klicken Sie auf die Kaffeetasse in der Titelleiste.
 
-Als **Methode zum Aktivieren von Volumes** ist `ntfs-3g` (Kompatibilität) voreingestellt. FSKit erfordert macOS 15.4 oder neuer sowie die installierte und aktivierte FSKit-Erweiterung von Nigate. Auch nach der Aktivierung in den Systemeinstellungen können Sie FSKit erst auswählen, wenn die Erweiterung einsatzbereit ist.
+Als **Methode zum Aktivieren von Volumes** ist `ntfs-3g` (Kompatibilität) mit macFUSE voreingestellt. In der aktuellen Version ist FSKit ausgegraut und nicht auswählbar. Nur in Versionen mit der nötigen Signaturberechtigung können Sie FSKit auswählen, sobald die Erweiterung bereit ist (Kapitel 2).
 
 **Befehlszeilenwerkzeug: das integrierte Startprogramm `nigate`**
 
@@ -365,9 +367,13 @@ Warten Sie laufende Übertragungen ab. Klicken Sie auf **Aktualisieren**, dann a
 
 ### Warum kann ich FSKit nicht auswählen?
 
-- **Erweiterung nicht erkannt:** Prüfen Sie, ob Sie macOS 15.4 oder neuer verwenden und Ihre Nigate-Version die bei macOS registrierte Erweiterung enthält.
-- **Deaktiviert:** Aktivieren Sie Nigate unter **Dateisystemerweiterungen** (Kapitel 2).
-- **Aktiviert, aber nicht bereit:** Klicken Sie erneut auf **Abhängigkeiten prüfen**. Ad-hoc-signierte Versionen erhalten die für FSKit erforderliche Sonderberechtigung nicht. Aktivieren allein reicht dann nicht.
+Der Signatur der aktuellen Nigate-Version fehlt die FSKit-Berechtigung. Deshalb bleibt FSKit auch bei aktivierter Erweiterung ausgegraut. Sie brauchen kein kostenpflichtiges Apple-Entwicklerkonto. Verwenden Sie wie gewohnt `ntfs-3g` mit macFUSE.
+
+Nur für Versionen, die mit der FSKit-Berechtigung signiert sind:
+
+- **Erweiterung nicht erkannt:** Prüfen Sie, ob Sie macOS 15.4 oder neuer verwenden und die Nigate-Erweiterung installiert und bei macOS registriert ist.
+- **Deaktiviert:** Aktivieren Sie Nigate in den Systemeinstellungen (Kapitel 2).
+- **Aktiviert, aber nicht bereit:** Klicken Sie erneut auf **Abhängigkeiten prüfen** und warten Sie auf **FSKit verfügbar**.
 
 ### `Resource busy` oder `umount: Operation not permitted`
 

@@ -6,12 +6,12 @@ Primero revisa para qué sirve Nigate y qué riesgos implica; después comprueba
 
 ### Información general y seguridad
 
-Nigate es una app nativa de macOS desarrollada con Swift y SwiftUI. Detecta las particiones NTFS mediante los servicios de disco de macOS. Para escribir en un volumen, elige un motor de montaje:
+Nigate es una app nativa de macOS desarrollada con Swift y SwiftUI. Detecta las particiones NTFS mediante los servicios de disco de macOS. Para escribir en los volúmenes, Nigate usa `ntfs-3g` con macFUSE de forma predeterminada.
 
 | Motor de montaje | Sistema | Requisitos |
 | --- | --- | --- |
 | ntfs-3g (compatibilidad), predeterminado | macOS 14+ | macFUSE y `ntfs-3g`. `fswatch` es opcional. |
-| FSKit (nativo), opcional | macOS 15.4+ | La extensión de FSKit de Nigate debe estar instalada, registrada en macOS, activada y lista. |
+| FSKit (nativo) | macOS 15.4+ | En la versión actual aparece en gris y no se puede seleccionar. La firma de la app no incluye el permiso que requiere FSKit. |
 
 FSKit solo cambia la forma de montar los volúmenes. La reparación y el formateo aún pueden requerir herramientas externas.
 
@@ -23,7 +23,7 @@ La app no desactiva Gatekeeper ni modifica la configuración de seguridad de tod
 ### Primeros pasos y dependencias
 
 1. En **Dependencias del sistema**, selecciona **Verificar dependencias**. Para el motor predeterminado, elige **Instalar dependencias con un clic** y sigue las indicaciones de Terminal y macOS para instalar los componentes que falten, incluidos Xcode Command Line Tools y Homebrew si son necesarios.
-2. Después de instalar los componentes o autorizar la extensión, selecciona **Verificar dependencias** otra vez. Si prefieres FSKit, activa la extensión como se explica en el capítulo 2. Cuando esté lista, elige **Configuración → Motor de montaje → FSKit (nativo)**.
+2. Después de instalar los componentes o autorizar la extensión de macFUSE, selecciona **Verificar dependencias** otra vez. Comprueba que `ntfs-3g` y macFUSE estén listos. En la versión actual, omite el paso de FSKit del capítulo 2.
 3. Conecta la unidad, selecciona **Actualizar** en **Dispositivos NTFS** y verifica el nombre y el identificador del volumen. Si necesitas escribir en un volumen de solo lectura, selecciona **Lectura y escritura** y autoriza la operación cuando se te solicite.
 
 ## Capítulo 2. Preparar la Mac
@@ -81,9 +81,11 @@ Si macOS bloquea la extensión al instalar macFUSE, comprueba que el instalador 
 
 ![](images/15.jpg)
 
-### Activa la extensión opcional de FSKit de Nigate
+### Activa la extensión de FSKit de Nigate (solo en versiones autorizadas)
 
-Solo necesitas este paso si eliges FSKit en macOS 15.4 o posterior. En **Dependencias del sistema**, selecciona **Abrir opciones de extensiones del sistema de archivos** o ve a **Configuración del Sistema → General → Ítems de inicio y extensiones → Extensiones del sistema de archivos**. Activa la extensión de **Nigate**, regresa a la app y selecciona **Verificar dependencias**. Espera a que aparezca **FSKit disponible** antes de cambiar de motor.
+Omite este paso en la versión actual. Aunque actives la extensión, FSKit seguirá sin estar disponible.
+
+Si tu versión de Nigate está firmada con el permiso de FSKit y usas macOS 15.4 o posterior, ve a **Configuración del Sistema → General → Ítems de inicio y extensiones → Extensiones del sistema de archivos**. Activa **Nigate**, regresa a la app y selecciona **Verificar dependencias**. Espera a que aparezca **FSKit disponible** y luego elige **Configuración → Motor de montaje → FSKit (nativo)**.
 
 ![](images/5.jpg)
 
@@ -320,7 +322,7 @@ En **Operaciones y seguridad**, la opción **Confirmar operaciones por lotes** e
 
 La sección **Avanzado** está contraída de forma predeterminada. Haz clic en cualquier parte de la fila del título para expandirla o contraerla. El interruptor **Prevención inteligente del reposo** solo controla el modo inteligente (ícono verde azulado). Para elegir **Nunca entrar en reposo** (ícono café), haz clic en la taza de café de la barra de título.
 
-El **Motor de montaje** predeterminado es `ntfs-3g` (compatibilidad). FSKit requiere macOS 15.4 o posterior y la extensión de FSKit de Nigate instalada y activada. Aunque la actives en Configuración del Sistema, solo podrás elegir FSKit cuando la extensión esté lista.
+El **Motor de montaje** predeterminado es `ntfs-3g` (compatibilidad) con macFUSE. En la versión actual, FSKit aparece en gris y no se puede seleccionar. Solo puedes elegirlo si la firma de la app incluye el permiso de FSKit y la extensión está lista (capítulo 2).
 
 **Herramienta de línea de comandos: iniciador integrado `nigate`**
 
@@ -370,9 +372,13 @@ Espera a que terminen las transferencias, selecciona **Actualizar** y luego **Ve
 
 ### ¿Por qué no puedo elegir FSKit?
 
-- **No se detecta la extensión:** verifica que uses macOS 15.4 o posterior y que tu versión de Nigate incluya la extensión registrada en el sistema.
-- **Está desactivada:** actívala como se explica en el capítulo 2.
-- **Está activada pero no está lista:** selecciona **Verificar dependencias** otra vez. Las versiones con firma ad hoc no pueden obtener el permiso restringido que requiere FSKit. Activar la extensión no resuelve esa limitación.
+La firma de la versión actual de Nigate no incluye el permiso que requiere FSKit. Por eso la opción sigue en gris aunque actives la extensión. No necesitas pagar por una cuenta de desarrollador de Apple. Usa `ntfs-3g` con macFUSE, la opción predeterminada.
+
+Solo si la firma de tu versión incluye el permiso de FSKit:
+
+- **No se detecta la extensión:** verifica que uses macOS 15.4 o posterior y que la extensión de Nigate esté instalada y registrada en el sistema.
+- **Está desactivada:** actívala en Configuración del Sistema (capítulo 2).
+- **Está activada pero no está lista:** selecciona **Verificar dependencias** otra vez y espera a que aparezca **FSKit disponible**.
 
 ### Aparece `Resource busy` o `umount: Operation not permitted`
 

@@ -27,17 +27,21 @@
 Nigate can also mount volumes automatically, switch multiple volumes between read-only and read-write modes, and keep your Mac awake during transfers. The interface and [built-in guide](macos/Sources/Nigate/Resources/Help/help.en.md) support 11 languages. Nigate uses your system language by default. To change it, go to **Settings → Language**.
 
 <p align="center">
-  <img width="480" alt="demo" src="https://github.com/user-attachments/assets/3e4edd8a-4101-4619-9a30-59a832b6617f" />
+  <img width="720" alt="demo" src="https://github.com/user-attachments/assets/3e4edd8a-4101-4619-9a30-59a832b6617f" /><br />
+  <em>The demo shows an earlier version. Button labels and locations may differ.</em>
 </p>
-
-*The demo shows an earlier version. Button labels and locations may differ.*
 
 ## Mount backends
 
-Choose a backend in **Settings → Mount Backend**:
+For everyday NTFS read and write access, use the default **ntfs-3g (Compatibility)** with macFUSE in **Settings → Mount Backend**.
 
-- **ntfs-3g (default)** works with macFUSE. Recommended for most users and for local builds with ad hoc signatures.
-- **FSKit (optional)** requires macOS 15.4 or later. Enable the Nigate file system extension in System Settings. Extensions with ad hoc signatures may not appear there. If mounting fails, Nigate does not automatically switch to `ntfs-3g`.
+**Why is FSKit (Native) grayed out?**
+
+I maintain Nigate as a free, open-source project. The annual Apple Developer Program fee is currently beyond my budget, so I can’t yet distribute a release with the FSKit entitlement in the extension’s signature. Thank you for understanding.
+
+This is a limitation of the current release, not a problem with your Mac. You don’t need to join the developer program or toggle the extension in System Settings. You can still read and write NTFS volumes with `ntfs-3g`.
+
+If your build includes the required entitlement, enable the Nigate file system extension on macOS 15.4 or later. You can select FSKit once Nigate confirms it’s ready. If mounting fails, Nigate won’t automatically switch to `ntfs-3g`.
 
 ## Troubleshooting and data safety
 

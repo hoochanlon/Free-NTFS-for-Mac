@@ -27,17 +27,21 @@
 Nigate 也支持自动挂载、批量切换读写模式，并可在传输文件时防止 Mac 休眠。界面和[内置指南](macos/Sources/Nigate/Resources/Help/help.zh-CN.md)支持 11 种语言，默认跟随系统，可在「设置 → 语言」中切换。
 
 <p align="center">
-  <img width="480" alt="demo" src="https://github.com/user-attachments/assets/3e4edd8a-4101-4619-9a30-59a832b6617f" />
+  <img width="720" alt="demo" src="https://github.com/user-attachments/assets/3e4edd8a-4101-4619-9a30-59a832b6617f" /><br />
+  <em>演示图使用旧版界面，按钮名称和位置以当前版本为准。</em>
 </p>
-
-*演示图使用旧版界面，按钮名称和位置以当前版本为准。*
 
 ## 挂载后端
 
-在「设置 → 挂载后端」中选择：
+日常读写 NTFS 磁盘，请在「设置 → 挂载后端」中使用默认的 **ntfs-3g（兼容）**，配合 macFUSE 即可。
 
-- **ntfs-3g（默认）**：配合 macFUSE 使用，适合大多数用户和本地临时签名构建。
-- **FSKit（可选）**：需要 macOS 15.4 或更高版本，并在「系统设置」中启用 Nigate 文件系统扩展。临时签名的扩展可能不会显示。挂载失败时不会自动切换到 `ntfs-3g`。
+**为什么 FSKit（原生）是灰色的？**
+
+Nigate 是我个人维护的免费开源项目。目前预算有限，我暂时无法承担 Apple Developer Program 的年费，因此还无法为大家提供带有 FSKit 模块授权签名的发布版。感谢你的理解。
+
+这是当前发布版的限制，不是你的 Mac 设置有误。你不需要加入开发者计划，也不必反复开关文件系统扩展。使用 `ntfs-3g` 读写不受此限制。
+
+如果你使用的是带有相应签名授权的构建，需在 macOS 15.4 或更高版本上启用 Nigate 文件系统扩展，待检测就绪后才能选择 FSKit。挂载失败时不会自动切换到 `ntfs-3g`。
 
 ## 常见问题与数据安全
 

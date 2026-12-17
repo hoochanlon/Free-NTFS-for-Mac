@@ -6,12 +6,12 @@ Commencez par le rôle de Nigate et les risques, puis vérifiez que les dépenda
 
 ### Présentation et précautions d’emploi
 
-Nigate est une app native pour macOS, développée avec Swift et SwiftUI. Les services de gestion des disques de macOS lui permettent de détecter les volumes NTFS. Deux moteurs permettent de les monter en lecture et en écriture :
+Nigate est une app native pour macOS, développée avec Swift et SwiftUI. Les services de gestion des disques de macOS lui permettent de détecter les volumes NTFS. Par défaut, Nigate utilise `ntfs-3g` avec macFUSE pour les monter en lecture et en écriture.
 
 | Moteur de montage | Système | Prérequis |
 | --- | --- | --- |
 | ntfs-3g (compatibilité), par défaut | macOS 14+ | macFUSE et `ntfs-3g` ; `fswatch` est facultatif. |
-| FSKit (natif), facultatif | macOS 15.4+ | Extension FSKit de Nigate installée, enregistrée auprès de macOS, activée et prête à l’emploi. |
+| FSKit (natif) | macOS 15.4+ | Dans la version actuelle, l’option est grisée et ne peut pas être sélectionnée. La signature de l’app ne contient pas le droit requis par FSKit. |
 
 FSKit ne change que la méthode de montage. La réparation et le formatage peuvent toujours nécessiter des outils externes.
 
@@ -23,7 +23,7 @@ L’app ne désactive pas Gatekeeper et ne modifie pas les réglages de sécurit
 ### Première utilisation et dépendances
 
 1. Dans **Dépendances système**, cliquez sur **Vérifier les dépendances**. Pour le moteur par défaut, cliquez sur **Installer les dépendances** et suivez les indications de Terminal et de macOS pour ajouter les composants manquants, dont les Xcode Command Line Tools et Homebrew si nécessaire.
-2. Après l’installation ou l’autorisation de l’extension, cliquez de nouveau sur **Vérifier les dépendances**. Pour utiliser FSKit, activez l’extension comme indiqué au chapitre 2. Une fois l’extension prête, choisissez **Réglages → Moteur de montage → FSKit (natif)**.
+2. Après l’installation ou l’autorisation de l’extension macFUSE, cliquez de nouveau sur **Vérifier les dépendances**. Vérifiez que `ntfs-3g` et macFUSE sont prêts. Dans la version actuelle, passez l’étape consacrée à FSKit au chapitre 2.
 3. Branchez le disque, cliquez sur **Actualiser** dans **Périphériques NTFS** et vérifiez le nom et l’identifiant du volume. Pour écrire sur un volume en lecture seule, cliquez sur **Lecture et écriture** et autorisez l’opération à l’invite.
 
 ## Chapitre 2. Préparer le Mac
@@ -81,9 +81,11 @@ Si macOS bloque l’extension à l’installation, vérifiez que la source du pr
 
 ![](images/15.jpg)
 
-### Activer l’extension FSKit facultative de Nigate
+### Activer l’extension FSKit de Nigate (versions autorisées uniquement)
 
-Uniquement si vous choisissez FSKit sous macOS 15.4 ou version ultérieure : dans **Dépendances système**, cliquez sur **Ouvrir les options des extensions de système de fichiers** ou allez dans **Réglages Système → Général → Ouverture et extensions → Extensions de système de fichiers**. Activez l’extension de **Nigate**, revenez dans l’app et cliquez sur **Vérifier les dépendances**. Attendez que **FSKit disponible** s’affiche avant de changer de moteur.
+Ignorez cette étape dans la version actuelle. FSKit reste indisponible même si vous activez l’extension.
+
+Si votre version de Nigate est signée avec le droit requis par FSKit et que vous utilisez macOS 15.4 ou une version ultérieure, ouvrez **Réglages Système → Général → Ouverture et extensions → Extensions de système de fichiers**. Activez **Nigate**, revenez dans l’app et cliquez sur **Vérifier les dépendances**. Attendez que **FSKit disponible** s’affiche, puis choisissez **Réglages → Moteur de montage → FSKit (natif)**.
 
 ![](images/5.jpg)
 
@@ -315,7 +317,7 @@ Dans **Opérations et sécurité**, l’option **Confirmer les opérations par l
 
 La section **Avancé** est repliée par défaut. Cliquez n’importe où sur la ligne du titre pour la déplier ou la replier. Le commutateur **Maintien en éveil intelligent** ne contrôle que le mode intelligent (icône bleu-vert). Pour choisir **Ne jamais mettre en veille** (icône marron), cliquez sur la tasse de café dans la barre de titre.
 
-Le **Moteur de montage** par défaut est `ntfs-3g` (compatibilité). FSKit nécessite macOS 15.4 ou une version ultérieure ainsi que l’extension FSKit de Nigate installée et activée. Même après l’activation dans Réglages Système, vous devez attendre que l’extension soit prête pour sélectionner FSKit.
+Le **Moteur de montage** par défaut est `ntfs-3g` (compatibilité) avec macFUSE. Dans la version actuelle, FSKit est grisé et ne peut pas être sélectionné. Pour le choisir, il faut une version signée avec le droit requis et une extension prête à l’emploi (chapitre 2).
 
 **Outil en ligne de commande : le lanceur intégré `nigate`**
 
@@ -365,9 +367,13 @@ Attendez la fin des transferts, cliquez sur **Actualiser**, puis sur **Vérifier
 
 ### Pourquoi ne puis-je pas choisir FSKit ?
 
-- **Extension non détectée** : vérifiez que vous utilisez macOS 15.4 ou une version ultérieure et que votre version de Nigate inclut une extension enregistrée auprès du système.
-- **Extension désactivée** : activez Nigate dans **Extensions de système de fichiers** (chapitre 2).
-- **Extension activée mais pas prête** : cliquez de nouveau sur **Vérifier les dépendances**. Les versions signées ad hoc ne peuvent pas obtenir le droit restreint requis par FSKit. Activer l’extension ne suffit pas.
+La signature de la version actuelle de Nigate ne contient pas le droit requis par FSKit. L’option reste donc grisée même si vous activez l’extension. Vous n’avez pas besoin d’un compte développeur Apple payant. Utilisez le moteur par défaut, `ntfs-3g` avec macFUSE.
+
+Uniquement pour les versions signées avec le droit requis par FSKit :
+
+- **Extension non détectée** : vérifiez que vous utilisez macOS 15.4 ou une version ultérieure et que l’extension de Nigate est installée et enregistrée auprès du système.
+- **Extension désactivée** : activez Nigate dans Réglages Système (chapitre 2).
+- **Extension activée mais pas prête** : cliquez de nouveau sur **Vérifier les dépendances** et attendez que **FSKit disponible** s’affiche.
 
 ### `Resource busy` ou `umount: Operation not permitted`
 
