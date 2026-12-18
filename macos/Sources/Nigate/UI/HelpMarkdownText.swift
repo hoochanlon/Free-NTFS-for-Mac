@@ -13,6 +13,7 @@ struct HelpMarkdownText: NSViewRepresentable {
     var highlights = HelpTextHighlights()
     var isLiteral = false
     var glitchShift: CGFloat = 0
+    var glitchTyping: HelpGlitchTyping?
 
     func makeCoordinator() -> Coordinator {
         Coordinator()
@@ -56,8 +57,9 @@ struct HelpMarkdownText: NSViewRepresentable {
     func updateNSView(_ view: HelpLinkTextView, context: Context) {
         view.displaysLinkToolTips = displaysLinkToolTips
         view.openAnchor = context.environment.openURL
-        if view.glitchShift != glitchShift {
+        if view.glitchShift != glitchShift || view.glitchTyping != glitchTyping {
             view.glitchShift = glitchShift
+            view.glitchTyping = glitchTyping
             view.needsDisplay = true
         }
         let changed = context.coordinator.source != source
@@ -139,8 +141,16 @@ struct HelpMarkdownText: NSViewRepresentable {
 final class HelpLinkTextView: NSTextView {
     var openAnchor: OpenURLAction?
     var glitchShift: CGFloat = 0
+    var glitchTyping: HelpGlitchTyping?
 
     override func draw(_ dirtyRect: NSRect) {
+        if let glitchTyping, selectedRange().length == 0,
+           let layout = layoutManager, let container = textContainer,
+           let context = NSGraphicsContext.current?.cgContext {
+            layout.ensureLayout(for: container)
+            glitchTyping.draw(in: self, layout: layout, container: container, context: context)
+            return
+        }
         super.draw(dirtyRect)
         guard glitchShift != 0, selectedRange().length == 0,
               let layout = layoutManager, let container = textContainer,
