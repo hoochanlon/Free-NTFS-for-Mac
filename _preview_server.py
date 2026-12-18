@@ -53,9 +53,11 @@ PAGES = {
     "/README.ja.md": "README.ja.md",
 }
 
+LANGUAGES = {"README.md": "zh-CN", "README.en.md": "en", "README.ja.md": "ja"}
+
 LINK_REWRITES = (
-    ('href="README.md"', 'href="/_preview.html"'),
-    ("href='README.md'", 'href="/_preview.html"'),
+    ('href="README.md"', 'href="/"'),
+    ("href='README.md'", 'href="/"'),
     ('href="README.en.md"', 'href="/README.en.html"'),
     ("href='README.en.md'", 'href="/README.en.html"'),
     ('href="README.ja.md"', 'href="/README.ja.html"'),
@@ -68,7 +70,7 @@ LIST_RE = re.compile(r"^((?:> ?)*)([ \t]*)([*+-]|\d+\.)([ \t].*)$")
 PRE_RE = re.compile(r"<pre>.*?</pre>", re.S)
 
 TEMPLATE = """<!DOCTYPE html>
-<html lang="en-US">
+<html lang="__LANG__">
   <head>
     <meta charset="UTF-8">
     <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
@@ -211,7 +213,8 @@ def render(source: str) -> bytes:
         html = html.replace(old, new)
     stamp = source_stamp()
     page = (
-        TEMPLATE.replace("__CONTENT__", html)
+        TEMPLATE.replace("__LANG__", LANGUAGES[source])
+        .replace("__CONTENT__", html)
         .replace("__SOURCE__", source)
         .replace("__STAMP__", stamp)
         .replace("__QS__", stamp.replace("|", "_"))

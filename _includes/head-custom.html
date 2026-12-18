@@ -1,6 +1,8 @@
 {% include head-custom-google-analytics.html %}
 <script>
   (function () {
+    // Primer 0.6 只读取 site.lang，按页面语言修正根元素。
+    {% if page.lang %}document.documentElement.lang = {{ page.lang | jsonify }};{% endif %}
     try {
       var saved = localStorage.getItem('nigate-theme');
       var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;

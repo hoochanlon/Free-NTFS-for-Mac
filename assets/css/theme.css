@@ -79,6 +79,36 @@ html {
   background: #ffffff;
 }
 
+/* 中文正文收窄到每行约 48 个汉字。标题均衡折行，正文优先避免孤字。 */
+.markdown-body.container-lg:lang(zh) {
+  max-width: 50rem;
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  line-break: strict;
+  word-break: normal;
+}
+
+.markdown-body:lang(zh) :is(p, li, td) {
+  line-height: 1.8;
+  text-wrap: pretty;
+}
+
+.markdown-body:lang(zh) :is(h1, h2, h3) {
+  text-wrap: balance;
+}
+
+.markdown-body:lang(zh) > h2 {
+  margin-top: 2rem;
+}
+
+.markdown-body:lang(zh) > h3 {
+  margin-bottom: 0.5rem;
+}
+
+.markdown-body:lang(zh) > p[align='center'] > img[alt='demo'] ~ em {
+  font-size: 0.875em;
+  font-style: normal;
+}
+
 .markdown-body img[alt='demo'] {
   max-width: 100%;
   height: auto;

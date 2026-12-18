@@ -1,0 +1,14 @@
+# 让 Pages 按各自的语言渲染三份 README，不在仓库首页显示 YAML 头。
+defaults:
+  - scope:
+      path: README.md
+    values:
+      lang: zh-CN
+  - scope:
+      path: README.en.md
+    values:
+      lang: en
+  - scope:
+      path: README.ja.md
+    values:
+      lang: ja

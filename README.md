@@ -12,11 +12,11 @@
   <a href="mailto:hoochanlon@outlook.com"><img src="https://img.shields.io/badge/Email-联系我-blue?style=flat-square&logo=gmail&logoColor=white" alt="联系作者"></a>
 </p>
 
-<p align="center">
-  <a href="README.md">简体中文</a> &nbsp;|&nbsp;
-  <a href="README.en.md">English</a> &nbsp;|&nbsp;
-  <a href="README.ja.md">日本語</a>
-</p>
+<div align="center" markdown="1">
+
+[简体中文](README.md) &nbsp;·&nbsp; [English](README.en.md) &nbsp;·&nbsp; [日本語](README.ja.md)
+
+</div>
 
 ## 快速开始
 
