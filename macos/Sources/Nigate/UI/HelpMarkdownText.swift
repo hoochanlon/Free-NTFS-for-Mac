@@ -57,6 +57,7 @@ struct HelpMarkdownText: NSViewRepresentable {
     func updateNSView(_ view: HelpLinkTextView, context: Context) {
         view.displaysLinkToolTips = displaysLinkToolTips
         view.openAnchor = context.environment.openURL
+        view.bindSelection(context.environment.helpSelectionBlock)
         if view.glitchShift != glitchShift || view.glitchTyping != glitchTyping {
             view.glitchShift = glitchShift
             view.glitchTyping = glitchTyping
@@ -138,7 +139,172 @@ struct HelpMarkdownText: NSViewRepresentable {
     }
 }
 
+extension EnvironmentValues {
+    @Entry var helpSelectionBlock: HelpSelectionBlock? = nil
+}
+
+struct HelpSelectionBlock {
+    let selection: HelpTextSelection
+    let id: Int
+}
+
+/// 每个阅读区独立维护选区；弱引用不妨碍 LazyVStack 回收离屏的文本控件。
+@MainActor
+final class HelpTextSelection {
+    let views = NSHashTable<HelpLinkTextView>.weakObjects()
+    private weak var owner: HelpLinkTextView?
+    private var anchor = 0
+    private var pieces: [Int: String] = [:]
+    private var spansViews = false
+
+    func clear() {
+        guard owner != nil || spansViews else { return }
+        owner = nil
+        spansViews = false
+        pieces.removeAll()
+        for view in views.allObjects where view.selectedRange().length > 0 {
+            view.setSelectedRange(NSRange(location: 0, length: 0))
+        }
+    }
+
+    func begin(in view: HelpLinkTextView, at offset: Int) {
+        owner = view
+        anchor = offset
+        view.setSelectedRange(NSRange(location: offset, length: 0))
+    }
+
+    func text(for view: HelpLinkTextView) -> String? {
+        guard spansViews, owner === view, !pieces.isEmpty else { return nil }
+        return pieces.keys.sorted().compactMap { pieces[$0] }.joined(separator: "\n")
+    }
+
+    func extend(to point: NSPoint) {
+        guard let owner, let window = owner.window else { return }
+        // 窗口坐标向上为正。同一块中的列表项、表格按从上到下、从左到右排列。
+        let rows = views.allObjects.compactMap { view -> (view: HelpLinkTextView, frame: NSRect)? in
+            guard view.window === window, !view.isHiddenOrHasHiddenAncestor, !view.bounds.isEmpty else { return nil }
+            return (view, view.convert(view.bounds, to: nil))
+        }.sorted { a, b in
+            if a.view.blockID != b.view.blockID { return a.view.blockID < b.view.blockID }
+            if a.frame.maxY != b.frame.maxY { return a.frame.maxY > b.frame.maxY }
+            return a.frame.minX < b.frame.minX
+        }
+        func distance(_ rect: NSRect) -> (CGFloat, CGFloat) {
+            (max(0, rect.minY - point.y, point.y - rect.maxY), max(0, rect.minX - point.x, point.x - rect.maxX))
+        }
+        guard let start = rows.firstIndex(where: { $0.view === owner }),
+              let end = rows.indices.min(by: { distance(rows[$0].frame) < distance(rows[$1].frame) }) else { return }
+        let target = rows[end].view
+        let local = target.convert(point, from: nil)
+        let offset: Int
+        if local.y < target.bounds.minY { offset = 0 }
+        else if local.y >= target.bounds.maxY { offset = target.string.utf16.count }
+        else { offset = target.characterIndexForInsertion(at: local) }
+
+        let forward = (start, anchor) <= (end, offset)
+        let (lower, first) = forward ? (start, anchor) : (end, offset)
+        let (upper, last) = forward ? (end, offset) : (start, anchor)
+        spansViews = start != end
+        // 保留滚动时已经离屏的中间段；反向拖回时剔除选区外的段落。
+        let ids = rows[lower].view.blockID...rows[upper].view.blockID
+        pieces = pieces.filter { ids.contains($0.key) }
+        for row in rows { pieces[row.view.blockID] = nil }
+        for (index, row) in rows.enumerated() {
+            let view = row.view
+            guard (lower...upper).contains(index) else {
+                if view.selectedRange().length > 0 { view.setSelectedRange(NSRange(location: 0, length: 0)) }
+                continue
+            }
+            let string = view.string as NSString
+            let from = index == lower ? min(first, string.length) : 0
+            let to = index == upper ? min(last, string.length) : string.length
+            let range = NSRange(location: from, length: to - from)
+            if range != view.selectedRange() { view.setSelectedRange(range) }
+            if spansViews, range.length > 0 {
+                let separator = index > lower && rows[index - 1].frame.maxY == row.frame.maxY ? "\t" : "\n"
+                let part = string.substring(with: range)
+                pieces[view.blockID] = pieces[view.blockID].map { $0 + separator + part } ?? part
+            }
+        }
+    }
+}
+
 final class HelpLinkTextView: NSTextView {
+    private weak var selection: HelpTextSelection?
+    fileprivate var blockID = 0
+    private var trackingSelection = false
+
+    func bindSelection(_ block: HelpSelectionBlock?) {
+        guard block?.selection !== selection || blockID != (block?.id ?? 0) else { return }
+        selection?.views.remove(self)
+        selection = block?.selection
+        blockID = block?.id ?? 0
+        selection?.views.add(self)
+    }
+
+    // 插入点在字符右半边时已指向下个字符，链接命中必须看实际字形。
+    private func hitsLink(at point: NSPoint) -> Bool {
+        guard let layout = layoutManager, let container = textContainer, let storage = textStorage else { return false }
+        let origin = textContainerOrigin
+        let local = NSPoint(x: point.x - origin.x, y: point.y - origin.y)
+        let glyph = layout.glyphIndex(for: local, in: container)
+        guard glyph < layout.numberOfGlyphs,
+              layout.boundingRect(forGlyphRange: NSRange(location: glyph, length: 1), in: container).contains(local)
+        else { return false }
+        let index = layout.characterIndexForGlyph(at: glyph)
+        return index < storage.length && storage.attribute(.link, at: index, effectiveRange: nil) != nil
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        guard let selection else { return super.mouseDown(with: event) }
+        let point = convert(event.locationInWindow, from: nil)
+        // 保留原生的 Shift 扩选、双击选词和链接点击。
+        if event.clickCount != 1 || !event.modifierFlags.intersection([.shift, .command, .control, .option]).isEmpty
+            || hitsLink(at: point) {
+            if selection.text(for: self) != nil { selection.clear() }
+            return super.mouseDown(with: event)
+        }
+        selection.clear()
+        guard window?.makeFirstResponder(self) == true else { return super.mouseDown(with: event) }
+        let index = min(characterIndexForInsertion(at: point), string.utf16.count)
+        selection.begin(in: self, at: index)
+        trackingSelection = true
+    }
+
+    override func mouseDragged(with event: NSEvent) {
+        guard trackingSelection else { return super.mouseDragged(with: event) }
+        autoscroll(with: event)
+        selection?.extend(to: event.locationInWindow)
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        guard trackingSelection else { return super.mouseUp(with: event) }
+        trackingSelection = false
+    }
+
+    override func resignFirstResponder() -> Bool {
+        guard super.resignFirstResponder() else { return false }
+        trackingSelection = false
+        selection?.clear()
+        return true
+    }
+
+    override func selectAll(_ sender: Any?) {
+        selection?.clear()
+        super.selectAll(sender)
+    }
+
+    override func copy(_ sender: Any?) {
+        guard let text = selection?.text(for: self) else { return super.copy(sender) }
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(text, forType: .string)
+    }
+
+    override func validateUserInterfaceItem(_ item: NSValidatedUserInterfaceItem) -> Bool {
+        if item.action == #selector(copy(_:)), selection?.text(for: self) != nil { return true }
+        return super.validateUserInterfaceItem(item)
+    }
+
     var openAnchor: OpenURLAction?
     var glitchShift: CGFloat = 0
     var glitchTyping: HelpGlitchTyping?

@@ -74,11 +74,13 @@ struct HelpMarkdownView: View {
     let results: HelpSearchResults
     let activeMatch: HelpSearchMatch?
     var anchors = HelpHeadingAnchors()
+    @State private var selection = HelpTextSelection()
 
     var body: some View {
         LazyVStack(alignment: .leading, spacing: 13) {
             ForEach(blocks) { block in
                 HelpBlockView(block: block, results: results, activeMatch: activeMatch, anchor: anchors[block.id])
+                    .environment(\.helpSelectionBlock, HelpSelectionBlock(selection: selection, id: block.id))
                     .background {
                         if let headingID = headingIDs[block.id] {
                             if headingID == block.id {

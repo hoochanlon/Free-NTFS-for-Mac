@@ -79,34 +79,71 @@ html {
   background: #ffffff;
 }
 
-/* 中文正文收窄到每行约 48 个汉字。标题均衡折行，正文优先避免孤字。 */
-.markdown-body.container-lg:lang(zh) {
+/* 产品页由 Jekyll 输出为 main，本地预览使用 .main-content。 */
+.markdown-body:is(main, .main-content):lang(zh) {
   max-width: 50rem;
+  --body-leading: 1.8;
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
   line-break: strict;
   word-break: normal;
 }
 
-.markdown-body:lang(zh) :is(p, li, td) {
-  line-height: 1.8;
+.markdown-body:is(main, .main-content):lang(en) {
+  max-width: 44rem;
+  --body-leading: 1.7;
+  word-break: normal;
+}
+
+.markdown-body:is(main, .main-content):lang(ja) {
+  max-width: 46rem;
+  --body-leading: 1.9;
+  font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Yu Gothic Medium', 'Yu Gothic', Meiryo, sans-serif;
+  line-break: strict;
+  word-break: normal;
+}
+
+.markdown-body:is(main, .main-content) :is(p, li, td) {
+  line-height: var(--body-leading, 1.8);
   text-wrap: pretty;
 }
 
-.markdown-body:lang(zh) :is(h1, h2, h3) {
+.markdown-body:is(main, .main-content) :is(h1, h2, h3) {
   text-wrap: balance;
 }
 
-.markdown-body:lang(zh) > h2 {
+.markdown-body:is(main, .main-content) > h2 {
   margin-top: 2rem;
 }
 
-.markdown-body:lang(zh) > h3 {
+.markdown-body:is(main, .main-content) > h3 {
   margin-bottom: 0.5rem;
 }
 
-.markdown-body:lang(zh) > p[align='center'] > img[alt='demo'] ~ em {
+.markdown-body:is(main, .main-content) > p[align='center'] > img[alt='demo'] ~ em {
   font-size: 0.875em;
   font-style: normal;
+}
+
+/* 英日文的简介、步骤和问题标题较长，窄屏下为多行文本留出间距。 */
+.markdown-body:is(main, .main-content):is(:lang(en), :lang(ja)) > h1 {
+  font-size: clamp(1.25rem, 6.5vw, 2rem);
+}
+
+.markdown-body:is(main, .main-content):is(:lang(en), :lang(ja)) > :is(h2, h3) {
+  line-height: 1.45;
+}
+
+.markdown-body:is(main, .main-content):is(:lang(en), :lang(ja)) > ol > li + li {
+  margin-top: 0.75em;
+}
+
+.markdown-body:is(main, .main-content):is(:lang(en), :lang(ja)) > p[align='center'] {
+  text-wrap: balance;
+}
+
+/* 支持日语分词的浏览器优先在短语之间折行，其余沿用严格禁则。 */
+.markdown-body:is(main, .main-content):lang(ja) > :is(h2, h3, p[align='center']) {
+  word-break: auto-phrase;
 }
 
 .markdown-body img[alt='demo'] {

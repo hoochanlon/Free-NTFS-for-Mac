@@ -1,14 +1,41 @@
-# 让 Pages 按各自的语言渲染三份 README，不在仓库首页显示 YAML 头。
+title: Nigate
+url: https://hoochanlon.github.io
+baseurl: /Free-NTFS-for-Mac
+
+theme: jekyll-theme-primer
+plugins:
+  - jekyll-seo-tag
+  - jekyll-sitemap
+
+# 站点地图只列出产品页，不收录应用内帮助和构建产物。
 defaults:
+  - scope:
+      path: ""
+    values:
+      sitemap: false
+  - scope:
+      path: "README*.md"
+    values:
+      layout: nigate
+      sitemap: true
+      image: /assets/imgs/app%20icon/nigate.png
   - scope:
       path: README.md
     values:
       lang: zh-CN
+      title: Mac 免费 NTFS 读写工具（开源）
+      description: Nigate 是一款免费开源的 Mac NTFS 读写工具。通过 macFUSE 和 ntfs-3g，在 macOS 14 及以上版本中直接用 Finder 读写 NTFS 移动硬盘和 U 盘，支持自动挂载和批量切换读写模式。
   - scope:
       path: README.en.md
     values:
       lang: en
+      locale: en_US
+      title: Free NTFS Read and Write Access for Mac
+      description: Read and write NTFS drives in Finder with Nigate, a free, open-source app for macOS 14 and later. Learn how to install it and mount drives automatically.
   - scope:
       path: README.ja.md
     values:
       lang: ja
+      locale: ja_JP
+      title: Mac で NTFS を読み書きできる無料アプリ
+      description: Nigate は、Mac の Finder で NTFS 形式の外付け HDD や USB メモリを読み書きできる無料のオープンソースアプリです。macOS 14 以降に対応し、自動マウントや複数のドライブの一括切り替えができます。

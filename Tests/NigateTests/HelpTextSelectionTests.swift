@@ -1,0 +1,79 @@
+import AppKit
+import SwiftUI
+import XCTest
+@testable import Nigate
+
+@MainActor
+final class HelpTextSelectionTests: XCTestCase {
+    func testDragAcrossGuideParagraphs() throws {
+        let blocks = HelpMarkdownParser.parse("""
+        第一段开头 `disk5`
+
+        中间**加粗**的内容
+
+        最后一段结尾
+        """)
+        _ = NSApplication.shared
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 500, height: 360),
+                              styleMask: .borderless, backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        defer { window.close() }
+        let host = NSHostingView(rootView: ScrollView {
+            HelpMarkdownView(blocks: blocks, results: HelpSearchResults(), activeMatch: nil)
+        })
+        window.contentView = host
+        host.layoutSubtreeIfNeeded()
+
+        func texts(in view: NSView) -> [HelpLinkTextView] {
+            if let text = view as? HelpLinkTextView { return [text] }
+            return view.subviews.flatMap { texts(in: $0) }
+        }
+        let views = texts(in: host)
+        let first = try XCTUnwrap(views.first { $0.string.hasPrefix("第一") })
+        let middle = try XCTUnwrap(views.first { $0.string.hasPrefix("中间") })
+        let last = try XCTUnwrap(views.first { $0.string.hasPrefix("最后") })
+        func event(_ type: NSEvent.EventType, in view: NSView, x: CGFloat) throws -> NSEvent {
+            let point = view.convert(NSPoint(x: x, y: view.bounds.midY), to: nil)
+            return try XCTUnwrap(NSEvent.mouseEvent(with: type, location: point, modifierFlags: [],
+                timestamp: 0, windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1))
+        }
+        first.mouseDown(with: try event(.leftMouseDown, in: first, x: 0))
+        first.mouseDragged(with: try event(.leftMouseDragged, in: last, x: last.bounds.maxX - 1))
+        first.mouseUp(with: try event(.leftMouseUp, in: last, x: last.bounds.maxX - 1))
+        for view in [first, middle, last] {
+            XCTAssertEqual(view.selectedRange(), NSRange(location: 0, length: view.string.utf16.count))
+        }
+        last.mouseDown(with: try event(.leftMouseDown, in: last, x: 0))
+        last.mouseUp(with: try event(.leftMouseUp, in: last, x: 0))
+        XCTAssertTrue(views.allSatisfy { $0.selectedRange().length == 0 })
+    }
+
+    func testReverseSelectionCopiesInReadingOrderAndShrinksBackToOneParagraph() {
+        _ = NSApplication.shared
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 400, height: 200),
+                              styleMask: .borderless, backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        defer { window.close() }
+        let selection = HelpTextSelection()
+        func paragraph(_ id: Int, _ text: String) -> HelpLinkTextView {
+            let view = HelpLinkTextView(frame: NSRect(x: 0, y: 150 - 50 * id, width: 380, height: 30))
+            view.string = text
+            view.isEditable = false
+            view.bindSelection(HelpSelectionBlock(selection: selection, id: id))
+            window.contentView?.addSubview(view)
+            return view
+        }
+        let first = paragraph(0, "磁盘")
+        let middle = paragraph(1, "分区 disk5")
+        let last = paragraph(2, "💾卷标")
+        selection.begin(in: last, at: 3)
+        selection.extend(to: first.convert(NSPoint(x: 0, y: 10), to: nil))
+        XCTAssertEqual(selection.text(for: last), "磁盘\n分区 disk5\n💾卷")
+        XCTAssertNil(selection.text(for: first))
+        selection.extend(to: last.convert(NSPoint(x: 0, y: 10), to: nil))
+        XCTAssertNil(selection.text(for: last))
+        XCTAssertEqual(first.selectedRange().length, 0)
+        XCTAssertEqual(middle.selectedRange().length, 0)
+        XCTAssertEqual(last.selectedRange(), NSRange(location: 0, length: 3))
+    }
+}
