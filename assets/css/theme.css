@@ -76,6 +76,8 @@
 }
 
 html {
+  --accent-gradient: linear-gradient(90deg, #df2029, #ff8652);
+  --section-rule: rgba(94, 61, 53, 0.26);
   background-color: #ffffff;
 }
 
@@ -103,14 +105,10 @@ body,
     z-index: 50;
     height: 3px;
     pointer-events: none;
-    background: linear-gradient(90deg, #df2029, #ff8652);
+    background: var(--accent-gradient);
     transform-origin: left;
     opacity: 0;
     animation: nigate-page-progress 620ms ease-out;
-  }
-
-  html[data-theme='dark']::after {
-    background: linear-gradient(90deg, #ff605e, #ffbc82);
   }
 
   .markdown-body:is(main, .main-content) {
@@ -163,6 +161,19 @@ body,
 
 .markdown-body:is(main, .main-content) > h2 {
   margin-top: 2rem;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.markdown-body:is(main, .main-content) > h2::after {
+  content: '';
+  display: block;
+  height: 3px;
+  margin-top: 0.4em;
+  border-radius: 3px;
+  background:
+    var(--accent-gradient) left center / 2.5em 100% no-repeat,
+    linear-gradient(90deg, var(--section-rule), transparent) center / 100% 1px no-repeat;
 }
 
 .markdown-body:is(main, .main-content) > h3 {
@@ -212,6 +223,8 @@ body,
 }
 
 html[data-theme='dark'] {
+  --accent-gradient: linear-gradient(90deg, #ff605e, #ffbc82);
+  --section-rule: rgba(255, 210, 185, 0.32);
   color-scheme: dark;
   background-color: #0d1117;
 }
