@@ -411,6 +411,31 @@ final class HelpMarkdownParserTests: XCTestCase {
         XCTAssertEqual(HelpMarkdownIndex.headingID(covering: 7, in: blocks), 6)
     }
 
+    func testReadingPreferenceTracksOnlyHeadingCrossings() {
+        typealias Key = HelpVisibleBlockKey
+        let pin = HelpMarkdownIndex.readingPin
+        func reading(_ values: Key.Candidate?...) -> Key.Candidate? {
+            var result = Key.defaultValue
+            for value in values {
+                Key.reduce(value: &result) { value }
+            }
+            return result
+        }
+
+        // 长章节的标题可能已离开懒加载窗口，下一节露出时不能提前切换。
+        let body = Key.Candidate(headingID: 4)
+        XCTAssertEqual(reading(body, Key.heading(6, minY: pin + 1)), body)
+        XCTAssertEqual(reading(body, Key.heading(6, minY: pin))?.headingID, 6)
+        XCTAssertEqual(reading(Key.heading(4, minY: 40), Key.heading(6, minY: 80))?.headingID, 4)
+        XCTAssertNil(reading(Key.heading(4, minY: .nan), Key.heading(6, minY: .infinity)))
+
+        // 屏幕上方仍保留旧标题时，以最后越线的标题为准，章内滚动不改变结果。
+        let old = Key.heading(2, minY: -720)
+        let current = reading(old, Key.heading(4, minY: pin), body, Key.heading(6, minY: 90))
+        XCTAssertEqual(current?.headingID, 4)
+        XCTAssertEqual(current, reading(old, Key.heading(4, minY: -20), body, Key.heading(6, minY: 46)))
+    }
+
     func testHeadingIDUsesReadingLineNotHighestVisibleBlock() {
         let markdown = """
         # Guide

@@ -6,6 +6,7 @@ struct HelpPane: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var title = ""
     @State private var blocks: [HelpBlock] = []
+    @State private var headingIDs: [Int: Int] = [:]
     @State private var navigation = HelpOutlineNavigation()
     @State private var anchors = HelpHeadingAnchors()
     @State private var isContentsVisible = true
@@ -30,11 +31,26 @@ struct HelpPane: View {
             title = L10n.t("help.title")
         }
         blocks = content
+        headingIDs = Self.headingIDs(in: content)
         navigation = HelpOutlineNavigation(outline: HelpMarkdownIndex.outline(in: content))
         anchors = HelpHeadingAnchors(blocks: content)
         searchIndex = nil
         results = HelpSearchResults()
         selectedMatch = 0
+    }
+
+    private static func headingIDs(in blocks: [HelpBlock]) -> [Int: Int] {
+        var current: Int?
+        var result: [Int: Int] = [:]
+        for block in blocks {
+            if case let .heading(level, _) = block.content, level >= 2 {
+                current = block.id
+            }
+            if let current {
+                result[block.id] = current
+            }
+        }
+        return result
     }
 
     private func find(_ text: String) {
@@ -127,7 +143,10 @@ struct HelpPane: View {
 
             ScrollViewReader { proxy in
                 ScrollView {
-                    HelpMarkdownView(blocks: blocks, results: results, activeMatch: activeMatch, anchors: anchors)
+                    HelpMarkdownView(
+                        blocks: blocks, headingIDs: headingIDs, results: results,
+                        activeMatch: activeMatch, anchors: anchors
+                    )
                         .environment(\.openURL, OpenURLAction { url in
                             let reference = url.absoluteString
                             guard reference.hasPrefix("#") else { return .systemAction }
@@ -138,14 +157,12 @@ struct HelpPane: View {
                 }
                 .background(Color(nsColor: .textBackgroundColor).opacity(model.settings.skinID != nil ? 0.55 : 1))
                 .coordinateSpace(name: HelpScrollSpace.name)
-                .onPreferenceChange(HelpVisibleBlockKey.self) { offsets in
-                    // 跳转中的中间帧不代表用户正在阅读的章节。
+                .onPreferenceChange(HelpVisibleBlockKey.self) { candidate in
+                    // 只在阅读线越过新章节时更新目录，避免滚动期间每个内容块都重新计算全文索引。
                     guard navigation.pendingJump == nil,
-                          let headingID = HelpMarkdownIndex.headingID(covering: offsets, in: blocks),
-                          headingID != navigation.activeHeadingID else { return }
-                    DispatchQueue.main.async {
-                        navigation.follow(headingID)
-                    }
+                          let candidate,
+                          candidate.headingID != navigation.activeHeadingID else { return }
+                    navigation.follow(candidate.headingID)
                 }
                 .onChange(of: navigation.pendingJump) { _, request in
                     guard let request, let target = navigation.activeHeadingID else { return }

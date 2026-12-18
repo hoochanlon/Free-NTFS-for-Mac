@@ -11,12 +11,25 @@ enum HelpScrollSpace {
     static let name = "help-scroll"
 }
 
-/// Lazy 容器只上报窗口内的块；章节由阅读线（刚越过视口顶部的块）反推，不能取 minY 最小的旧块。
+/// 标题越过阅读线时才改变状态，同一章节内的逐像素滚动不刷新目录。
 enum HelpVisibleBlockKey: PreferenceKey {
-    static let defaultValue: [Int: CGFloat] = [:]
+    struct Candidate: Equatable {
+        let headingID: Int
+        var passed = false
+    }
 
-    static func reduce(value: inout [Int: CGFloat], nextValue: () -> [Int: CGFloat]) {
-        value.merge(nextValue(), uniquingKeysWith: { $1 })
+    static var defaultValue: Candidate? { nil }
+
+    static func heading(_ id: Int, minY: CGFloat) -> Candidate? {
+        guard minY.isFinite else { return nil }
+        return Candidate(headingID: id, passed: minY <= HelpMarkdownIndex.readingPin)
+    }
+
+    static func reduce(value: inout Candidate?, nextValue: () -> Candidate?) {
+        // 按正文顺序取最后一个已过线的标题。若标题已被懒加载容器移除，
+        // 则用首个已加载块所属的章节，而不是提前选中下方的标题。
+        guard let next = nextValue() else { return }
+        if value == nil || next.passed { value = next }
     }
 }
 
@@ -57,6 +70,7 @@ private struct HelpIllustrationLayout: Layout {
 
 struct HelpMarkdownView: View {
     let blocks: [HelpBlock]
+    var headingIDs: [Int: Int] = [:]
     let results: HelpSearchResults
     let activeMatch: HelpSearchMatch?
     var anchors = HelpHeadingAnchors()
@@ -66,11 +80,23 @@ struct HelpMarkdownView: View {
             ForEach(blocks) { block in
                 HelpBlockView(block: block, results: results, activeMatch: activeMatch, anchor: anchors[block.id])
                     .background {
-                        GeometryReader { geo in
-                            Color.clear.preference(
-                                key: HelpVisibleBlockKey.self,
-                                value: [block.id: geo.frame(in: .named(HelpScrollSpace.name)).minY]
-                            )
+                        if let headingID = headingIDs[block.id] {
+                            if headingID == block.id {
+                                GeometryReader { geo in
+                                    Color.clear.preference(
+                                        key: HelpVisibleBlockKey.self,
+                                        value: HelpVisibleBlockKey.heading(
+                                            headingID, minY: geo.frame(in: .named(HelpScrollSpace.name)).minY
+                                        )
+                                    )
+                                }
+                            } else {
+                                // 正文只提供固定的章节 ID，不跟踪段落、图片和播放器的位置。
+                                Color.clear.preference(
+                                    key: HelpVisibleBlockKey.self,
+                                    value: .init(headingID: headingID)
+                                )
+                            }
                         }
                     }
                     .id(HelpScrollTarget.block(block.id))

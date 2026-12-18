@@ -516,3 +516,15 @@ Tränen und Regen vermischen sich. Welcher Tropfen eine Träne ist und welcher e
 > —— Roy Batty
 > [!TRANSLATION] Deutsche Übersetzung
 > Ich habe Dinge gesehen, die ihr Menschen nicht glauben würdet. Brennende Angriffsschiffe vor der Schulter des Orion. Ich sah, wie C-Strahlen nahe dem Tannhäuser-Tor in der Dunkelheit glitzerten. All diese Augenblicke werden in der Zeit verloren gehen, wie Tränen im Regen. Zeit zu sterben.
+
+### Ende 3: Der Rikschakuli einer neuen Zeit
+
+Spät in der Nacht glänzt der Asphalt an der Kreuzung im Neonlicht.
+
+A-Ming sitzt in dem Wagen, den er gemietet hat, um für einen Fahrdienst zu fahren. Auf dem Display zählt die App die Sekunden herunter, die ihm bleiben, um die Fahrt anzunehmen. Er starrt auf die Ziffern, wie einst Xiangzi im Hof des Rikschaverleihs auf die Deichselstangen starrte. Nur vier Stunden mehr am Tag, denkt er, dann kann er den Autokredit abbezahlen, den Rücken gerade machen und sein eigener Herr sein. Neben ihm wischt sich der alte Chen, ein Essenskurier, den Regen aus dem Gesicht. Eben noch ist er bei Gelb über die Kreuzung gehuscht. In seinem Fahrradkorb liegen zwei verpackte Mahlzeiten. Mit beiden ist er zu spät dran, für beide wird ihm der Lohn gekürzt. Wie aus alter Gewohnheit schiebt er sich die beschlagene alte Brille auf der Nase zurecht. Früher war er Büroangestellter. Noch heute sagt er sich bei jedem Auftrag im Stillen vor: „Jedem nach seiner Leistung.“ Ein wenig Würde liegt für ihn in diesen Worten.
+
+Vor dem kleinen Laden an der Ecke bückt sich der grauhaarige Herr Zhao und drückt die Kartons flach, die er aufgelesen hat. Er trägt noch immer die ausrangierte Warnweste einer Reinigungskraft aus der Tagschicht. Er ist längst im Rentenalter, doch er wagt nicht aufzuhören. Sein Sohn zahlt noch das Haus ab, und die Medikamente seiner Frau werden immer teurer. Die Würde, die im Wort „Ruhestand“ liegt, bleibt anderen vorbehalten.
+
+Kaum graut der Morgen, da hocken am Eingang des Arbeitsmarkts schon dicht an dicht die Tagelöhner und warten auf Arbeit, für die es noch am selben Abend Geld gibt. Niemand hält wirklich inne, um zu klagen. Die Ampel springt von Rot auf Grün. Wieder zieht sich die unsichtbare Feder auf, die den Strom der Autos und die grauen Köpfe in Bewegung setzt. Durch die Ritzen der Stadt eilt jeder seinem nächsten Morgen entgegen. Algorithmen und Rechnungen haben den Preis dafür längst festgesetzt.
+
+<img src="images/xinluotuoxiangzi.jpg" alt="Der Rikschakuli einer neuen Zeit" />

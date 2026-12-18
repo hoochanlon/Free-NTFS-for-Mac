@@ -516,3 +516,15 @@ Tears mingle with rain. There’s no telling which drops are tears and which are
 > I've seen things you people wouldn't believe. Attack ships on fire off the shoulder of Orion. I watched C-beams glitter in the dark near the Tannhäuser Gate. All those moments will be lost in time, like tears in rain. Time to die.
 >
 > —— Roy Batty
+
+### Ending 3: Rickshaw Boy for a New Age
+
+Late at night, neon lights make the asphalt gleam at the crossroads.
+
+A-Ming sits in the car he rents to drive for a ride-hailing app, watching the seconds tick away on a ride offer, the way Xiangzi once eyed the shafts of a rickshaw at the rental yard. He thinks that if he drives just four more hours a day, he can pay off the car loan, stand tall and be his own master. Beside him, Old Chen, a delivery rider, has just slipped through a yellow light. He wipes the rain from his face. In his basket are two boxed meals, both late enough to cost him part of his pay. Out of habit, he still pushes his old, fogged-up glasses up his nose. Once an office clerk, he still repeats a phrase to himself whenever he takes an order, for the dignity of it: “To each according to his work.”
+
+Outside the convenience store on the corner, gray-haired Mr. Zhao bends to flatten the cardboard boxes he’s collected. He’s still wearing a reflective vest handed down by a cleaner on the day shift. He’s long past pension age, but he daren’t stop. His son is still paying off the mortgage, and his wife’s medicine keeps getting more expensive. The dignity of “retirement” is for other people.
+
+By first light, the entrance to the hiring market is crowded with workers squatting as they wait for a day’s paid work. No one really stops to complain. The light turns green. An unseen hand winds the spring again, setting the stream of cars and the gray heads in motion. Through the cracks in the city, each hurries toward another tomorrow, its price already set by algorithms and bills.
+
+<img src="images/xinluotuoxiangzi.jpg" alt="Rickshaw Boy for a New Age" />

@@ -521,3 +521,15 @@ As lágrimas se misturam à chuva. Já não dá para distinguir qual gota é lá
 > —— Roy Batty
 > [!TRANSLATION] Tradução para o português
 > Vi coisas em que vocês, humanos, não acreditariam. Naves de ataque em chamas além do ombro de Órion. Vi raios C cintilarem na escuridão perto do Portão de Tannhäuser. Todos esses momentos vão se perder no tempo, como lágrimas na chuva. É hora de morrer.
+
+### Final 3: O puxador de riquixá de uma nova era
+
+É noite alta. No cruzamento, as luzes de néon fazem o asfalto brilhar.
+
+Sentado no carro que aluga para trabalhar como motorista de aplicativo, A-Ming não tira os olhos da contagem regressiva na tela. Os segundos que tem para aceitar a corrida vão se esgotando. Era assim que Xiangzi, em outros tempos, olhava para os varais de um riquixá no pátio de quem alugava aquelas carroças de duas rodas. Ele acha que basta rodar mais quatro horas por dia para quitar o financiamento do carro, erguer a cabeça e ser dono do próprio nariz. Ao lado dele, o velho Chen, entregador de comida, acaba de passar no amarelo e enxuga a chuva do rosto. No cesto da bicicleta, duas marmitas. As duas estão atrasadas, e cada atraso vai lhe custar um desconto no pagamento. Ainda assim, num gesto de sempre, ele ajeita os óculos velhos, embaçados. Já foi auxiliar de escritório. Até hoje, cada vez que aceita um pedido, repete em pensamento, pela dignidade que ainda encontra nessas palavras: “A cada um segundo o seu trabalho.”
+
+Na calçada da loja de conveniência da esquina, seu Zhao, de cabelos grisalhos, se curva para achatar as caixas de papelão que recolheu. Ainda veste o colete refletivo que herdou de um faxineiro do turno do dia. Já passou há muito da idade de se aposentar, mas não tem coragem de parar. O filho ainda não terminou de pagar o financiamento da casa, e os remédios da mulher estão cada vez mais caros. A dignidade da palavra “aposentadoria” ficou para os outros.
+
+O dia mal clareou e a entrada do mercado de mão de obra já está tomada de gente agachada, à espera de um bico que pague no mesmo dia. Ninguém para de fato para reclamar. O sinal passa do vermelho para o verde. Mais uma vez, alguém dá corda até o fim à mola invisível que põe em movimento o rio de carros e as cabeças grisalhas. Pelas frestas da cidade, cada um corre rumo a mais um amanhã, com o preço já marcado pelos algoritmos e pelas contas.
+
+<img src="images/xinluotuoxiangzi.jpg" alt="O puxador de riquixá de uma nova era" />

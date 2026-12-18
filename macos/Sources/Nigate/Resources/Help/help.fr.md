@@ -516,3 +516,15 @@ Les larmes se mêlent à la pluie. Impossible de dire quelle goutte est une larm
 > —— Roy Batty
 > [!TRANSLATION] Traduction française
 > J’ai vu des choses que vous, les humains, ne croiriez pas. Des vaisseaux d’attaque en flammes au large de l’épaule d’Orion. J’ai vu des rayons C scintiller dans l’obscurité près de la porte de Tannhäuser. Tous ces instants se perdront dans le temps, comme des larmes dans la pluie. Il est temps de mourir.
+
+### Fin 3 : Le Pousse-pousse d’une ère nouvelle
+
+Au cœur de la nuit, au carrefour, les néons font luire l’asphalte.
+
+Assis dans la voiture qu’il loue pour travailler comme chauffeur de VTC, A-Ming regarde s’égrener sur l’écran les secondes qui lui restent pour accepter une course. Il les fixe comme jadis Xiangzi fixait les brancards d’un pousse-pousse dans la cour du loueur. Il se dit qu’il lui suffit de rouler quatre heures de plus par jour pour finir de rembourser le crédit de la voiture et pouvoir enfin relever la tête, être son propre maître. À côté de lui, le vieux Chen, qui livre des repas, vient de passer de justesse à l’orange. Il s’essuie le visage ruisselant de pluie. Dans son panier, deux repas en boîte. Pour chacun, on lui retiendra une partie de sa paie à cause du retard. Et pourtant, il a toujours ce geste familier de remonter sur son nez ses vieilles lunettes embuées. Autrefois employé de bureau, il se répète encore tout bas, à chaque commande qu’il accepte : « À chacun selon son travail. » Il y a dans ces mots un peu de sa dignité.
+
+Devant la supérette du coin, le vieux Zhao, les cheveux grisonnants, se penche pour aplatir les cartons qu’il a ramassés. Il porte encore le gilet réfléchissant dont s’est défait un agent d’entretien de l’équipe de jour. Il a depuis longtemps passé l’âge de toucher sa pension, mais il n’ose pas s’arrêter. Son fils n’a pas fini de rembourser son prêt immobilier et les médicaments de sa femme coûtent toujours plus cher. La dignité que recèle le mot « retraite », c’est pour les autres.
+
+Le jour pointe à peine qu’à l’entrée du marché du travail, les journaliers se pressent déjà, accroupis, dans l’attente d’une embauche pour la journée, avec la paie le soir même. Personne ne s’arrête vraiment pour se plaindre. Le feu passe du rouge au vert. On remonte à fond, une fois de plus, le ressort invisible qui met en branle le flot des voitures et les têtes grises. Par les interstices de la ville, chacun se hâte vers un nouveau lendemain dont les algorithmes et les factures ont déjà fixé le prix.
+
+<img src="images/xinluotuoxiangzi.jpg" alt="Le Pousse-pousse d’une ère nouvelle" />

@@ -521,3 +521,15 @@ Las lágrimas se mezclan con la lluvia. Ya no se distingue qué gota es una lág
 > —— Roy Batty
 > [!TRANSLATION] Traducción al español
 > He visto cosas que ustedes, los humanos, no creerían. Naves de ataque en llamas más allá del hombro de Orión. Vi los rayos C centellear en la oscuridad cerca de la puerta de Tannhäuser. Todos esos momentos se perderán en el tiempo, como lágrimas en la lluvia. Es hora de morir.
+
+### Final 3: El camello Xiangzi de una nueva era
+
+A altas horas de la noche, las luces de neón hacen brillar el asfalto en el cruce.
+
+Sentado en el auto que renta para trabajar como chofer de aplicación, A-Ming no aparta los ojos de la pantalla. Uno a uno se le van los segundos que tiene para aceptar el viaje. Así miraba Xiangzi las varas de un rickshaw en el patio donde los rentaban. Piensa que con manejar cuatro horas más al día le bastará para terminar de pagar el crédito del auto, enderezar la espalda y ser su propio dueño. A su lado, el viejo Chen, repartidor de comida, acaba de cruzar en amarillo y se seca la lluvia de la cara. En la canasta trae dos pedidos de comida, cada uno en su caja. Ya se le hizo tarde para entregar los dos y por cada uno le van a descontar parte de la paga. Aun así, con el gesto de siempre, se acomoda los viejos lentes empañados. Antes era oficinista. Todavía hoy, cada vez que acepta un pedido, se repite para sus adentros, por la dignidad que encuentra en esas palabras: «A cada quien según su trabajo».
+
+Afuera de la tienda de conveniencia de la esquina, don Zhao, ya entrecano, se agacha para aplanar las cajas de cartón que ha recogido. Todavía trae puesto el chaleco reflejante que le dejó un trabajador de limpieza del turno de día. Hace mucho que cumplió la edad para cobrar una pensión, pero no se atreve a parar. Su hijo aún no termina de pagar la hipoteca y las medicinas de su esposa son cada vez más caras. La dignidad que encierra la palabra «jubilación» les toca a otros.
+
+Apenas empieza a clarear y a la entrada del mercado de trabajo ya se amontonan, en cuclillas, los jornaleros que esperan una chamba que les paguen ese mismo día. En realidad, nadie se detiene a quejarse. El semáforo cambia de rojo a verde. Una vez más se tensa al máximo el resorte invisible que pone en movimiento el río de autos y las cabezas canosas. Por las rendijas de la ciudad, cada quien se apresura hacia otro mañana al que los algoritmos y las cuentas ya le pusieron precio.
+
+<img src="images/xinluotuoxiangzi.jpg" alt="El camello Xiangzi de una nueva era" />

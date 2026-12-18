@@ -139,25 +139,8 @@ private final class HelpMoviePlayerView: AVPlayerView {
             super.scrollWheel(with: event)
             return
         }
-        forwardArticleScroll(event)
-    }
-
-    private func forwardArticleScroll(_ event: NSEvent) {
-        if let scrollView = enclosingScrollView {
-            scrollView.scrollWheel(with: event)
-            return
-        }
-
-        // SwiftUI 重新布局时 enclosingScrollView 可能暂时为空，沿响应链查找
-        // 外层 NSScrollView，避免连续手势的某一帧被播放器吞掉。
-        var responder = nextResponder
-        while let current = responder {
-            if let scrollView = current as? NSScrollView {
-                scrollView.scrollWheel(with: event)
-                return
-            }
-            responder = current.nextResponder
-        }
+        // SwiftUI 重排时可能暂时没有 enclosingScrollView，仍让中间响应者处理滚轮。
+        (enclosingScrollView ?? nextResponder)?.scrollWheel(with: event)
     }
 }
 
