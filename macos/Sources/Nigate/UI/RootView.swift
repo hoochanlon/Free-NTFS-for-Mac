@@ -112,13 +112,14 @@ struct IslandNoticeQueue {
         let progress: String?
         let toast: String?
         var batchProgress: String? = nil
-        var batchResult: String? = nil
+        var progressKey: DeviceNotice.Key? = nil
     }
 
-    struct Message: Equatable {
+    struct Message: Hashable {
         let text: String
         let isProgress: Bool
         var isBatch = false
+        var deviceKey: DeviceNotice.Key? = nil
 
         var minimumDuration: Duration {
             // 按实际字宽估算阅读量，中英文混排、分行的卷名都计入。进度只限制最短停留时间。
@@ -140,21 +141,31 @@ struct IslandNoticeQueue {
             self = IslandNoticeQueue()
             return
         }
-        if let result = input.batchResult {
-            enqueue(Message(text: result, isProgress: false, isBatch: true))
-        }
         if let toast = input.toast {
             enqueue(Message(text: toast, isProgress: false))
         }
         // 批量操作跨卷共用一个进度，忽略单卷进度的更新和短暂清空。
         let next = (input.batchProgress ?? input.progress).map {
-            Message(text: $0, isProgress: true, isBatch: input.batchProgress != nil)
+            Message(text: $0, isProgress: true, isBatch: input.batchProgress != nil, deviceKey: input.progressKey)
         }
         // 长操作结束后也留一点空隙等结果，避免胶囊刚收起又弹出。
         if progress != nil, next == nil, current?.isProgress == true, pendingToasts.isEmpty {
             deadline = max(deadline ?? now, now + .milliseconds(300))
         }
         progress = next
+        advance(at: now)
+    }
+
+    // 设备结果已经按身份和阶段去重，不能再按文案或当前显示项合并。
+    mutating func enqueueDeviceResult(_ result: DeviceNotice.Result, at now: ContinuousClock.Instant = .now) {
+        pendingToasts.append(Message(text: result.text, isProgress: false, isBatch: result.isBatch,
+                                     deviceKey: result.key))
+        advance(at: now)
+    }
+
+    // 手动检查的开始和结果即使与正在显示的文案相同，也要按顺序显示。
+    mutating func enqueueUpdateCheck(_ text: String, at now: ContinuousClock.Instant = .now) {
+        pendingToasts.append(Message(text: text, isProgress: false))
         advance(at: now)
     }
 
@@ -326,16 +337,17 @@ struct RootView: View {
                 .ignoresSafeArea(.container, edges: .top)
                 .allowsHitTesting(false)
         }
-        .onChange(of: IslandNoticeQueue.Input(
-            enabled: model.settings.dynamicIslandHints,
-            progress: model.progressHint ?? (dependencyCheckInProgress ? L10n.t("dependencies.checking") : nil),
-            toast: model.toast,
-            batchProgress: model.islandBatches.first?.progress, batchResult: model.islandBatchResult
-        ), initial: true) { _, input in
+        .onReceive(model.updateCheckNotices) { text in
+            guard model.settings.dynamicIslandHints else { return }
+            notices.enqueueUpdateCheck(text)
+        }
+        .onReceive(model.deviceResults) { result in
+            notices.enqueueDeviceResult(result)
+        }
+        .onChange(of: noticeInput, initial: true) { _, input in
             notices.update(input)
             // 临时消息交给显示队列计时；关闭时直接丢弃，重新开启只恢复进行中的操作。
             if let toast = input.toast, model.toast == toast { model.toast = nil }
-            if let result = input.batchResult, model.islandBatchResult == result { model.islandBatchResult = nil }
         }
         .task(id: notices.deadline) {
             guard let deadline = notices.deadline else { return }
@@ -374,6 +386,17 @@ struct RootView: View {
         }
     }
 
+    private var noticeInput: IslandNoticeQueue.Input {
+        let progress = model.islandProgress
+        return .init(
+            enabled: model.settings.dynamicIslandHints,
+            progress: progress?.text ?? (dependencyCheckInProgress ? L10n.t("dependencies.checking") : nil),
+            toast: model.toast,
+            batchProgress: progress?.isBatch == true ? progress?.text : nil,
+            progressKey: progress?.key
+        )
+    }
+
     private var topNotice: some View {
         Self.noticeView(model.settings.dynamicIslandHints ? notices.current : nil, reduceMotion: reduceMotion)
     }
@@ -389,7 +412,7 @@ struct RootView: View {
             .lineLimit(2)
             .minimumScaleFactor(0.9)
             .accessibilityLabel(Text(verbatim: message.text))
-            .id(message.text)
+            .id(message)
             .transition(.opacity)
             // 两侧等宽留白，图标不挤占文字的中心位置。
             .padding(.horizontal, NoticeLayout.iconSpace)

@@ -138,7 +138,6 @@ extension AppModel {
         symbol: String,
         critical: Bool = false,
         confirmTitle: String,
-        cancellationActionTitle: String? = nil,
         action: @escaping @MainActor () -> Void
     ) {
         presentWindowConfirm(WindowConfirm(
@@ -149,7 +148,6 @@ extension AppModel {
             symbol: symbol,
             critical: critical,
             confirmTitle: confirmTitle,
-            cancellationActionTitle: cancellationActionTitle,
             action: action
         ))
     }
@@ -166,21 +164,21 @@ extension AppModel {
         windowConfirm = confirm
     }
 
-    func showCancelledAction(_ title: String) {
-        guard settings.dynamicIslandHints, settings.dynamicIslandCancellationHints else { return }
-        showToast(L10n.t("messages.cancelled", ["action": title]))
+    func showCancelledAction(_ notice: DeviceNotice) {
+        guard settings.dynamicIslandCancellationHints else { return }
+        publishDeviceResult(notice.cancellation)
     }
 
     func cancelRename() {
         guard let device = renameDevice else { return }
         renameDevice = nil
-        showCancelledAction(DeviceAction.rename.localizedTitle(for: device))
+        showCancelledAction(DeviceNotice(.rename, on: device, devices: devices))
     }
 
     func cancelWindowConfirm() {
-        let title = windowConfirm?.cancellationActionTitle
+        let notice = windowConfirm?.cancellationNotice
         windowConfirm = nil
-        if let title { showCancelledAction(title) }
+        if let notice { showCancelledAction(notice) }
     }
 
     func acceptWindowConfirm() {

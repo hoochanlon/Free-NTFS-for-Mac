@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./assets/imgs/app%20icon/nigate.png" alt="Nigate" width="150" height="150" />
+  <img src="./assets/imgs/app%20icon/nigate.svg" alt="Nigate" width="150" height="150" />
 </p>
 
 <h1 align="center">Nigate (Free-NTFS-for-Mac)</h1>
@@ -78,6 +78,18 @@ swift test                       # 运行测试
 ```
 
 打包脚本默认使用临时签名，不提交公证。
+
+## 本地预览网页
+
+安装 Python 3.9 或更高版本后，在仓库根目录运行：
+
+```sh
+./preview.sh
+```
+
+首次运行时，脚本会在 `.cache/preview-venv` 创建虚拟环境并联网安装 `Markdown`。之后运行同一条命令即可，无需手动激活环境。
+
+用浏览器打开 `http://127.0.0.1:4173/`，可在页面顶部切换中文、英文和日文。保存 `README*.md`、`assets/css/theme.css` 或 `assets/js/theme.js` 后，页面会自动刷新。在终端按 `Ctrl+C` 停止预览。
 
 ## ninja 命令行脚本
 

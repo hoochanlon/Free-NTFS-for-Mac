@@ -61,6 +61,83 @@ extension DeviceAction {
     }
 }
 
+/// 操作开始时固定目标。显示名可能重复或在操作后变化，不能用作去重依据。
+struct DeviceNotice {
+    struct Key: Hashable {
+        enum Phase: Hashable {
+            case progress, cancelled, success(renamedTo: String?), summary(succeeded: Int, cancelled: Int)
+        }
+        let action: DeviceAction
+        let identities: Set<String>
+        let phase: Phase
+    }
+
+    struct Result: Equatable {
+        let text: String
+        let key: Key
+        let isBatch: Bool
+    }
+
+    let action: DeviceAction
+    let title: String
+    let names: [String]
+    let identities: Set<String>
+    let isBatch: Bool
+
+    init(_ action: DeviceAction, on device: NTFSDevice, devices: [NTFSDevice]) {
+        self.action = action
+        title = action.localizedTitle(for: device)
+        names = [device.noticeName(in: devices)]
+        identities = [device.identity]
+        isBatch = false
+    }
+
+    init(batch action: DeviceAction, title: String, targets: [NTFSDevice]) {
+        self.action = action
+        self.title = title
+        names = targets.map { $0.noticeName(in: targets) }
+        identities = Set(targets.map(\.identity))
+        isBatch = true
+    }
+
+    func key(_ phase: Key.Phase) -> Key {
+        Key(action: action, identities: identities, phase: phase)
+    }
+
+    private var list: String { names.joined(separator: L10n.t("messages.nameListSeparator")) }
+
+    var cancellation: Result {
+        let message = L10n.t("messages.cancelled", ["action": title])
+        return Result(text: message + (isBatch ? "\n" : " · ") + list, key: key(.cancelled), isBatch: isBatch)
+    }
+
+    func success(_ text: String, on device: NTFSDevice, renamedTo: String?) -> Result {
+        // 服务已在本地化文案中包含卷名；仅在同名、空名或格式化改写卷标时补充盘号。
+        let detail = names[0] == device.volumeName && text.contains(device.volumeName) ? "" : " · \(device.disk)"
+        return Result(text: text + detail, key: key(.success(renamedTo: renamedTo)), isBatch: false)
+    }
+
+    var progress: String { "\(title) · \(names.count)\n\(list)" }
+
+    func summary(succeeded: Int, cancelled: Int) -> Result {
+        if cancelled == names.count { return cancellation }
+        let status = succeeded == names.count ? "✓" : "⚠︎"
+        return Result(text: "\(title) · \(status) \(succeeded)/\(names.count)\n\(list)",
+                      key: key(.summary(succeeded: succeeded, cancelled: cancelled)), isBatch: true)
+    }
+}
+
+extension NTFSDevice {
+    func noticeName(in devices: [NTFSDevice]) -> String {
+        let name = confirmationName.trimmingCharacters(in: .whitespaces)
+        guard !name.isEmpty, name != disk else { return disk }
+        let duplicate = devices.contains {
+            $0.disk != disk && $0.confirmationName.trimmingCharacters(in: .whitespaces) == name
+        }
+        return duplicate ? "\(name) (\(disk))" : name
+    }
+}
+
 extension WindowConfirm {
     init(batch: DeviceBatch, title: String, symbol: String, action: @escaping @MainActor () -> Void) {
         self.init(
@@ -70,7 +147,7 @@ extension WindowConfirm {
             symbol: symbol,
             critical: batch.action == .unmount || batch.action == .eject,
             confirmTitle: L10n.t("dialog.confirm"),
-            cancellationActionTitle: title,
+            cancellationNotice: DeviceNotice(batch: batch.action, title: title, targets: batch.targets),
             deviceAction: batch.action,
             action: action
         )
@@ -116,21 +193,7 @@ extension AppModel {
     /// 同一批的标题、范围在开始时固定，避免每完成一个卷就重排一次灵动岛。
     struct BatchNotice {
         let id: UUID
-        let title: String
-        let names: [String]
-
-        var progress: String {
-            let list = names.joined(separator: L10n.t("messages.nameListSeparator"))
-            return "\(title) · \(names.count)\n\(list)"
-        }
-
-        func summary(succeeded: Int, cancelled: Int) -> String {
-            if cancelled == names.count {
-                return L10n.t("messages.cancelled", ["action": title])
-            }
-            let status = succeeded == names.count ? "✓" : "⚠︎"
-            return "\(title) · \(status) \(succeeded)/\(names.count)"
-        }
+        let notice: DeviceNotice
     }
 
     private func executeBatch(_ batch: DeviceBatch, title: String, owner: UUID) async {
@@ -140,7 +203,7 @@ extension AppModel {
             return
         }
         // 全推出按实际执行的物理磁盘计数，而不是按分区计数。
-        let notice = BatchNotice(id: owner, title: title, names: targets.map(\.confirmationName))
+        let notice = BatchNotice(id: owner, notice: DeviceNotice(batch: batch.action, title: title, targets: targets))
         defer { islandBatches.removeAll { $0.id == owner } }
         var succeeded = 0
         var cancelled = 0
@@ -154,13 +217,12 @@ extension AppModel {
             case .failed, .skipped: break
             }
         }
-        publishBatchResult(notice, succeeded: succeeded, cancelled: cancelled)
+        publishBatchResult(notice.notice, succeeded: succeeded, cancelled: cancelled)
     }
 
-    func publishBatchResult(_ notice: BatchNotice, succeeded: Int, cancelled: Int) {
-        guard settings.dynamicIslandHints else { return }
+    func publishBatchResult(_ notice: DeviceNotice, succeeded: Int, cancelled: Int) {
         guard cancelled != notice.names.count || settings.dynamicIslandCancellationHints else { return }
-        islandBatchResult = notice.summary(succeeded: succeeded, cancelled: cancelled)
+        publishDeviceResult(notice.summary(succeeded: succeeded, cancelled: cancelled))
     }
 
     enum DeviceActionOutcome { case succeeded, cancelled, failed, skipped }
@@ -195,9 +257,12 @@ extension AppModel {
             guard let self else { throw AppError.cancelled }
             return try await self.askPassword(key, params, for: action, owner: ringOwner)
         }
+        let notice = DeviceNotice(action, on: device, devices: devices)
         do {
             let result = try await execute(action, on: device, extra: extra, service: service)
-            if batch == nil { showToast(result) }
+            if batch == nil {
+                publishDeviceResult(notice.success(result, on: device, renamedTo: action == .rename ? extra : nil))
+            }
             // 实际操作完成就解锁，不必等挂载表回读。
             finishOperation()
             applyOptimisticDeviceState(action, device, renamedTo: action == .rename ? extra : nil)
@@ -207,7 +272,7 @@ extension AppModel {
         } catch AppError.cancelled {
             finishOperation()
             transitions.dropPin(device.devicePath)
-            if batch == nil { showCancelledAction(action.localizedTitle(for: device)) }
+            if batch == nil { showCancelledAction(notice) }
             await refreshDevices(applyAutoMount: false)
             return .cancelled
         } catch {

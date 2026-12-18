@@ -263,7 +263,7 @@ struct WindowConfirm: Identifiable {
     var symbol: String
     var critical: Bool
     var confirmTitle: String
-    var cancellationActionTitle: String? = nil
+    var cancellationNotice: DeviceNotice? = nil
     var deviceAction: DeviceAction? = nil
     var action: @MainActor () -> Void
 }

@@ -28,19 +28,43 @@ enum BottomProgress {
         case mount(names: [String])
     }
 
-    /// 格式化压过推出：更长、更危险。推出压过挂载切换：卡片会从列表消失，空表还得靠这句转圈。
-    /// 只读转读写压过读写转只读。挂载切换压过卸载/挂载。
-    static func kind(_ session: Session) -> Kind? {
-        if let names = named(session.format) {
-            return .format(names: names)
+    enum Operation: Sendable {
+        case remount, restore, repair, mount, unmount, eject, format
+
+        var action: DeviceAction {
+            switch self {
+            case .remount, .mount: .mount
+            case .restore: .restore
+            case .repair: .repair
+            case .unmount: .unmount
+            case .eject: .eject
+            case .format: .format
+            }
         }
-        if let names = named(session.repair) { return .repair(names: names) }
-        if let names = named(session.eject) { return .eject(names: names) }
-        if let names = named(session.remountRW) { return .remountReadWrite(names: names) }
-        if let names = named(session.restoreRO) { return .restoreReadOnly(names: names) }
-        if let names = named(session.unmount) { return .unmount(names: names) }
-        if let names = named(session.mount) { return .mount(names: names) }
-        return nil
+    }
+
+    /// 原始进度和灵动岛只在可见条目上有区别，优先级和单复数规则共用。
+    struct Group {
+        let operation: Operation
+        let items: [Item]
+        let kind: ([String]) -> Kind
+    }
+
+    static func groups(_ session: Session) -> [Group] {
+        [
+            Group(operation: .format, items: session.format, kind: Kind.format),
+            Group(operation: .repair, items: session.repair, kind: Kind.repair),
+            Group(operation: .eject, items: session.eject, kind: Kind.eject),
+            Group(operation: .remount, items: session.remountRW, kind: Kind.remountReadWrite),
+            Group(operation: .restore, items: session.restoreRO, kind: Kind.restoreReadOnly),
+            Group(operation: .unmount, items: session.unmount, kind: Kind.unmount),
+            Group(operation: .mount, items: session.mount, kind: Kind.mount)
+        ]
+    }
+
+    static func kind(_ session: Session) -> Kind? {
+        guard let group = groups(session).first(where: { !$0.items.isEmpty }) else { return nil }
+        return group.kind(group.items.map(\.name))
     }
 
     static func text(_ kind: Kind?, t: (String, [String: String]) -> String) -> String? {
@@ -258,11 +282,6 @@ enum BottomProgress {
 
     private static func namedItem(from device: NTFSDevice) -> Item {
         Item(id: device.devicePath, name: device.volumeName.isEmpty ? device.disk : device.volumeName)
-    }
-
-    private static func named(_ items: [Item]) -> [String]? {
-        let names = items.map(\.name)
-        return names.isEmpty ? nil : names
     }
 
     private static func namedText(

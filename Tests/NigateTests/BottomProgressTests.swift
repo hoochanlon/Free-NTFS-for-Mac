@@ -1,7 +1,16 @@
 import AppKit
+import Combine
 import SwiftUI
 import XCTest
 @testable import Nigate
+
+private func noticeDevice(_ disk: String, name: String) -> NTFSDevice {
+    NTFSDevice(
+        disk: disk, devicePath: "/dev/\(disk)", volume: "/Volumes/\(name)", volumeName: name,
+        volumeUuid: nil, isReadOnly: false, options: "local", isMounted: true, isUnmounted: false,
+        canFormat: true, capacity: nil
+    )
+}
 
 final class IslandNoticeLayoutTests: XCTestCase {
     @MainActor
@@ -111,55 +120,120 @@ final class IslandNoticeQueueTests: XCTestCase {
         XCTAssertEqual(IslandNoticeQueue.Message(text: long, isProgress: true).minimumDuration, .seconds(4))
     }
 
-    func testBatchStaysVisibleAcrossVolumesAndRefreshGaps() {
-        for title in ["全只读", "全读写", "全卸载", "全推出"] {
+    private func batch(_ action: DeviceAction, title: String, count: Int = 2) -> DeviceNotice {
+        let targets = ["A", "B", "C"].prefix(count).enumerated().map {
+            noticeDevice("disk\($0.offset + 4)s1", name: $0.element)
+        }
+        return DeviceNotice(batch: action, title: title, targets: targets)
+    }
+
+    func testBatchStaysVisibleAcrossVolumesAndRefreshGaps() throws {
+        for (action, title) in [(DeviceAction.restore, "全只读"), (.mount, "全读写"), (.unmount, "全卸载"), (.eject, "全推出")] {
             var queue = IslandNoticeQueue()
-            let batch = AppModel.BatchNotice(id: UUID(), title: title, names: ["A", "B"])
+            let notice = batch(action, title: title)
             let start = ContinuousClock.now
-            let progress = IslandNoticeQueue.Message(text: batch.progress, isProgress: true, isBatch: true)
-            queue.update(.init(enabled: true, progress: "A", toast: nil, batchProgress: progress.text), at: start)
+            let progress = IslandNoticeQueue.Message(text: notice.progress, isProgress: true, isBatch: true,
+                                                     deviceKey: notice.key(.progress))
+            func input(_ volume: String?) -> IslandNoticeQueue.Input {
+                .init(enabled: true, progress: volume, toast: nil,
+                      batchProgress: notice.progress, progressKey: notice.key(.progress))
+            }
+            queue.update(input("A"), at: start)
             let ready = start + progress.minimumDuration
             XCTAssertEqual(queue.deadline, ready)
             queue.advance(at: ready)
             XCTAssertEqual(queue.current, progress)
             XCTAssertNil(queue.deadline)
-            queue.update(.init(enabled: true, progress: nil, toast: nil, batchProgress: batch.progress),
-                         at: start + .seconds(5))
+            queue.update(input(nil), at: start + .seconds(5))
             XCTAssertNil(queue.deadline)
-            XCTAssertEqual(queue.current?.text, batch.progress)
-            queue.update(.init(enabled: true, progress: "B", toast: nil, batchProgress: batch.progress),
-                         at: start + .seconds(7))
-            XCTAssertEqual(queue.current?.text, batch.progress)
+            XCTAssertEqual(queue.current, progress)
+            queue.update(input("B"), at: start + .seconds(7))
+            XCTAssertEqual(queue.current, progress)
             let end = start + .seconds(8)
-            let result = batch.summary(succeeded: 2, cancelled: 0)
-            queue.update(.init(enabled: true, progress: nil, toast: nil, batchResult: result), at: end)
-            XCTAssertEqual(queue.current, .init(text: "\(title) · ✓ 2/2", isProgress: false, isBatch: true))
-            XCTAssertEqual(queue.deadline, end + .seconds(2))
-            queue.advance(at: end + .seconds(2))
+            let result = notice.summary(succeeded: 2, cancelled: 0)
+            queue.enqueueDeviceResult(result, at: end)
+            queue.update(.init(enabled: true, progress: nil, toast: nil), at: end)
+            let names = notice.names.joined(separator: L10n.t("messages.nameListSeparator"))
+            let message = try XCTUnwrap(queue.current)
+            XCTAssertEqual(message, .init(text: "\(title) · ✓ 2/2\n\(names)", isProgress: false, isBatch: true,
+                                          deviceKey: result.key))
+            XCTAssertEqual(queue.deadline, end + message.minimumDuration)
+            queue.advance(at: end + message.minimumDuration)
             XCTAssertNil(queue.current)
         }
     }
 
     func testFastBatchShowsOnePartialResultAfterMinimumProgressTime() throws {
-        let batch = AppModel.BatchNotice(id: UUID(), title: "全卸载", names: ["A", "B", "C"])
+        let notice = batch(.unmount, title: "全卸载", count: 3)
         let start = ContinuousClock.now
         var queue = IslandNoticeQueue()
-        queue.update(.init(enabled: true, progress: nil, toast: nil, batchProgress: batch.progress), at: start)
+        queue.update(.init(enabled: true, progress: nil, toast: nil, batchProgress: notice.progress), at: start)
         let ready = try XCTUnwrap(queue.deadline)
-        let result = batch.summary(succeeded: 1, cancelled: 1)
-        queue.update(.init(enabled: true, progress: nil, toast: nil, batchResult: result), at: start + .seconds(1))
-        queue.update(.init(enabled: true, progress: nil, toast: nil), at: ready - .milliseconds(1))
-        XCTAssertEqual(queue.current?.text, batch.progress)
+        let result = notice.summary(succeeded: 1, cancelled: 1)
+        queue.enqueueDeviceResult(result, at: start + .seconds(1))
+        queue.update(.init(enabled: true, progress: nil, toast: nil), at: start + .seconds(1))
+        XCTAssertEqual(queue.current?.text, notice.progress)
         queue.advance(at: ready)
-        XCTAssertEqual(queue.current?.text, "全卸载 · ⚠︎ 1/3")
-        XCTAssertEqual(queue.deadline, ready + .seconds(2))
-        queue.advance(at: ready + .seconds(2))
+        let names = notice.names.joined(separator: L10n.t("messages.nameListSeparator"))
+        let message = try XCTUnwrap(queue.current)
+        XCTAssertEqual(message.text, "全卸载 · ⚠︎ 1/3\n\(names)")
+        XCTAssertEqual(message.deviceKey, notice.key(.summary(succeeded: 1, cancelled: 1)))
+        XCTAssertEqual(queue.deadline, ready + message.minimumDuration)
+        queue.advance(at: ready + message.minimumDuration)
         XCTAssertNil(queue.current)
     }
 
     func testCancelledBatchDoesNotReportSuccess() {
-        let batch = AppModel.BatchNotice(id: UUID(), title: "全读写", names: ["A", "B"])
-        XCTAssertEqual(batch.summary(succeeded: 0, cancelled: 2), L10n.t("messages.cancelled", ["action": batch.title]))
+        let notice = batch(.mount, title: "全读写")
+        let result = notice.summary(succeeded: 0, cancelled: 2)
+        XCTAssertEqual(result, notice.cancellation)
+        XCTAssertEqual(result.key, notice.key(.cancelled))
+        let names = notice.names.joined(separator: L10n.t("messages.nameListSeparator"))
+        XCTAssertEqual(result.text, L10n.t("messages.cancelled", ["action": notice.title]) + "\n" + names)
+    }
+
+    func testInterleavedKeysExpireIndependentlyWithoutExtendingWindow() {
+        let a = DeviceNotice.Key(action: .mount, identities: ["A"], phase: .progress)
+        let b = DeviceNotice.Key(action: .mount, identities: ["B"], phase: .progress)
+        let start = ContinuousClock.now
+        var window = DeviceNoticeWindow()
+        XCTAssertTrue(window.admit(a, at: start))
+        XCTAssertTrue(window.admit(b, at: start + .seconds(5)))
+        XCTAssertFalse(window.admit(a, at: start + .milliseconds(14_999)))
+        XCTAssertTrue(window.admit(a, at: start + .seconds(15)))
+        XCTAssertFalse(window.admit(b, at: start + .seconds(15)))
+        XCTAssertFalse(window.admit(a, at: start + .seconds(20)))
+        XCTAssertNil(window.deadlines[b])
+        XCTAssertEqual(window.deadlines[a], start + .seconds(30))
+    }
+
+    @MainActor
+    func testSameTurnEqualTextResultsSurviveBothCurrentAndPendingQueue() throws {
+        let original = L10n.language
+        defer { L10n.apply(original) }
+        let model = AppModel(settings: AppSettings(language: .en), saveSettings: { _ in })
+        let start = ContinuousClock.now
+        var queue = IslandNoticeQueue()
+        let subscription = model.deviceResults.sink { queue.enqueueDeviceResult($0, at: start) }
+        defer { subscription.cancel() }
+        let results = ["A", "B", "C"].map { identity in
+            DeviceNotice.Result(text: "Done", key: .init(action: .mount, identities: [identity],
+                                                       phase: .success(renamedTo: nil)), isBatch: false)
+        }
+        model.publishDeviceResult(results[0])
+        model.publishDeviceResult(results[1])
+        model.publishDeviceResult(.init(text: "changed", key: results[0].key, isBatch: false))
+        model.publishDeviceResult(results[2])
+        for result in results {
+            XCTAssertEqual(queue.current?.text, result.text)
+            XCTAssertEqual(queue.current?.deviceKey, result.key)
+            let deadline = try XCTUnwrap(queue.deadline)
+            queue.advance(at: deadline - .milliseconds(1))
+            XCTAssertEqual(queue.current?.deviceKey, result.key)
+            queue.advance(at: deadline)
+        }
+        XCTAssertNil(queue.current)
+        XCTAssertNil(queue.deadline)
     }
 
     func testRapidProgressChangesKeepFirstThenShowOnlyLatest() {
@@ -675,6 +749,160 @@ final class BottomProgressTests: XCTestCase {
             canFormat: true,
             capacity: nil
         )
+    }
+}
+
+@MainActor
+final class DeviceNoticeProgressTests: XCTestCase {
+    private let a = noticeDevice("disk4s1", name: "Backup")
+    private let b = noticeDevice("disk5s1", name: "Backup")
+
+    private func makeModel() -> AppModel {
+        let model = AppModel(settings: AppSettings(language: L10n.language), saveSettings: { _ in })
+        model.devices = [a, b]
+        return model
+    }
+
+    func testProgressDecidedOncePerExecutionAcrossRefreshAndReauthorization() throws {
+        let model = makeModel()
+        let first = model.executionProgress(.format, on: a)
+        first(false)
+        XCTAssertTrue(model.deviceNoticeWindow.deadlines.isEmpty)
+        first(true)
+        let shown = try XCTUnwrap(model.islandProgress)
+        XCTAssertTrue(shown.text.contains("Backup (disk4s1)"))
+        XCTAssertEqual(shown.key, DeviceNotice(.format, on: a, devices: model.devices).key(.progress))
+        first(true)
+        model.publishBottomProgress()
+        XCTAssertEqual(model.islandProgress, shown)
+        first(false)
+        XCTAssertNil(model.islandProgress)
+        first(true)
+        XCTAssertEqual(model.islandProgress, shown)
+        first(false)
+
+        let other = model.executionProgress(.format, on: b)
+        other(true)
+        XCTAssertTrue(try XCTUnwrap(model.islandProgress).text.contains("Backup (disk5s1)"))
+        other(false)
+        let repeatA = model.executionProgress(.format, on: a)
+        repeatA(true)
+        XCTAssertNil(model.islandProgress)
+        XCTAssertNotNil(model.progressHint)
+        XCTAssertEqual(model.operationRing.actions, [.format])
+        XCTAssertTrue(model.bottomProgress.isFormatting(parentDisk: a.parentDisk))
+        repeatA(false)
+        // 模拟时间窗已清空，再次授权也不能让已隐藏的执行突然上屏。
+        model.deviceNoticeWindow = DeviceNoticeWindow()
+        repeatA(true)
+        model.publishBottomProgress()
+        XCTAssertNil(model.islandProgress)
+        XCTAssertTrue(model.deviceNoticeWindow.deadlines.isEmpty)
+        repeatA(false)
+        XCTAssertNil(model.progressHint)
+        XCTAssertTrue(model.operationRing.actions.isEmpty)
+    }
+
+    func testHiddenOwnerDoesNotHideConcurrentDeviceOrResurrectAfterCleanup() throws {
+        let model = makeModel()
+        let first = model.executionProgress(.restore, on: a)
+        let duplicate = model.executionProgress(.restore, on: a)
+        let second = model.executionProgress(.restore, on: b)
+        first(true)
+        duplicate(true)
+        second(true)
+        let both = try XCTUnwrap(model.islandProgress)
+        XCTAssertTrue(both.text.contains(a.disk))
+        XCTAssertTrue(both.text.contains(b.disk))
+        first(false)
+        let remaining = try XCTUnwrap(model.islandProgress)
+        XCTAssertFalse(remaining.text.contains(a.disk))
+        XCTAssertTrue(remaining.text.contains(b.disk))
+        XCTAssertEqual(model.bottomProgress.publishedKind, .restoreReadOnly(names: ["Backup", "Backup"]))
+        var restored = b
+        restored.isReadOnly = true
+        model.devices = [a, restored]
+        model.publishBottomProgress()
+        XCTAssertNil(model.islandProgress)
+        XCTAssertEqual(model.bottomProgress.publishedKind, .restoreReadOnly(names: ["Backup"]))
+        second(false)
+        duplicate(false)
+        XCTAssertNil(model.progressHint)
+    }
+
+    func testHiddenHigherPriorityDoesNotMaskOtherAction() {
+        let model = makeModel()
+        model.beginProgress(.format, for: [a])
+        XCTAssertNotNil(model.islandProgress)
+        model.endProgress(.format, for: a)
+        model.beginProgress(.format, for: [a])
+        model.beginProgress(.eject, for: [b])
+        XCTAssertEqual(model.islandProgress?.key.action, .eject)
+        XCTAssertEqual(model.bottomProgress.publishedKind, .format(names: [a.volumeName]))
+        XCTAssertEqual(model.operationRing.actions, [.format, .eject])
+        model.endProgress(.eject, for: b)
+        XCTAssertNil(model.islandProgress)
+        model.endProgress(.format, for: a)
+        XCTAssertNil(model.progressHint)
+    }
+
+    func testWholeBatchDeduplicatesOnceWithoutReservingIndividualWindows() {
+        let model = makeModel()
+        for targets in [[a, b], [b, a]] {
+            let notice = DeviceNotice(batch: .restore, title: "Restore", targets: targets)
+            let batch = AppModel.BatchNotice(id: UUID(), notice: notice)
+            let expected = targets.first == a ? notice.progress : nil
+            let first = model.executionProgress(.restore, on: targets[0], remaining: targets[1...])
+            model.islandBatches.append(batch)
+            first(true)
+            XCTAssertEqual(model.islandProgress?.text, expected)
+            first(false)
+            model.publishBottomProgress()
+            XCTAssertNil(model.progressHint)
+            XCTAssertEqual(model.islandProgress?.text, expected)
+            let last = model.executionProgress(.restore, on: targets[1])
+            last(true)
+            XCTAssertEqual(model.islandProgress?.text, expected)
+            XCTAssertNotNil(model.progressHint)
+            last(false)
+            model.islandBatches.removeAll { $0.id == batch.id }
+            XCTAssertNil(model.islandProgress)
+        }
+        let single = model.executionProgress(.restore, on: b)
+        single(true)
+        XCTAssertEqual(model.islandProgress?.key.identities, [b.identity])
+        single(false)
+    }
+
+    func testProgressCancellationSuccessAndBatchEventsAreIndependent() {
+        let model = makeModel()
+        var received: [DeviceNotice.Result] = []
+        let subscription = model.deviceResults.sink { received.append($0) }
+        defer { subscription.cancel() }
+        let single = DeviceNotice(.restore, on: a, devices: model.devices)
+        let batch = DeviceNotice(batch: .restore, title: "Restore", targets: [a, b])
+        let success = single.success("Restored Backup", on: a, renamedTo: nil)
+        model.showToast("existing")
+        model.showCancelledAction(single)
+        model.publishBatchResult(batch, succeeded: 0, cancelled: 2)
+        model.settings.dynamicIslandCancellationHints = true
+        model.settings.dynamicIslandHints = false
+        model.showCancelledAction(single)
+        model.publishBatchResult(batch, succeeded: 2, cancelled: 0)
+        XCTAssertTrue(received.isEmpty)
+        model.settings.dynamicIslandHints = true
+        let execute = model.executionProgress(.restore, on: a)
+        execute(true)
+        XCTAssertEqual(model.islandProgress?.key, single.key(.progress))
+        execute(false)
+        model.showCancelledAction(single)
+        model.publishDeviceResult(success)
+        model.showCancelledAction(single)
+        model.publishBatchResult(batch, succeeded: 0, cancelled: 2)
+        model.publishBatchResult(batch, succeeded: 2, cancelled: 0)
+        XCTAssertEqual(received, [single.cancellation, success, batch.cancellation,
+                                  batch.summary(succeeded: 2, cancelled: 0)])
+        XCTAssertEqual(model.toast, "existing")
     }
 }
 

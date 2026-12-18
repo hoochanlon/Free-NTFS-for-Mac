@@ -89,10 +89,34 @@ final class AppModel: ObservableObject {
             aboutOpen || supportOpen || alert != nil
     }
     @Published var toast: String?
+    // 手动检查的每个阶段都是独立事件，同一轮刷新中收到结果也不能覆盖开始提示。
+    let updateCheckNotices = PassthroughSubject<String, Never>()
     @Published var progressHint: String?
     // 仅供灵动岛使用；设备页、菜单栏和操作环仍然跟随实际执行状态。
-    @Published var islandBatches: [BatchNotice] = []
-    @Published var islandBatchResult: String?
+    /// 设备结果逐条发送，不经 SwiftUI 合并相邻的状态变化。
+    let deviceResults = PassthroughSubject<DeviceNotice.Result, Never>()
+    var deviceNoticeWindow = DeviceNoticeWindow()
+    @Published var islandBatches: [BatchNotice] = [] {
+        didSet {
+            // 被过滤的批次也留在执行列表里，不能在下一卷重新判定。
+            let previous = Set(oldValue.map(\.id))
+            visibleIslandBatchIDs.formIntersection(islandBatches.map(\.id))
+            for batch in islandBatches where !previous.contains(batch.id) {
+                if !settings.dynamicIslandHints || deviceNoticeWindow.admit(batch.notice.key(.progress)) {
+                    visibleIslandBatchIDs.insert(batch.id)
+                }
+            }
+        }
+    }
+    private var visibleIslandBatchIDs = Set<UUID>()
+
+    var islandProgress: DeviceNotice.Result? {
+        if let batch = islandBatches.first(where: { visibleIslandBatchIDs.contains($0.id) }) {
+            let notice = batch.notice
+            return .init(text: notice.progress, key: notice.key(.progress), isBatch: true)
+        }
+        return bottomProgress.islandProgress { L10n.t($0, $1) }
+    }
     @Published private(set) var isScanningDevices = false
     private var deviceScanDepth = 0
     @Published private(set) var didFinishDeviceScan = false

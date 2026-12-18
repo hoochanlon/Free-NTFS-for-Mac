@@ -2,21 +2,27 @@ import Foundation
 
 /// 管理操作进度会话；调用方决定何时发布，以便批量变更保持原有时序。
 struct BottomProgressSession {
-    enum Operation {
-        case remount, restore, repair, mount, unmount, eject, format
+    typealias Operation = BottomProgress.Operation
+
+    enum IslandTarget {
+        case hidden
+        case visible(identity: String, name: String)
     }
 
     private var session = BottomProgress.Session()
 
-    // 批量队列可能和另一个操作包含同一卷；一个队列暂停或结束不能摘掉另一个的提示。
+    // 同一条目可同时属于不同执行；隐藏其中一次不能影响另一次，也不能改变真实进度。
     private struct Entry: Hashable {
         let operation: Operation
         let id: String
     }
-    private var owners: [Entry: Set<UUID?>] = [:]
+    private var owners: [Entry: [UUID?: IslandTarget]] = [:]
 
-    /// 返回是否需要发布；空列表不触发发布，格式化始终触发发布。
-    mutating func begin(_ operation: Operation, devices: [NTFSDevice], owner: UUID? = nil) -> Bool {
+    /// 只有实际加入会话的条目才需要判定展示。nil owner 用于显式 begin/endProgress。
+    mutating func begin(
+        _ operation: Operation, devices: [NTFSDevice], owner: UUID? = nil,
+        islandTarget: (String) -> IslandTarget = { _ in .hidden }
+    ) -> Bool {
         let items: [BottomProgress.Item]
         switch operation {
         case .remount: items = BottomProgress.remountItems(from: devices)
@@ -32,7 +38,10 @@ struct BottomProgressSession {
         }
         guard !items.isEmpty else { return false }
         for item in items {
-            owners[Entry(operation: operation, id: item.id), default: []].insert(owner)
+            let entry = Entry(operation: operation, id: item.id)
+            if owners[entry]?[owner] == nil {
+                owners[entry, default: [:]][owner] = islandTarget(item.id)
+            }
         }
         switch operation {
         case .remount: session = BottomProgress.insertingRemounts(session, items)
@@ -49,11 +58,11 @@ struct BottomProgressSession {
     /// 一次执行拥有当前卷和队列中尚未处理的卷，等待输入时一起暂停。
     mutating func finish(owner: UUID) -> Bool {
         var changed = false
-        for entry in owners.keys where owners[entry]?.contains(owner) == true {
-            owners[entry]?.remove(owner)
+        for entry in owners.keys where owners[entry]?.removeValue(forKey: owner) != nil {
+            // 共享条目即使还在，最后一个可见的执行也可能已经结束。
+            changed = true
             if owners[entry]?.isEmpty == true {
                 remove(entry.operation, id: entry.id)
-                changed = true
             }
         }
         return changed
@@ -84,14 +93,28 @@ struct BottomProgressSession {
 
     // 从已清理完成项的会话取全部操作，不受底部文案优先级影响。
     var activeActions: Set<DeviceAction> {
-        var actions = Set<DeviceAction>()
-        if !session.mount.isEmpty || !session.remountRW.isEmpty { actions.insert(.mount) }
-        if !session.restoreRO.isEmpty { actions.insert(.restore) }
-        if !session.repair.isEmpty { actions.insert(.repair) }
-        if !session.unmount.isEmpty { actions.insert(.unmount) }
-        if !session.eject.isEmpty { actions.insert(.eject) }
-        if !session.format.isEmpty { actions.insert(.format) }
-        return actions
+        Set(BottomProgress.groups(session).compactMap { $0.items.isEmpty ? nil : $0.operation.action })
+    }
+
+    /// 在已清理的会话上按原优先级选取可见条目，不用展示名参与设备匹配。
+    func islandProgress(t: (String, [String: String]) -> String) -> DeviceNotice.Result? {
+        for group in BottomProgress.groups(session) {
+            var names: [String] = []
+            var identities = Set<String>()
+            for item in group.items {
+                let entry = Entry(operation: group.operation, id: item.id)
+                guard let targets = owners[entry] else { continue }
+                for case let .visible(identity, name) in targets.values {
+                    names.append(name)
+                    identities.insert(identity)
+                    break
+                }
+            }
+            guard !names.isEmpty, let text = BottomProgress.text(group.kind(names), t: t) else { continue }
+            let key = DeviceNotice.Key(action: group.operation.action, identities: identities, phase: .progress)
+            return DeviceNotice.Result(text: text, key: key, isBatch: false)
+        }
+        return nil
     }
 
     private(set) var publishedKind: BottomProgress.Kind?

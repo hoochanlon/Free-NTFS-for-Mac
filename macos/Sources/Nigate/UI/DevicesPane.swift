@@ -375,7 +375,7 @@ extension WindowConfirm {
             symbol: symbol,
             critical: critical,
             confirmTitle: confirmTitle,
-            cancellationActionTitle: action.localizedTitle(for: device),
+            cancellationNotice: DeviceNotice(action, on: device, devices: devices),
             deviceAction: action,
             action: perform
         )

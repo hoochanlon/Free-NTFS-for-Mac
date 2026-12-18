@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./assets/imgs/app%20icon/nigate.png" alt="Nigate" width="150" height="150" />
+  <img src="./assets/imgs/app%20icon/nigate.svg" alt="Nigate" width="150" height="150" />
 </p>
 
 <h1 align="center">Nigate (Free-NTFS-for-Mac)</h1>

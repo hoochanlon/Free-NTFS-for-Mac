@@ -76,7 +76,57 @@
 }
 
 html {
-  background: #ffffff;
+  background-color: #ffffff;
+}
+
+/* 壁纸单独成层，夜间滤镜不影响正文和演示图。 */
+html::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url('../imgs/bg/os wallpapers/macos minimal white wallpaper.jpg') center / cover no-repeat;
+}
+
+body,
+.markdown-body {
+  background-color: transparent;
+}
+
+/* 刷新和跨语言跳转都会创建新文档，只让正文入场，壁纸和固定控件保持原位。 */
+@media screen and (prefers-reduced-motion: no-preference) {
+  html::after {
+    content: '';
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    height: 3px;
+    pointer-events: none;
+    background: linear-gradient(90deg, #df2029, #ff8652);
+    transform-origin: left;
+    opacity: 0;
+    animation: nigate-page-progress 620ms ease-out;
+  }
+
+  html[data-theme='dark']::after {
+    background: linear-gradient(90deg, #ff605e, #ffbc82);
+  }
+
+  .markdown-body:is(main, .main-content) {
+    animation: nigate-page-enter 420ms cubic-bezier(0.2, 0.75, 0.25, 1);
+  }
+}
+
+@keyframes nigate-page-progress {
+  0%   { opacity: 1; transform: scaleX(0.08); }
+  70%  { opacity: 1; transform: scaleX(1); }
+  100% { opacity: 0; transform: scaleX(1); }
+}
+
+@keyframes nigate-page-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
 }
 
 /* 产品页由 Jekyll 输出为 main，本地预览使用 .main-content。 */
@@ -146,6 +196,10 @@ html {
   word-break: auto-phrase;
 }
 
+.markdown-body img[alt='Nigate'] {
+  background-color: transparent;
+}
+
 .markdown-body img[alt='demo'] {
   max-width: 100%;
   height: auto;
@@ -159,11 +213,17 @@ html {
 
 html[data-theme='dark'] {
   color-scheme: dark;
-  background: #0d1117;
+  background-color: #0d1117;
+}
+
+html[data-theme='dark']::before {
+  /* 反转明暗后还原暖色弧线，让浅色底融入夜间底色。 */
+  filter: invert(1) hue-rotate(180deg);
+  mix-blend-mode: screen;
+  opacity: 0.6;
 }
 
 html[data-theme='dark'] body {
-  background: #0d1117;
   color: #c9d1d9;
 }
 

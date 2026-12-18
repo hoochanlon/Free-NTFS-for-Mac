@@ -1,12 +1,16 @@
+import Combine
 import XCTest
 @testable import Nigate
 
 @MainActor
 final class DeviceActionCancellationTests: XCTestCase {
-    private func device(_ disk: String = "disk901s1", mounted: Bool = true, writable: Bool = false) -> NTFSDevice {
+    private func device(
+        _ disk: String = "disk901s1", name: String = "Example", uuid: String? = nil,
+        mounted: Bool = true, writable: Bool = false
+    ) -> NTFSDevice {
         NTFSDevice(
-            disk: disk, devicePath: "/mock/\(disk)", volume: mounted ? "/mock/Example" : "",
-            volumeName: "Example", volumeUuid: nil, isReadOnly: mounted && !writable,
+            disk: disk, devicePath: "/mock/\(disk)", volume: mounted ? "/mock/\(name)" : "",
+            volumeName: name, volumeUuid: uuid, isReadOnly: mounted && !writable,
             options: mounted && !writable ? "read-only" : "", isMounted: mounted, isUnmounted: !mounted,
             canFormat: true, capacity: nil
         )
@@ -27,72 +31,111 @@ final class DeviceActionCancellationTests: XCTestCase {
         try body(model)
     }
 
+    private func expected(
+        _ text: String, _ action: DeviceAction, _ identities: Set<String>,
+        phase: DeviceNotice.Key.Phase = .cancelled, isBatch: Bool = false
+    ) -> DeviceNotice.Result {
+        .init(text: text, key: .init(action: action, identities: identities, phase: phase), isBatch: isBatch)
+    }
+
+    private var mountBatch: DeviceNotice {
+        DeviceNotice(batch: .mount, title: "Mount", targets: [
+            device(name: "A", uuid: "volume-a"), device("disk902s1", name: "B", uuid: "volume-b")
+        ])
+    }
+
     func testCancellationHintsRequireBothSwitchesAndPreserveExistingToast() {
         withModel(settings: AppSettings(language: .en)) { model in
-            model.renameDevice = device()
+            var received: [DeviceNotice.Result] = []
+            let subscription = model.deviceResults.sink { received.append($0) }
+            defer { subscription.cancel() }
+            let target = device(uuid: "rename-volume")
+            let notice = DeviceNotice(.rename, on: target, devices: [target])
+            model.renameDevice = target
             model.cancelRename()
             XCTAssertNil(model.renameDevice)
             XCTAssertNil(model.toast)
+            XCTAssertTrue(received.isEmpty)
 
             model.showToast("existing")
-            model.showCancelledAction("Rename")
+            model.showCancelledAction(notice)
+            XCTAssertTrue(received.isEmpty)
             XCTAssertEqual(model.toast, "existing")
 
             model.settings.dynamicIslandHints = false
             model.settings.dynamicIslandCancellationHints = true
-            model.showCancelledAction("Rename")
+            model.showCancelledAction(notice)
+            XCTAssertTrue(received.isEmpty)
             XCTAssertEqual(model.toast, "existing")
 
             model.settings.dynamicIslandHints = true
-            model.showCancelledAction("Rename")
-            XCTAssertEqual(model.toast, "“Rename” cancelled")
+            model.showCancelledAction(notice)
+            XCTAssertEqual(received, [expected("“Rename” cancelled · Example", .rename, ["rename-volume"])])
+            XCTAssertEqual(model.toast, "existing")
         }
     }
 
-    func testFullyCancelledBatchRequiresBothSwitchesAndPreservesPendingResult() {
+    func testFullyCancelledBatchRequiresBothSwitchesAndPreservesExistingToast() {
         withModel(settings: AppSettings(language: .en)) { model in
-            let batch = AppModel.BatchNotice(id: UUID(), title: "Mount", names: ["A", "B"])
+            var received: [DeviceNotice.Result] = []
+            let subscription = model.deviceResults.sink { received.append($0) }
+            defer { subscription.cancel() }
+            let batch = mountBatch
             model.publishBatchResult(batch, succeeded: 0, cancelled: 2)
-            XCTAssertNil(model.islandBatchResult)
+            XCTAssertTrue(received.isEmpty)
 
-            model.islandBatchResult = "pending"
+            model.showToast("existing")
             model.publishBatchResult(batch, succeeded: 0, cancelled: 2)
-            XCTAssertEqual(model.islandBatchResult, "pending")
+            XCTAssertTrue(received.isEmpty)
+            XCTAssertEqual(model.toast, "existing")
 
             model.settings.dynamicIslandHints = false
             model.settings.dynamicIslandCancellationHints = true
             model.publishBatchResult(batch, succeeded: 0, cancelled: 2)
-            XCTAssertEqual(model.islandBatchResult, "pending")
             model.publishBatchResult(batch, succeeded: 2, cancelled: 0)
-            XCTAssertEqual(model.islandBatchResult, "pending")
+            XCTAssertTrue(received.isEmpty)
+            XCTAssertEqual(model.toast, "existing")
 
             model.settings.dynamicIslandHints = true
             model.publishBatchResult(batch, succeeded: 0, cancelled: 2)
-            XCTAssertEqual(model.islandBatchResult, "“Mount” cancelled")
+            XCTAssertEqual(received, [
+                expected("“Mount” cancelled\nA, B", .mount, ["volume-a", "volume-b"], isBatch: true)
+            ])
+            XCTAssertEqual(model.toast, "existing")
         }
     }
 
     func testDefaultHintsKeepPartialFailedAndSuccessfulBatchResults() {
         withModel(settings: AppSettings(language: .en)) { model in
-            let batch = AppModel.BatchNotice(id: UUID(), title: "Mount", names: ["A", "B"])
+            var received: [DeviceNotice.Result] = []
+            let subscription = model.deviceResults.sink { received.append($0) }
+            defer { subscription.cancel() }
+            let batch = mountBatch
             model.publishBatchResult(batch, succeeded: 1, cancelled: 1)
-            XCTAssertEqual(model.islandBatchResult, "Mount · ⚠︎ 1/2")
             model.publishBatchResult(batch, succeeded: 0, cancelled: 1)
-            XCTAssertEqual(model.islandBatchResult, "Mount · ⚠︎ 0/2")
             model.publishBatchResult(batch, succeeded: 2, cancelled: 0)
-            XCTAssertEqual(model.islandBatchResult, "Mount · ✓ 2/2")
             model.publishBatchResult(batch, succeeded: 0, cancelled: 0)
-            XCTAssertEqual(model.islandBatchResult, "Mount · ⚠︎ 0/2")
+            let ids: Set<String> = ["volume-a", "volume-b"]
+            XCTAssertEqual(received, [
+                expected("Mount · ⚠︎ 1/2\nA, B", .mount, ids, phase: .summary(succeeded: 1, cancelled: 1), isBatch: true),
+                expected("Mount · ⚠︎ 0/2\nA, B", .mount, ids, phase: .summary(succeeded: 0, cancelled: 1), isBatch: true),
+                expected("Mount · ✓ 2/2\nA, B", .mount, ids, phase: .summary(succeeded: 2, cancelled: 0), isBatch: true),
+                expected("Mount · ⚠︎ 0/2\nA, B", .mount, ids, phase: .summary(succeeded: 0, cancelled: 0), isBatch: true)
+            ])
+            XCTAssertNil(model.toast)
         }
     }
 
     func testDeviceCancellationUsesButtonNotPromptOrConfirmationTitle() {
         withModel(.zhCN) { model in
+            var received: [DeviceNotice.Result] = []
+            let subscription = model.deviceResults.sink { received.append($0) }
+            defer { subscription.cancel() }
             let cases: [(DeviceAction, String)] = [
                 (.eject, "推出"), (.repair, "修复"), (.format, "格式化")
             ]
+            let target = device(uuid: "example-id")
             for (action, title) in cases {
-                let target = device()
                 model.windowConfirm = WindowConfirm(deviceAction: action, on: target, devices: [target]) {
                     XCTFail("取消不应执行 \(action)")
                 }
@@ -102,7 +145,9 @@ final class DeviceActionCancellationTests: XCTestCase {
                 model.cancelWindowConfirm()
                 XCTAssertTrue(model.operationRing.actions.isEmpty)
                 XCTAssertNil(model.windowConfirm)
-                XCTAssertEqual(model.toast, "已取消「\(title)」")
+                XCTAssertEqual(received, [expected("已取消「\(title)」 · Example", action, ["example-id"])])
+                received.removeAll()
+                XCTAssertNil(model.toast)
                 XCTAssertNil(model.progressHint)
             }
         }
@@ -155,6 +200,9 @@ final class DeviceActionCancellationTests: XCTestCase {
 
     func testAcceptAndDismissNeverReportCancellation() throws {
         try withModel(.en) { model in
+            var received: [DeviceNotice.Result] = []
+            let subscription = model.deviceResults.sink { received.append($0) }
+            defer { subscription.cancel() }
             var runs = 0
             let target = device()
             let confirm = try XCTUnwrap(WindowConfirm(deviceAction: .format, on: target, devices: [target]) {
@@ -164,6 +212,7 @@ final class DeviceActionCancellationTests: XCTestCase {
             model.acceptWindowConfirm()
             XCTAssertNil(model.windowConfirm)
             XCTAssertEqual(runs, 1)
+            XCTAssertTrue(received.isEmpty)
             XCTAssertNil(model.toast)
 
             model.windowConfirm = confirm
@@ -171,18 +220,22 @@ final class DeviceActionCancellationTests: XCTestCase {
             XCTAssertNil(model.windowConfirm)
             model.cancelWindowConfirm()
             XCTAssertEqual(runs, 1)
+            XCTAssertTrue(received.isEmpty)
             XCTAssertNil(model.toast)
         }
     }
 
     func testBatchCancellationPreservesBothMountButtonTitles() throws {
-        try withModel(.en) { model in
-            let targets = [device(), device("disk902s1", mounted: false)]
-            let batch = try XCTUnwrap(DeviceBatch(.mount, devices: targets))
-            XCTAssertTrue(batch.requiresConfirmation(enabled: true))
-            for key in ["devices.mountAllDevices", "devices.mountAll"] {
-                let title = L10n.t(key)
-                model.windowConfirm = WindowConfirm(batch: batch, title: title, symbol: "externaldrive") {
+        // 两个按钮作用于同一批卷，分别用新 model，避免第二次取消被正常去重。
+        for (key, title) in [("devices.mountAllDevices", "Mount All"), ("devices.mountAll", "Make All Writable")] {
+            try withModel(.en) { model in
+                var received: [DeviceNotice.Result] = []
+                let subscription = model.deviceResults.sink { received.append($0) }
+                defer { subscription.cancel() }
+                let targets = [device(uuid: "first"), device("disk902s1", uuid: "second", mounted: false)]
+                let batch = try XCTUnwrap(DeviceBatch(.mount, devices: targets))
+                XCTAssertTrue(batch.requiresConfirmation(enabled: true))
+                model.windowConfirm = WindowConfirm(batch: batch, title: L10n.t(key), symbol: "externaldrive") {
                     XCTFail("取消不应执行批量操作")
                 }
                 XCTAssertEqual(model.operationRing.actions, [.mount])
@@ -190,13 +243,20 @@ final class DeviceActionCancellationTests: XCTestCase {
                 model.cancelWindowConfirm()
                 XCTAssertTrue(model.operationRing.actions.isEmpty)
                 XCTAssertNil(model.windowConfirm)
-                XCTAssertEqual(model.toast, "“\(title)” cancelled")
+                XCTAssertEqual(received, [
+                    expected("“\(title)” cancelled\nExample (disk901s1), Example (disk902s1)",
+                             .mount, ["first", "second"], isBatch: true)
+                ])
+                XCTAssertNil(model.toast)
             }
         }
     }
 
     func testBatchAcceptanceOnlyExecutesCallbackOnce() throws {
         try withModel(.en) { model in
+            var received: [DeviceNotice.Result] = []
+            let subscription = model.deviceResults.sink { received.append($0) }
+            defer { subscription.cancel() }
             var runs = 0
             let batch = try XCTUnwrap(DeviceBatch(.eject, devices: [device(), device("disk902s1")]))
             model.windowConfirm = WindowConfirm(batch: batch, title: L10n.t("devices.ejectAll"), symbol: "eject") {
@@ -206,30 +266,88 @@ final class DeviceActionCancellationTests: XCTestCase {
             model.acceptWindowConfirm()
             XCTAssertNil(model.windowConfirm)
             XCTAssertEqual(runs, 1)
+            XCTAssertTrue(received.isEmpty)
             XCTAssertNil(model.toast)
         }
     }
 
-    func testOnlyExplicitRenameCancellationShowsToast() {
+    func testOnlyExplicitRenameCancellationPublishesResult() {
         withModel(.en) { model in
+            var received: [DeviceNotice.Result] = []
+            let subscription = model.deviceResults.sink { received.append($0) }
+            defer { subscription.cancel() }
             model.renameDevice = device()
             XCTAssertEqual(model.operationRing.actions, [.rename])
             XCTAssertNil(model.progressHint)
             model.renameDevice = nil
             XCTAssertTrue(model.operationRing.actions.isEmpty)
             model.cancelRename()
+            XCTAssertTrue(received.isEmpty)
             XCTAssertNil(model.toast)
 
             model.renameDevice = device()
             model.cancelRename()
             XCTAssertTrue(model.operationRing.actions.isEmpty)
             XCTAssertNil(model.renameDevice)
-            XCTAssertEqual(model.toast, "“Rename” cancelled")
+            XCTAssertEqual(received, [expected("“Rename” cancelled · Example", .rename, ["disk901s1"])])
+            XCTAssertNil(model.toast)
+        }
+    }
+
+    func testSameNameAndReusedDiskNumberDoNotMergeDifferentVolumes() {
+        withModel(.en) { model in
+            var received: [DeviceNotice.Result] = []
+            let subscription = model.deviceResults.sink { received.append($0) }
+            defer { subscription.cancel() }
+            for target in [device(uuid: "first"), device(uuid: "second")] {
+                model.devices = [target]
+                model.renameDevice = target
+                model.cancelRename()
+                model.windowConfirm = WindowConfirm(deviceAction: .format, on: target, devices: model.devices) {
+                    XCTFail("取消不应执行格式化")
+                }
+                model.cancelWindowConfirm()
+            }
+            XCTAssertEqual(received, [
+                expected("“Rename” cancelled · Example", .rename, ["first"]),
+                expected("“Format” cancelled · Example", .format, ["first"]),
+                expected("“Rename” cancelled · Example", .rename, ["second"]),
+                expected("“Format” cancelled · Example", .format, ["second"])
+            ])
+        }
+    }
+
+    func testSimultaneousDuplicateNamesIncludeDiskNumbersAndKeepOriginalIdentities() {
+        withModel(.en) { model in
+            var received: [DeviceNotice.Result] = []
+            let subscription = model.deviceResults.sink { received.append($0) }
+            defer { subscription.cancel() }
+            let targets = [device(uuid: "first"), device("disk902s1", uuid: "second")]
+            for target in targets {
+                model.devices = targets
+                model.renameDevice = target
+                model.cancelRename()
+                model.windowConfirm = WindowConfirm(deviceAction: .format, on: target, devices: targets) {
+                    XCTFail("取消不应执行格式化")
+                }
+                // 确认期间另一个同名卷消失，不改变弹窗记录的目标。
+                model.devices = [target]
+                model.cancelWindowConfirm()
+            }
+            XCTAssertEqual(received, [
+                expected("“Rename” cancelled · Example (disk901s1)", .rename, ["first"]),
+                expected("“Format” cancelled · Example (disk901s1)", .format, ["first"]),
+                expected("“Rename” cancelled · Example (disk902s1)", .rename, ["second"]),
+                expected("“Format” cancelled · Example (disk902s1)", .format, ["second"])
+            ])
         }
     }
 
     func testSettingsConfirmationDoesNotOptIn() {
         withModel(.en) { model in
+            var received: [DeviceNotice.Result] = []
+            let subscription = model.deviceResults.sink { received.append($0) }
+            defer { subscription.cancel() }
             model.toast = "existing"
             model.windowConfirm = WindowConfirm(
                 title: L10n.t("settings.commandLineTool.title"), message: "", symbol: "terminal",
@@ -238,6 +356,7 @@ final class DeviceActionCancellationTests: XCTestCase {
             XCTAssertTrue(model.operationRing.actions.isEmpty)
             model.cancelWindowConfirm()
             XCTAssertNil(model.windowConfirm)
+            XCTAssertTrue(received.isEmpty)
             XCTAssertEqual(model.toast, "existing")
             model.quitConfirmOpen = true
             XCTAssertTrue(model.operationRing.actions.isEmpty)
@@ -404,30 +523,130 @@ final class DeviceActionCancellationTests: XCTestCase {
         }
     }
 
+    func testMissingVolumeNameFallsBackToDiskWithoutChangingIdentity() {
+        withModel(.en) { model in
+            var received: [DeviceNotice.Result] = []
+            let subscription = model.deviceResults.sink { received.append($0) }
+            defer { subscription.cancel() }
+            let unnamed = device(name: "", uuid: "unnamed")
+            let blank = device("disk902s1", name: "  ")
+            model.devices = [unnamed, blank]
+            model.renameDevice = unnamed
+            model.cancelRename()
+            model.windowConfirm = WindowConfirm(deviceAction: .format, on: blank, devices: model.devices) {
+                XCTFail("取消不应执行格式化")
+            }
+            model.cancelWindowConfirm()
+            XCTAssertEqual(received, [
+                expected("“Rename” cancelled · disk901s1", .rename, ["unnamed"]),
+                expected("“Format” cancelled · disk902s1", .format, ["disk902s1"])
+            ])
+        }
+    }
+
+    func testRepeatedRenameCancellationDoesNotSuppressSuccess() {
+        withModel(.en) { model in
+            var received: [DeviceNotice.Result] = []
+            let subscription = model.deviceResults.sink { received.append($0) }
+            defer { subscription.cancel() }
+            let target = device(uuid: "rename-id")
+            for _ in 0..<2 {
+                model.renameDevice = target
+                model.cancelRename()
+            }
+            XCTAssertEqual(received, [expected("“Rename” cancelled · Example", .rename, ["rename-id"])])
+
+            let notice = DeviceNotice(.rename, on: target, devices: [target])
+            let message = L10n.t("messages.renameSuccess", ["name": "Example", "newName": "Archive"])
+            model.publishDeviceResult(notice.success(message, on: target, renamedTo: "Archive"))
+            XCTAssertEqual(received, [
+                expected("“Rename” cancelled · Example", .rename, ["rename-id"]),
+                expected("Example was renamed to Archive and remounted", .rename, ["rename-id"],
+                         phase: .success(renamedTo: "Archive"))
+            ])
+            XCTAssertNil(model.toast)
+        }
+    }
+
+    func testFormatSuccessDisambiguatesSameNamedVolumesAfterCancellation() {
+        withModel(.en) { model in
+            var received: [DeviceNotice.Result] = []
+            let subscription = model.deviceResults.sink { received.append($0) }
+            defer { subscription.cancel() }
+            let targets = [device(uuid: "first"), device("disk902s1", uuid: "second")]
+            let message = L10n.t("messages.formatSuccess", ["name": "Example"])
+            for target in targets {
+                let notice = DeviceNotice(.format, on: target, devices: targets)
+                model.showCancelledAction(notice)
+                model.showCancelledAction(notice)
+                model.publishDeviceResult(notice.success(message, on: target, renamedTo: nil))
+            }
+            XCTAssertEqual(received, [
+                expected("“Format” cancelled · Example (disk901s1)", .format, ["first"]),
+                expected("Example was formatted as GPT NTFS and remounted · disk901s1", .format, ["first"],
+                         phase: .success(renamedTo: nil)),
+                expected("“Format” cancelled · Example (disk902s1)", .format, ["second"]),
+                expected("Example was formatted as GPT NTFS and remounted · disk902s1", .format, ["second"],
+                         phase: .success(renamedTo: nil))
+            ])
+        }
+    }
+
+    func testBatchDeduplicationIgnoresOrderButDistinguishesIdentities() {
+        withModel(.en) { model in
+            var received: [DeviceNotice.Result] = []
+            let subscription = model.deviceResults.sink { received.append($0) }
+            defer { subscription.cancel() }
+            let a = device(name: "A", uuid: "first")
+            let b = device("disk902s1", name: "B", uuid: "second")
+            let replacement = device("disk903s1", name: "B", uuid: "third")
+            // 反序后文案变化但范围不变；换卷后文案相同但范围变化。
+            for targets in [[a, b], [b, a], [a, replacement]] {
+                let batch = DeviceNotice(batch: .mount, title: "Mount", targets: targets)
+                model.publishBatchResult(batch, succeeded: 0, cancelled: 2)
+                model.publishBatchResult(batch, succeeded: 2, cancelled: 0)
+            }
+            XCTAssertEqual(received, [
+                expected("“Mount” cancelled\nA, B", .mount, ["first", "second"], isBatch: true),
+                expected("Mount · ✓ 2/2\nA, B", .mount, ["first", "second"],
+                         phase: .summary(succeeded: 2, cancelled: 0), isBatch: true),
+                expected("“Mount” cancelled\nA, B", .mount, ["first", "third"], isBatch: true),
+                expected("Mount · ✓ 2/2\nA, B", .mount, ["first", "third"],
+                         phase: .summary(succeeded: 2, cancelled: 0), isBatch: true)
+            ])
+        }
+    }
+
     func testEveryLanguageSubstitutesLocalizedActionIncludingBothMountStates() {
         let mounted = device()
+        // 两种挂载状态用不同的卷，避免相同动作和身份被去重。
         let actions: [(DeviceAction, NTFSDevice, String)] = [
-            (.mount, device(mounted: false), "devices.mountDevice"), (.mount, mounted, "devices.mount"),
+            (.mount, device("disk902s1", mounted: false), "devices.mountDevice"), (.mount, mounted, "devices.mount"),
             (.restore, mounted, "devices.restoreReadOnly"), (.unmount, mounted, "devices.unmount"),
             (.eject, mounted, "devices.eject"), (.repair, mounted, "devices.repair"),
             (.rename, mounted, "devices.rename"), (.format, mounted, "devices.format")
         ]
         for language in AppLanguage.allCases where language != .system {
             withModel(language) { model in
+                var received: [DeviceNotice.Result] = []
+                let subscription = model.deviceResults.sink { received.append($0) }
+                defer { subscription.cancel() }
                 XCTAssertNotNil(L10n.resource("Locales/\(language.rawValue).json"))
                 let template = L10n.t("messages.cancelled")
                 XCTAssertTrue(template.contains("{action}"), language.rawValue)
                 for (action, target, key) in actions {
-                    let expected = L10n.t(key)
+                    let title = L10n.t(key)
                     let context = "\(language.rawValue): \(key)"
-                    XCTAssertNotEqual(expected, key, context)
-                    XCTAssertFalse(expected.isEmpty, context)
-                    let title = action.localizedTitle(for: target)
-                    XCTAssertEqual(title, expected, context)
-                    model.showCancelledAction(title)
-                    XCTAssertEqual(model.toast, template.replacingOccurrences(of: "{action}", with: expected), context)
-                    XCTAssertFalse(model.toast?.contains("{action}") ?? true, context)
+                    XCTAssertNotEqual(title, key, context)
+                    XCTAssertFalse(title.isEmpty, context)
+                    XCTAssertEqual(action.localizedTitle(for: target), title, context)
+                    model.showCancelledAction(DeviceNotice(action, on: target, devices: [target]))
+                    let message = template.replacingOccurrences(of: "{action}", with: title)
+                    XCTAssertEqual(received, [expected(message + " · Example", action, [target.disk])], context)
+                    XCTAssertFalse(received.first?.text.contains("{action}") ?? true, context)
+                    received.removeAll()
                 }
+                XCTAssertNil(model.toast)
             }
         }
     }
