@@ -506,3 +506,18 @@ Somos todos um só. A desgraça dos outros também é a sua. Por isso, não perg
 À custa de quem se construiu essa prosperidade? Por quem os sinos dobram? Farei do que resta do meu corpo uma fogueira!
 
 <img src="images/Johnny Silverhand.jpg" alt="Johnny Silverhand" />
+
+### Final 2: Monólogo “Lágrimas na chuva”
+
+As lembranças de Roy não podem ser arquivadas nem digitalizadas. Tampouco é possível entregá-las a outra pessoa para que ela verifique se são verdadeiras. Só no fim ele admite: só eu posso provar que existo. Quando eu morrer, serei apagado do universo sem deixar o menor vestígio.
+
+No fim da vida, Roy contempla com serenidade a grandeza de tudo o que viveu. Ele perdoa e redime o homem que o perseguia para matá-lo. Esse homem vê Roy morrer com os próprios olhos. Mas, no fim das contas, não temos como comprovar aquilo que não vivemos na própria pele, e até imaginar é difícil. Uma distância intransponível sempre nos separará do mundo que Roy via. Os outros vão se lembrar de você, mas não do mundo que você viu.
+
+As lágrimas se misturam à chuva. Já não dá para distinguir qual gota é lágrima e qual é chuva. Não se pode reter uma gota sequer.
+
+> [!MONOLOGUE] Roy Batty.mp4
+> I've seen things you people wouldn't believe. Attack ships on fire off the shoulder of Orion. I watched C-beams glitter in the dark near the Tannhäuser Gate. All those moments will be lost in time, like tears in rain. Time to die.
+>
+> —— Roy Batty
+> [!TRANSLATION] Tradução para o português
+> Vi coisas em que vocês, humanos, não acreditariam. Naves de ataque em chamas além do ombro de Órion. Vi raios C cintilarem na escuridão perto do Portão de Tannhäuser. Todos esses momentos vão se perder no tempo, como lágrimas na chuva. É hora de morrer.

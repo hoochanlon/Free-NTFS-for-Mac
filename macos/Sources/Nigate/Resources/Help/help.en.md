@@ -503,3 +503,16 @@ We’re all part of one whole. Another’s misfortune is your own. So never ask 
 On whose backs is this prosperity built? For whom does the bell toll? Let this broken body of mine become a raging fire!
 
 <img src="images/Johnny Silverhand.jpg" alt="Johnny Silverhand" />
+
+### Ending 2: Tears in Rain Monologue
+
+Roy’s memories can’t be archived or digitized. Nor can he hand them over to someone else to verify. Only at the very end does he admit it: I alone can prove that I exist. Once I die, I’ll be erased from the universe without a trace.
+
+As his life draws to a close, Roy looks back in peace on the grandeur of all he has lived through. He forgives and redeems the man who came to hunt him down and kill him. That man sees Roy die with his own eyes. Yet what we’ve never experienced ourselves, we can neither verify nor easily imagine. The world Roy saw will always lie beyond a distance we can never cross. Others will remember you, but they won’t remember the world you saw.
+
+Tears mingle with rain. There’s no telling which drops are tears and which are rain. You can’t hold on to a single one.
+
+> [!MONOLOGUE] Roy Batty.mp4
+> I've seen things you people wouldn't believe. Attack ships on fire off the shoulder of Orion. I watched C-beams glitter in the dark near the Tannhäuser Gate. All those moments will be lost in time, like tears in rain. Time to die.
+>
+> —— Roy Batty

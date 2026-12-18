@@ -501,3 +501,18 @@ Wir alle sind Teil eines Ganzen. Das Unglück der anderen ist auch dein Unglück
 Auf wessen Rücken ist dieser Wohlstand aufgebaut? Wem läutet die Totenglocke? Ich will meinen zerschundenen Leib in loderndes Feuer verwandeln!
 
 <img src="images/Johnny Silverhand.jpg" alt="Johnny Silverhand" />
+
+### Ende 2: Monolog „Tränen im Regen“
+
+Roys Erinnerungen lassen sich weder archivieren noch digitalisieren. Er kann sie auch niemandem zur Überprüfung anvertrauen. Erst ganz am Ende gesteht er sich ein: Nur ich selbst kann beweisen, dass ich existiere. Wenn ich sterbe, werde ich spurlos aus dem Universum getilgt.
+
+Am Ende seines Lebens blickt Roy in aller Ruhe auf die ganze Größe seines Lebens zurück. Er vergibt dem Mann, der ihn gejagt hat, um ihn zu töten, und erlöst ihn. Dieser Mann sieht Roy mit eigenen Augen sterben. Doch was wir nicht selbst erlebt haben, können wir letztlich weder überprüfen noch uns recht vorstellen. Von der Welt, wie Roy sie sah, trennt uns für immer eine unüberbrückbare Kluft. Andere werden sich an dich erinnern, aber nicht an die Welt, die du gesehen hast.
+
+Tränen und Regen vermischen sich. Welcher Tropfen eine Träne ist und welcher ein Regentropfen, lässt sich nicht mehr sagen. Nicht einen einzigen können wir festhalten.
+
+> [!MONOLOGUE] Roy Batty.mp4
+> I've seen things you people wouldn't believe. Attack ships on fire off the shoulder of Orion. I watched C-beams glitter in the dark near the Tannhäuser Gate. All those moments will be lost in time, like tears in rain. Time to die.
+>
+> —— Roy Batty
+> [!TRANSLATION] Deutsche Übersetzung
+> Ich habe Dinge gesehen, die ihr Menschen nicht glauben würdet. Brennende Angriffsschiffe vor der Schulter des Orion. Ich sah, wie C-Strahlen nahe dem Tannhäuser-Tor in der Dunkelheit glitzerten. All diese Augenblicke werden in der Zeit verloren gehen, wie Tränen im Regen. Zeit zu sterben.

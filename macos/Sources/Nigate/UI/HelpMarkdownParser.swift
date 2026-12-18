@@ -8,6 +8,7 @@ struct HelpBlock: Identifiable {
         case list([HelpListItem])
         case code(language: String, source: String)
         case callout(kind: HelpCalloutKind, text: String)
+        case monologue(HelpMonologue)
         case chat([HelpChatMessage])
         case table([[String]])
         case image(name: String, alt: String)
@@ -20,6 +21,18 @@ struct HelpBlock: Identifiable {
     var outlineTitle: String? = nil
     var imageCaption: String? = nil
     var revealOnHover: Bool = false
+}
+
+struct HelpMonologue {
+    struct Translation {
+        let label: String
+        let text: String
+    }
+
+    let original: String
+    let attribution: String
+    let videoName: String
+    let translation: Translation?
 }
 
 struct HelpChatMessage: Identifiable {
@@ -335,6 +348,29 @@ enum HelpMarkdownParser {
         return messages
     }
 
+    private static func parseMonologue(_ lines: [String]) -> HelpMonologue? {
+        func value(_ line: String, after marker: String) -> String? {
+            guard let separator = line.firstIndex(where: \.isWhitespace),
+                  line[..<separator].uppercased() == marker else { return nil }
+            let text = line[separator...].trimmingCharacters(in: .whitespaces)
+            return text.isEmpty ? nil : text
+        }
+
+        guard lines.count == 4 || lines.count == 6,
+              let videoName = value(lines[0], after: "[!MONOLOGUE]"),
+              videoName.range(of: #"^[\w-]+(?: +[\w-]+)*\.mp4$"#, options: [.regularExpression, .caseInsensitive]) != nil,
+              !lines[1].isEmpty, !lines[1].hasPrefix("[!"), lines[2].isEmpty,
+              value(lines[3], after: "——") != nil else { return nil }
+
+        var translation: HelpMonologue.Translation?
+        if lines.count == 6 {
+            guard let label = value(lines[4], after: "[!TRANSLATION]"),
+                  !lines[5].isEmpty, !lines[5].hasPrefix("[!") else { return nil }
+            translation = .init(label: label, text: lines[5])
+        }
+        return HelpMonologue(original: lines[1], attribution: lines[3], videoName: videoName, translation: translation)
+    }
+
     private static func parseCallout(at index: inout Int, lines: [String]) -> HelpBlock.Content {
         var quoteLines: [String] = []
         while index < lines.count {
@@ -344,7 +380,10 @@ enum HelpMarkdownParser {
             index += 1
         }
 
-        // 整组都带有效标记才按对话处理，否则保留原引用内容。
+        // 独白和对话都要整组有效，否则保留原引用内容。
+        if let monologue = parseMonologue(quoteLines) {
+            return .monologue(monologue)
+        }
         if let messages = parseChat(quoteLines) {
             return .chat(messages)
         }
@@ -644,6 +683,11 @@ struct HelpSearchIndex {
             switch block.content {
             case let .heading(_, text), let .paragraph(text), let .callout(_, text):
                 return [inline(text)]
+            case let .monologue(monologue):
+                return [
+                    Fragment(blockID: block.id, part: .body, text: monologue.original as NSString),
+                    Fragment(blockID: block.id, part: .item(0), text: monologue.attribution as NSString)
+                ]
             case let .code(_, text):
                 return [Fragment(blockID: block.id, part: .body, text: text as NSString)]
             case let .image(_, alt):

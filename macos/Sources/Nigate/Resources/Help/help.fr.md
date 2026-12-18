@@ -501,3 +501,18 @@ Nous ne faisons qu’un. Le malheur des autres est aussi le tien. Ne demande don
 Sur le dos de qui a-t-on bâti cette prospérité ? Pour qui sonne le glas ? De mon corps brisé, je ferai un brasier !
 
 <img src="images/Johnny Silverhand.jpg" alt="Johnny Silverhand" />
+
+### Fin 2 : Monologue « Des larmes dans la pluie »
+
+Les souvenirs de Roy ne peuvent être ni archivés ni numérisés. Il ne peut pas non plus les confier à quelqu’un d’autre pour qu’il en vérifie l’authenticité. Ce n’est qu’à la toute fin qu’il se l’avoue : moi seul peux prouver que j’existe. À ma mort, je serai effacé de l’univers sans laisser la moindre trace.
+
+Au terme de sa vie, Roy contemple avec sérénité toute la grandeur de ce qu’il a vécu. Il pardonne à l’homme qui le traquait pour le tuer et lui offre la rédemption. Cet homme voit Roy mourir de ses propres yeux. Pourtant, ce que nous n’avons pas vécu nous-mêmes, nous ne pouvons le vérifier et peinons même à l’imaginer. Une distance infranchissable nous séparera toujours du monde tel que Roy le voyait. Les autres se souviendront de toi, mais pas du monde que tu as vu.
+
+Les larmes se mêlent à la pluie. Impossible de dire quelle goutte est une larme et laquelle est une goutte de pluie. Pas une seule ne peut être retenue.
+
+> [!MONOLOGUE] Roy Batty.mp4
+> I've seen things you people wouldn't believe. Attack ships on fire off the shoulder of Orion. I watched C-beams glitter in the dark near the Tannhäuser Gate. All those moments will be lost in time, like tears in rain. Time to die.
+>
+> —— Roy Batty
+> [!TRANSLATION] Traduction française
+> J’ai vu des choses que vous, les humains, ne croiriez pas. Des vaisseaux d’attaque en flammes au large de l’épaule d’Orion. J’ai vu des rayons C scintiller dans l’obscurité près de la porte de Tannhäuser. Tous ces instants se perdront dans le temps, comme des larmes dans la pluie. Il est temps de mourir.

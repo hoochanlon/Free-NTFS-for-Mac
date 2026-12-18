@@ -126,6 +126,53 @@ final class HelpMarkdownParserTests: XCTestCase {
         ])
     }
 
+    func testMalformedMonologuesPreserveTheEntireQuote() {
+        let header = "[!MONOLOGUE] Clip.mp4"
+        let body = "\(header)\nRain\n\n—— Roy"
+        let invalidNames = ["../Clip.mp4", "dir\\Clip.mp4", "https://example.org/Clip.mp4", "Clip.mov", ".mp4", "a.mp4 b.mp4"]
+        let quotes = invalidNames.map { "[!MONOLOGUE] \($0)\nRain\n\n—— Roy" } + [
+            "\(header)\n\n\n—— Roy",
+            "\(header)\nRain\nMore\n—— Roy",
+            "\(header)\nRain\n\n——",
+            "\(body)\n[!TRANSLATION] 中文",
+            "\(body)\n[!TRANSLATION]\n雨",
+            "\(body)\n[!TRANSLATION] 中文\n",
+            "\(body)\n[!TRANSLATION] 中文\n雨\n多余的一行"
+        ]
+        for quote in quotes {
+            let markdown = "> " + quote.replacingOccurrences(of: "\n", with: "\n> ")
+            let blocks = HelpMarkdownParser.parse(markdown)
+            guard blocks.count == 1, case let .callout(.note, text) = blocks[0].content else {
+                return XCTFail("Expected a single ordinary quote for \(quote)")
+            }
+            XCTAssertEqual(text, quote)
+        }
+    }
+
+    func testMonologueSearchUsesOnlyLiteralOriginalAndAttribution() {
+        let blocks = HelpMarkdownParser.parse("""
+        > [!MONOLOGUE] Clip.mp4
+        > 💧 **Rain**
+        >
+        > —— `Rain`
+        > [!TRANSLATION] 中文译文
+        > 雨滴
+        """)
+        guard case let .monologue(monologue)? = blocks.first?.content else {
+            return XCTFail("Expected a monologue")
+        }
+        XCTAssertEqual(monologue.translation?.label, "中文译文")
+        XCTAssertEqual(monologue.translation?.text, "雨滴")
+        let index = HelpSearchIndex(blocks: blocks)
+        XCTAssertEqual(index.search("Rain").matches, [
+            HelpSearchMatch(blockID: 0, part: .body, range: NSRange(location: 5, length: 4)),
+            HelpSearchMatch(blockID: 0, part: .item(0), range: NSRange(location: 4, length: 4))
+        ])
+        for query in ["MONOLOGUE", "TRANSLATION", "Clip", "中文译文", "雨滴"] {
+            XCTAssertTrue(index.search(query).matches.isEmpty, query)
+        }
+    }
+
     func testParsesCalloutAndTableBlocks() {
         let markdown = """
         > [!WARNING]

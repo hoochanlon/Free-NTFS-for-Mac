@@ -505,3 +505,18 @@ K 刚失去虚拟伴侣 Joi。巨幅全息广告里的 Joi 俯身唤他“乔”
 繁荣是建立在谁上面的？丧钟为谁而鸣？以我残躯化烈火！
 
 <img src="images/Johnny Silverhand.jpg" alt="强尼·银手" />
+
+### 结局2：雨中泪水独白
+
+罗伊的记忆，无法归档，无法数字化，也无法交由他人核验。到最后他才承认：我的存在，唯有我自己能够证明。一旦我死去，便会从宇宙里彻底抹除，不留半分痕迹。
+
+生命尽头，他平静回望自己一生的壮阔，宽恕、也救赎了前来追杀他的主角。主角亲眼见证了他的消亡，可我们终究无法证实、也难以想象未曾亲历的事物。我们永远隔着一段遥不可及的距离，抵达不了他眼中的世界。旁人会记得你，却记不住你所看见的世界。
+
+泪水与雨水交融，分不清哪一滴是泪，哪一滴是雨，没有哪一滴，可以被留住。
+
+> [!MONOLOGUE] Roy Batty.mp4
+> I've seen things you people wouldn't believe. Attack ships on fire off the shoulder of Orion. I watched C-beams glitter in the dark near the Tannhäuser Gate. All those moments will be lost in time, like tears in rain. Time to die.
+>
+> —— Roy Batty
+> [!TRANSLATION] 简体中文译文
+> 我见过你们人类难以置信的景象。攻击舰在猎户座的肩头之外燃烧。我目睹 C 射线在唐怀瑟之门附近的黑暗中闪耀。所有这些时刻，终将消逝在时间里，如同泪水消失在雨中。是时候死去了。

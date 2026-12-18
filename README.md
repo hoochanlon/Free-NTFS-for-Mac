@@ -27,7 +27,7 @@
 Nigate 也支持自动挂载、批量切换读写模式，并可在传输文件时防止 Mac 休眠。界面和[内置指南](macos/Sources/Nigate/Resources/Help/help.zh-CN.md)支持 11 种语言，默认跟随系统，可在「设置 → 语言」中切换。
 
 <p align="center">
-  <img width="720" alt="demo" src="https://github.com/user-attachments/assets/3e4edd8a-4101-4619-9a30-59a832b6617f" /><br />
+  <img width="720" alt="demo" src="./demo.gif" /><br />
   <em>演示图使用旧版界面，按钮名称和位置以当前版本为准。</em>
 </p>
 

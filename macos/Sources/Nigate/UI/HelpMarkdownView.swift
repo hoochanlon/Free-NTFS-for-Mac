@@ -268,6 +268,11 @@ private struct HelpBlockView: View {
             .padding(.vertical, 2)
         case let .code(language, source):
             codeBlock(language: language, source: source)
+        case let .monologue(monologue):
+            HelpMonologueCard(
+                monologue: monologue, blockID: block.id, font: bodyFont,
+                originalHighlights: highlights(), attributionHighlights: highlights(.item(0))
+            )
         case let .callout(.radio, value):
             HelpRadioCard(transcript: HelpMarkdownText(
                 source: value, font: bodyFont, color: NSColor(white: 0.94, alpha: 1),

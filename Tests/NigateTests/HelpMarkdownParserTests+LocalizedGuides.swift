@@ -1,4 +1,6 @@
 import AppKit
+import AVFoundation
+import SwiftUI
 import XCTest
 @testable import Nigate
 
@@ -75,6 +77,100 @@ extension HelpMarkdownParserTests {
         }
     }
 
+    func testLocalizedGuidesEndWithRoyBattyMonologue() throws {
+        let previousLanguage = L10n.language
+        defer { L10n.apply(previousLanguage) }
+
+        let original = "I've seen things you people wouldn't believe. Attack ships on fire off the shoulder of Orion. "
+            + "I watched C-beams glitter in the dark near the Tannhäuser Gate. "
+            + "All those moments will be lost in time, like tears in rain. Time to die."
+        let videoName = "Roy Batty.mp4"
+        let video = try XCTUnwrap(L10n.resource("Help/videos/\(videoName)"))
+        XCTAssertTrue(video.isFileURL && FileManager.default.isReadableFile(atPath: video.path))
+
+        for language in AppLanguage.allCases {
+            let blocks = HelpMarkdownParser.parse(try loadGuide(language))
+            let section = try XCTUnwrap(HelpMarkdownIndex.outline(in: blocks).last?.children.last, language.rawValue)
+            let ending = blocks[(section.id + 1)...]
+            guard case let .monologue(monologue)? = ending.last?.content else {
+                XCTFail("Expected the final section to end with a monologue: \(language.rawValue)")
+                continue
+            }
+            let introduction = ending.dropLast()
+            XCTAssertEqual(introduction.count, 3, language.rawValue)
+            XCTAssertTrue(introduction.allSatisfy { block in
+                guard case let .paragraph(text) = block.content else { return false }
+                return !text.isEmpty && !block.revealOnHover
+            }, language.rawValue)
+            XCTAssertEqual(monologue.original, original, language.rawValue)
+            XCTAssertEqual(monologue.attribution, "—— Roy Batty", language.rawValue)
+            XCTAssertEqual(monologue.videoName, videoName, language.rawValue)
+            if language == .en {
+                XCTAssertNil(monologue.translation, language.rawValue)
+            } else {
+                let translation = try XCTUnwrap(monologue.translation, language.rawValue)
+                XCTAssertFalse(translation.label.isEmpty, language.rawValue)
+                XCTAssertFalse(translation.text.isEmpty, language.rawValue)
+            }
+        }
+    }
+
+    @MainActor
+    func testEndingTwoMountsPausedLocalAVPlayerView() throws {
+        let guide = try XCTUnwrap(L10n.resource("Help/help.zh-CN.md"))
+        let blocks = HelpMarkdownParser.parse(try String(contentsOf: guide, encoding: .utf8))
+        let block = try XCTUnwrap(blocks.last)
+        guard case let .monologue(monologue) = block.content else {
+            return XCTFail("Expected a monologue in ending 2")
+        }
+        let video = try XCTUnwrap(L10n.resource("Help/videos/Roy Batty.mp4"))
+
+        _ = NSApplication.shared
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 800, height: 900),
+                              styleMask: .borderless, backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        defer { window.close() }
+        let appeared = expectation(description: "HelpMonologueCard.onAppear")
+        let host = NSHostingView(rootView: HelpMonologueCard(
+            monologue: monologue, blockID: block.id, font: .systemFont(ofSize: 14),
+            originalHighlights: .init(), attributionHighlights: .init()
+        ).onAppear { appeared.fulfill() })
+        host.sizingOptions = []
+        window.contentView = host
+        host.layoutSubtreeIfNeeded()
+        wait(for: [appeared], timeout: 2)
+        host.layoutSubtreeIfNeeded()
+
+        // 不让测试直接链接 AVKit；播放器必须是项目自定义的 AVPlayerView 子类。
+        let playerClass: AnyClass = try XCTUnwrap(NSClassFromString("AVPlayerView"))
+        func playerView(in view: NSView) -> NSView? {
+            if view.isKind(of: playerClass), String(describing: type(of: view)).contains("HelpMoviePlayerView") {
+                return view
+            }
+            return view.subviews.lazy.compactMap { playerView(in: $0) }.first
+        }
+        let view = try XCTUnwrap(playerView(in: host), "Missing native AVPlayerView")
+        let player = try XCTUnwrap(view.value(forKey: "player") as? AVPlayer)
+        let asset = try XCTUnwrap(player.currentItem?.asset as? AVURLAsset)
+        XCTAssertTrue(asset.url.isFileURL)
+        XCTAssertEqual(asset.url.standardizedFileURL, video.standardizedFileURL)
+        XCTAssertEqual(player.timeControlStatus, .paused)
+        XCTAssertEqual(player.rate, 0)
+
+        // AVKit 将空的 speeds 通过 KVC 返回为 nil，确认原生倍速菜单已隐藏。
+        let nativeSpeeds = view.value(forKey: "speeds") ?? []
+        XCTAssertEqual((nativeSpeeds as? [Any])?.count, 0)
+
+        let narrowSize = NSSize(width: 340, height: 900)
+        window.setContentSize(narrowSize)
+        host.layoutSubtreeIfNeeded()
+        XCTAssertEqual(host.bounds.size, narrowSize)
+
+        // 窄窗口下播放器仍保持在宿主视图范围内。
+        let frame = view.convert(view.bounds, to: host)
+        XCTAssertTrue(host.bounds.contains(frame), "Player \(frame) outside host \(host.bounds)")
+    }
+
     func testLocalizedGuidesHaveSevenChaptersAndCyberpunkSpecial() throws {
         let previousLanguage = L10n.language
         defer { L10n.apply(previousLanguage) }
@@ -103,8 +199,8 @@ extension HelpMarkdownParserTests {
             XCTAssertTrue(markdown.contains("ExFAT"), language.rawValue)
 
             let sections = outline[7].children.map(\.heading)
-            XCTAssertEqual(sections.map(\.level), Array(repeating: 3, count: 8), language.rawValue)
-            guard sections.count == 8 else { continue }
+            XCTAssertEqual(sections.map(\.level), Array(repeating: 3, count: 9), language.rawValue)
+            guard sections.count == 9 else { continue }
             var modernTimes = blocks[(sections[6].blockID + 1)..<sections[7].blockID].makeIterator()
             guard case .paragraph? = modernTimes.next()?.content,
                   case .paragraph? = modernTimes.next()?.content,
@@ -127,7 +223,7 @@ extension HelpMarkdownParserTests {
                 XCTAssertEqual(sections.map(\.title), [
                     "用「赛博义眼」换肤", "夜之城电台（ニガテ）", "现实中的大卫与露西",
                     "等我送完这一单", "大卫的一生", "功绩社会的赛博精神病",
-                    "摩登时代与赛博朋克", "结局1：烈焰燃烧荒坂塔"
+                    "摩登时代与赛博朋克", "结局1：烈焰燃烧荒坂塔", "结局2：雨中泪水独白"
                 ])
                 XCTAssertTrue(introText.hasPrefix("K 刚失去虚拟伴侣 Joi。"), language.rawValue)
                 XCTAssertTrue(introText.contains("落在我脸上的雪是真的"), language.rawValue)
@@ -166,7 +262,7 @@ extension HelpMarkdownParserTests {
                 let matches = bubbleIndex.search(bubble.text).matches
                 XCTAssertEqual(matches.map(\.part), [.item(bubble.id)], language.rawValue)
             }
-            let finale = blocks[(sections[7].blockID + 1)...]
+            let finale = blocks[(sections[7].blockID + 1)..<sections[8].blockID]
             for (paragraphs, count) in [
                 (outside.dropLast(), 3), (david.dropLast(), 2),
                 (cyberpsychosis.dropFirst(3).dropLast(), 3), (finale.dropLast(), 2)
