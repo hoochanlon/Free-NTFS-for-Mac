@@ -97,6 +97,8 @@ struct HelpPane: View {
         }
     }
 
+    @State private var isPointerOverContents = false
+
     private var readingArea: some View {
         HStack(spacing: 0) {
             if isContentsVisible {
@@ -109,8 +111,11 @@ struct HelpPane: View {
                         }
                         .padding(.vertical, 12)
                     }
+                    .onHover { isPointerOverContents = $0 }
+                    .onDisappear { isPointerOverContents = false }
                     .onChange(of: navigation.activeHeadingID, initial: true) { _, blockID in
-                        guard let blockID else { return }
+                        // 正文仍在惯性滚动时，不把手动浏览的目录拉回当前标题。
+                        guard let blockID, !isPointerOverContents || navigation.pendingJump != nil else { return }
                         scrollImmediately(tocProxy, to: blockID)
                     }
                 }

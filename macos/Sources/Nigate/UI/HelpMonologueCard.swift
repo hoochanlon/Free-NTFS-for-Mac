@@ -119,38 +119,44 @@ struct HelpMonologueCard: View {
 
 // 直接引用 AVPlayerView，让可执行文件链接 AVKit，避免 SwiftUI VideoPlayer 加载时找不到父类。
 private final class HelpMoviePlayerView: AVPlayerView {
-    private var scrollMonitor: Any?
+    // 让正文从命中测试开始就接收垂直滚动，包括触控板零位移的起止帧。
+    // 不让 AVKit 内部的进度条先接收滚轮，也不拦截窗口中其他区域的事件。
+    private func scrollsArticle(_ event: NSEvent) -> Bool {
+        event.scrollingDeltaY != 0 || event.scrollingDeltaX == 0
+    }
 
-    override func viewDidMoveToWindow() {
-        super.viewDidMoveToWindow()
-        removeScrollMonitor()
-
-        guard window != nil else { return }
-        scrollMonitor = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { [weak self] event in
-            guard let self,
-                  let playerWindow = self.window,
-                  event.window === playerWindow,
-                  event.scrollingDeltaY != 0,
-                  self.bounds.contains(self.convert(event.locationInWindow, from: nil)) else {
-                return event
-            }
-
-            // 滚轮交给帮助页的外层 NSScrollView，避免 AVPlayerView 内部把它解释为进度调整。
-            self.enclosingScrollView?.scrollWheel(with: event)
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        if let event = NSApp.currentEvent, event.type == .scrollWheel, scrollsArticle(event) {
             return nil
         }
+        return super.hitTest(point)
     }
 
     override func scrollWheel(with event: NSEvent) {
-        // 作为事件监视器失效时的兜底：垂直滚轮不能在播放器内部调整进度。
-        guard event.scrollingDeltaY == 0 else { return }
-        super.scrollWheel(with: event)
+        // 已锁定接收者的连续手势交给外层正文 ScrollView，避免 AVKit 把它
+        // 解释为进度或倍速操作；横向滚动仍保留原生行为。
+        guard scrollsArticle(event) else {
+            super.scrollWheel(with: event)
+            return
+        }
+        forwardArticleScroll(event)
     }
 
-    private func removeScrollMonitor() {
-        if let scrollMonitor {
-            NSEvent.removeMonitor(scrollMonitor)
-            self.scrollMonitor = nil
+    private func forwardArticleScroll(_ event: NSEvent) {
+        if let scrollView = enclosingScrollView {
+            scrollView.scrollWheel(with: event)
+            return
+        }
+
+        // SwiftUI 重新布局时 enclosingScrollView 可能暂时为空，沿响应链查找
+        // 外层 NSScrollView，避免连续手势的某一帧被播放器吞掉。
+        var responder = nextResponder
+        while let current = responder {
+            if let scrollView = current as? NSScrollView {
+                scrollView.scrollWheel(with: event)
+                return
+            }
+            responder = current.nextResponder
         }
     }
 }
