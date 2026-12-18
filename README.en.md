@@ -37,7 +37,9 @@ For everyday NTFS read and write access, use the default **ntfs-3g (Compatibilit
 
 **Why is FSKit (Native) grayed out?**
 
-I maintain Nigate as a free, open-source project. The annual Apple Developer Program fee is currently beyond my budget, so I can’t yet distribute a release with the FSKit entitlement in the extension’s signature. Thank you for understanding.
+Nigate is a free, open-source project maintained by one person. The project’s budget doesn’t currently cover the annual Apple Developer Program fee, so Nigate can’t yet ship with its extension signed with the required FSKit module entitlement. Thank you for understanding.
+
+Do developers need to sign an app that uses FSKit with a Developer ID certificate before distributing it to other Mac users? In [Issue #8](https://github.com/HuanchuanTech/xntfs/issues/8), kkHAIKE, the author of xntfs, [replied](https://github.com/HuanchuanTech/xntfs/issues/8#issuecomment-6810632539): “In theory, yes. FSKit requires an entitlement.”
 
 This is a limitation of the current release, not a problem with your Mac. You don’t need to join the developer program or toggle the extension in System Settings. You can still read and write NTFS volumes with `ntfs-3g`.
 
