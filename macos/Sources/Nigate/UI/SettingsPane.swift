@@ -294,10 +294,12 @@ struct SettingsPane: View {
                     LanguagePicker(selection: bind(\.language)).fixedSize()
                 }
                 Toggle(L10n.t("settings.autoStart"), isOn: bind(\.autoStart))
-                Picker(L10n.t("settings.startupTab"), selection: bind(\.startupTab)) {
+                Picker(L10n.t("settings.startupTab"), selection: $model.startupTab) {
                     Text(L10n.t("tabs.dependencies")).tag(AppTab.dependencies)
                     Text(L10n.t("tabs.devices")).tag(AppTab.devices)
-                    Text(L10n.t("tabs.help")).tag(AppTab.help)
+                    if model.hasGuide {
+                        Text(L10n.t("tabs.help")).tag(AppTab.help)
+                    }
                     Text(L10n.t("tabs.settings")).tag(AppTab.settings)
                 }
             }

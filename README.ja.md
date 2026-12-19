@@ -19,13 +19,17 @@
 </div>
 
 <p align="center">
-  <a href="https://hoochanlon.github.io/Free-NTFS-for-Mac/download.html?lang=ja"><img src="./assets/imgs/svg/download-macos.svg" alt="macOS 用 Nigate の最新版（DMG）をダウンロード" width="164" height="56" /></a><br />
+  <span class="download-buttons">
+    <a href="https://hoochanlon.github.io/Free-NTFS-for-Mac/download.html?lang=ja"><img src="./assets/imgs/svg/download-macos.svg" alt="Nigate 通常版をダウンロード（ガイド付き、macOS 用 DMG）" width="164" height="56" /></a>
+    <a href="https://hoochanlon.github.io/Free-NTFS-for-Mac/download.html?lang=ja&amp;edition=lite"><img src="./assets/imgs/svg/download-macos-lite.svg" alt="Nigate Lite 軽量版をダウンロード（ガイドなし、macOS 用 DMG）" width="164" height="56" /></a>
+  </span><br />
+  <span class="download-note">通常版（Full）と軽量版（Lite）の読み書き機能は共通です。ガイドは通常版にのみ付属します。</span><br />
   <a href="https://github.com/hoochanlon/Free-NTFS-for-Mac/releases/latest">リリースノート</a> &nbsp;·&nbsp; <a href="https://github.com/hoochanlon/Free-NTFS-for-Mac/releases">過去のバージョン</a>
 </p>
 
 ## クイックスタート
 
-1. 上のボタンから最新版の DMG をダウンロードします。DMG を開き、`Nigate.app` を「アプリケーション」にドラッグします。
+1. 上の「Full」または「Lite」から最新版の DMG をダウンロードします。DMG を開き、`Nigate.app` を「アプリケーション」にドラッグします。
 2. Nigate の「システムの依存関係」で「依存関係を確認」をクリックします。標準の設定では macFUSE と `ntfs-3g` が必要です。不足している場合は「依存関係を一括インストール」をクリックし、macOS の案内に従って機能拡張を許可してから、もう一度確認します。
 3. NTFS ドライブを接続します。「NTFS デバイス」で対象のボリュームの「読み書き」をクリックし、求められたら管理者として認証します。マウントが完了すると、Finder からファイルを書き込めます。
 
@@ -80,9 +84,13 @@ swift run Nigate                 # メインアプリを実行
 swift test                       # テストを実行
 ./macos/Scripts/build.sh         # dist/Nigate.app を作成
 ./macos/Scripts/package-dmg.sh   # アプリをビルドして dist/Nigate-<バージョン>.dmg を作成
+./macos/Scripts/package-dmg.sh release lite   # 軽量版のみ
+./macos/Scripts/package-dmg.sh release both   # 通常版と軽量版を同時に作成
 ```
 
-標準ではアドホック署名を使用し、公証には提出しません。
+`build.sh` と `package-dmg.sh` はどちらも `[release|debug] [full|lite|both]` を指定でき、既定値は `release full` です。通常版には全言語のガイドとすべての画像・動画が含まれます。軽量版はガイドを同梱せず、ガイドへのメニューやタブも表示しません。出力先は `dist/Nigate-Lite.app` と `dist/Nigate-Lite-<バージョン>.dmg` です。
+
+どちらの DMG でもアプリ名は `Nigate.app` で、入れ替えても設定は引き継がれます。いずれか一方をインストールしてください。標準ではアドホック署名を使用し、公証には提出しません。
 
 ## ninja のコマンドラインスクリプト
 

@@ -510,7 +510,9 @@ struct MainTabButtons: View {
         HStack(spacing: 6) {
             tabButton(.dependencies, "puzzlepiece.extension", L10n.t("tabs.dependencies"), padding: padding)
             tabButton(.devices, "externaldrive", L10n.t("tabs.devices"), padding: padding)
-            tabButton(.help, "questionmark.circle", L10n.t("tabs.help"), padding: padding)
+            if model.hasGuide {
+                tabButton(.help, "questionmark.circle", L10n.t("tabs.help"), padding: padding)
+            }
             tabButton(.settings, "gearshape", L10n.t("tabs.settings"), padding: padding)
         }
         .fixedSize()

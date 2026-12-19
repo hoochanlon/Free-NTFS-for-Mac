@@ -8,7 +8,7 @@ struct TitleChrome: View {
         HStack(spacing: 10) {
             HStack(spacing: 8) {
                 NigateMark()
-                Text("Nigate（Free NTFS for Mac）")
+                Text(verbatim: "\(model.appDisplayName)（Free NTFS for Mac）")
                     .font(.system(size: 15, weight: .semibold))
             }
             Spacer()

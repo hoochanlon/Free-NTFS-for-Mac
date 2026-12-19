@@ -19,13 +19,17 @@
 </div>
 
 <p align="center">
-  <a href="https://hoochanlon.github.io/Free-NTFS-for-Mac/download.html?lang=zh-CN"><img src="./assets/imgs/svg/download-macos.svg" alt="下载最新版 Nigate（macOS 版 DMG）" width="164" height="56" /></a><br />
+  <span class="download-buttons">
+    <a href="https://hoochanlon.github.io/Free-NTFS-for-Mac/download.html?lang=zh-CN"><img src="./assets/imgs/svg/download-macos.svg" alt="下载 Nigate 完整版（含指南手册，macOS DMG）" width="164" height="56" /></a>
+    <a href="https://hoochanlon.github.io/Free-NTFS-for-Mac/download.html?lang=zh-CN&amp;edition=lite"><img src="./assets/imgs/svg/download-macos-lite.svg" alt="下载 Nigate Lite 精简版（不含指南手册，macOS DMG）" width="164" height="56" /></a>
+  </span><br />
+  <span class="download-note">Full 完整版内置指南手册，Lite 精简版不含手册。两版读写功能相同。</span><br />
   <a href="https://github.com/hoochanlon/Free-NTFS-for-Mac/releases/latest">更新说明</a> &nbsp;·&nbsp; <a href="https://github.com/hoochanlon/Free-NTFS-for-Mac/releases">历史版本</a>
 </p>
 
 ## 快速开始
 
-1. 点击上方按钮下载最新版 DMG，打开后将 `Nigate.app` 拖到「应用程序」。
+1. 点击上方的 Full 或 Lite 按钮下载最新版 DMG，打开后将 `Nigate.app` 拖到「应用程序」。
 2. 打开 Nigate，在「系统依赖」中点击「检查依赖」。默认读写方式需要 macFUSE 和 `ntfs-3g`。如有缺失，点击「一键安装依赖」，按系统提示批准扩展后重新检查。
 3. 接入 NTFS 磁盘，在「NTFS 卷」中找到目标卷，点击「读写」，按提示进行管理员授权。挂载成功后即可在 Finder 中写入文件。
 
@@ -80,9 +84,13 @@ swift run Nigate                 # 运行主应用
 swift test                       # 运行测试
 ./macos/Scripts/build.sh         # 生成 dist/Nigate.app
 ./macos/Scripts/package-dmg.sh   # 构建应用并生成 dist/Nigate-<版本>.dmg
+./macos/Scripts/package-dmg.sh release lite   # 只生成精简版
+./macos/Scripts/package-dmg.sh release both   # 同时生成完整版和精简版
 ```
 
-打包脚本默认使用临时签名，不提交公证。
+`build.sh` 和 `package-dmg.sh` 均接受 `[release|debug] [full|lite|both]`，默认为 `release full`。完整版保留所有语言的指南手册、图片和视频。精简版不含手册资源，隐藏指南入口，输出为 `dist/Nigate-Lite.app` 和 `dist/Nigate-Lite-<版本>.dmg`。
+
+两个 DMG 中的应用都叫 `Nigate.app`，可相互替换并沿用设置，安装时二选一。打包脚本默认使用临时签名，不提交公证。
 
 ## 本地预览网页
 

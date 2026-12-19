@@ -36,8 +36,14 @@ extension AppModel {
         }
     }
 
-    func setTab(_ next: AppTab) {
-        tab = next
+    /// 两个版本共用设置。精简版只回退显示，不在保存其他设置时覆盖原来的指南偏好。
+    var startupTab: AppTab {
+        get { settings.startupTab == .help && !hasGuide ? .dependencies : settings.startupTab }
+        set {
+            guard newValue != .help || hasGuide else { return }
+            settings.startupTab = newValue
+            persist()
+        }
     }
 
     func cycleSleep() {

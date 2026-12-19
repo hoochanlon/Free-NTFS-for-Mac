@@ -5,23 +5,12 @@ MACOS_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PROJECT_ROOT="$(cd "$MACOS_ROOT/.." && pwd)"
 cd "$PROJECT_ROOT"
 
-CONFIGURATION="${1:-release}"
+source "$MACOS_ROOT/Scripts/package-options.sh"
 SIGNING_IDENTITY="${DEVELOPER_ID_APPLICATION:-}"
 NOTARY_PROFILE="${NOTARY_PROFILE:-}"
 NOTARIZE="${NOTARIZE:-0}"
 ASSET_DIR="$PROJECT_ROOT/dmg-assets"
 DIST_DIR="$PROJECT_ROOT/dist"
-STAGING_ROOT="$PROJECT_ROOT/.dmg-staging"
-STAGING_DIR="$STAGING_ROOT/Nigate"
-APP="$DIST_DIR/Nigate.app"
-MOUNT_POINT=""
-MOUNT_DEVICE=""
-
-if [[ "$CONFIGURATION" != "release" && "$CONFIGURATION" != "debug" ]]; then
-  echo "Usage: $0 [release|debug]" >&2
-  exit 2
-fi
-
 if [[ ! -d "$ASSET_DIR" ]]; then
   echo "DMG assets directory not found: $ASSET_DIR" >&2
   exit 1
@@ -50,10 +39,9 @@ if [[ "$NOTARIZE" == "1" && ( -z "$SIGNING_IDENTITY" || -z "$NOTARY_PROFILE" ) ]
 fi
 
 VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$MACOS_ROOT/Info.plist")"
-DMG_PATH="$DIST_DIR/Nigate-${VERSION}.dmg"
-RW_DMG_PATH="$STAGING_ROOT/Nigate-${VERSION}-rw.dmg"
-VOLUME_NAME="${DMG_VOLUME_NAME:-Nigate ${VERSION}}"
-BACKGROUND_IMAGE="$STAGING_DIR/.background/dmg-background.png"
+# DMG 单独提交公证，两版共用一次主应用构建。
+NOTARIZE=0 "$MACOS_ROOT/Scripts/build.sh" "$CONFIGURATION" "$EDITION"
+
 # 相对旧版 1024×760 按 0.75 等比缩小，图标与坐标同步缩放。
 WINDOW_WIDTH=768
 WINDOW_HEIGHT=570
@@ -82,80 +70,86 @@ cleanup() {
   fi
   rm -rf "$STAGING_ROOT"
 }
-trap cleanup EXIT
 
-if [[ "$NOTARIZE" == "1" ]]; then
-  NOTARIZE=0 "$MACOS_ROOT/Scripts/build.sh" "$CONFIGURATION"
-else
-  "$MACOS_ROOT/Scripts/build.sh" "$CONFIGURATION"
-fi
+# 每个镜像在独立子 Shell 内挂载和清理，失败时只清理本次工作目录。
+package_dmg() (
+  local PACKAGE_NAME="$1"
+  APP="$DIST_DIR/$PACKAGE_NAME.app"
+  STAGING_ROOT="$(mktemp -d "$PROJECT_ROOT/.dmg-staging.XXXXXX")"
+  STAGING_DIR="$STAGING_ROOT/Nigate"
+  DMG_PATH="$DIST_DIR/$PACKAGE_NAME-${VERSION}.dmg"
+  RW_DMG_PATH="$STAGING_ROOT/$PACKAGE_NAME-${VERSION}-rw.dmg"
+  VOLUME_NAME="${DMG_VOLUME_NAME:-${PACKAGE_NAME//-/ } ${VERSION}}"
+  BACKGROUND_IMAGE="$STAGING_DIR/.background/dmg-background.png"
+  MOUNT_POINT=""
+  MOUNT_DEVICE=""
+  trap cleanup EXIT
 
-rm -rf "$STAGING_ROOT"
-mkdir -p "$STAGING_DIR/.background" "$DIST_DIR"
-cp -R "$APP" "$STAGING_DIR/Nigate.app"
-cp -R "$ASSET_DIR"/. "$STAGING_DIR/"
+  mkdir -p "$STAGING_DIR/.background" "$DIST_DIR"
+  cp -R "$APP" "$STAGING_DIR/Nigate.app"
+  cp -R "$ASSET_DIR"/. "$STAGING_DIR/"
 
-FSKIT_EXTENSION="$STAGING_DIR/Nigate.app/Contents/Extensions/NigateFSKitExtension.appex"
-if [[ "${FSKIT_RESTRICTED_ENTITLEMENTS:-0}" == "1" ]]; then
-  if [[ ! -x "$FSKIT_EXTENSION/Contents/MacOS/NigateFSKitExtension" ]]; then
-    echo "Missing FSKit extension executable in staged app: $FSKIT_EXTENSION" >&2
+  FSKIT_EXTENSION="$STAGING_DIR/Nigate.app/Contents/Extensions/NigateFSKitExtension.appex"
+  if [[ "${FSKIT_RESTRICTED_ENTITLEMENTS:-0}" == "1" ]]; then
+    if [[ ! -x "$FSKIT_EXTENSION/Contents/MacOS/NigateFSKitExtension" ]]; then
+      echo "Missing FSKit extension executable in staged app: $FSKIT_EXTENSION" >&2
+      exit 1
+    fi
+  elif [[ -e "$FSKIT_EXTENSION" ]]; then
+    echo "Unexpected FSKit extension in default DMG: $FSKIT_EXTENSION" >&2
     exit 1
   fi
-elif [[ -e "$FSKIT_EXTENSION" ]]; then
-  echo "Unexpected FSKit extension in default DMG: $FSKIT_EXTENSION" >&2
-  exit 1
-fi
 
-# Finder only accepts a background picture from the mounted, writable image.
-sips -s format png "$ASSET_DIR/dmg-background.svg" --out "$BACKGROUND_IMAGE" >/dev/null
-rm -f "$STAGING_DIR/dmg-background.svg"
-ln -s /Applications "$STAGING_DIR/Applications"
+  # Finder only accepts a background picture from the mounted, writable image.
+  sips -s format png "$ASSET_DIR/dmg-background.svg" --out "$BACKGROUND_IMAGE" >/dev/null
+  rm -f "$STAGING_DIR/dmg-background.svg"
+  ln -s /Applications "$STAGING_DIR/Applications"
 
-rm -f "$DMG_PATH" "$RW_DMG_PATH"
-if [[ "$IMAGE_BACKEND" == "diskutil" ]]; then
-  diskutil image create from --format RAW --volumeName "$VOLUME_NAME" \
-    "$STAGING_DIR" "$RW_DMG_PATH"
-else
-  hdiutil create \
-    -volname "$VOLUME_NAME" \
-    -srcfolder "$STAGING_DIR" \
-    -ov \
-    -format UDRW \
-    "$RW_DMG_PATH"
-fi
-
-# 不要 nobrowse：Finder 必须能看到卷，才能保存安装窗口布局。
-if [[ "$IMAGE_BACKEND" == "diskutil" ]]; then
-  ATTACH_OUTPUT="$(diskutil image attach "$RW_DMG_PATH")"
-else
-  ATTACH_OUTPUT="$(hdiutil attach -noverify -noautoopen -readwrite "$RW_DMG_PATH")"
-fi
-# 两个后端均输出制表符分隔的设备、类型、挂载点；只卸载本次返回的设备。
-MOUNT_DEVICE="$(printf '%s\n' "$ATTACH_OUTPUT" | awk '/^\/dev\//{print $1; exit}')"
-MOUNT_POINT="$(printf '%s\n' "$ATTACH_OUTPUT" | awk -F '\t' '/\/Volumes\//{print $NF; exit}')"
-MOUNT_POINT="${MOUNT_POINT%"${MOUNT_POINT##*[![:space:]]}"}"
-if [[ -z "$MOUNT_DEVICE" || -z "$MOUNT_POINT" ]]; then
-  printf 'Unable to identify attached DMG device or mount point:\n%s\n' "$ATTACH_OUTPUT" >&2
-  exit 1
-fi
-
-for _ in $(seq 1 50); do
-  if [[ -d "$MOUNT_POINT/Nigate.app" ]]; then
-    break
+  rm -f "$DMG_PATH"
+  if [[ "$IMAGE_BACKEND" == "diskutil" ]]; then
+    diskutil image create from --format RAW --volumeName "$VOLUME_NAME" \
+      "$STAGING_DIR" "$RW_DMG_PATH"
+  else
+    hdiutil create \
+      -volname "$VOLUME_NAME" \
+      -srcfolder "$STAGING_DIR" \
+      -ov \
+      -format UDRW \
+      "$RW_DMG_PATH"
   fi
-  sleep 0.1
-done
 
-if [[ ! -d "$MOUNT_POINT/Nigate.app" ]]; then
-  echo "Unable to find mounted DMG volume: $MOUNT_POINT" >&2
-  exit 1
-fi
+  # 不要 nobrowse：Finder 必须能看到卷，才能保存安装窗口布局。
+  if [[ "$IMAGE_BACKEND" == "diskutil" ]]; then
+    ATTACH_OUTPUT="$(diskutil image attach "$RW_DMG_PATH")"
+  else
+    ATTACH_OUTPUT="$(hdiutil attach -noverify -noautoopen -readwrite "$RW_DMG_PATH")"
+  fi
+  # 两个后端均输出制表符分隔的设备、类型、挂载点；只卸载本次返回的设备。
+  MOUNT_DEVICE="$(printf '%s\n' "$ATTACH_OUTPUT" | awk '/^\/dev\//{print $1; exit}')"
+  MOUNT_POINT="$(printf '%s\n' "$ATTACH_OUTPUT" | awk -F '\t' '/\/Volumes\//{print $NF; exit}')"
+  MOUNT_POINT="${MOUNT_POINT%"${MOUNT_POINT##*[![:space:]]}"}"
+  if [[ -z "$MOUNT_DEVICE" || -z "$MOUNT_POINT" ]]; then
+    printf 'Unable to identify attached DMG device or mount point:\n%s\n' "$ATTACH_OUTPUT" >&2
+    exit 1
+  fi
 
-WINDOW_RIGHT=$((WINDOW_X + WINDOW_WIDTH))
-WINDOW_BOTTOM=$((WINDOW_Y + WINDOW_HEIGHT))
+  for _ in $(seq 1 50); do
+    if [[ -d "$MOUNT_POINT/Nigate.app" ]]; then
+      break
+    fi
+    sleep 0.1
+  done
 
-style_dmg_window() {
-  osascript <<APPLESCRIPT
+  if [[ ! -d "$MOUNT_POINT/Nigate.app" ]]; then
+    echo "Unable to find mounted DMG volume: $MOUNT_POINT" >&2
+    exit 1
+  fi
+
+  WINDOW_RIGHT=$((WINDOW_X + WINDOW_WIDTH))
+  WINDOW_BOTTOM=$((WINDOW_Y + WINDOW_HEIGHT))
+
+  style_dmg_window() {
+    osascript <<APPLESCRIPT
 set mountAlias to POSIX file "$MOUNT_POINT" as alias
 set backgroundAlias to POSIX file "$MOUNT_POINT/.background/dmg-background.png" as alias
 tell application "Finder"
@@ -191,41 +185,46 @@ tell application "Finder"
   close win
 end tell
 APPLESCRIPT
-}
+  }
 
-styled=0
-for attempt in 1 2 3 4 5 6; do
-  if style_dmg_window; then
-    styled=1
-    break
+  styled=0
+  for attempt in 1 2 3 4 5 6; do
+    if style_dmg_window; then
+      styled=1
+      break
+    fi
+    echo "Finder not ready for DMG styling (attempt $attempt), retrying..." >&2
+    sleep 1
+  done
+  if [[ "$styled" -ne 1 ]]; then
+    echo "Finder could not style the DMG window for volume: $VOLUME_NAME" >&2
+    exit 1
   fi
-  echo "Finder not ready for DMG styling (attempt $attempt), retrying..." >&2
+
+  sync
   sleep 1
+  detach_image
+  MOUNT_POINT=""
+  MOUNT_DEVICE=""
+  if [[ "$IMAGE_BACKEND" == "diskutil" ]]; then
+    diskutil image create from --format UDZO "$RW_DMG_PATH" "$DMG_PATH"
+  else
+    hdiutil convert "$RW_DMG_PATH" \
+      -format UDZO \
+      -imagekey zlib-level=9 \
+      -ov \
+      -o "$DMG_PATH" >/dev/null
+  fi
+
+  if [[ "$NOTARIZE" == "1" ]]; then
+    xcrun notarytool submit "$DMG_PATH" --keychain-profile "$NOTARY_PROFILE" --wait
+    xcrun stapler staple "$DMG_PATH"
+    xcrun stapler validate "$DMG_PATH"
+  fi
+
+  echo "Built $DMG_PATH"
+)
+
+for name in "${PACKAGE_NAMES[@]}"; do
+  package_dmg "$name"
 done
-if [[ "$styled" -ne 1 ]]; then
-  echo "Finder could not style the DMG window for volume: $VOLUME_NAME" >&2
-  exit 1
-fi
-
-sync
-sleep 1
-detach_image
-MOUNT_POINT=""
-MOUNT_DEVICE=""
-if [[ "$IMAGE_BACKEND" == "diskutil" ]]; then
-  diskutil image create from --format UDZO "$RW_DMG_PATH" "$DMG_PATH"
-else
-  hdiutil convert "$RW_DMG_PATH" \
-    -format UDZO \
-    -imagekey zlib-level=9 \
-    -ov \
-    -o "$DMG_PATH" >/dev/null
-fi
-
-if [[ "$NOTARIZE" == "1" ]]; then
-  xcrun notarytool submit "$DMG_PATH" --keychain-profile "$NOTARY_PROFILE" --wait
-  xcrun stapler staple "$DMG_PATH"
-  xcrun stapler validate "$DMG_PATH"
-fi
-
-echo "Built $DMG_PATH"

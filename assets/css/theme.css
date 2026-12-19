@@ -350,18 +350,33 @@ html[data-wallpaper-tone='dark'] .markdown-body:is(main, .main-content) :is(pre,
 }
 
 .markdown-body img[alt='Nigate'],
-.markdown-body img[src$='/download-macos.svg'] {
+.markdown-body .download-buttons img {
   background-color: transparent;
 }
 
-.markdown-body img[src$='/download-macos.svg'] {
+.markdown-body .download-buttons {
+  display: inline-grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: min(100%, 340px);
   vertical-align: middle;
   margin-bottom: 0.5rem;
+}
+
+.markdown-body .download-buttons img {
+  display: block;
+  width: 100%;
+  height: auto;
   border-radius: 10px;
 }
 
-.markdown-body a:hover img[src$='/download-macos.svg'] {
+.markdown-body .download-buttons a:is(:hover, :focus-visible) img {
   box-shadow: 0 3px 10px rgb(0 0 0 / 20%);
+}
+
+.markdown-body .download-note {
+  font-size: 0.875em;
+  text-wrap: balance;
 }
 
 .markdown-body img[alt='demo'] {

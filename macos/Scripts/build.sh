@@ -5,7 +5,7 @@ MACOS_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PROJECT_ROOT="$(cd "$MACOS_ROOT/.." && pwd)"
 cd "$PROJECT_ROOT"
 
-CONFIGURATION="${1:-release}"
+source "$MACOS_ROOT/Scripts/package-options.sh"
 SIGNING_IDENTITY="${DEVELOPER_ID_APPLICATION:-}"
 NOTARY_PROFILE="${NOTARY_PROFILE:-}"
 NOTARIZE="${NOTARIZE:-0}"
@@ -18,14 +18,9 @@ require_command() {
   fi
 }
 
-for command in swift codesign plutil ditto file; do
+for command in swift codesign plutil ditto file rsync diff; do
   require_command "$command"
 done
-
-if [[ "$CONFIGURATION" != "release" && "$CONFIGURATION" != "debug" ]]; then
-  printf 'Usage: %s [release|debug]\n' "$0" >&2
-  exit 2
-fi
 
 # 只有显式启用 FSKit 才让 Xcode 用已安装的扩展 profile 签名；不自动申请权限。
 USE_RESTRICTED_ENTITLEMENTS="${FSKIT_RESTRICTED_ENTITLEMENTS-0}"
@@ -127,76 +122,106 @@ validate_plist_value() {
   fi
 }
 
-APP="$PROJECT_ROOT/dist/Nigate.app"
-APP_PLIST="$APP/Contents/Info.plist"
-rm -rf "$APP"
-mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources/bin"
-printf 'APPL????' > "$APP/Contents/PkgInfo"
-
-cp "$APP_BINARY" "$APP/Contents/MacOS/Nigate"
-chmod +x "$APP/Contents/MacOS/Nigate"
-/usr/bin/install -m 755 "$MACOS_ROOT/Scripts/nigate.sh" "$APP/Contents/Resources/bin/nigate"
-cp "$MACOS_ROOT/Info.plist" "$APP_PLIST"
-# macOS 从主应用包读取权限说明，而不是 SwiftPM 的 Nigate_Nigate.bundle。
-cp -R "$MACOS_ROOT/Resources/"*.lproj "$APP/Contents/Resources/"
-plutil -lint "$APP/Contents/Resources/"*.lproj/InfoPlist.strings
-cp "$MACOS_ROOT/Sources/Nigate/Resources/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns" 2>/dev/null || true
-cp "$MACOS_ROOT/Sources/Nigate/Resources/AppIcon-white.icns" "$APP/Contents/Resources/AppIcon-white.icns" 2>/dev/null || true
-
-if [[ -d "$BIN_DIR/Nigate_Nigate.bundle" ]]; then
-  cp -R "$BIN_DIR/Nigate_Nigate.bundle" "$APP/Contents/Resources/"
-fi
-
-# macOS 会列出包内的文件系统扩展，即使它没有可用的模块授权。
-EXTENSION="$APP/Contents/Extensions/NigateFSKitExtension.appex"
-if [[ "$USE_RESTRICTED_ENTITLEMENTS" == "1" ]]; then
-  mkdir -p "$APP/Contents/Extensions"
-  ditto "$EXTENSION_PRODUCT" "$EXTENSION"
-  EXTENSION_PLIST="$EXTENSION/Contents/Info.plist"
-  validate_macho_executable "$EXTENSION/Contents/MacOS/NigateFSKitExtension"
-  plutil -lint "$EXTENSION_PLIST"
-  validate_plist_value "$EXTENSION_PLIST" "CFBundlePackageType" "XPC!"
-  validate_plist_value "$EXTENSION_PLIST" "CFBundleExecutable" "NigateFSKitExtension"
-  validate_plist_value "$EXTENSION_PLIST" "LSMinimumSystemVersion" "15.4"
-  validate_plist_value "$EXTENSION_PLIST" \
-    "EXAppExtensionAttributes.EXExtensionPointIdentifier" "com.apple.fskit.fsmodule"
-  validate_plist_value "$EXTENSION_PLIST" \
-    "EXAppExtensionAttributes.FSSupportsBlockResources" "true"
-  validate_plist_value "$EXTENSION_PLIST" "CFBundleShortVersionString" "$MARKETING_VERSION"
-  validate_plist_value "$EXTENSION_PLIST" "CFBundleVersion" "$CURRENT_PROJECT_VERSION"
-else
-  plutil -insert NigateFSKitExcluded -bool true "$APP_PLIST"
-fi
-
-validate_macho_executable "$APP/Contents/MacOS/Nigate"
-plutil -lint "$APP_PLIST"
-validate_plist_value "$APP_PLIST" "CFBundlePackageType" "APPL"
-validate_plist_value "$APP_PLIST" "LSMinimumSystemVersion" "14.0"
-validate_plist_value "$APP_PLIST" "CFBundleShortVersionString" "$MARKETING_VERSION"
-validate_plist_value "$APP_PLIST" "CFBundleVersion" "$CURRENT_PROJECT_VERSION"
-
-# 正式扩展已由 Xcode 签名；不要用 --deep 重签。通过 mount -F 挂载无需宿主声明 fskit.mount。
 SIGNING_ARGS=(--force --sign "${SIGNING_IDENTITY:--}")
 if [[ -n "$SIGNING_IDENTITY" ]]; then
   SIGNING_ARGS+=(--options runtime --timestamp)
 fi
-codesign "${SIGNING_ARGS[@]}" "$APP"
-codesign --verify --deep --strict "$APP"
-if codesign -d --entitlements - "$APP" 2>/dev/null | grep -Fq 'com.apple.developer.fskit.mount'; then
-  printf '%s\n' '主应用签名不应包含 com.apple.developer.fskit.mount。' >&2
-  exit 1
-fi
 
-if [[ "$USE_RESTRICTED_ENTITLEMENTS" == "1" ]]; then
-  codesign --verify --deep --strict "$EXTENSION"
-  # --strict 本身也接受 ad-hoc。对宿主和扩展的实际证书另验 Apple 信任链和团队。
-  codesign --verify -R="anchor apple generic and certificate leaf[subject.OU] = \"$DEVELOPMENT_TEAM\"" \
-    "$EXTENSION" "$APP" || {
-      printf '%s\n' 'FSKit 构建要求宿主和扩展均使用指定团队的 Apple 签发证书。' >&2
+copy_resources() {
+  local source="$BIN_DIR/Nigate_Nigate.bundle"
+  local target="$APP/Contents/Resources/Nigate_Nigate.bundle"
+  local resources="$target"
+  # 兼容 SwiftPM 的平铺资源包和带 Contents 的 macOS 资源包。
+  if [[ -d "$source/Contents/Resources" ]]; then
+    resources="$target/Contents/Resources"
+  fi
+
+  if [[ "$PACKAGE_NAME" == "Nigate-Lite" ]]; then
+    # 只过滤复制到成品的文件；不修改源目录、SwiftPM 缓存或完整版。
+    rsync -a --exclude='/Help' --exclude='/Contents/Resources/Help' \
+      --exclude='/Contents/_CodeSignature' "$source/" "$target/"
+    if [[ -e "$resources/Help" || ! -f "$resources/Locales/zh-CN.json" ]]; then
+      echo "Unexpected Lite resources in $target" >&2
       exit 1
-    }
-  # 检查最终包内的签名与嵌入的 profile，而不是源模板。plistlib 按完整键名和布尔类型解析。
-  python3 - "$EXTENSION" "$DEVELOPMENT_TEAM" "$FSKIT_PROVISIONING_PROFILE_SPECIFIER" <<'PY'
+    fi
+    # 资源变化后不能沿用 SwiftPM 的原签名。
+    if [[ -f "$target/Contents/Info.plist" ]]; then
+      codesign "${SIGNING_ARGS[@]}" "$target"
+      codesign --verify --strict "$target"
+    fi
+  else
+    cp -R "$source" "$target"
+    # 完整版须保留所有语言、图片和视频，防止打包时静默缺失。
+    diff -rq -x .DS_Store "$MACOS_ROOT/Sources/Nigate/Resources/Help" "$resources/Help"
+  fi
+}
+
+# 两版复用同一次 SwiftPM 和 Xcode 构建，各自组装、签名和公证。
+build_app() (
+  local PACKAGE_NAME="$1"
+  APP="$PROJECT_ROOT/dist/$PACKAGE_NAME.app"
+  APP_PLIST="$APP/Contents/Info.plist"
+  rm -rf "$APP"
+  mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources/bin"
+  printf 'APPL????' > "$APP/Contents/PkgInfo"
+
+  cp "$APP_BINARY" "$APP/Contents/MacOS/Nigate"
+  chmod +x "$APP/Contents/MacOS/Nigate"
+  /usr/bin/install -m 755 "$MACOS_ROOT/Scripts/nigate.sh" "$APP/Contents/Resources/bin/nigate"
+  cp "$MACOS_ROOT/Info.plist" "$APP_PLIST"
+  # macOS 从主应用包读取权限说明，而不是 SwiftPM 的 Nigate_Nigate.bundle。
+  cp -R "$MACOS_ROOT/Resources/"*.lproj "$APP/Contents/Resources/"
+  plutil -lint "$APP/Contents/Resources/"*.lproj/InfoPlist.strings
+  cp "$MACOS_ROOT/Sources/Nigate/Resources/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns" 2>/dev/null || true
+  cp "$MACOS_ROOT/Sources/Nigate/Resources/AppIcon-white.icns" "$APP/Contents/Resources/AppIcon-white.icns" 2>/dev/null || true
+  copy_resources
+
+  # macOS 会列出包内的文件系统扩展，即使它没有可用的模块授权。
+  EXTENSION="$APP/Contents/Extensions/NigateFSKitExtension.appex"
+  if [[ "$USE_RESTRICTED_ENTITLEMENTS" == "1" ]]; then
+    mkdir -p "$APP/Contents/Extensions"
+    ditto "$EXTENSION_PRODUCT" "$EXTENSION"
+    EXTENSION_PLIST="$EXTENSION/Contents/Info.plist"
+    validate_macho_executable "$EXTENSION/Contents/MacOS/NigateFSKitExtension"
+    plutil -lint "$EXTENSION_PLIST"
+    validate_plist_value "$EXTENSION_PLIST" "CFBundlePackageType" "XPC!"
+    validate_plist_value "$EXTENSION_PLIST" "CFBundleExecutable" "NigateFSKitExtension"
+    validate_plist_value "$EXTENSION_PLIST" "LSMinimumSystemVersion" "15.4"
+    validate_plist_value "$EXTENSION_PLIST" \
+      "EXAppExtensionAttributes.EXExtensionPointIdentifier" "com.apple.fskit.fsmodule"
+    validate_plist_value "$EXTENSION_PLIST" \
+      "EXAppExtensionAttributes.FSSupportsBlockResources" "true"
+    validate_plist_value "$EXTENSION_PLIST" "CFBundleShortVersionString" "$MARKETING_VERSION"
+    validate_plist_value "$EXTENSION_PLIST" "CFBundleVersion" "$CURRENT_PROJECT_VERSION"
+  else
+    plutil -insert NigateFSKitExcluded -bool true "$APP_PLIST"
+  fi
+
+  validate_macho_executable "$APP/Contents/MacOS/Nigate"
+  plutil -lint "$APP_PLIST"
+  validate_plist_value "$APP_PLIST" "CFBundlePackageType" "APPL"
+  validate_plist_value "$APP_PLIST" "LSMinimumSystemVersion" "14.0"
+  validate_plist_value "$APP_PLIST" "CFBundleShortVersionString" "$MARKETING_VERSION"
+  validate_plist_value "$APP_PLIST" "CFBundleVersion" "$CURRENT_PROJECT_VERSION"
+
+  # 正式扩展已由 Xcode 签名；不要用 --deep 重签。通过 mount -F 挂载无需宿主声明 fskit.mount。
+  codesign "${SIGNING_ARGS[@]}" "$APP"
+  codesign --verify --deep --strict "$APP"
+  if codesign -d --entitlements - "$APP" 2>/dev/null | grep -Fq 'com.apple.developer.fskit.mount'; then
+    printf '%s\n' '主应用签名不应包含 com.apple.developer.fskit.mount。' >&2
+    exit 1
+  fi
+
+  if [[ "$USE_RESTRICTED_ENTITLEMENTS" == "1" ]]; then
+    codesign --verify --deep --strict "$EXTENSION"
+    # --strict 本身也接受 ad-hoc。对宿主和扩展的实际证书另验 Apple 信任链和团队。
+    codesign --verify -R="anchor apple generic and certificate leaf[subject.OU] = \"$DEVELOPMENT_TEAM\"" \
+      "$EXTENSION" "$APP" || {
+        printf '%s\n' 'FSKit 构建要求宿主和扩展均使用指定团队的 Apple 签发证书。' >&2
+        exit 1
+      }
+    # 检查最终包内的签名与嵌入的 profile，而不是源模板。plistlib 按完整键名和布尔类型解析。
+    python3 - "$EXTENSION" "$DEVELOPMENT_TEAM" "$FSKIT_PROVISIONING_PROFILE_SPECIFIER" <<'PY'
 import datetime
 import plistlib
 import subprocess
@@ -240,23 +265,28 @@ require(app_id == allowed.get("com.apple.application-identifier") and
         any(app_id == prefix + "." + bundle_id for prefix in profile.get("ApplicationIdentifierPrefix", [])),
         "扩展签名、profile 与 Bundle ID 不匹配：" + bundle_id)
 PY
-elif [[ -e "$EXTENSION" ]]; then
-  printf '%s\n' '默认构建不应包含 Nigate FSKit 扩展。' >&2
-  exit 1
-fi
-
-if [[ "$NOTARIZE" == "1" ]]; then
-  if [[ -z "$SIGNING_IDENTITY" || -z "$NOTARY_PROFILE" ]]; then
-    printf '%s\n' 'NOTARIZE=1 要求同时设置 DEVELOPER_ID_APPLICATION 和 NOTARY_PROFILE。' >&2
+  elif [[ -e "$EXTENSION" ]]; then
+    printf '%s\n' '默认构建不应包含 Nigate FSKit 扩展。' >&2
     exit 1
   fi
-  ARCHIVE="$PROJECT_ROOT/dist/Nigate-notarization.zip"
-  rm -f "$ARCHIVE"
-  ditto -c -k --keepParent "$APP" "$ARCHIVE"
-  xcrun notarytool submit "$ARCHIVE" --keychain-profile "$NOTARY_PROFILE" --wait
-  xcrun stapler staple "$APP"
-  xcrun stapler validate "$APP"
-  codesign --verify --deep --strict --verbose=2 "$APP"
-fi
 
-printf 'Built %s\n' "$APP"
+  if [[ "$NOTARIZE" == "1" ]]; then
+    if [[ -z "$SIGNING_IDENTITY" || -z "$NOTARY_PROFILE" ]]; then
+      printf '%s\n' 'NOTARIZE=1 要求同时设置 DEVELOPER_ID_APPLICATION 和 NOTARY_PROFILE。' >&2
+      exit 1
+    fi
+    ARCHIVE="$PROJECT_ROOT/dist/$PACKAGE_NAME-notarization.zip"
+    rm -f "$ARCHIVE"
+    ditto -c -k --keepParent "$APP" "$ARCHIVE"
+    xcrun notarytool submit "$ARCHIVE" --keychain-profile "$NOTARY_PROFILE" --wait
+    xcrun stapler staple "$APP"
+    xcrun stapler validate "$APP"
+    codesign --verify --deep --strict --verbose=2 "$APP"
+  fi
+
+  printf 'Built %s\n' "$APP"
+)
+
+for name in "${PACKAGE_NAMES[@]}"; do
+  build_app "$name"
+done

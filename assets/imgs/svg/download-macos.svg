@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="164" height="56" viewBox="0 0 164 56" role="img" aria-labelledby="title">
-  <title id="title">Download Nigate for macOS</title>
+  <title id="title">Download Nigate Full for macOS</title>
   <rect x=".5" y=".5" width="163" height="55" rx="10" fill="#000" stroke="#a6a6a6"/>
   <g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
     <rect x="17" y="15" width="32" height="22" rx="2.5"/>
@@ -7,7 +7,9 @@
   </g>
   <path fill="#fff" d="M12 39.5h16l1.5 1h7l1.5-1h16c0 2-2 3.5-5 3.5H17c-3 0-5-1.5-5-3.5Z"/>
   <g fill="#fff" font-family="-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif">
-    <text x="64" y="20" font-size="13.5" font-weight="500">Download for</text>
-    <text x="63" y="45" font-size="27" font-weight="600" letter-spacing="-.8">macOS</text>
+    <text x="61" y="21" font-size="13.5" font-weight="500">Download for</text>
+    <text x="60" y="43" font-size="19" font-weight="600" letter-spacing="-.5">macOS</text>
+    <rect x="125" y="28" width="29" height="16" rx="4"/>
+    <text x="139.5" y="40" font-size="11.5" font-weight="700" text-anchor="middle" fill="#000">Full</text>
   </g>
 </svg>

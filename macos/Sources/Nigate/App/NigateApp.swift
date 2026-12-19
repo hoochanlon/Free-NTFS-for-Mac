@@ -87,7 +87,9 @@ struct NigateApp: App {
                     .keyboardShortcut("q")
             }
             CommandGroup(replacing: .help) {
-                Button(commandTitles.guide) { model.setTab(.help) }
+                if model.hasGuide {
+                    Button(commandTitles.guide) { model.setTab(.help) }
+                }
                 Button(commandTitles.github) {
                     if let url = URL(string: githubRepo + "/issues") { NSWorkspace.shared.open(url) }
                 }

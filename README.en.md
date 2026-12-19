@@ -19,13 +19,17 @@
 </div>
 
 <p align="center">
-  <a href="https://hoochanlon.github.io/Free-NTFS-for-Mac/download.html?lang=en"><img src="./assets/imgs/svg/download-macos.svg" alt="Download the latest Nigate DMG for macOS" width="164" height="56" /></a><br />
+  <span class="download-buttons">
+    <a href="https://hoochanlon.github.io/Free-NTFS-for-Mac/download.html?lang=en"><img src="./assets/imgs/svg/download-macos.svg" alt="Download Nigate Full with the guide (macOS DMG)" width="164" height="56" /></a>
+    <a href="https://hoochanlon.github.io/Free-NTFS-for-Mac/download.html?lang=en&amp;edition=lite"><img src="./assets/imgs/svg/download-macos-lite.svg" alt="Download Nigate Lite without the guide (macOS DMG)" width="164" height="56" /></a>
+  </span><br />
+  <span class="download-note">Full and Lite offer the same NTFS features. Only Full includes the guide.</span><br />
   <a href="https://github.com/hoochanlon/Free-NTFS-for-Mac/releases/latest">Release notes</a> &nbsp;·&nbsp; <a href="https://github.com/hoochanlon/Free-NTFS-for-Mac/releases">All releases</a>
 </p>
 
 ## Quick start
 
-1. Click the button above to download the latest DMG. Open it and drag `Nigate.app` to Applications.
+1. Click **Full** or **Lite** above to download the latest DMG. Open it and drag `Nigate.app` to Applications.
 2. In Nigate, open **System Dependencies** and click **Check Dependencies**. The default backend requires macFUSE and `ntfs-3g`. If either is missing, click **Install Missing Dependencies**, approve the extension when macOS prompts you, then check again.
 3. Connect your NTFS drive. Under **NTFS Devices**, click **Read-Write** for the volume you want to use and provide administrator credentials when prompted. Once the volume is mounted, you can write files in Finder.
 
@@ -80,9 +84,13 @@ swift run Nigate                 # Run the main app
 swift test                       # Run tests
 ./macos/Scripts/build.sh         # Build dist/Nigate.app
 ./macos/Scripts/package-dmg.sh   # Build the app and create dist/Nigate-<version>.dmg
+./macos/Scripts/package-dmg.sh release lite   # Lite only
+./macos/Scripts/package-dmg.sh release both   # Full and Lite
 ```
 
-By default, the packaging scripts use ad hoc signing and skip notarization.
+Both `build.sh` and `package-dmg.sh` accept `[release|debug] [full|lite|both]` and default to `release full`. Full includes the guide in all languages, with all images and videos. Lite omits the guide and its UI entries. Its outputs are `dist/Nigate-Lite.app` and `dist/Nigate-Lite-<version>.dmg`.
+
+Both disk images install `Nigate.app` and share the same settings. Install one edition at a time. By default, the packaging scripts use ad hoc signing and skip notarization.
 
 ## ninja command-line scripts
 

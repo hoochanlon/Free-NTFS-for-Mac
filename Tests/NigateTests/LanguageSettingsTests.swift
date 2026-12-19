@@ -3,6 +3,53 @@ import XCTest
 @testable import Nigate
 
 final class LanguageSettingsTests: XCTestCase {
+    @MainActor
+    func testLiteAndFullDisplayNames() {
+        let previous = L10n.language
+        defer { L10n.apply(previous) }
+        let settings = AppSettings()
+        let lite = AppModel(settings: settings, hasGuide: false) { _ in }
+        let full = AppModel(settings: settings, hasGuide: true) { _ in }
+        XCTAssertEqual(lite.appDisplayName, "Nigate Lite")
+        XCTAssertEqual(full.appDisplayName, "Nigate")
+    }
+
+    @MainActor
+    func testLiteFallsBackWithoutOverwritingFullGuidePreference() {
+        let previous = L10n.language
+        defer { L10n.apply(previous) }
+        var saved = AppSettings()
+        saved.startupTab = .help
+        let lite = AppModel(settings: saved, hasGuide: false) { saved = $0 }
+        XCTAssertEqual(lite.tab, .dependencies)
+        XCTAssertEqual(lite.startupTab, .dependencies)
+        lite.setTab(.devices)
+        lite.setTab(.help)
+        XCTAssertEqual(lite.tab, .devices)
+
+        lite.settings.confirmEject = false
+        lite.persist()
+        XCTAssertFalse(saved.confirmEject)
+        XCTAssertEqual(saved.startupTab, .help)
+        let full = AppModel(settings: saved) { _ in }
+        XCTAssertTrue(full.hasGuide)
+        XCTAssertEqual(full.startupTab, .help)
+        XCTAssertEqual(full.tab, .help)
+    }
+
+    @MainActor
+    func testLitePersistsAvailableStartupTabsOnly() {
+        let previous = L10n.language
+        defer { L10n.apply(previous) }
+        var saved = AppSettings()
+        let lite = AppModel(settings: saved, hasGuide: false) { saved = $0 }
+        for tab in [AppTab.devices, .settings, .dependencies] {
+            lite.startupTab = tab
+            lite.startupTab = .help
+            XCTAssertEqual(lite.startupTab, tab)
+            XCTAssertEqual(saved.startupTab, tab)
+        }
+    }
     func testVolumeActivityLabelsCountVolumesBeforeDescribingActivity() {
         let previous = L10n.language
         defer { L10n.apply(previous) }

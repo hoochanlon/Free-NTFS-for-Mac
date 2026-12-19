@@ -65,7 +65,14 @@ final class AppModel: ObservableObject {
 
     @Published var dependencies = DependencyStatus()
     @Published private(set) var isCheckingDependencies = false
-    @Published var tab: AppTab
+    let hasGuide: Bool
+    var appDisplayName: String { hasGuide ? "Nigate" : "Nigate Lite" }
+    @Published private(set) var tab: AppTab = .dependencies
+
+    func setTab(_ next: AppTab) {
+        guard next != .help || hasGuide else { return }
+        tab = next
+    }
     @Published var statusText = ""
     @Published var protectLocked = false
     @Published var busyDisks: Set<String> = []
@@ -180,11 +187,13 @@ final class AppModel: ObservableObject {
     let saveSettings: (AppSettings) -> Void
 
     init(settings loaded: AppSettings = SettingsStore.load(),
+         hasGuide: Bool = L10n.resource("Help/help.md") != nil,
          saveSettings: @escaping (AppSettings) -> Void = { SettingsStore.save($0) }) {
+        self.hasGuide = hasGuide
         self.saveSettings = saveSettings
         settings = loaded
         lastPersistedSettings = loaded
-        tab = loaded.startupTab
+        tab = startupTab
         L10n.apply(loaded.language)
         statusText = L10n.t("status.checking")
         // 挂载服务也可能在后台清除密码，界面只需重新查询有无缓存。

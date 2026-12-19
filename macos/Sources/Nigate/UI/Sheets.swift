@@ -93,7 +93,7 @@ struct AboutSheet: View {
                         .interpolation(.high)
                         .aspectRatio(contentMode: .fit)
                         .frame(width: 44, height: 44)
-                        .accessibilityLabel("Nigate")
+                        .accessibilityLabel(model.appDisplayName)
                 } else {
                     Image(systemName: "bolt.horizontal.circle.fill")
                         .font(.title)
@@ -101,7 +101,7 @@ struct AboutSheet: View {
                 }
                 VStack(alignment: .leading) {
                     Text(L10n.t("about.title")).font(.title2.weight(.semibold))
-                    Text("Nigate \(appVersion)").foregroundStyle(.secondary)
+                    Text(verbatim: "\(model.appDisplayName) \(appVersion)").foregroundStyle(.secondary)
                 }
             }
             Text(L10n.t("about.description"))

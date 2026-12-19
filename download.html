@@ -35,30 +35,39 @@
       <p><a id="release" href="https://github.com/hoochanlon/Free-NTFS-for-Mac/releases/latest">GitHub Releases</a></p>
     </main>
     <script>
-      const language = new URLSearchParams(location.search).get('lang') || navigator.language;
+      const params = new URLSearchParams(location.search);
+      const lite = params.get('edition') === 'lite';
+      const language = params.get('lang') || navigator.language;
       const lang = language.startsWith('zh') ? 'zh-CN' : language.startsWith('ja') ? 'ja' : 'en';
       const text = {
         'zh-CN': {
           loading: '正在查找最新版安装包…',
           ready: '如果下载没有自动开始，请点击下方文件名。',
+          missing: lite ? '最新发布中暂未提供 Lite 精简版。' : '最新发布中暂未提供 Full 完整版。',
           fallback: '无法自动下载，正在打开 GitHub 发布页…',
           release: '在 GitHub 查看最新版本'
         },
         en: {
           loading: 'Looking for the latest release…',
           ready: 'If the download doesn’t start, click the filename below.',
+          missing: lite ? 'The latest release doesn’t include Nigate Lite yet.' : 'The latest release doesn’t include the full edition yet.',
           fallback: 'Couldn’t start the download. Opening GitHub Releases…',
           release: 'View the latest release on GitHub'
         },
         ja: {
           loading: '最新版を確認しています…',
           ready: 'ダウンロードが始まらない場合は、下のファイル名をクリックしてください。',
+          missing: lite ? '最新リリースでは軽量版（Lite）はまだ公開されていません。' : '最新リリースでは通常版（Full）はまだ公開されていません。',
           fallback: '自動ダウンロードできなかったため、GitHub のリリースページを開きます…',
           release: 'GitHub で最新版を確認する'
         }
       }[lang];
 
       document.documentElement.lang = lang;
+      if (lite) {
+        document.title = 'Nigate Lite for macOS';
+        document.querySelector('h1').textContent = document.title;
+      }
       const message = document.getElementById('message');
       const file = document.getElementById('file');
       const releaseLink = document.getElementById('release');
@@ -76,14 +85,16 @@
           const release = await response.json();
           if (release.draft || release.prerelease) throw new Error('Not a stable release');
 
-          // 有多个 DMG 时只选与版本号完全匹配的安装包，不猜测用户的芯片架构。
-          const packages = release.assets.filter(asset =>
-            asset.state === 'uploaded' && /^Nigate-.+\.dmg$/i.test(asset.name)
-          );
-          const expected = `Nigate-${release.tag_name.replace(/^v/i, '')}.dmg`;
-          const dmg = packages.length === 1 ? packages[0] : packages.find(asset => asset.name === expected);
-          if (!dmg || !dmg.browser_download_url.startsWith(`https://github.com/${repo}/releases/download/`)) {
-            throw new Error('No matching Nigate DMG');
+          // 即使只有一个附件，也不能用另一版的 DMG 代替用户选择的版本。
+          const version = release.tag_name.replace(/^v/i, '');
+          const expected = `Nigate${lite ? '-Lite' : ''}-${version}.dmg`;
+          const dmg = release.assets.find(asset => asset.state === 'uploaded' && asset.name === expected);
+          if (!dmg) {
+            message.textContent = text.missing;
+            return;
+          }
+          if (!dmg.browser_download_url.startsWith(`https://github.com/${repo}/releases/download/`)) {
+            throw new Error('Invalid download URL');
           }
 
           file.href = dmg.browser_download_url;
