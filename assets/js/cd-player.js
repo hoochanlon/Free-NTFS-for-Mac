@@ -115,7 +115,6 @@
   const get = selector => container.querySelector(selector);
   function label(element, text) {
     if (!element) return;
-    element.title = text;
     element.setAttribute('aria-label', text);
   }
 
