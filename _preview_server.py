@@ -3,7 +3,7 @@
 
 启动（仓库根目录）：
 
-    python3 -m pip install --user markdown
+    python3 -m pip install --user markdown PyYAML
     python3 _preview_server.py
 
 浏览器打开：
@@ -23,14 +23,17 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import markdown
+import yaml
 from markdown.extensions.toc import slugify_unicode
 
 ROOT = Path(__file__).resolve().parent
+CONFIG = ROOT / "_config.yml"
 CD_ROOT = ROOT / "assets" / "CD"
 AUDIO_EXTENSIONS = {".mp3", ".m4a", ".ogg", ".wav"}
 COVER_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
 PORT = 4173
 WATCHED = (
+    CONFIG,
     ROOT / "README.md",
     ROOT / "README.en.md",
     ROOT / "README.ja.md",
@@ -39,6 +42,8 @@ WATCHED = (
     ROOT / "assets" / "css" / "theme.css",
     ROOT / "assets" / "js" / "github-alerts.js",
     ROOT / "assets" / "js" / "theme.js",
+)
+CD_WATCHED = (
     ROOT / "assets" / "vendor" / "aplayer-1.10.1" / "APlayer.min.css",
     ROOT / "assets" / "css" / "cd-player.css",
     ROOT / "assets" / "vendor" / "aplayer-1.10.1" / "APlayer.min.js",
@@ -111,8 +116,15 @@ def cd_assets() -> list[dict[str, str | None]]:
     return tracks
 
 
-def watched_paths() -> tuple[Path, ...]:
-    return (*WATCHED, CD_ROOT, *cd_files())
+def music_enabled() -> bool:
+    config = yaml.safe_load(CONFIG.read_text(encoding="utf-8")) or {}
+    return config.get("music_enabled") is True
+
+
+def watched_paths(music: bool) -> tuple[Path, ...]:
+    if not music:
+        return WATCHED
+    return (*WATCHED, *CD_WATCHED, CD_ROOT, *cd_files())
 
 
 LINK_REWRITES = (
@@ -128,6 +140,14 @@ FENCE_RE = re.compile(r"^\s*(```|~~~)")
 ALERT_RE = re.compile(r"^>\s*\[!\w+\]")
 LIST_RE = re.compile(r"^((?:> ?)*)([ \t]*)([*+-]|\d+\.)([ \t].*)$")
 PRE_RE = re.compile(r"<pre>.*?</pre>", re.S)
+
+CD_HEAD = """<script>
+      window.NIGATE_CD_ASSETS = __CD_ASSETS__;
+    </script>
+    <link rel="stylesheet" href="/assets/vendor/aplayer-1.10.1/APlayer.min.css?__QS__">
+    <link rel="stylesheet" href="/assets/css/cd-player.css?__QS__">
+    <script src="/assets/vendor/aplayer-1.10.1/APlayer.min.js?__QS__" defer></script>
+    <script src="/assets/js/cd-player.js?__QS__" defer></script>"""
 
 TEMPLATE = """<!DOCTYPE html>
 <html lang="__LANG__">
@@ -149,15 +169,9 @@ TEMPLATE = """<!DOCTYPE html>
     <link rel="stylesheet" href="https://hoochanlon.github.io/Free-NTFS-for-Mac/assets/css/style.css">
     <link rel="stylesheet" href="/assets/css/github-alerts.css?__QS__">
     <link rel="stylesheet" href="/assets/css/theme.css?__QS__">
-    <script>
-      window.NIGATE_CD_ASSETS = __CD_ASSETS__;
-    </script>
-    <link rel="stylesheet" href="/assets/vendor/aplayer-1.10.1/APlayer.min.css?__QS__">
-    <link rel="stylesheet" href="/assets/css/cd-player.css?__QS__">
     <script src="/assets/js/github-alerts.js?__QS__" defer></script>
     <script src="/assets/js/theme.js?__QS__" defer></script>
-    <script src="/assets/vendor/aplayer-1.10.1/APlayer.min.js?__QS__" defer></script>
-    <script src="/assets/js/cd-player.js?__QS__" defer></script>
+    __CD_HEAD__
   </head>
   <body>
     <div class="container-lg px-3 my-5 markdown-body main-content">
@@ -186,9 +200,9 @@ TEMPLATE = """<!DOCTYPE html>
 """
 
 
-def source_stamp() -> str:
+def source_stamp(music: bool) -> str:
     parts = []
-    for path in watched_paths():
+    for path in watched_paths(music):
         try:
             parts.append(f"{path.relative_to(ROOT)}:{path.stat().st_mtime_ns}")
         except OSError:
@@ -274,16 +288,20 @@ def render(source: str) -> bytes:
     html = wrap_fences(html)
     for old, new in LINK_REWRITES:
         html = html.replace(old, new)
-    stamp = source_stamp()
-    cd_json = json.dumps(cd_assets(), ensure_ascii=False, separators=(",", ":"))
-    cd_json = cd_json.replace("<", "\\u003c")
+    music = music_enabled()
+    stamp = source_stamp(music)
+    tracks = cd_assets() if music else []
+    cd_head = ""
+    if tracks:
+        cd_json = json.dumps(tracks, ensure_ascii=False, separators=(",", ":"))
+        cd_head = CD_HEAD.replace("__CD_ASSETS__", cd_json.replace("<", "\\u003c"))
     page = (
         TEMPLATE.replace("__LANG__", LANGUAGES[source])
+        .replace("__CD_HEAD__", cd_head)
         .replace("__CONTENT__", html)
         .replace("__SOURCE__", source)
         .replace("__STAMP__", stamp)
         .replace("__QS__", stamp.replace("|", "_"))
-        .replace("__CD_ASSETS__", cd_json)
     )
     return page.encode("utf-8")
 
@@ -311,7 +329,7 @@ class Handler(SimpleHTTPRequestHandler):
     def _dynamic(self):
         path = self.path.split("?", 1)[0]
         if path == "/_preview_stamp":
-            body = source_stamp().encode("utf-8")
+            body = source_stamp(music_enabled()).encode("utf-8")
             send_bytes(self, body, "text/plain; charset=utf-8")
             return body
         source = PAGES.get(path)

@@ -13,8 +13,8 @@ if [ ! -x "$python" ]; then
     python3 -m venv "$venv"
 fi
 
-if ! "$python" -c 'from markdown.extensions.toc import slugify_unicode' 2>/dev/null; then
-    "$python" -m pip install Markdown
+if ! "$python" -c 'import yaml; from markdown.extensions.toc import slugify_unicode' 2>/dev/null; then
+    "$python" -m pip install Markdown PyYAML
 fi
 
 if curl -fsS --max-time 1 http://127.0.0.1:4173/_preview.html >/dev/null 2>&1; then

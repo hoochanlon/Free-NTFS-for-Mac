@@ -2,6 +2,9 @@ title: Nigate
 url: https://hoochanlon.github.io
 baseurl: /Free-NTFS-for-Mac
 
+# 网页音乐：true 开启播放器、歌词和歌曲壁纸；false 只显示网页内容。
+music_enabled: false
+
 theme: jekyll-theme-primer
 plugins:
   - jekyll-seo-tag

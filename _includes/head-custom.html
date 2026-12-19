@@ -14,14 +14,15 @@
 <link rel="stylesheet" href="{{ '/assets/css/theme.css' | relative_url }}">
 <script src="{{ '/assets/js/github-alerts.js' | relative_url }}" defer></script>
 <script src="{{ '/assets/js/theme.js' | relative_url }}" defer></script>
-{% assign cd_audio_count = 0 %}
-{% for file in site.static_files %}
-  {% assign file_ext = file.name | split: '.' | last | downcase %}
-  {% if file.path contains '/assets/CD/' and file_ext == 'mp3' or file.path contains '/assets/CD/' and file_ext == 'm4a' or file.path contains '/assets/CD/' and file_ext == 'ogg' or file.path contains '/assets/CD/' and file_ext == 'wav' %}
-    {% assign cd_audio_count = cd_audio_count | plus: 1 %}
-  {% endif %}
-{% endfor %}
+{% if site.music_enabled == true %}
 {% if page.url == '/' or page.url == '/index.html' or page.path == 'README.md' or page.path == 'README.en.md' or page.path == 'README.ja.md' %}
+  {% assign cd_audio_count = 0 %}
+  {% for file in site.static_files %}
+    {% assign file_ext = file.name | split: '.' | last | downcase %}
+    {% if file.path contains '/assets/CD/' and file_ext == 'mp3' or file.path contains '/assets/CD/' and file_ext == 'm4a' or file.path contains '/assets/CD/' and file_ext == 'ogg' or file.path contains '/assets/CD/' and file_ext == 'wav' %}
+      {% assign cd_audio_count = cd_audio_count | plus: 1 %}
+    {% endif %}
+  {% endfor %}
   {% if cd_audio_count > 0 %}
     {% assign cd_emitted = 0 %}
     <script>
@@ -78,4 +79,5 @@
     <script src="{{ '/assets/vendor/aplayer-1.10.1/APlayer.min.js' | relative_url }}" defer></script>
     <script src="{{ '/assets/js/cd-player.js' | relative_url }}" defer></script>
   {% endif %}
+{% endif %}
 {% endif %}
