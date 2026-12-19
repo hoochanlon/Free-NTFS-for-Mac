@@ -22,6 +22,9 @@ music_playlist:
 # 网页悬停气泡：false 关闭图片、链接和播放器等的提示；true 恢复原有提示。
 tooltips_enabled: false
 
+# 图片懒加载：false 关闭原生懒加载及加载占位动画。
+lazy_loading_enabled: true
+
 theme: jekyll-theme-primer
 plugins:
   - jekyll-seo-tag

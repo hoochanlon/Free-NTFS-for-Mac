@@ -36,7 +36,7 @@
 自動マウントや複数のボリュームの読み取り専用・読み書きの一括切り替えに対応し、ファイル転送中は Mac のスリープを防ぐこともできます。画面と[内蔵ガイド](macos/Sources/Nigate/Resources/Help/help.ja.md)は 11 言語に対応しています。初期設定ではシステムの言語を使用します。「設定 → 言語」で変更できます。
 
 <p align="center">
-  <img width="720" alt="demo" src="./demo.gif" /><br />
+  <img width="720" height="487" alt="demo" src="./demo.gif" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async" /><br />
   <em>デモは旧バージョンの画面です。現在のボタン名や配置とは異なる場合があります。</em>
 </p>
 
@@ -115,6 +115,6 @@ swift test                       # テストを実行
 
 | WeChat で作者に連絡 | Nigate への寄付 |
 | :---: | :---: |
-| <img src="assets/imgs/support/Wechat.png" alt="作者の WeChat の QR コード" width="200"> | <img src="assets/imgs/support/Sponsor%20Code.png" alt="Nigate への寄付用 QR コード" width="200"> |
+| <img src="assets/imgs/support/Wechat.png" alt="作者の WeChat の QR コード" width="200" height="198" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async"> | <img src="assets/imgs/support/Sponsor%20Code.png" alt="Nigate への寄付用 QR コード" width="200" height="200" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async"> |
 
 [ご協力いただいた皆さま](ACKNOWLEDGMENTS.md)に感謝します。

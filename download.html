@@ -32,6 +32,13 @@
         pointer-events: none;
         background: url('./assets/imgs/bg/web wallpapers/macos minimal white wallpaper.jpg') center / cover no-repeat;
       }
+      @supports (background-image: image-set(url('wallpaper.webp') type('image/webp'))) {
+        html::before {
+          background-image: image-set(
+            url('./assets/imgs/bg/web wallpapers/macos minimal white wallpaper.webp') type('image/webp')
+          );
+        }
+      }
       html[data-wallpaper='air']::before { background-image: url('./assets/imgs/bg/web wallpapers/sodagreen air.jpg'); }
       html[data-wallpaper='taimei']::before { background-image: url('./assets/imgs/bg/web wallpapers/taimei.jpg'); }
       html[data-wallpaper='hk']::before { background-image: url('./assets/imgs/bg/web wallpapers/HK(1959–1997).jpg'); }
@@ -83,8 +90,8 @@
       <a id="file" hidden></a>
       <p><a id="release" href="https://github.com/hoochanlon/Free-NTFS-for-Mac/releases/latest">GitHub Releases</a></p>
       <nav class="return-links" aria-label="页面导航">
-        <a id="website" href="https://hoochanlon.github.io/Free-NTFS-for-Mac/"></a>
-        <a id="project" href="https://github.com/hoochanlon/Free-NTFS-for-Mac"></a>
+        <a id="website" href="https://hoochanlon.github.io/Free-NTFS-for-Mac/">返回官网</a>
+        <a id="project" href="https://github.com/hoochanlon/Free-NTFS-for-Mac">返回项目主页</a>
       </nav>
     </main>
     <script>

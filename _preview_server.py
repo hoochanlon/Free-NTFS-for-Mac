@@ -40,8 +40,10 @@ WATCHED = (
     ROOT / "_preview_server.py",
     ROOT / "assets" / "css" / "github-alerts.css",
     ROOT / "assets" / "css" / "theme.css",
+    ROOT / "assets" / "css" / "loader.css",
     ROOT / "assets" / "js" / "github-alerts.js",
     ROOT / "assets" / "js" / "theme.js",
+    ROOT / "assets" / "js" / "lazy-loader.js",
 )
 CD_WATCHED = (
     ROOT / "assets" / "vendor" / "aplayer-1.10.1" / "APlayer.min.css",
@@ -187,6 +189,7 @@ TEMPLATE = """<!DOCTYPE html>
     <link rel="stylesheet" href="https://hoochanlon.github.io/Free-NTFS-for-Mac/assets/css/style.css">
     <link rel="stylesheet" href="/assets/css/github-alerts.css?__QS__">
     <link rel="stylesheet" href="/assets/css/theme.css?__QS__">
+    __LAZY_HEAD__
     <script src="/assets/js/github-alerts.js?__QS__" defer></script>
     <script src="/assets/js/theme.js?__QS__" defer></script>
     __CD_HEAD__
@@ -297,6 +300,13 @@ def wrap_fences(html: str) -> str:
 
 def render(source: str) -> bytes:
     raw = (ROOT / source).read_text(encoding="utf-8")
+    config = site_config()
+    lazy_loading = config.get("lazy_loading_enabled") is not False
+    liquid_loading_value = "lazy" if lazy_loading else "eager"
+    raw = raw.replace(
+        '{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}',
+        liquid_loading_value,
+    )
     text = preprocess_alerts(expand_gfm_lists(isolate_alerts(raw)))
     html = markdown.markdown(
         text,
@@ -306,10 +316,18 @@ def render(source: str) -> bytes:
     html = wrap_fences(html)
     for old, new in LINK_REWRITES:
         html = html.replace(old, new)
-    config = site_config()
     music = config.get("music_enabled") is True
     stamp = source_stamp(music)
     tracks = cd_assets(config) if music else []
+    lazy_head = ""
+    if lazy_loading:
+        lazy_head = (
+            '<link rel="stylesheet" href="/assets/css/loader.css?'
+            + stamp.replace("|", "_")
+            + '"><script src="/assets/js/lazy-loader.js?'
+            + stamp.replace("|", "_")
+            + '" defer></script>'
+        )
     cd_head = ""
     if tracks:
         cd_json = json.dumps(tracks, ensure_ascii=False, separators=(",", ":"))
@@ -317,6 +335,7 @@ def render(source: str) -> bytes:
     page = (
         TEMPLATE.replace("__LANG__", LANGUAGES[source])
         .replace("__TOOLTIPS__", "false" if config.get("tooltips_enabled") is False else "true")
+        .replace("__LAZY_HEAD__", lazy_head)
         .replace("__CD_HEAD__", cd_head)
         .replace("__CONTENT__", html)
         .replace("__SOURCE__", source)

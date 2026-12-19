@@ -36,7 +36,7 @@
 Nigate can also mount volumes automatically, switch multiple volumes between read-only and read-write modes, and keep your Mac awake during transfers. The interface and [built-in guide](macos/Sources/Nigate/Resources/Help/help.en.md) support 11 languages. Nigate uses your system language by default. To change it, go to **Settings → Language**.
 
 <p align="center">
-  <img width="720" alt="demo" src="./demo.gif" /><br />
+  <img width="720" height="487" alt="demo" src="./demo.gif" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async" /><br />
   <em>The demo shows an earlier version. Button labels and locations may differ.</em>
 </p>
 
@@ -115,6 +115,6 @@ The Bash scripts in `ninja/` run independently of the Nigate app. See the [Ninja
 
 | Contact the author on WeChat | Support Nigate |
 | :---: | :---: |
-| <img src="assets/imgs/support/Wechat.png" alt="WeChat QR code for the author" width="200"> | <img src="assets/imgs/support/Sponsor%20Code.png" alt="QR code for donations to Nigate" width="200"> |
+| <img src="assets/imgs/support/Wechat.png" alt="WeChat QR code for the author" width="200" height="198" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async"> | <img src="assets/imgs/support/Sponsor%20Code.png" alt="QR code for donations to Nigate" width="200" height="200" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async"> |
 
 Thanks to all our [contributors](ACKNOWLEDGMENTS.md).

@@ -121,6 +121,14 @@ html::before {
   background: url('../imgs/bg/web wallpapers/macos minimal white wallpaper.jpg') center / cover no-repeat;
 }
 
+@supports (background-image: image-set(url('wallpaper.webp') type('image/webp'))) {
+  html::before {
+    background-image: image-set(
+      url('../imgs/bg/web wallpapers/macos minimal white wallpaper.webp') type('image/webp')
+    );
+  }
+}
+
 /* 播放器切歌时叠加新壁纸，用透明度交叉淡化，避免背景瞬间跳变。 */
 .page-wallpaper {
   position: fixed;

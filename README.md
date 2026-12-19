@@ -36,7 +36,7 @@
 Nigate 也支持自动挂载、批量切换读写模式，并可在传输文件时防止 Mac 休眠。界面和[内置指南](macos/Sources/Nigate/Resources/Help/help.zh-CN.md)支持 11 种语言，默认跟随系统，可在「设置 → 语言」中切换。
 
 <p align="center">
-  <img width="720" alt="demo" src="./demo.gif" /><br />
+  <img width="720" height="487" alt="demo" src="./demo.gif" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async" /><br />
   <em>演示图使用旧版界面，按钮名称和位置以当前版本为准。</em>
 </p>
 
@@ -127,6 +127,6 @@ swift test                       # 运行测试
 
 | 微信联系作者 | 自愿赞助 |
 | :---: | :---: |
-| <img src="assets/imgs/support/Wechat.png" alt="作者微信二维码" width="200"> | <img src="assets/imgs/support/Sponsor%20Code.png" alt="Nigate 赞助二维码" width="200"> |
+| <img src="assets/imgs/support/Wechat.png" alt="作者微信二维码" width="200" height="198" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async"> | <img src="assets/imgs/support/Sponsor%20Code.png" alt="Nigate 赞助二维码" width="200" height="200" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async"> |
 
 感谢所有[贡献者](ACKNOWLEDGMENTS.md)。
