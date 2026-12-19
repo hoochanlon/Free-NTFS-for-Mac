@@ -58,6 +58,7 @@
     const { name, file } = wallpaper;
     const nextUrl = new URL(file, wallpaperBase).href;
     const isDefault = wallpaper === defaultWallpaper;
+    try { localStorage.setItem('nigate-wallpaper', name); } catch {}
     wallpaperToggle.disabled = isDefault && wallpaperFor(currentTrack()) === defaultWallpaper;
     if (currentWallpaperLayer?.dataset.wallpaper === nextUrl) return;
 

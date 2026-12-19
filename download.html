@@ -6,9 +6,39 @@
     <meta name="robots" content="noindex">
     <title>Nigate for macOS</title>
     <link rel="icon" href="./assets/imgs/app%20icon/nigate.png">
+    <script>
+      try {
+        const wallpaper = localStorage.getItem('nigate-wallpaper');
+        if (['default', 'air', 'taimei', 'hk', 'tw', 'fuji'].includes(wallpaper)) {
+          document.documentElement.dataset.wallpaper = wallpaper;
+        } else {
+          document.documentElement.dataset.wallpaper = 'default';
+        }
+        const theme = localStorage.getItem('nigate-theme');
+        const dark = theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      } catch {}
+    </script>
     <style>
       :root { color-scheme: light dark; font: 1rem/1.6 system-ui, sans-serif; }
-      body { margin: 0; min-height: 100vh; display: grid; place-items: center; }
+      html { min-height: 100%; background: #fff; }
+      html[data-theme='light'] { color-scheme: light; color: #24292f; }
+      html[data-theme='dark'] { color-scheme: dark; color: #f5f8ff; }
+      html::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background: url('./assets/imgs/bg/web wallpapers/macos minimal white wallpaper.jpg') center / cover no-repeat;
+      }
+      html[data-wallpaper='air']::before { background-image: url('./assets/imgs/bg/web wallpapers/sodagreen air.jpg'); }
+      html[data-wallpaper='taimei']::before { background-image: url('./assets/imgs/bg/web wallpapers/taimei.jpg'); }
+      html[data-wallpaper='hk']::before { background-image: url('./assets/imgs/bg/web wallpapers/HK(1959–1997).jpg'); }
+      html[data-wallpaper='tw']::before { background-image: url('./assets/imgs/bg/web wallpapers/TW.jpg'); }
+      html[data-wallpaper='fuji']::before { background-image: url('./assets/imgs/bg/web wallpapers/fuji.jpg'); }
+      html[data-theme='dark'][data-wallpaper='default']::before { filter: brightness(.3) saturate(.82) contrast(1.04); }
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: transparent; }
       main { padding: 2rem 1rem; text-align: center; overflow-wrap: anywhere; }
       h1 { margin: .25rem 0; font-size: 1.6rem; letter-spacing: -.02em; }
       a { color: #0969da; text-underline-offset: .2em; }
@@ -23,6 +53,25 @@
         text-decoration: none;
       }
       #file:hover { background: #242424; }
+      .return-links { display: flex; justify-content: center; flex-wrap: wrap; gap: .65rem; margin-top: 1.25rem; }
+      .return-links a {
+        padding: .45rem .85rem;
+        border: 1px solid rgba(100, 110, 120, .45);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, .82);
+        color: #24292f;
+        font-weight: 600;
+        text-decoration: none;
+        backdrop-filter: blur(10px);
+      }
+      .return-links a:hover { background: rgba(255, 255, 255, .96); }
+      html[data-theme='dark'] .return-links a { background: rgba(20, 25, 34, .82); color: #f5f8ff; border-color: rgba(255, 255, 255, .35); }
+      html[data-theme='dark'] .return-links a:hover { background: rgba(20, 25, 34, .96); }
+      @media (orientation: portrait) {
+        html[data-wallpaper='air']::before { background-position: 20% center; }
+        html[data-wallpaper='taimei']::before { background-position: 54% center; }
+        html[data-wallpaper='hk']::before { background-position: 80% center; }
+      }
       @media (prefers-color-scheme: dark) { a { color: #58a6ff; } }
     </style>
   </head>
@@ -33,6 +82,10 @@
       <p id="message" role="status"></p>
       <a id="file" hidden></a>
       <p><a id="release" href="https://github.com/hoochanlon/Free-NTFS-for-Mac/releases/latest">GitHub Releases</a></p>
+      <nav class="return-links" aria-label="页面导航">
+        <a id="website" href="https://hoochanlon.github.io/Free-NTFS-for-Mac/"></a>
+        <a id="project" href="https://github.com/hoochanlon/Free-NTFS-for-Mac"></a>
+      </nav>
     </main>
     <script>
       const params = new URLSearchParams(location.search);
@@ -44,22 +97,31 @@
           loading: '正在查找最新版安装包…',
           ready: '如果下载没有自动开始，请点击下方文件名。',
           missing: lite ? '最新发布中暂未提供 Lite 精简版。' : '最新发布中暂未提供 Full 完整版。',
-          fallback: '无法自动下载，正在打开 GitHub 发布页…',
-          release: '在 GitHub 查看最新版本'
+          fallback: '无法自动下载，请点击 GitHub 发布页查看。',
+          release: '在 GitHub 查看最新版本',
+          website: '返回官网',
+          project: '返回项目主页',
+          navigation: '页面导航'
         },
         en: {
           loading: 'Looking for the latest release…',
           ready: 'If the download doesn’t start, click the filename below.',
           missing: lite ? 'The latest release doesn’t include Nigate Lite yet.' : 'The latest release doesn’t include the full edition yet.',
-          fallback: 'Couldn’t start the download. Opening GitHub Releases…',
-          release: 'View the latest release on GitHub'
+          fallback: 'Couldn’t start the download. Use GitHub Releases to download manually.',
+          release: 'View the latest release on GitHub',
+          website: 'Back to official website',
+          project: 'Back to project homepage',
+          navigation: 'Page navigation'
         },
         ja: {
           loading: '最新版を確認しています…',
           ready: 'ダウンロードが始まらない場合は、下のファイル名をクリックしてください。',
           missing: lite ? '最新リリースでは軽量版（Lite）はまだ公開されていません。' : '最新リリースでは通常版（Full）はまだ公開されていません。',
-          fallback: '自動ダウンロードできなかったため、GitHub のリリースページを開きます…',
-          release: 'GitHub で最新版を確認する'
+          fallback: '自動ダウンロードに失敗しました。GitHub のリリースページから手動でダウンロードしてください。',
+          release: 'GitHub で最新版を確認する',
+          website: '公式サイトに戻る',
+          project: 'プロジェクトページに戻る',
+          navigation: 'ページナビゲーション'
         }
       }[lang];
 
@@ -71,8 +133,13 @@
       const message = document.getElementById('message');
       const file = document.getElementById('file');
       const releaseLink = document.getElementById('release');
+      const websiteLink = document.getElementById('website');
+      const projectLink = document.getElementById('project');
       message.textContent = text.loading;
       releaseLink.textContent = text.release;
+      websiteLink.textContent = text.website;
+      projectLink.textContent = text.project;
+      document.querySelector('.return-links').setAttribute('aria-label', text.navigation);
 
       async function downloadLatest() {
         const repo = 'hoochanlon/Free-NTFS-for-Mac';
@@ -104,7 +171,6 @@
           location.replace(file.href);
         } catch {
           message.textContent = text.fallback;
-          location.replace(releaseLink.href);
         }
       }
 
