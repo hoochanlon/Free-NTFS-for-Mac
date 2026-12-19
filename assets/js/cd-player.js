@@ -18,6 +18,8 @@
     { title: '空气中的视听与幻觉', name: 'air', file: 'sodagreen air.jpg' },
     { title: '我爱台妹', name: 'taimei', file: 'taimei.jpg' },
     { title: '皇后大道東', name: 'hk', file: 'HK(1959–1997).jpg' },
+    { title: '故乡', name: 'tw', file: 'TW.jpg' },
+    { title: '花咲く旅路', name: 'fuji', file: 'fuji.jpg' },
   ];
   let currentWallpaperLayer = null;
   const naturalOrder = new Intl.Collator(undefined, {
@@ -141,9 +143,11 @@
   const focusButton = wallpaperButton('wallpaper-focus');
   document.querySelector('.theme-toggle-wrap')?.prepend(focusButton, wallpaperToggle);
 
+  const setVisualizerMode = window.createCDVisualizer?.(player.audio, lang);
   let setLyricsMode;
   function setImmersive(active) {
     root.classList.toggle('is-immersive', active);
+    setVisualizerMode?.(active);
     setLyricsMode?.(active);
     label(focusButton, active ? exitFocus : enterFocus);
     focusButton.querySelector('path').setAttribute('d', active

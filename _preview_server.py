@@ -47,6 +47,8 @@ CD_WATCHED = (
     ROOT / "assets" / "vendor" / "aplayer-1.10.1" / "APlayer.min.css",
     ROOT / "assets" / "css" / "cd-player.css",
     ROOT / "assets" / "vendor" / "aplayer-1.10.1" / "APlayer.min.js",
+    ROOT / "assets" / "vendor" / "wave-2.0.5" / "wave.min.js",
+    ROOT / "assets" / "js" / "cd-visualizer.js",
     ROOT / "assets" / "js" / "cd-player.js",
 )
 
@@ -147,6 +149,8 @@ CD_HEAD = """<script>
     <link rel="stylesheet" href="/assets/vendor/aplayer-1.10.1/APlayer.min.css?__QS__">
     <link rel="stylesheet" href="/assets/css/cd-player.css?__QS__">
     <script src="/assets/vendor/aplayer-1.10.1/APlayer.min.js?__QS__" defer></script>
+    <script src="/assets/vendor/wave-2.0.5/wave.min.js?__QS__" defer></script>
+    <script src="/assets/js/cd-visualizer.js?__QS__" defer></script>
     <script src="/assets/js/cd-player.js?__QS__" defer></script>"""
 
 TEMPLATE = """<!DOCTYPE html>

@@ -58,8 +58,41 @@ html[data-theme='dark'] #cd-player {
   box-shadow: 0 4px 20px rgba(32, 19, 55, .16);
 }
 
+/* APlayer updates the inline cover on track changes. Rotate only the artwork. */
 #cd-player .aplayer-pic {
-  border-radius: 12px 0 0 12px;
+  background-size: 0 0;
+  background-color: transparent !important;
+}
+
+#cd-player .aplayer-pic::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  background-color: var(--cd-accent);
+  background-image: inherit;
+  background-position: center;
+  background-size: cover;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35), 0 0 0 2px #26242c, 0 0 0 3px var(--cd-border);
+  pointer-events: none;
+}
+
+/* The play button occupies the spindle hole when paused. */
+#cd-player.is-playing .aplayer-pic::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cd-surface);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .55), 0 0 0 4px rgba(255, 255, 255, .45);
+  pointer-events: none;
+}
+
+@keyframes cd-spin {
+  to { transform: rotate(1turn); }
 }
 
 #cd-player .aplayer-miniswitcher {
@@ -318,6 +351,104 @@ html[data-theme='dark'] #cd-player {
   from { opacity: .6; transform: translateY(5px); }
 }
 
+/* Keep the native menu for keyboard navigation and touch pickers. */
+.cd-visualizer-picker {
+  display: none;
+  position: relative;
+  color: white;
+}
+
+html.is-immersive .cd-visualizer-picker:not([hidden]) {
+  display: flex;
+  align-items: center;
+}
+
+.cd-visualizer-picker select {
+  appearance: none;
+  height: 44px;
+  padding: 0 32px 0 42px;
+  color: inherit;
+  color-scheme: dark;
+  font: 500 14px/1.4 system-ui, sans-serif;
+  background: rgba(10, 14, 20, .48);
+  border: 1px solid rgba(255, 255, 255, .24);
+  border-radius: 24px;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  cursor: pointer;
+}
+
+.cd-visualizer-picker select:hover {
+  background: rgba(10, 14, 20, .72);
+}
+
+.cd-visualizer-picker select:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+
+.cd-visualizer-picker svg,
+.cd-visualizer-picker::after {
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.cd-visualizer-picker svg {
+  left: 13px;
+  width: 20px;
+  height: 20px;
+}
+
+.cd-visualizer-picker::after {
+  content: '';
+  right: 16px;
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.cd-visualizer {
+  position: fixed;
+  z-index: 0;
+  pointer-events: none;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: min(19vh, 180px);
+  opacity: .72;
+}
+
+/* Desktop lyrics occupy the right column. Leave them clear of the rings. */
+.cd-visualizer:is([data-effect='shine'], [data-effect='glow']) {
+  left: 26%;
+  bottom: 50%;
+  transform: translate(-50%, 50%);
+  width: min(44vw, 72vh, 680px);
+  height: auto;
+  opacity: .86;
+}
+
+@media (max-width: 767px) {
+  .cd-visualizer:is([data-effect='shine'], [data-effect='glow']) {
+    left: 50%;
+    width: min(94vw, 68vh);
+    opacity: .4;
+  }
+}
+
+@media (max-width: 360px) {
+  .cd-visualizer-picker svg {
+    display: none;
+  }
+
+  .cd-visualizer-picker select {
+    padding-left: 12px;
+  }
+}
+
 /* Move the whole column; only the inner stack follows the active cue. */
 html.is-immersive #cd-player .aplayer-lrc {
   --cd-column-top: max(70px + env(safe-area-inset-top, 0px), 12vh);
@@ -354,10 +485,9 @@ html.is-immersive #cd-player .cd-lyrics-viewport {
   mask-image: var(--cd-lyric-fade);
 }
 
-/* Align with the leading edge so the page controls stay clear at top right. */
+/* In immersive mode, toggle lyrics only from the player controls. */
 html.is-immersive #cd-player .cd-lyrics-actions {
-  left: 0;
-  transform: none;
+  display: none;
 }
 
 /* The playlist can overlap the lower cues on narrow screens. */
@@ -432,6 +562,14 @@ html.is-immersive #cd-player .aplayer-lrc p.aplayer-lrc-current {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  #cd-player .aplayer-pic::before {
+    animation: cd-spin 20s linear infinite paused;
+  }
+
+  #cd-player.is-playing .aplayer-pic::before {
+    animation-play-state: running;
+  }
+
   html.is-immersive #cd-player .is-following .aplayer-lrc-contents {
     transition: transform .42s cubic-bezier(.22, .68, .25, 1);
   }
