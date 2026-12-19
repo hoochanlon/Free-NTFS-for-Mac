@@ -127,6 +127,7 @@ def watched_paths(music: bool) -> tuple[Path, ...]:
 
 
 LINK_REWRITES = (
+    ('href="https://hoochanlon.github.io/Free-NTFS-for-Mac/download.html', 'href="/download.html'),
     ('href="README.md"', 'href="/"'),
     ("href='README.md'", 'href="/"'),
     ('href="README.en.md"', 'href="/README.en.html"'),

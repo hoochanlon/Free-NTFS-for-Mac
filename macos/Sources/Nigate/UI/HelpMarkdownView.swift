@@ -72,6 +72,10 @@ struct HelpIllustrationLayout: Layout {
 }
 
 struct HelpMarkdownView: View {
+    private static let textWidth: CGFloat = 740
+    private static let horizontalPadding: CGFloat = 34
+    static let maximumWidth = textWidth + 2 * horizontalPadding
+
     let blocks: [HelpBlock]
     var headingIDs: [Int: Int] = [:]
     let results: HelpSearchResults
@@ -107,8 +111,8 @@ struct HelpMarkdownView: View {
                     .id(HelpScrollTarget.block(block.id))
             }
         }
-        .frame(maxWidth: 740, alignment: .leading)
-        .padding(.horizontal, 34)
+        .frame(maxWidth: Self.textWidth, alignment: .leading)
+        .padding(.horizontal, Self.horizontalPadding)
         .padding(.top, 22)
         .padding(.bottom, 40)
         .frame(maxWidth: .infinity)

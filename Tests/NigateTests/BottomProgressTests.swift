@@ -763,6 +763,27 @@ final class DeviceNoticeProgressTests: XCTestCase {
         return model
     }
 
+    func testIslandShowsParentDiskAndVolumeForBothMountTransitions() {
+        let model = makeModel()
+        var target = noticeDevice("disk4s3", name: "Untitled")
+        let sibling = noticeDevice("disk4s2", name: "Untitled 1")
+        for (action, key) in [(DeviceAction.restore, "messages.restoringReadOnly"), (.mount, "messages.remountingReadWrite")] {
+            target.isReadOnly = action == .mount
+            model.devices = [target, sibling]
+            let progress = model.executionProgress(action, on: target)
+            progress(true)
+            XCTAssertEqual(model.islandProgress?.text, L10n.t(key, ["name": "disk4 › Untitled"]))
+            XCTAssertEqual(model.progressHint, L10n.t(key, ["name": "Untitled"]))
+            progress(false)
+        }
+    }
+
+    func testBatchDistinguishesSameNamedPartitionsOnOneDisk() {
+        let targets = [noticeDevice("disk4s2", name: "Backup"), noticeDevice("disk4s3", name: "Backup")]
+        let batch = DeviceNotice(batch: .restore, title: "Restore", targets: targets)
+        XCTAssertEqual(batch.names, ["disk4 › Backup (disk4s2)", "disk4 › Backup (disk4s3)"])
+    }
+
     func testProgressDecidedOncePerExecutionAcrossRefreshAndReauthorization() throws {
         let model = makeModel()
         let first = model.executionProgress(.format, on: a)
@@ -770,7 +791,7 @@ final class DeviceNoticeProgressTests: XCTestCase {
         XCTAssertTrue(model.deviceNoticeWindow.deadlines.isEmpty)
         first(true)
         let shown = try XCTUnwrap(model.islandProgress)
-        XCTAssertTrue(shown.text.contains("Backup (disk4s1)"))
+        XCTAssertTrue(shown.text.contains("disk4 › Backup (disk4s1)"))
         XCTAssertEqual(shown.key, DeviceNotice(.format, on: a, devices: model.devices).key(.progress))
         first(true)
         model.publishBottomProgress()
@@ -783,7 +804,7 @@ final class DeviceNoticeProgressTests: XCTestCase {
 
         let other = model.executionProgress(.format, on: b)
         other(true)
-        XCTAssertTrue(try XCTUnwrap(model.islandProgress).text.contains("Backup (disk5s1)"))
+        XCTAssertTrue(try XCTUnwrap(model.islandProgress).text.contains("disk5 › Backup (disk5s1)"))
         other(false)
         let repeatA = model.executionProgress(.format, on: a)
         repeatA(true)
@@ -881,7 +902,7 @@ final class DeviceNoticeProgressTests: XCTestCase {
         defer { subscription.cancel() }
         let single = DeviceNotice(.restore, on: a, devices: model.devices)
         let batch = DeviceNotice(batch: .restore, title: "Restore", targets: [a, b])
-        let success = single.success("Restored Backup", on: a, renamedTo: nil)
+        let success = single.success(.init(key: "messages.restoreSuccess"), on: a)
         model.showToast("existing")
         model.showCancelledAction(single)
         model.publishBatchResult(batch, succeeded: 0, cancelled: 2)

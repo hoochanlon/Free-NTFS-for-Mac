@@ -18,9 +18,14 @@
 
 </div>
 
+<p align="center">
+  <a href="https://hoochanlon.github.io/Free-NTFS-for-Mac/download.html?lang=ja"><img src="./assets/imgs/svg/download-macos.svg" alt="macOS 用 Nigate の最新版（DMG）をダウンロード" width="164" height="56" /></a><br />
+  <a href="https://github.com/hoochanlon/Free-NTFS-for-Mac/releases/latest">リリースノート</a> &nbsp;·&nbsp; <a href="https://github.com/hoochanlon/Free-NTFS-for-Mac/releases">過去のバージョン</a>
+</p>
+
 ## クイックスタート
 
-1. [GitHub Releases](https://github.com/hoochanlon/Free-NTFS-for-Mac/releases) から DMG をダウンロードして開き、`Nigate.app` を「アプリケーション」にドラッグします。
+1. 上のボタンから最新版の DMG をダウンロードします。DMG を開き、`Nigate.app` を「アプリケーション」にドラッグします。
 2. Nigate の「システムの依存関係」で「依存関係を確認」をクリックします。標準の設定では macFUSE と `ntfs-3g` が必要です。不足している場合は「依存関係を一括インストール」をクリックし、macOS の案内に従って機能拡張を許可してから、もう一度確認します。
 3. NTFS ドライブを接続します。「NTFS デバイス」で対象のボリュームの「読み書き」をクリックし、求められたら管理者として認証します。マウントが完了すると、Finder からファイルを書き込めます。
 

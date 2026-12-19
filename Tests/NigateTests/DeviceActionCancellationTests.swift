@@ -70,7 +70,7 @@ final class DeviceActionCancellationTests: XCTestCase {
 
             model.settings.dynamicIslandHints = true
             model.showCancelledAction(notice)
-            XCTAssertEqual(received, [expected("“Rename” cancelled · Example", .rename, ["rename-volume"])])
+            XCTAssertEqual(received, [expected("“Rename” cancelled · disk901 › Example", .rename, ["rename-volume"])])
             XCTAssertEqual(model.toast, "existing")
         }
     }
@@ -99,7 +99,7 @@ final class DeviceActionCancellationTests: XCTestCase {
             model.settings.dynamicIslandHints = true
             model.publishBatchResult(batch, succeeded: 0, cancelled: 2)
             XCTAssertEqual(received, [
-                expected("“Mount” cancelled\nA, B", .mount, ["volume-a", "volume-b"], isBatch: true)
+                expected("“Mount” cancelled\ndisk901 › A, disk902 › B", .mount, ["volume-a", "volume-b"], isBatch: true)
             ])
             XCTAssertEqual(model.toast, "existing")
         }
@@ -117,10 +117,10 @@ final class DeviceActionCancellationTests: XCTestCase {
             model.publishBatchResult(batch, succeeded: 0, cancelled: 0)
             let ids: Set<String> = ["volume-a", "volume-b"]
             XCTAssertEqual(received, [
-                expected("Mount · ⚠︎ 1/2\nA, B", .mount, ids, phase: .summary(succeeded: 1, cancelled: 1), isBatch: true),
-                expected("Mount · ⚠︎ 0/2\nA, B", .mount, ids, phase: .summary(succeeded: 0, cancelled: 1), isBatch: true),
-                expected("Mount · ✓ 2/2\nA, B", .mount, ids, phase: .summary(succeeded: 2, cancelled: 0), isBatch: true),
-                expected("Mount · ⚠︎ 0/2\nA, B", .mount, ids, phase: .summary(succeeded: 0, cancelled: 0), isBatch: true)
+                expected("Mount · ⚠︎ 1/2\ndisk901 › A, disk902 › B", .mount, ids, phase: .summary(succeeded: 1, cancelled: 1), isBatch: true),
+                expected("Mount · ⚠︎ 0/2\ndisk901 › A, disk902 › B", .mount, ids, phase: .summary(succeeded: 0, cancelled: 1), isBatch: true),
+                expected("Mount · ✓ 2/2\ndisk901 › A, disk902 › B", .mount, ids, phase: .summary(succeeded: 2, cancelled: 0), isBatch: true),
+                expected("Mount · ⚠︎ 0/2\ndisk901 › A, disk902 › B", .mount, ids, phase: .summary(succeeded: 0, cancelled: 0), isBatch: true)
             ])
             XCTAssertNil(model.toast)
         }
@@ -145,7 +145,7 @@ final class DeviceActionCancellationTests: XCTestCase {
                 model.cancelWindowConfirm()
                 XCTAssertTrue(model.operationRing.actions.isEmpty)
                 XCTAssertNil(model.windowConfirm)
-                XCTAssertEqual(received, [expected("已取消「\(title)」 · Example", action, ["example-id"])])
+                XCTAssertEqual(received, [expected("已取消「\(title)」 · disk901 › Example", action, ["example-id"])])
                 received.removeAll()
                 XCTAssertNil(model.toast)
                 XCTAssertNil(model.progressHint)
@@ -244,7 +244,7 @@ final class DeviceActionCancellationTests: XCTestCase {
                 XCTAssertTrue(model.operationRing.actions.isEmpty)
                 XCTAssertNil(model.windowConfirm)
                 XCTAssertEqual(received, [
-                    expected("“\(title)” cancelled\nExample (disk901s1), Example (disk902s1)",
+                    expected("“\(title)” cancelled\ndisk901 › Example (disk901s1), disk902 › Example (disk902s1)",
                              .mount, ["first", "second"], isBatch: true)
                 ])
                 XCTAssertNil(model.toast)
@@ -289,7 +289,7 @@ final class DeviceActionCancellationTests: XCTestCase {
             model.cancelRename()
             XCTAssertTrue(model.operationRing.actions.isEmpty)
             XCTAssertNil(model.renameDevice)
-            XCTAssertEqual(received, [expected("“Rename” cancelled · Example", .rename, ["disk901s1"])])
+            XCTAssertEqual(received, [expected("“Rename” cancelled · disk901 › Example", .rename, ["disk901s1"])])
             XCTAssertNil(model.toast)
         }
     }
@@ -309,10 +309,10 @@ final class DeviceActionCancellationTests: XCTestCase {
                 model.cancelWindowConfirm()
             }
             XCTAssertEqual(received, [
-                expected("“Rename” cancelled · Example", .rename, ["first"]),
-                expected("“Format” cancelled · Example", .format, ["first"]),
-                expected("“Rename” cancelled · Example", .rename, ["second"]),
-                expected("“Format” cancelled · Example", .format, ["second"])
+                expected("“Rename” cancelled · disk901 › Example", .rename, ["first"]),
+                expected("“Format” cancelled · disk901 › Example", .format, ["first"]),
+                expected("“Rename” cancelled · disk901 › Example", .rename, ["second"]),
+                expected("“Format” cancelled · disk901 › Example", .format, ["second"])
             ])
         }
     }
@@ -335,10 +335,10 @@ final class DeviceActionCancellationTests: XCTestCase {
                 model.cancelWindowConfirm()
             }
             XCTAssertEqual(received, [
-                expected("“Rename” cancelled · Example (disk901s1)", .rename, ["first"]),
-                expected("“Format” cancelled · Example (disk901s1)", .format, ["first"]),
-                expected("“Rename” cancelled · Example (disk902s1)", .rename, ["second"]),
-                expected("“Format” cancelled · Example (disk902s1)", .format, ["second"])
+                expected("“Rename” cancelled · disk901 › Example (disk901s1)", .rename, ["first"]),
+                expected("“Format” cancelled · disk901 › Example (disk901s1)", .format, ["first"]),
+                expected("“Rename” cancelled · disk902 › Example (disk902s1)", .rename, ["second"]),
+                expected("“Format” cancelled · disk902 › Example (disk902s1)", .format, ["second"])
             ])
         }
     }
@@ -538,8 +538,8 @@ final class DeviceActionCancellationTests: XCTestCase {
             }
             model.cancelWindowConfirm()
             XCTAssertEqual(received, [
-                expected("“Rename” cancelled · disk901s1", .rename, ["unnamed"]),
-                expected("“Format” cancelled · disk902s1", .format, ["disk902s1"])
+                expected("“Rename” cancelled · disk901 › disk901s1", .rename, ["unnamed"]),
+                expected("“Format” cancelled · disk902 › disk902s1", .format, ["disk902s1"])
             ])
         }
     }
@@ -554,14 +554,14 @@ final class DeviceActionCancellationTests: XCTestCase {
                 model.renameDevice = target
                 model.cancelRename()
             }
-            XCTAssertEqual(received, [expected("“Rename” cancelled · Example", .rename, ["rename-id"])])
+            XCTAssertEqual(received, [expected("“Rename” cancelled · disk901 › Example", .rename, ["rename-id"])])
 
             let notice = DeviceNotice(.rename, on: target, devices: [target])
-            let message = L10n.t("messages.renameSuccess", ["name": "Example", "newName": "Archive"])
+            let message = DeviceActionSuccess(key: "messages.renameSuccess", params: ["newName": "Archive"])
             model.publishDeviceResult(notice.success(message, on: target, renamedTo: "Archive"))
             XCTAssertEqual(received, [
-                expected("“Rename” cancelled · Example", .rename, ["rename-id"]),
-                expected("Example was renamed to Archive and remounted", .rename, ["rename-id"],
+                expected("“Rename” cancelled · disk901 › Example", .rename, ["rename-id"]),
+                expected("disk901 › Example was renamed to Archive and remounted", .rename, ["rename-id"],
                          phase: .success(renamedTo: "Archive"))
             ])
             XCTAssertNil(model.toast)
@@ -574,21 +574,31 @@ final class DeviceActionCancellationTests: XCTestCase {
             let subscription = model.deviceResults.sink { received.append($0) }
             defer { subscription.cancel() }
             let targets = [device(uuid: "first"), device("disk902s1", uuid: "second")]
-            let message = L10n.t("messages.formatSuccess", ["name": "Example"])
+            let message = DeviceActionSuccess(key: "messages.formatSuccess", params: ["name": "Example"])
             for target in targets {
                 let notice = DeviceNotice(.format, on: target, devices: targets)
                 model.showCancelledAction(notice)
                 model.showCancelledAction(notice)
-                model.publishDeviceResult(notice.success(message, on: target, renamedTo: nil))
+                model.publishDeviceResult(notice.success(message, on: target))
             }
             XCTAssertEqual(received, [
-                expected("“Format” cancelled · Example (disk901s1)", .format, ["first"]),
-                expected("Example was formatted as GPT NTFS and remounted · disk901s1", .format, ["first"],
+                expected("“Format” cancelled · disk901 › Example (disk901s1)", .format, ["first"]),
+                expected("disk901 › Example (disk901s1) was formatted as GPT NTFS and remounted", .format, ["first"],
                          phase: .success(renamedTo: nil)),
-                expected("“Format” cancelled · Example (disk902s1)", .format, ["second"]),
-                expected("Example was formatted as GPT NTFS and remounted · disk902s1", .format, ["second"],
+                expected("“Format” cancelled · disk902 › Example (disk902s1)", .format, ["second"]),
+                expected("disk902 › Example (disk902s1) was formatted as GPT NTFS and remounted", .format, ["second"],
                          phase: .success(renamedTo: nil))
             ])
+        }
+    }
+
+    func testFormatSuccessShowsWrittenLabelOnOriginalParentDisk() {
+        withModel(.zhCN) { _ in
+            let target = device("disk4s2", name: "Backup:1")
+            let notice = DeviceNotice(.format, on: target, devices: [target])
+            let message = DeviceActionSuccess(key: "messages.formatSuccess", params: ["name": "Backup 1"])
+            XCTAssertEqual(notice.success(message, on: target).text,
+                           L10n.t("messages.formatSuccess", ["name": "disk4 › Backup 1"]))
         }
     }
 
@@ -599,7 +609,7 @@ final class DeviceActionCancellationTests: XCTestCase {
             defer { subscription.cancel() }
             let a = device(name: "A", uuid: "first")
             let b = device("disk902s1", name: "B", uuid: "second")
-            let replacement = device("disk903s1", name: "B", uuid: "third")
+            let replacement = device("disk902s1", name: "B", uuid: "third")
             // 反序后文案变化但范围不变；换卷后文案相同但范围变化。
             for targets in [[a, b], [b, a], [a, replacement]] {
                 let batch = DeviceNotice(batch: .mount, title: "Mount", targets: targets)
@@ -607,11 +617,11 @@ final class DeviceActionCancellationTests: XCTestCase {
                 model.publishBatchResult(batch, succeeded: 2, cancelled: 0)
             }
             XCTAssertEqual(received, [
-                expected("“Mount” cancelled\nA, B", .mount, ["first", "second"], isBatch: true),
-                expected("Mount · ✓ 2/2\nA, B", .mount, ["first", "second"],
+                expected("“Mount” cancelled\ndisk901 › A, disk902 › B", .mount, ["first", "second"], isBatch: true),
+                expected("Mount · ✓ 2/2\ndisk901 › A, disk902 › B", .mount, ["first", "second"],
                          phase: .summary(succeeded: 2, cancelled: 0), isBatch: true),
-                expected("“Mount” cancelled\nA, B", .mount, ["first", "third"], isBatch: true),
-                expected("Mount · ✓ 2/2\nA, B", .mount, ["first", "third"],
+                expected("“Mount” cancelled\ndisk901 › A, disk902 › B", .mount, ["first", "third"], isBatch: true),
+                expected("Mount · ✓ 2/2\ndisk901 › A, disk902 › B", .mount, ["first", "third"],
                          phase: .summary(succeeded: 2, cancelled: 0), isBatch: true)
             ])
         }
@@ -642,7 +652,7 @@ final class DeviceActionCancellationTests: XCTestCase {
                     XCTAssertEqual(action.localizedTitle(for: target), title, context)
                     model.showCancelledAction(DeviceNotice(action, on: target, devices: [target]))
                     let message = template.replacingOccurrences(of: "{action}", with: title)
-                    XCTAssertEqual(received, [expected(message + " · Example", action, [target.disk])], context)
+                    XCTAssertEqual(received, [expected(message + " · \(target.parentDisk) › Example", action, [target.disk])], context)
                     XCTAssertFalse(received.first?.text.contains("{action}") ?? true, context)
                     received.removeAll()
                 }

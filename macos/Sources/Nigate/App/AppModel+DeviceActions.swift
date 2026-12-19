@@ -111,10 +111,15 @@ struct DeviceNotice {
         return Result(text: message + (isBatch ? "\n" : " · ") + list, key: key(.cancelled), isBatch: isBatch)
     }
 
-    func success(_ text: String, on device: NTFSDevice, renamedTo: String?) -> Result {
-        // 服务已在本地化文案中包含卷名；仅在同名、空名或格式化改写卷标时补充盘号。
-        let detail = names[0] == device.volumeName && text.contains(device.volumeName) ? "" : " · \(device.disk)"
-        return Result(text: text + detail, key: key(.success(renamedTo: renamedTo)), isBatch: false)
+    func success(_ message: DeviceActionSuccess, on device: NTFSDevice, renamedTo: String? = nil) -> Result {
+        var params = message.params
+        // 格式化可能写入清理后的新卷标，其他操作沿用开始时记录的显示名。
+        if let label = params["name"], label != device.volumeName {
+            params["name"] = device.noticePath(to: label)
+        } else {
+            params["name"] = names[0]
+        }
+        return Result(text: L10n.t(message.key, params), key: key(.success(renamedTo: renamedTo)), isBatch: false)
     }
 
     var progress: String { "\(title) · \(names.count)\n\(list)" }
@@ -130,11 +135,16 @@ struct DeviceNotice {
 extension NTFSDevice {
     func noticeName(in devices: [NTFSDevice]) -> String {
         let name = confirmationName.trimmingCharacters(in: .whitespaces)
-        guard !name.isEmpty, name != disk else { return disk }
+        guard !name.isEmpty, name != disk else { return noticePath(to: disk) }
         let duplicate = devices.contains {
             $0.disk != disk && $0.confirmationName.trimmingCharacters(in: .whitespaces) == name
         }
-        return duplicate ? "\(name) (\(disk))" : name
+        return noticePath(to: duplicate ? "\(name) (\(disk))" : name)
+    }
+
+    fileprivate func noticePath(to label: String) -> String {
+        let parent = parentDisk
+        return parent.isEmpty || label == parent ? label : "\(parent) › \(label)"
     }
 }
 
@@ -307,7 +317,9 @@ extension AppModel {
         persist()
     }
 
-    private func execute(_ action: DeviceAction, on device: NTFSDevice, extra: String?, service: MountService) async throws -> String {
+    private func execute(
+        _ action: DeviceAction, on device: NTFSDevice, extra: String?, service: MountService
+    ) async throws -> DeviceActionSuccess {
         // 成功、失败和取消均在刷新设备前结束本次执行；尚未开始则不发布。
         defer { service.executionChanged(false) }
         switch action {

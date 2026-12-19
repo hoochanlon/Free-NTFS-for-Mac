@@ -18,9 +18,14 @@
 
 </div>
 
+<p align="center">
+  <a href="https://hoochanlon.github.io/Free-NTFS-for-Mac/download.html?lang=en"><img src="./assets/imgs/svg/download-macos.svg" alt="Download the latest Nigate DMG for macOS" width="164" height="56" /></a><br />
+  <a href="https://github.com/hoochanlon/Free-NTFS-for-Mac/releases/latest">Release notes</a> &nbsp;·&nbsp; <a href="https://github.com/hoochanlon/Free-NTFS-for-Mac/releases">All releases</a>
+</p>
+
 ## Quick start
 
-1. Download the DMG from [GitHub Releases](https://github.com/hoochanlon/Free-NTFS-for-Mac/releases), open it, and drag `Nigate.app` to Applications.
+1. Click the button above to download the latest DMG. Open it and drag `Nigate.app` to Applications.
 2. In Nigate, open **System Dependencies** and click **Check Dependencies**. The default backend requires macFUSE and `ntfs-3g`. If either is missing, click **Install Missing Dependencies**, approve the extension when macOS prompts you, then check again.
 3. Connect your NTFS drive. Under **NTFS Devices**, click **Read-Write** for the volume you want to use and provide administrator credentials when prompted. Once the volume is mounted, you can write files in Finder.
 

@@ -1,6 +1,12 @@
 import Foundation
 import NigateFSKitCore
 
+/// 成功文案由展示层填入目标名称，不把提示用的盘号和卷名传给磁盘命令。
+struct DeviceActionSuccess {
+    let key: String
+    var params: [String: String] = [:]
+}
+
 @MainActor
 struct MountService {
     let backend: NigateMountBackend
@@ -18,7 +24,7 @@ struct MountService {
     /// 自动修复已写盘。由最外层操作决定报告修复还是改名后的重挂载失败。
     private struct CancelledAfterRepair: Error {}
 
-    func mount(_ device: NTFSDevice, passwordOverride: String? = nil) async throws -> String {
+    func mount(_ device: NTFSDevice, passwordOverride: String? = nil) async throws -> DeviceActionSuccess {
         // 点击时先检查，不让旧快照掩盖具体原因，也不为不可用的扩展索取密码。
         try await assertControlPlaneReady()
         let probePassword = try await assertNTFSPartitionForMount(device, passwordOverride: passwordOverride)
@@ -47,7 +53,7 @@ struct MountService {
         _ device: NTFSDevice,
         passwordOverride: String?,
         readOnly: Bool
-    ) async throws -> String {
+    ) async throws -> DeviceActionSuccess {
         var password: String
         if let passwordOverride {
             password = passwordOverride
@@ -66,7 +72,7 @@ struct MountService {
     }
 
     // FSKit 内部会回退并包装错误；取消后拦住同次调用的后续命令，并还原取消信号。
-    private func mountFSKitVolume(_ device: NTFSDevice, readOnly: Bool, password: inout String) async throws -> String {
+    private func mountFSKitVolume(_ device: NTFSDevice, readOnly: Bool, password: inout String) async throws -> DeviceActionSuccess {
         var cancelled = false
         do {
             return try await FSKitMountService.mount(
@@ -88,7 +94,7 @@ struct MountService {
         }
     }
 
-    private func mountWithNTFS3G(_ device: NTFSDevice, passwordOverride: String?) async throws -> String {
+    private func mountWithNTFS3G(_ device: NTFSDevice, passwordOverride: String?) async throws -> DeviceActionSuccess {
         guard let raw = await PathLookup.ntfs3g() else { throw AppError.ntfs3gMissing }
         let ntfs3g = try PathLookup.resolvedNTFS3G(raw)
         let fuseEnv = try FuseLibrary.launchEnv()
@@ -113,10 +119,10 @@ struct MountService {
             throw AppError.failed("挂载失败")
         }
         writeMarker(device.disk)
-        return L10n.t("messages.mountSuccess", ["name": device.volumeName])
+        return DeviceActionSuccess(key: "messages.mountSuccess")
     }
 
-    func unmount(_ device: NTFSDevice) async throws -> String {
+    func unmount(_ device: NTFSDevice) async throws -> DeviceActionSuccess {
         try await assertNTFSPartition(device)
         var password = try await askPassword("messages.passwordDialog.unmountDevice", ["name": device.volumeName])
         executionChanged(true)
@@ -127,10 +133,10 @@ struct MountService {
             failure: "卸载失败"
         )
         clearMarker(device.disk)
-        return L10n.t("messages.unmountSuccess", ["name": device.volumeName])
+        return DeviceActionSuccess(key: "messages.unmountSuccess")
     }
 
-    func restore(_ device: NTFSDevice) async throws -> String {
+    func restore(_ device: NTFSDevice) async throws -> DeviceActionSuccess {
         try await assertControlPlaneReady()
         try await assertNTFSPartition(device)
         var password = try await askPassword("messages.passwordDialog.restoreToReadOnly", ["name": device.volumeName])
@@ -155,7 +161,7 @@ struct MountService {
         switch backend {
         case .fsKit:
             if MountTable.isReadOnlyOnly(devicePath: device.devicePath, mounts: await currentMounts()) {
-                return L10n.t("messages.restoreSuccess", ["name": device.volumeName])
+                return DeviceActionSuccess(key: "messages.restoreSuccess")
             }
             // FSKit 默认可写；还原只读必须显式 rdonly，不能走无选项 mount。
             _ = try await mountFSKitVolume(unmounted(device), readOnly: true, password: &password)
@@ -163,19 +169,19 @@ struct MountService {
         case .ntfs3gCompatibility:
             try await mountReadOnly(device, password: &password, refreshKey: "messages.passwordDialog.restoreToReadOnly")
         }
-        return L10n.t("messages.restoreSuccess", ["name": device.volumeName])
+        return DeviceActionSuccess(key: "messages.restoreSuccess")
     }
 
-    func eject(_ device: NTFSDevice) async throws -> String {
+    func eject(_ device: NTFSDevice) async throws -> DeviceActionSuccess {
         try await assertNTFSPartition(device, forEject: true)
         executionChanged(true)
         let result = await Shell.runQuiet("/usr/sbin/diskutil", ["eject", device.devicePath], timeout: 12)
         if !result.ok { throw AppError.failed("推出设备失败: \(result.text)") }
         clearMarker(device.disk)
-        return L10n.t("messages.ejectSuccess", ["name": device.volumeName])
+        return DeviceActionSuccess(key: "messages.ejectSuccess")
     }
 
-    func repair(_ device: NTFSDevice) async throws -> String {
+    func repair(_ device: NTFSDevice) async throws -> DeviceActionSuccess {
         try requireCompatibilityBackend()
         try await assertNTFSPartition(device)
         guard DiskSafety.isMountableNode(device.devicePath) else { throw AppError.coded("REPAIR_INVALID_PATH") }
@@ -209,10 +215,10 @@ struct MountService {
         } catch {
             throw AppError.coded("REPAIR_REMOUNT_FAILED:\(error.localizedDescription)")
         }
-        return L10n.t("messages.repairSuccess", ["name": device.volumeName])
+        return DeviceActionSuccess(key: "messages.repairSuccess")
     }
 
-    func rename(_ device: NTFSDevice, to newName: String) async throws -> String {
+    func rename(_ device: NTFSDevice, to newName: String) async throws -> DeviceActionSuccess {
         try requireCompatibilityBackend()
         try await assertNTFSPartition(device)
         guard DiskSafety.isMountableNode(device.devicePath) else { throw AppError.coded("RENAME_INVALID_PATH") }
@@ -274,10 +280,10 @@ struct MountService {
            FileManager.default.fileExists(atPath: device.volume) {
             _ = try? await run(["rmdir", device.volume], password: &password, refreshKey: "messages.passwordDialog.renameDevice", name: device.volumeName)
         }
-        return L10n.t("messages.renameSuccess", ["name": device.volumeName, "newName": trimmed])
+        return DeviceActionSuccess(key: "messages.renameSuccess", params: ["newName": trimmed])
     }
 
-    func format(_ device: NTFSDevice) async throws -> String {
+    func format(_ device: NTFSDevice) async throws -> DeviceActionSuccess {
         try requireCompatibilityBackend()
         try await assertNTFSPartition(device)
         guard DiskSafety.isPartition(device.devicePath),
@@ -327,7 +333,7 @@ struct MountService {
             await bestEffortUnmountDisk(parent)
             throw AppError.coded("FORMAT_REMOUNT_FAILED:\(remount.text)")
         }
-        return L10n.t("messages.formatSuccess", ["name": volumeName])
+        return DeviceActionSuccess(key: "messages.formatSuccess", params: ["name": volumeName])
     }
 
     private func assertControlPlaneReady() async throws {

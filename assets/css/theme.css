@@ -349,8 +349,19 @@ html[data-wallpaper-tone='dark'] .markdown-body:is(main, .main-content) :is(pre,
   word-break: auto-phrase;
 }
 
-.markdown-body img[alt='Nigate'] {
+.markdown-body img[alt='Nigate'],
+.markdown-body img[src$='/download-macos.svg'] {
   background-color: transparent;
+}
+
+.markdown-body img[src$='/download-macos.svg'] {
+  vertical-align: middle;
+  margin-bottom: 0.5rem;
+  border-radius: 10px;
+}
+
+.markdown-body a:hover img[src$='/download-macos.svg'] {
+  box-shadow: 0 3px 10px rgb(0 0 0 / 20%);
 }
 
 .markdown-body img[alt='demo'] {

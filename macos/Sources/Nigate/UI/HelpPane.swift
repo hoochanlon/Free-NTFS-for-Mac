@@ -18,8 +18,14 @@ struct HelpPane: View {
         results.matches.indices.contains(selectedMatch) ? results.matches[selectedMatch] : nil
     }
 
-    private var animation: Animation? {
-        reduceMotion ? nil : .easeInOut(duration: 0.18)
+    private let contentsWidth: CGFloat = 236
+
+    private func toggleContents() {
+        // 共用一次无回弹的过渡，连续点击时从当前进度反向滑动。
+        let motion = Animation.smooth(duration: isContentsVisible ? 0.34 : 0.40)
+        withAnimation(reduceMotion ? nil : motion) {
+            isContentsVisible.toggle()
+        }
     }
 
     private func loadGuide() {
@@ -71,9 +77,7 @@ struct HelpPane: View {
         GeometryReader { geometry in
             VStack(spacing: 0) {
                 HStack(spacing: 12) {
-                    Button {
-                        withAnimation(animation) { isContentsVisible.toggle() }
-                    } label: {
+                    Button(action: toggleContents) {
                         Image(systemName: "sidebar.left")
                             .font(.system(size: 17, weight: .medium))
                             .foregroundStyle(isContentsVisible ? Color.accentColor : .secondary)
@@ -95,7 +99,7 @@ struct HelpPane: View {
                 .padding(.horizontal, 18)
                 .frame(height: 48)
                 Divider()
-                readingArea
+                readingArea(width: geometry.size.width)
             }
             .onChange(of: geometry.size.width >= 840, initial: true) { _, wide in
                 isContentsVisible = wide
@@ -115,76 +119,106 @@ struct HelpPane: View {
 
     @State private var isPointerOverContents = false
 
-    private var readingArea: some View {
-        HStack(spacing: 0) {
-            if isContentsVisible {
-                ScrollViewReader { tocProxy in
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: 2) {
-                            ForEach(navigation.outline) { node in
-                                HelpOutlineRow(node: node, navigation: $navigation)
-                            }
-                        }
-                        .padding(.vertical, 12)
-                    }
-                    .onHover { isPointerOverContents = $0 }
-                    .onDisappear { isPointerOverContents = false }
-                    .onChange(of: navigation.activeHeadingID, initial: true) { _, blockID in
-                        // 正文仍在惯性滚动时，不把手动浏览的目录拉回当前标题。
-                        guard let blockID, !isPointerOverContents || navigation.pendingJump != nil else { return }
-                        scrollImmediately(tocProxy, to: blockID)
-                    }
-                }
-                .frame(width: 236)
-                .background(Color(nsColor: .controlBackgroundColor).opacity(0.55))
-                .accessibilityLabel(L10n.t("help.toc"))
-                Divider()
-            }
+    private func readingArea(width: CGFloat) -> some View {
+        let inset = isContentsVisible ? contentsWidth : 0
+        let available = max(0, width - inset)
+        let columnWidth = min(available, HelpMarkdownView.maximumWidth)
+        let columnX = inset + (available - columnWidth) / 2
 
-            ScrollViewReader { proxy in
+        return document(width: columnWidth, x: columnX)
+            .background {
+                Color(nsColor: .textBackgroundColor)
+                    .opacity(model.settings.skinID != nil ? 0.55 : 1)
+                    .offset(x: inset)
+            }
+            .overlay(alignment: .leading) {
+                contents
+                    .frame(width: contentsWidth)
+                    .offset(x: inset - contentsWidth)
+                    .allowsHitTesting(isContentsVisible)
+                    .accessibilityHidden(!isContentsVisible)
+            }
+            .clipped()
+    }
+
+    private var contents: some View {
+        HStack(spacing: 0) {
+            ScrollViewReader { tocProxy in
                 ScrollView {
-                    HelpMarkdownView(
-                        blocks: blocks, headingIDs: headingIDs, results: results,
-                        activeMatch: activeMatch, anchors: anchors
-                    )
-                        .environment(\.openURL, OpenURLAction { url in
-                            let reference = url.absoluteString
-                            guard reference.hasPrefix("#") else { return .systemAction }
-                            guard let match = anchors.resolve(reference) else { return .discarded }
-                            navigation.jump(to: match.blockID)
-                            return .handled
-                        })
-                }
-                .background(Color(nsColor: .textBackgroundColor).opacity(model.settings.skinID != nil ? 0.55 : 1))
-                .coordinateSpace(name: HelpScrollSpace.name)
-                .onPreferenceChange(HelpVisibleBlockKey.self) { candidate in
-                    // 只在阅读线越过新章节时更新目录，避免滚动期间每个内容块都重新计算全文索引。
-                    guard navigation.pendingJump == nil,
-                          let candidate,
-                          candidate.headingID != navigation.activeHeadingID else { return }
-                    navigation.follow(candidate.headingID)
-                }
-                .onChange(of: navigation.pendingJump) { _, request in
-                    guard let request, let target = navigation.activeHeadingID else { return }
-                    scrollImmediately(proxy, to: HelpScrollTarget.block(target), anchor: .top)
-                    // 忽略本轮布局的旧位置回调，下一轮再恢复阅读位置跟随。
-                    DispatchQueue.main.async {
-                        navigation.finishJump(request)
+                    VStack(alignment: .leading, spacing: 2) {
+                        ForEach(navigation.outline) { node in
+                            HelpOutlineRow(node: node, navigation: $navigation)
+                        }
                     }
+                    .padding(.vertical, 12)
+                    .opacity(isContentsVisible ? 1 : 0)
                 }
-                .task(id: activeMatch) { @MainActor in
-                    guard let match = activeMatch, !Task.isCancelled else { return }
-                    if match.isHeadingAnchor {
-                        navigation.jump(to: match.blockID)
+                .onHover { isPointerOverContents = isContentsVisible && $0 }
+                .onChange(of: isContentsVisible ? navigation.activeHeadingID : nil, initial: true) { _, blockID in
+                    guard let blockID else {
+                        isPointerOverContents = false
                         return
                     }
-                    // 先让懒加载的内容块进入视口，下一轮布局才有具体行和单元格的锚点。
-                    proxy.scrollTo(HelpScrollTarget.block(match.blockID), anchor: .center)
-                    guard match.part != .body else { return }
-                    await Task.yield()
-                    guard !Task.isCancelled else { return }
-                    proxy.scrollTo(HelpScrollTarget.fragment(match.blockID, match.part), anchor: .center)
+                    // 正文仍在惯性滚动时，不把手动浏览的目录拉回当前标题。
+                    guard !isPointerOverContents || navigation.pendingJump != nil else { return }
+                    scrollImmediately(tocProxy, to: blockID)
                 }
+            }
+            .background(Color(nsColor: .controlBackgroundColor).opacity(0.55))
+            .accessibilityLabel(L10n.t("help.toc"))
+            Divider()
+        }
+    }
+
+    private func document(width: CGFloat, x: CGFloat) -> some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                HelpMarkdownView(
+                    blocks: blocks, headingIDs: headingIDs, results: results,
+                    activeMatch: activeMatch, anchors: anchors
+                )
+                // 直接按目标宽度排版，只平移正文，避免 TextKit 和表格逐帧测量。
+                .frame(width: width)
+                .animation(nil, value: width)
+                .geometryGroup()
+                .offset(x: x)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .environment(\.openURL, OpenURLAction { url in
+                    let reference = url.absoluteString
+                    guard reference.hasPrefix("#") else { return .systemAction }
+                    guard let match = anchors.resolve(reference) else { return .discarded }
+                    navigation.jump(to: match.blockID)
+                    return .handled
+                })
+            }
+            .coordinateSpace(name: HelpScrollSpace.name)
+            .onPreferenceChange(HelpVisibleBlockKey.self) { candidate in
+                // 只在阅读线越过新章节时更新目录，避免滚动期间每个内容块都重新计算全文索引。
+                guard navigation.pendingJump == nil,
+                      let candidate,
+                      candidate.headingID != navigation.activeHeadingID else { return }
+                navigation.follow(candidate.headingID)
+            }
+            .onChange(of: navigation.pendingJump) { _, request in
+                guard let request, let target = navigation.activeHeadingID else { return }
+                scrollImmediately(proxy, to: HelpScrollTarget.block(target), anchor: .top)
+                // 忽略本轮布局的旧位置回调，下一轮再恢复阅读位置跟随。
+                DispatchQueue.main.async {
+                    navigation.finishJump(request)
+                }
+            }
+            .task(id: activeMatch) { @MainActor in
+                guard let match = activeMatch, !Task.isCancelled else { return }
+                if match.isHeadingAnchor {
+                    navigation.jump(to: match.blockID)
+                    return
+                }
+                // 先让懒加载的内容块进入视口，下一轮布局才有具体行和单元格的锚点。
+                proxy.scrollTo(HelpScrollTarget.block(match.blockID), anchor: .center)
+                guard match.part != .body else { return }
+                await Task.yield()
+                guard !Task.isCancelled else { return }
+                proxy.scrollTo(HelpScrollTarget.fragment(match.blockID, match.part), anchor: .center)
             }
         }
     }

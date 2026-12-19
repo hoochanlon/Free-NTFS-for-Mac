@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Nigate for macOS</title>
+    <link rel="icon" href="./assets/imgs/app%20icon/nigate.png">
+    <style>
+      :root { color-scheme: light dark; font: 1rem/1.6 system-ui, sans-serif; }
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; }
+      main { padding: 2rem 1rem; text-align: center; overflow-wrap: anywhere; }
+      h1 { margin: .25rem 0; font-size: 1.6rem; letter-spacing: -.02em; }
+      a { color: #0969da; text-underline-offset: .2em; }
+      #file:not([hidden]) {
+        display: inline-block;
+        padding: .65rem 1.25rem;
+        border: 1px solid #a6a6a6;
+        border-radius: .75rem;
+        background: #000;
+        color: #fff;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      #file:hover { background: #242424; }
+      @media (prefers-color-scheme: dark) { a { color: #58a6ff; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="./assets/imgs/app%20icon/nigate.svg" alt="" width="96" height="96">
+      <h1>Nigate for macOS</h1>
+      <p id="message" role="status"></p>
+      <a id="file" hidden></a>
+      <p><a id="release" href="https://github.com/hoochanlon/Free-NTFS-for-Mac/releases/latest">GitHub Releases</a></p>
+    </main>
+    <script>
+      const language = new URLSearchParams(location.search).get('lang') || navigator.language;
+      const lang = language.startsWith('zh') ? 'zh-CN' : language.startsWith('ja') ? 'ja' : 'en';
+      const text = {
+        'zh-CN': {
+          loading: '正在查找最新版安装包…',
+          ready: '如果下载没有自动开始，请点击下方文件名。',
+          fallback: '无法自动下载，正在打开 GitHub 发布页…',
+          release: '在 GitHub 查看最新版本'
+        },
+        en: {
+          loading: 'Looking for the latest release…',
+          ready: 'If the download doesn’t start, click the filename below.',
+          fallback: 'Couldn’t start the download. Opening GitHub Releases…',
+          release: 'View the latest release on GitHub'
+        },
+        ja: {
+          loading: '最新版を確認しています…',
+          ready: 'ダウンロードが始まらない場合は、下のファイル名をクリックしてください。',
+          fallback: '自動ダウンロードできなかったため、GitHub のリリースページを開きます…',
+          release: 'GitHub で最新版を確認する'
+        }
+      }[lang];
+
+      document.documentElement.lang = lang;
+      const message = document.getElementById('message');
+      const file = document.getElementById('file');
+      const releaseLink = document.getElementById('release');
+      message.textContent = text.loading;
+      releaseLink.textContent = text.release;
+
+      async function downloadLatest() {
+        const repo = 'hoochanlon/Free-NTFS-for-Mac';
+        try {
+          const response = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, {
+            cache: 'no-store',
+            signal: AbortSignal.timeout(10000)
+          });
+          if (!response.ok) throw new Error(`GitHub HTTP ${response.status}`);
+          const release = await response.json();
+          if (release.draft || release.prerelease) throw new Error('Not a stable release');
+
+          // 有多个 DMG 时只选与版本号完全匹配的安装包，不猜测用户的芯片架构。
+          const packages = release.assets.filter(asset =>
+            asset.state === 'uploaded' && /^Nigate-.+\.dmg$/i.test(asset.name)
+          );
+          const expected = `Nigate-${release.tag_name.replace(/^v/i, '')}.dmg`;
+          const dmg = packages.length === 1 ? packages[0] : packages.find(asset => asset.name === expected);
+          if (!dmg || !dmg.browser_download_url.startsWith(`https://github.com/${repo}/releases/download/`)) {
+            throw new Error('No matching Nigate DMG');
+          }
+
+          file.href = dmg.browser_download_url;
+          file.textContent = dmg.name;
+          file.hidden = false;
+          message.textContent = text.ready;
+          location.replace(file.href);
+        } catch {
+          message.textContent = text.fallback;
+          location.replace(releaseLink.href);
+        }
+      }
+
+      downloadLatest();
+    </script>
+  </body>
+</html>

@@ -23,7 +23,7 @@ layout: null
       "image": {{ page.image | absolute_url | jsonify }},
       "applicationCategory": "UtilitiesApplication",
       "operatingSystem": "macOS 14.0+",
-      "downloadUrl": "https://github.com/hoochanlon/Free-NTFS-for-Mac/releases",
+      "downloadUrl": {{ '/download.html' | absolute_url | jsonify }},
       "isAccessibleForFree": true,
       "offers": { "@type": "Offer", "price": 0, "priceCurrency": "USD" }
     }
