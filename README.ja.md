@@ -84,11 +84,13 @@ swift run Nigate                 # メインアプリを実行
 swift test                       # テストを実行
 ./macos/Scripts/build.sh         # dist/Nigate.app を作成
 ./macos/Scripts/package-dmg.sh   # アプリをビルドして dist/Nigate-<バージョン>.dmg を作成
-./macos/Scripts/package-dmg.sh release lite   # 軽量版のみ
-./macos/Scripts/package-dmg.sh release both   # 通常版と軽量版を同時に作成
+./macos/Scripts/package-dmg.sh lite   # 軽量版のみ
+./macos/Scripts/package-dmg.sh all    # 通常版と軽量版を同時に作成
+./macos/Scripts/package-dmg.sh release lite   # 従来の書き方：軽量版のみ
+./macos/Scripts/package-dmg.sh release both   # 従来の書き方：両方を作成
 ```
 
-`build.sh` と `package-dmg.sh` はどちらも `[release|debug] [full|lite|both]` を指定でき、既定値は `release full` です。通常版には全言語のガイドとすべての画像・動画が含まれます。軽量版はガイドを同梱せず、ガイドへのメニューやタブも表示しません。出力先は `dist/Nigate-Lite.app` と `dist/Nigate-Lite-<バージョン>.dmg` です。
+`build.sh` と `package-dmg.sh` はどちらも `lite` または `all`（通常版と軽量版の両方）を直接指定できます。既定値は `release full` で、従来の `[release|debug] [full|lite|both]` 形式も使えます。通常版には全言語のガイドとすべての画像・動画が含まれます。軽量版はガイドを同梱せず、ガイドへのメニューやタブも表示しません。出力先は `dist/Nigate-Lite.app` と `dist/Nigate-Lite-<バージョン>.dmg` です。
 
 どちらの DMG でもアプリ名は `Nigate.app` で、入れ替えても設定は引き継がれます。いずれか一方をインストールしてください。標準ではアドホック署名を使用し、公証には提出しません。
 

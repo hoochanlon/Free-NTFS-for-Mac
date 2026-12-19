@@ -84,11 +84,13 @@ swift run Nigate                 # Run the main app
 swift test                       # Run tests
 ./macos/Scripts/build.sh         # Build dist/Nigate.app
 ./macos/Scripts/package-dmg.sh   # Build the app and create dist/Nigate-<version>.dmg
-./macos/Scripts/package-dmg.sh release lite   # Lite only
-./macos/Scripts/package-dmg.sh release both   # Full and Lite
+./macos/Scripts/package-dmg.sh lite   # Lite only
+./macos/Scripts/package-dmg.sh all    # Full and Lite
+./macos/Scripts/package-dmg.sh release lite   # Legacy form: Lite only
+./macos/Scripts/package-dmg.sh release both   # Legacy form: Full and Lite
 ```
 
-Both `build.sh` and `package-dmg.sh` accept `[release|debug] [full|lite|both]` and default to `release full`. Full includes the guide in all languages, with all images and videos. Lite omits the guide and its UI entries. Its outputs are `dist/Nigate-Lite.app` and `dist/Nigate-Lite-<version>.dmg`.
+Both `build.sh` and `package-dmg.sh` accept `lite` or `all` directly (`all` builds both Full and Lite), and default to `release full`. The original `[release|debug] [full|lite|both]` argument form remains supported. Full includes the guide in all languages, with all images and videos. Lite omits the guide and its UI entries. Its outputs are `dist/Nigate-Lite.app` and `dist/Nigate-Lite-<version>.dmg`.
 
 Both disk images install `Nigate.app` and share the same settings. Install one edition at a time. By default, the packaging scripts use ad hoc signing and skip notarization.
 

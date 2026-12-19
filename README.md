@@ -84,11 +84,13 @@ swift run Nigate                 # 运行主应用
 swift test                       # 运行测试
 ./macos/Scripts/build.sh         # 生成 dist/Nigate.app
 ./macos/Scripts/package-dmg.sh   # 构建应用并生成 dist/Nigate-<版本>.dmg
-./macos/Scripts/package-dmg.sh release lite   # 只生成精简版
-./macos/Scripts/package-dmg.sh release both   # 同时生成完整版和精简版
+./macos/Scripts/package-dmg.sh lite   # 只生成精简版
+./macos/Scripts/package-dmg.sh all    # 同时生成完整版和精简版
+./macos/Scripts/package-dmg.sh release lite   # 兼容旧写法：只生成精简版
+./macos/Scripts/package-dmg.sh release both   # 兼容旧写法：同时生成两个版本
 ```
 
-`build.sh` 和 `package-dmg.sh` 均接受 `[release|debug] [full|lite|both]`，默认为 `release full`。完整版保留所有语言的指南手册、图片和视频。精简版不含手册资源，隐藏指南入口，输出为 `dist/Nigate-Lite.app` 和 `dist/Nigate-Lite-<版本>.dmg`。
+`build.sh` 和 `package-dmg.sh` 支持直接指定 `lite` 或 `all`（完整与精简版），默认构建 `release full`。原有的 `[release|debug] [full|lite|both]` 参数形式仍可使用。完整版保留所有语言的指南手册、图片和视频。精简版不含手册资源，隐藏指南入口，输出为 `dist/Nigate-Lite.app` 和 `dist/Nigate-Lite-<版本>.dmg`。
 
 两个 DMG 中的应用都叫 `Nigate.app`，可相互替换并沿用设置，安装时二选一。打包脚本默认使用临时签名，不提交公证。
 
