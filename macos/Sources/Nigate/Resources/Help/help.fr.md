@@ -501,6 +501,7 @@ Nous ne faisons qu’un. Le malheur des autres est aussi le tien. Ne demande don
 Sur le dos de qui a-t-on bâti cette prospérité ? Pour qui sonne le glas ? De mon corps brisé, je ferai un brasier !
 
 <img src="images/Johnny Silverhand.jpg" alt="Johnny Silverhand" />
+<figcaption>Dans Cyberpunk 2077 (2020), Johnny Silverhand mène les insurgés dans un soulèvement contre la tour Arasaka.</figcaption>
 
 ### Fin 2 : Monologue « Des larmes dans la pluie »
 
@@ -528,3 +529,4 @@ Devant la supérette du coin, le vieux Zhao, les cheveux grisonnants, se penche 
 Le jour pointe à peine qu’à l’entrée du marché du travail, les journaliers se pressent déjà, accroupis, dans l’attente d’une embauche pour la journée, avec la paie le soir même. Personne ne s’arrête vraiment pour se plaindre. Le feu passe du rouge au vert. On remonte à fond, une fois de plus, le ressort invisible qui met en branle le flot des voitures et les têtes grises. Par les interstices de la ville, chacun se hâte vers un nouveau lendemain dont les algorithmes et les factures ont déjà fixé le prix.
 
 <img src="images/xinluotuoxiangzi.jpg" alt="Le Pousse-pousse d’une ère nouvelle" />
+<figcaption>Cette image a été générée par Gemini à partir du contenu de cette fin.</figcaption>

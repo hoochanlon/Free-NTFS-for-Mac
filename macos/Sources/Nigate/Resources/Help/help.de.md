@@ -501,6 +501,7 @@ Wir alle sind Teil eines Ganzen. Das Unglück der anderen ist auch dein Unglück
 Auf wessen Rücken ist dieser Wohlstand aufgebaut? Wem läutet die Totenglocke? Ich will meinen zerschundenen Leib in loderndes Feuer verwandeln!
 
 <img src="images/Johnny Silverhand.jpg" alt="Johnny Silverhand" />
+<figcaption>In Cyberpunk 2077 (2020) führt Johnny Silverhand die Aufständischen bei einem Aufstand gegen den Arasaka-Tower an.</figcaption>
 
 ### Ende 2: Monolog „Tränen im Regen“
 
@@ -528,3 +529,4 @@ Vor dem kleinen Laden an der Ecke bückt sich der grauhaarige Herr Zhao und drü
 Kaum graut der Morgen, da hocken am Eingang des Arbeitsmarkts schon dicht an dicht die Tagelöhner und warten auf Arbeit, für die es noch am selben Abend Geld gibt. Niemand hält wirklich inne, um zu klagen. Die Ampel springt von Rot auf Grün. Wieder zieht sich die unsichtbare Feder auf, die den Strom der Autos und die grauen Köpfe in Bewegung setzt. Durch die Ritzen der Stadt eilt jeder seinem nächsten Morgen entgegen. Algorithmen und Rechnungen haben den Preis dafür längst festgesetzt.
 
 <img src="images/xinluotuoxiangzi.jpg" alt="Der Rikschakuli einer neuen Zeit" />
+<figcaption>Dieses Bild wurde von Gemini auf Grundlage des Inhalts dieses Endes erstellt.</figcaption>

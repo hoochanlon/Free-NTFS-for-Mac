@@ -14,9 +14,68 @@
 <link rel="stylesheet" href="{{ '/assets/css/theme.css' | relative_url }}">
 <script src="{{ '/assets/js/github-alerts.js' | relative_url }}" defer></script>
 <script src="{{ '/assets/js/theme.js' | relative_url }}" defer></script>
+{% assign cd_audio_count = 0 %}
+{% for file in site.static_files %}
+  {% assign file_ext = file.name | split: '.' | last | downcase %}
+  {% if file.relative_path contains '/assets/CD/' and file_ext == 'mp3' or file.relative_path contains '/assets/CD/' and file_ext == 'm4a' or file.relative_path contains '/assets/CD/' and file_ext == 'ogg' or file.relative_path contains '/assets/CD/' and file_ext == 'wav' %}
+    {% assign cd_audio_count = cd_audio_count | plus: 1 %}
+  {% endif %}
+{% endfor %}
 {% if page.url == '/' or page.url == '/index.html' or page.path == 'README.md' or page.path == 'README.en.md' or page.path == 'README.ja.md' %}
-<link rel="stylesheet" href="{{ '/assets/vendor/aplayer-1.10.1/APlayer.min.css' | relative_url }}">
-<link rel="stylesheet" href="{{ '/assets/css/cd-player.css' | relative_url }}">
-<script src="{{ '/assets/vendor/aplayer-1.10.1/APlayer.min.js' | relative_url }}" defer></script>
-<script src="{{ '/assets/js/cd-player.js' | relative_url }}" defer></script>
+  {% if cd_audio_count > 0 %}
+    {% assign cd_emitted = 0 %}
+    <script>
+      window.NIGATE_CD_ASSETS = [
+        {% for file in site.static_files %}
+          {% assign file_ext = file.name | split: '.' | last | downcase %}
+          {% if file.relative_path contains '/assets/CD/' and file_ext == 'mp3' or file.relative_path contains '/assets/CD/' and file_ext == 'm4a' or file.relative_path contains '/assets/CD/' and file_ext == 'ogg' or file.relative_path contains '/assets/CD/' and file_ext == 'wav' %}
+            {% assign cd_dir = file.relative_path | remove: file.name %}
+            {% assign cd_folder_name = cd_dir | split: '/' | last %}
+            {% assign track_stem = file.name | remove: file.extname %}
+            {% assign track_name = track_stem %}
+            {% assign track_artist = '' %}
+            {% if track_stem contains ' - ' %}
+              {% assign artist_parts = track_stem | split: ' - ' %}
+              {% assign track_artist = artist_parts | first %}
+              {% assign artist_prefix = track_artist | append: ' - ' %}
+              {% assign track_name = track_stem | remove_first: artist_prefix %}
+            {% endif %}
+            {% assign lrc_url = '' %}
+            {% assign cover_url = '' %}
+            {% for sibling in site.static_files %}
+              {% assign sibling_dir = sibling.relative_path | remove: sibling.name %}
+              {% assign sibling_ext = sibling.name | split: '.' | last | downcase %}
+              {% if sibling_dir == cd_dir and sibling_ext == 'lrc' %}
+                {% assign sibling_stem = sibling.name | remove: sibling.extname %}
+                {% if sibling_stem == track_stem or sibling_stem == track_name or sibling_stem == cd_folder_name %}
+                  {% if lrc_url == '' %}
+                    {% assign lrc_url = sibling.relative_path | relative_url %}
+                  {% endif %}
+                {% endif %}
+              {% endif %}
+              {% if sibling_dir == cd_dir %}
+                {% if sibling_ext == 'jpg' or sibling_ext == 'jpeg' or sibling_ext == 'png' or sibling_ext == 'webp' %}
+                  {% if cover_url == '' %}
+                    {% assign cover_url = sibling.relative_path | relative_url %}
+                  {% endif %}
+                {% endif %}
+              {% endif %}
+            {% endfor %}
+            {
+              "folder": {{ cd_dir | remove_first: '/assets/CD/' | split: '/' | first | jsonify }},
+              "name": {{ track_name | jsonify }},
+              "artist": {{ track_artist | jsonify }},
+              "url": {{ file.relative_path | relative_url | jsonify }},
+              "lrc": {% if lrc_url != '' %}{{ lrc_url | jsonify }}{% else %}null{% endif %},
+              "cover": {% if cover_url != '' %}{{ cover_url | jsonify }}{% else %}null{% endif %}
+            }{% assign cd_emitted = cd_emitted | plus: 1 %}{% if cd_emitted < cd_audio_count %},{% endif %}
+          {% endif %}
+        {% endfor %}
+      ];
+    </script>
+    <link rel="stylesheet" href="{{ '/assets/vendor/aplayer-1.10.1/APlayer.min.css' | relative_url }}">
+    <link rel="stylesheet" href="{{ '/assets/css/cd-player.css' | relative_url }}">
+    <script src="{{ '/assets/vendor/aplayer-1.10.1/APlayer.min.js' | relative_url }}" defer></script>
+    <script src="{{ '/assets/js/cd-player.js' | relative_url }}" defer></script>
+  {% endif %}
 {% endif %}

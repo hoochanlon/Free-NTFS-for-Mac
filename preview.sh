@@ -17,4 +17,9 @@ if ! "$python" -c 'from markdown.extensions.toc import slugify_unicode' 2>/dev/n
     "$python" -m pip install Markdown
 fi
 
+if curl -fsS --max-time 1 http://127.0.0.1:4173/_preview.html >/dev/null 2>&1; then
+    echo '本地预览服务已在运行：http://127.0.0.1:4173/_preview.html'
+    exit 0
+fi
+
 exec "$python" _preview_server.py

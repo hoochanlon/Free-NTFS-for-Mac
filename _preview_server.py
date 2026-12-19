@@ -17,6 +17,7 @@
 """
 from __future__ import annotations
 
+import json
 import re
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -25,6 +26,9 @@ import markdown
 from markdown.extensions.toc import slugify_unicode
 
 ROOT = Path(__file__).resolve().parent
+CD_ROOT = ROOT / "assets" / "CD"
+AUDIO_EXTENSIONS = {".mp3", ".m4a", ".ogg", ".wav"}
+COVER_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
 PORT = 4173
 WATCHED = (
     ROOT / "README.md",
@@ -54,6 +58,62 @@ PAGES = {
 }
 
 LANGUAGES = {"README.md": "zh-CN", "README.en.md": "en", "README.ja.md": "ja"}
+
+
+def cd_files() -> list[Path]:
+    """Return CD files in a stable order; an absent CD directory is valid."""
+    if not CD_ROOT.is_dir():
+        return []
+    return sorted(
+        (path for path in CD_ROOT.rglob("*") if path.is_file()),
+        key=lambda path: path.relative_to(CD_ROOT).as_posix().casefold(),
+    )
+
+
+def natural_key(value: str) -> tuple:
+    """Sort numeric folder names naturally: 1, 2, 10."""
+    return tuple(
+        (0, int(part)) if part.isdigit() else (1, part.casefold())
+        for part in re.split(r"(\d+)", value)
+        if part
+    )
+
+
+def cd_assets() -> list[dict[str, str | None]]:
+    """Build player metadata from each album folder under assets/CD."""
+    tracks = []
+    for audio in cd_files():
+        if audio.suffix.casefold() not in AUDIO_EXTENSIONS:
+            continue
+        folder = audio.parent
+        siblings = {path.name.casefold(): path for path in cd_files() if path.parent == folder}
+        cover = next(
+            (path for path in siblings.values() if path.suffix.casefold() in COVER_EXTENSIONS),
+            None,
+        )
+        stem = audio.stem
+        artist, separator, name = stem.partition(" - ")
+        if not separator:
+            artist, name = "", stem
+        lrc_names = (f"{stem}.lrc", f"{name}.lrc", f"{folder.name}.lrc")
+        lrc = next((siblings.get(candidate.casefold()) for candidate in lrc_names if siblings.get(candidate.casefold())), None)
+        tracks.append(
+            {
+                "folder": folder.name,
+                "name": name,
+                "artist": artist,
+                "url": "/" + audio.relative_to(ROOT).as_posix(),
+                "lrc": "/" + lrc.relative_to(ROOT).as_posix() if lrc else None,
+                "cover": "/" + cover.relative_to(ROOT).as_posix() if cover else None,
+            }
+        )
+    tracks.sort(key=lambda track: (natural_key(track["folder"] or ""), natural_key(track["name"] or "")))
+    return tracks
+
+
+def watched_paths() -> tuple[Path, ...]:
+    return (*WATCHED, CD_ROOT, *cd_files())
+
 
 LINK_REWRITES = (
     ('href="README.md"', 'href="/"'),
@@ -89,6 +149,9 @@ TEMPLATE = """<!DOCTYPE html>
     <link rel="stylesheet" href="https://hoochanlon.github.io/Free-NTFS-for-Mac/assets/css/style.css">
     <link rel="stylesheet" href="/assets/css/github-alerts.css?__QS__">
     <link rel="stylesheet" href="/assets/css/theme.css?__QS__">
+    <script>
+      window.NIGATE_CD_ASSETS = __CD_ASSETS__;
+    </script>
     <link rel="stylesheet" href="/assets/vendor/aplayer-1.10.1/APlayer.min.css?__QS__">
     <link rel="stylesheet" href="/assets/css/cd-player.css?__QS__">
     <script src="/assets/js/github-alerts.js?__QS__" defer></script>
@@ -125,11 +188,11 @@ TEMPLATE = """<!DOCTYPE html>
 
 def source_stamp() -> str:
     parts = []
-    for path in WATCHED:
+    for path in watched_paths():
         try:
-            parts.append(f"{path.name}:{path.stat().st_mtime_ns}")
+            parts.append(f"{path.relative_to(ROOT)}:{path.stat().st_mtime_ns}")
         except OSError:
-            parts.append(f"{path.name}:missing")
+            parts.append(f"{path.relative_to(ROOT)}:missing")
     return "|".join(parts)
 
 
@@ -212,12 +275,15 @@ def render(source: str) -> bytes:
     for old, new in LINK_REWRITES:
         html = html.replace(old, new)
     stamp = source_stamp()
+    cd_json = json.dumps(cd_assets(), ensure_ascii=False, separators=(",", ":"))
+    cd_json = cd_json.replace("<", "\\u003c")
     page = (
         TEMPLATE.replace("__LANG__", LANGUAGES[source])
         .replace("__CONTENT__", html)
         .replace("__SOURCE__", source)
         .replace("__STAMP__", stamp)
         .replace("__QS__", stamp.replace("|", "_"))
+        .replace("__CD_ASSETS__", cd_json)
     )
     return page.encode("utf-8")
 

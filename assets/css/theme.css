@@ -78,7 +78,37 @@
 html {
   --accent-gradient: linear-gradient(90deg, #df2029, #ff8652);
   --section-rule: rgba(94, 61, 53, 0.26);
+  --page-ink: #24292f;
+  --page-muted: #57606a;
+  --page-link: #0969da;
+  --page-surface: transparent;
+  --page-surface-strong: rgba(255, 255, 255, 0.92);
+  --page-border: transparent;
+  --page-shadow: none;
   background-color: #ffffff;
+}
+
+/* 阅读时让壁纸的颜色透过正文，在明暗两种主题下保留文字对比度。 */
+html[data-wallpaper-tone='dark'] {
+  --accent-gradient: linear-gradient(90deg, #b4232f, #d86b32);
+  --section-rule: rgba(20, 53, 91, 0.28);
+  --page-ink: #101828;
+  --page-muted: #303c4e;
+  --page-link: #004d9e;
+  --page-surface: rgba(255, 255, 255, 0.72);
+  --page-surface-strong: rgba(255, 255, 255, 0.90);
+  --page-border: rgba(255, 255, 255, 0.38);
+  --page-shadow: 0 16px 60px rgba(0, 0, 0, 0.16);
+}
+
+html[data-theme='dark'][data-wallpaper-tone='dark'] {
+  --page-ink: #f5f8ff;
+  --page-muted: #d3dce8;
+  --page-link: #a8d6ff;
+  --page-surface: rgba(9, 14, 23, 0.72);
+  --page-surface-strong: rgba(13, 20, 34, 0.90);
+  --page-border: rgba(255, 255, 255, 0.16);
+  --page-shadow: 0 16px 60px rgba(0, 0, 0, 0.28);
 }
 
 /* 壁纸单独成层，夜间滤镜不影响正文和演示图。 */
@@ -88,12 +118,124 @@ html::before {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: url('../imgs/bg/os wallpapers/macos minimal white wallpaper.jpg') center / cover no-repeat;
+  background: url('../imgs/bg/web wallpapers/macos minimal white wallpaper.jpg') center / cover no-repeat;
+}
+
+/* 播放器切歌时叠加新壁纸，用透明度交叉淡化，避免背景瞬间跳变。 */
+.page-wallpaper {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  transition:
+    opacity 720ms cubic-bezier(.22, .61, .36, 1),
+    filter 720ms cubic-bezier(.22, .61, .36, 1);
+}
+
+/* 常规夜间模式也要处理默认浅色壁纸；否则白底会压过浅色文字。 */
+html[data-theme='dark'] .page-wallpaper[data-scene='default'] {
+  filter: brightness(.3) saturate(.82) contrast(1.04);
+}
+
+/* 竖屏按每张图的主体取景，避免只剩下纯色背景。 */
+@media (orientation: portrait) {
+  .page-wallpaper[data-scene='air'] { background-position: 20% center; }
+  .page-wallpaper[data-scene='taimei'] { background-position: 54% center; }
+  .page-wallpaper[data-scene='hk'] { background-position: 80% center; }
+}
+
+/* 保持画面中心通透，只在歌词和控件附近压暗边缘。 */
+html.is-immersive .page-wallpaper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, .52), transparent 30%),
+    radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, .22));
+}
+
+.page-wallpaper--next {
+  opacity: 0;
+  transition:
+    opacity 720ms cubic-bezier(.22, .61, .36, 1),
+    filter 720ms cubic-bezier(.22, .61, .36, 1);
+}
+
+.page-wallpaper--next.is-visible {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-wallpaper--next {
+    transition: none;
+  }
 }
 
 body,
 .markdown-body {
   background-color: transparent;
+  color: var(--page-ink);
+}
+
+.markdown-body:is(main, .main-content) :is(a) {
+  color: var(--page-link);
+}
+
+.markdown-body:is(main, .main-content) :is(h1, h2, h3, h4, h5, h6) {
+  color: var(--page-ink);
+}
+
+.markdown-body:is(main, .main-content) :is(blockquote, .text-gray) {
+  color: var(--page-muted);
+}
+
+/* 内容容器会随壁纸配置平滑切换形态，而不是把整张壁纸盖成一层白。 */
+.markdown-body:is(main, .main-content) {
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 0;
+  background: var(--page-surface);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transition:
+    padding 720ms cubic-bezier(.22, .61, .36, 1),
+    background-color 720ms cubic-bezier(.22, .61, .36, 1),
+    border-color 720ms cubic-bezier(.22, .61, .36, 1),
+    border-radius 720ms cubic-bezier(.22, .61, .36, 1),
+    box-shadow 720ms cubic-bezier(.22, .61, .36, 1),
+    backdrop-filter 720ms cubic-bezier(.22, .61, .36, 1),
+    color 720ms cubic-bezier(.22, .61, .36, 1);
+}
+
+.markdown-body:is(main, .main-content) :is(a, h1, h2, h3, h4, h5, h6, blockquote) {
+  transition: color 720ms cubic-bezier(.22, .61, .36, 1);
+}
+
+/* 深色壁纸上使用内容卡片，保证正文的局部对比度。 */
+html[data-wallpaper-tone='dark'] .markdown-body:is(main, .main-content) {
+  padding: clamp(1.2rem, 3.5vw, 2.8rem) clamp(1rem, 4.5vw, 3.2rem);
+  border: 1px solid var(--page-border);
+  border-radius: 28px;
+  background: var(--page-surface);
+  box-shadow: var(--page-shadow);
+  -webkit-backdrop-filter: blur(18px) saturate(1.12);
+  backdrop-filter: blur(18px) saturate(1.12);
+  transition:
+    background-color 720ms cubic-bezier(.22, .61, .36, 1),
+    border-color 720ms cubic-bezier(.22, .61, .36, 1),
+    box-shadow 720ms cubic-bezier(.22, .61, .36, 1),
+    color 720ms cubic-bezier(.22, .61, .36, 1);
+}
+
+html[data-wallpaper-tone='dark'] .markdown-body:is(main, .main-content) :is(table th, table td) {
+  background: var(--page-surface-strong);
+}
+
+html[data-wallpaper-tone='dark'] .markdown-body:is(main, .main-content) :is(pre, .highlight, .highlighter-rouge) {
+  background: var(--page-surface-strong);
 }
 
 /* 刷新和跨语言跳转都会创建新文档，只让正文入场，壁纸和固定控件保持原位。 */
@@ -385,11 +527,14 @@ html[data-theme='dark'] .copy-code.copied {
   top: 16px;
   right: 16px;
   z-index: 40;
+  display: flex;
+  gap: 8px;
 }
 
-.theme-toggle-wrap > .theme-toggle {
+.theme-toggle-wrap > button {
   display: grid;
   place-items: center;
+  cursor: pointer;
   width: 44px;
   height: 44px;
   padding: 0;
@@ -401,24 +546,66 @@ html[data-theme='dark'] .copy-code.copied {
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
 }
 
-.theme-toggle-wrap > .theme-toggle:hover {
+.theme-toggle-wrap > button[hidden] {
+  display: none;
+}
+
+.theme-toggle-wrap > button:disabled {
+  cursor: default;
+}
+
+.theme-toggle-wrap > button:disabled svg {
+  opacity: .4;
+}
+
+.theme-toggle-wrap > button:enabled:hover {
   background: #f6f8fa;
 }
 
-.theme-toggle-wrap > .theme-toggle:focus-visible {
+.theme-toggle-wrap > button:focus-visible {
   outline: 2px solid #0969da;
   outline-offset: 2px;
 }
 
-html[data-theme='dark'] .theme-toggle-wrap > .theme-toggle {
+html[data-theme='dark'] .theme-toggle-wrap > button {
   color: #e6edf3;
   background: #21262d;
   border-color: #30363d;
   box-shadow: 0 8px 24px rgba(1, 4, 9, 0.45);
 }
 
-html[data-theme='dark'] .theme-toggle-wrap > .theme-toggle:hover {
+html[data-theme='dark'] .theme-toggle-wrap > button:enabled:hover {
   background: #30363d;
+}
+
+/* 保留正文占位，退出沉浸模式时仍停在原来的阅读位置。 */
+html.is-immersive {
+  overflow: hidden;
+}
+
+html.is-immersive .markdown-body {
+  visibility: hidden;
+}
+
+html.is-immersive .theme-toggle-wrap {
+  z-index: 101;
+}
+
+html.is-immersive .theme-toggle-wrap > button {
+  color: white;
+  background: rgba(10, 14, 20, .38);
+  border-color: rgba(255, 255, 255, .24);
+  box-shadow: none;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+html.is-immersive .theme-toggle-wrap > button:enabled:hover {
+  background: rgba(10, 14, 20, .72);
+}
+
+html.is-immersive .theme-toggle-wrap > button:focus-visible {
+  outline-color: white;
 }
 
 ::view-transition-old(root),

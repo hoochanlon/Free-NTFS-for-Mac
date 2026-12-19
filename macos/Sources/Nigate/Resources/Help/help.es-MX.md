@@ -506,6 +506,7 @@ Todos somos uno. La desgracia de los demás también es la tuya. Por eso, no pre
 ¿A costa de quién se construyó esta prosperidad? ¿Por quién doblan las campanas? ¡Haré de lo que queda de mi cuerpo una hoguera!
 
 <img src="images/Johnny Silverhand.jpg" alt="Johnny Silverhand" />
+<figcaption>En Cyberpunk 2077 (2020), Johnny Silverhand lidera a los rebeldes en un levantamiento contra la Torre Arasaka.</figcaption>
 
 ### Final 2: Monólogo «Lágrimas en la lluvia»
 
@@ -533,3 +534,4 @@ Afuera de la tienda de conveniencia de la esquina, don Zhao, ya entrecano, se ag
 Apenas empieza a clarear y a la entrada del mercado de trabajo ya se amontonan, en cuclillas, los jornaleros que esperan una chamba que les paguen ese mismo día. En realidad, nadie se detiene a quejarse. El semáforo cambia de rojo a verde. Una vez más se tensa al máximo el resorte invisible que pone en movimiento el río de autos y las cabezas canosas. Por las rendijas de la ciudad, cada quien se apresura hacia otro mañana al que los algoritmos y las cuentas ya le pusieron precio.
 
 <img src="images/xinluotuoxiangzi.jpg" alt="El camello Xiangzi de una nueva era" />
+<figcaption>Esta imagen fue generada por Gemini a partir del contenido de este final.</figcaption>

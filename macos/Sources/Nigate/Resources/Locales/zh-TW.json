@@ -136,7 +136,7 @@
     "fsKit": {
       "name": "FSKit（原生檔案系統框架，選配）",
       "description": "FSKit 是 macOS 15.4 或更新版本內建的檔案系統延伸功能框架。原生掛載是 Nigate 的選配功能。預設使用 MacFUSE + ntfs-3g 讀寫 NTFS 卷宗，無須啟用 FSKit 延伸功能。",
-      "installGuide": "不需要使用 FSKit 時，可忽略此項，並將「設定 → 掛載後端」維持為 ntfs-3g（相容）。\n\n「未偵測到延伸功能」表示系統未找到已註冊的 Nigate 延伸功能，不代表 macOS 缺少 FSKit，也不能據此認定應用程式套件內沒有延伸功能。ad-hoc 本機建置可能因簽章或註冊條件而無法被偵測到，或不出現在「系統設定 → 檔案系統延伸功能」清單中。\n\n僅在需要試用 FSKit 時：\n1. 以 macos/Scripts/build.sh 建置並安裝 Nigate.app 到 /Applications（延伸功能位於 Contents/Extensions）。\n2. 確認延伸功能符合 Apple 程式碼簽章要求；若系統顯示核准或啟用提示，請依提示操作。\n3. 可在「終端機」中查看註冊紀錄：pluginkit -m -v -p com.apple.fskit.fsmodule | grep -i nigate。已有註冊紀錄不代表延伸功能已完全可用，請回到應用程式重新檢查相依項目。\n4. 請等狀態顯示「FSKit 可用」後，再到設定中選擇 FSKit。FSKit 掛載失敗時不會自動切換後端；如需相容掛載，請手動選擇 ntfs-3g（相容）。",
+      "installGuide": "不需要使用 FSKit 時，可忽略此項，並將「設定 → 掛載後端」維持為 ntfs-3g（相容）。\n\n「未偵測到延伸功能」表示系統未找到已註冊的 Nigate 延伸功能，不代表 macOS 缺少 FSKit，也不能據此認定應用程式套件內沒有延伸功能。ad-hoc 本機建置可能因簽章或註冊條件而無法被偵測到，或不出現在「系統設定 → 檔案系統延伸功能」清單中。\n\n僅在需要試用 FSKit 時：\n1. 以 macos/Scripts/build.sh 建置並安裝 Nigate.app 到 /Applications（延伸功能位於 Contents/Extensions）。\n2. 確認延伸功能符合 Apple 程式碼簽章要求；若系統顯示核准或啟用提示，請依提示操作。\n3. 可在「終端機」中查看註冊紀錄：pluginkit -m -v -p com.apple.fskit.fsmodule | grep -i nigate。已有註冊紀錄不代表延伸功能已完全可用，請回到應用程式重新檢查相依項目。\n4. 請等狀態顯示「FSKit 可用」後，再到設定中選擇 FSKit。FSKit 掛載失敗時不會自動切換後端；如需相容掛載，請手動選擇 ntfs-3g（相容）。\n\n補充說明：\nNigate 是個人免費開源專案。受預算限制，作者暫時無力負擔 Apple Developer Program 年費，目前沒有 FSKit 簽署發行版；持有該計畫及 FSKit 授權的開發者，可自行編譯、簽署並使用。",
       "statusReady": "FSKit 可用",
       "statusNotDetected": "未偵測到延伸功能",
       "statusDisabled": "延伸功能已停用",

@@ -506,6 +506,7 @@ Somos todos um só. A desgraça dos outros também é a sua. Por isso, não perg
 À custa de quem se construiu essa prosperidade? Por quem os sinos dobram? Farei do que resta do meu corpo uma fogueira!
 
 <img src="images/Johnny Silverhand.jpg" alt="Johnny Silverhand" />
+<figcaption>Em Cyberpunk 2077 (2020), Johnny Silverhand lidera os rebeldes em uma revolta contra a Torre Arasaka.</figcaption>
 
 ### Final 2: Monólogo “Lágrimas na chuva”
 
@@ -533,3 +534,4 @@ Na calçada da loja de conveniência da esquina, seu Zhao, de cabelos grisalhos,
 O dia mal clareou e a entrada do mercado de mão de obra já está tomada de gente agachada, à espera de um bico que pague no mesmo dia. Ninguém para de fato para reclamar. O sinal passa do vermelho para o verde. Mais uma vez, alguém dá corda até o fim à mola invisível que põe em movimento o rio de carros e as cabeças grisalhas. Pelas frestas da cidade, cada um corre rumo a mais um amanhã, com o preço já marcado pelos algoritmos e pelas contas.
 
 <img src="images/xinluotuoxiangzi.jpg" alt="O puxador de riquixá de uma nova era" />
+<figcaption>Esta imagem foi gerada pelo Gemini com base no conteúdo deste final.</figcaption>
