@@ -133,6 +133,9 @@ html[data-theme='dark'] #cd-player {
 
 #cd-player .aplayer-lrc.is-dragging {
   cursor: grabbing;
+  outline: 1px dashed var(--cd-accent);
+  outline-offset: 4px;
+  border-radius: 8px;
 }
 
 #cd-player .cd-lyrics-actions {
@@ -187,6 +190,10 @@ html[data-theme='dark'] #cd-player {
 #cd-player .cd-lyrics-actions svg {
   width: 17px;
   height: 17px;
+}
+
+#cd-player .cd-lyrics-actions path {
+  fill: none;
 }
 
 #cd-player .cd-lyrics-actions button:disabled {
@@ -311,26 +318,46 @@ html[data-theme='dark'] #cd-player {
   from { opacity: .6; transform: translateY(5px); }
 }
 
-/* Keep the column fixed; only the stack of cues moves. */
+/* Move the whole column; only the inner stack follows the active cue. */
 html.is-immersive #cd-player .aplayer-lrc {
+  --cd-column-top: max(70px + env(safe-area-inset-top, 0px), 12vh);
+  --cd-column-bottom: max(var(--cd-bottom) + 76px, 12vh);
+  --cd-column-width: min(44vw, 760px);
+  --cd-column-height: calc(100% - var(--cd-column-top) - var(--cd-column-bottom));
   position: fixed;
-  top: max(70px + env(safe-area-inset-top, 0px), 12vh);
-  bottom: max(var(--cd-bottom) + 76px, 12vh);
+  top: var(--cd-column-top);
+  bottom: auto;
   left: auto;
   right: max(5vw, env(safe-area-inset-right, 0px));
-  width: min(44vw, 760px);
-  overflow: hidden;
+  width: var(--cd-column-width);
+  height: var(--cd-column-height);
+  z-index: 98;
   background: transparent;
   box-shadow: none;
-  pointer-events: none;
-  touch-action: auto;
-  cursor: default;
+  pointer-events: auto;
   text-align: left;
   --cd-lyric-size: clamp(18px, min(2.2vw, 3.8vh), 34px);
   --cd-lyric-origin: left center;
+}
+
+html.is-immersive #cd-player .aplayer-lrc.is-positioned {
+  right: auto;
+  width: min(var(--cd-column-width), max(240px, var(--cd-room-x)));
+  height: min(var(--cd-column-height), max(6 * var(--cd-lyric-size), var(--cd-room-y)));
+}
+
+html.is-immersive #cd-player .cd-lyrics-viewport {
+  height: 100%;
+  overflow: hidden;
   --cd-lyric-fade: linear-gradient(transparent, #000 20%, #000 80%, transparent);
   -webkit-mask-image: var(--cd-lyric-fade);
   mask-image: var(--cd-lyric-fade);
+}
+
+/* Align with the leading edge so the page controls stay clear at top right. */
+html.is-immersive #cd-player .cd-lyrics-actions {
+  left: 0;
+  transform: none;
 }
 
 /* The playlist can overlap the lower cues on narrow screens. */
@@ -339,15 +366,10 @@ html.is-immersive #cd-player .aplayer-list {
   z-index: 99;
 }
 
-html.is-immersive #cd-player .cd-lyrics-actions {
-  display: none;
-}
-
 html.is-immersive #cd-player .aplayer-lrc-contents {
   position: relative;
   width: 100%;
   margin: 0;
-  pointer-events: none;
   transform: translateY(var(--cd-lyric-offset, 0px)) !important;
 }
 
@@ -401,7 +423,7 @@ html.is-immersive #cd-player .aplayer-lrc p.aplayer-lrc-current {
   html.is-immersive #cd-player .aplayer-lrc {
     left: 0;
     right: 0;
-    width: 94vw;
+    --cd-column-width: min(94vw, 560px);
     max-width: 560px;
     text-align: center;
     --cd-lyric-size: clamp(17px, min(5.5vw, 4.5vh), 26px);

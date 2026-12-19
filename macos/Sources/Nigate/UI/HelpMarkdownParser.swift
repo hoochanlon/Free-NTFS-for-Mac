@@ -13,6 +13,7 @@ struct HelpBlock: Identifiable {
         case table([[String]])
         case image(name: String, alt: String)
         case carousel([HelpSlide])
+        case flashbackCarousel([HelpSlide])
         case imageRow([HelpSlide])
     }
 
@@ -20,6 +21,7 @@ struct HelpBlock: Identifiable {
     let content: Content
     var outlineTitle: String? = nil
     var imageCaption: String? = nil
+    var radioCredit: String? = nil
     var revealOnHover: Bool = false
 }
 
@@ -87,6 +89,7 @@ enum HelpMarkdownParser {
 
     private enum ImageGroupMarker: String {
         case carousel = "<!-- carousel -->"
+        case flashbackCarousel = "<!-- flashback-carousel -->"
         case imageRow = "<!-- image-row -->"
     }
 
@@ -105,12 +108,16 @@ enum HelpMarkdownParser {
             blocks.append(HelpBlock(id: blocks.count, content: content))
         }
 
-        // 此时 index 已指向单图的下一行；不跨空行查找图注。
+        // 只读取紧邻单图或广播卡片的说明，不跨空行。
+        func takeCaption() -> String? {
+            guard index < lines.count, let caption = parseCaption(in: lines[index]) else { return nil }
+            index += 1
+            return caption
+        }
+
         func appendImage(_ image: HelpSlide) {
-            let caption = index < lines.count ? parseImageCaption(in: lines[index]) : nil
-            if caption != nil { index += 1 }
             blocks.append(HelpBlock(id: blocks.count, content: .image(name: image.name, alt: image.alt),
-                                    imageCaption: caption))
+                                    imageCaption: takeCaption()))
         }
 
         while index < lines.count {
@@ -145,7 +152,13 @@ enum HelpMarkdownParser {
                 let rows = parseTable(at: &index, lines: lines)
                 append(.table(rows))
             } else if trimmed.hasPrefix(">") {
-                append(parseCallout(at: &index, lines: lines))
+                let content = parseCallout(at: &index, lines: lines)
+                if case .callout(.radio, _) = content, let credit = takeCaption() {
+                    blocks.append(HelpBlock(id: blocks.count, content: content,
+                                            radioCredit: credit.replacingOccurrences(of: "<br>", with: "\n")))
+                } else {
+                    append(content)
+                }
             } else if let marker = ImageGroupMarker(rawValue: trimmed) {
                 // 只分组标记后紧邻的图片，空行结束分组，单图仍作独立插图。
                 index += 1
@@ -156,7 +169,11 @@ enum HelpMarkdownParser {
                     index += 1
                 }
                 if slides.count > 1 {
-                    append(marker == .carousel ? .carousel(slides) : .imageRow(slides))
+                    switch marker {
+                    case .carousel: append(.carousel(slides))
+                    case .flashbackCarousel: append(.flashbackCarousel(slides))
+                    case .imageRow: append(.imageRow(slides))
+                    }
                 } else if let image = slides.first {
                     appendImage(image)
                 }
@@ -223,7 +240,7 @@ enum HelpMarkdownParser {
         return parseHTMLImage(in: line)
     }
 
-    private static func parseImageCaption(in line: String) -> String? {
+    private static func parseCaption(in line: String) -> String? {
         let trimmed = line.trimmingCharacters(in: .whitespaces)
         let start = "<figcaption>", end = "</figcaption>"
         guard trimmed.hasPrefix(start), trimmed.hasSuffix(end) else { return nil }
@@ -514,10 +531,10 @@ enum HelpMarkdownIndex {
 
 /// 查找和排版使用相同的可见文本，避免 Markdown 标记或链接地址造成范围偏移。
 /// `{sf:puzzlepiece.extension}` 换成系统符号；`{sf:circle.fill:green}` 带颜色。
-/// `{icon:cyber-eye}` 使用标题栏的背景设定图标，和系统符号一样只占一个字符。
+/// `{icon:cyber-eye}`、`{icon:bilibili}` 等内置 SVG 和系统符号一样只占一个字符。
 enum HelpInlineText {
     static let symbolToken = try! NSRegularExpression(
-        pattern: #"\{(?:sf:([A-Za-z0-9.]+)(?::([a-z]+))?|icon:cyber-eye)\}"#
+        pattern: #"\{(?:sf:([A-Za-z0-9.]+)(?::([a-z]+))?|icon:(cyber-eye|bilibili))\}"#
     )
 
     static func parse(_ source: String) -> NSAttributedString {
@@ -538,17 +555,23 @@ enum HelpInlineText {
         ) as NSString
     }
 
-    private static func inlineIcon(symbol: String?, font: NSFont) -> NSImage? {
-        if symbol == nil,
-           let url = Bundle.module.url(forResource: "cyber-eye", withExtension: "svg"),
-           let eye = NSImage(contentsOf: url) {
-            // SVG 的 1em 在 NSTextAttachment 中没有字号上下文，按正文大小绘制，避免被当作 1pt 图标。
-            eye.size = NSSize(width: font.pointSize, height: font.pointSize)
-            return eye
+    private static func inlineIcon(symbol: String?, asset: String?, font: NSFont, tint: NSColor?) -> NSImage? {
+        if let asset, let url = Bundle.module.url(forResource: asset, withExtension: "svg"),
+           let icon = NSImage(contentsOf: url) {
+            // SVG 使用 1em 尺寸。Bilibili 图标自带留白，按原色绘制，不随链接变蓝。
+            if asset == "bilibili" {
+                let side = font.pointSize * 1.25
+                icon.size = NSSize(width: side, height: side)
+                icon.isTemplate = false
+                return icon
+            }
+            icon.size = NSSize(width: font.pointSize, height: font.pointSize)
+            return painted(icon, maxHeight: font.pointSize, tint: nil)
         }
-        let name = symbol ?? "eye"
-        return NSImage(systemSymbolName: name, accessibilityDescription: name)?
-            .withSymbolConfiguration(.init(pointSize: font.pointSize, weight: .medium))
+        let name = symbol ?? (asset == "bilibili" ? "link" : "eye")
+        guard let icon = NSImage(systemSymbolName: name, accessibilityDescription: name)?
+            .withSymbolConfiguration(.init(pointSize: font.pointSize, weight: .medium)) else { return nil }
+        return painted(icon, maxHeight: font.pointSize, tint: tint)
     }
 
     static func embedSymbols(in text: NSMutableAttributedString, font: NSFont, color: NSColor) {
@@ -559,16 +582,20 @@ enum HelpInlineText {
         for match in matches.reversed() {
             let name = match.range(at: 1).location == NSNotFound ? nil : ns.substring(with: match.range(at: 1))
             let tintName = match.range(at: 2).location == NSNotFound ? nil : ns.substring(with: match.range(at: 2))
+            let asset = match.range(at: 3).location == NSNotFound ? nil : ns.substring(with: match.range(at: 3))
             let tint = symbolTint(tintName)
-            guard let configured = inlineIcon(symbol: name, font: font) else { continue }
-            let image = painted(configured, maxHeight: font.pointSize, tint: tint)
+            guard let image = inlineIcon(symbol: name, asset: asset, font: font, tint: tint) else { continue }
             let attachment = NSTextAttachment()
             attachment.image = image
             // 附件原点相对文字基线，让图标中心对齐正文大写字母的中线。
             let y = (font.capHeight - image.size.height) / 2
             attachment.bounds = NSRect(origin: NSPoint(x: 0, y: y), size: image.size)
             let chip = NSMutableAttributedString(attachment: attachment)
-            chip.addAttributes([.font: font, .foregroundColor: tint ?? color], range: NSRange(location: 0, length: 1))
+            let range = NSRange(location: 0, length: chip.length)
+            chip.addAttributes([.font: font, .foregroundColor: tint ?? color], range: range)
+            if let link = text.attribute(.link, at: match.range.location, effectiveRange: nil) {
+                chip.addAttribute(.link, value: link, range: range)
+            }
             text.replaceCharacters(in: match.range, with: chip)
         }
     }
@@ -681,6 +708,9 @@ struct HelpSearchIndex {
                 Fragment(blockID: block.id, part: part, text: HelpInlineText.searchableString(text))
             }
             switch block.content {
+            case let .callout(.radio, text):
+                guard let credit = block.radioCredit else { return [inline(text)] }
+                return [inline(text), inline(credit, part: .item(0))]
             case let .heading(_, text), let .paragraph(text), let .callout(_, text):
                 return [inline(text)]
             case let .monologue(monologue):
@@ -694,7 +724,7 @@ struct HelpSearchIndex {
                 let body = Fragment(blockID: block.id, part: .body, text: alt as NSString)
                 guard let caption = block.imageCaption else { return [body] }
                 return [body, inline(caption, part: .item(0))]
-            case let .carousel(slides), let .imageRow(slides):
+            case let .carousel(slides), let .flashbackCarousel(slides), let .imageRow(slides):
                 return slides.enumerated().map { index, slide in
                     Fragment(blockID: block.id, part: .item(index), text: slide.alt as NSString)
                 }

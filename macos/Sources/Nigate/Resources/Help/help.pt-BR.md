@@ -417,7 +417,7 @@ Na barra de ferramentas superior, clique em {icon:cyber-eye} **Olho cibernético
 
 ![Prévia do tema aplicado com o Olho cibernético](images/cyberpunk2027.jpg)
 
-### Rádio Night City (ニガテ)
+### Rádio Night City (ニガテ) <!-- toc: Rádio Night City -->
 
 > [!RADIO]
 > “Bom dia, Night City!
@@ -428,7 +428,25 @@ Na barra de ferramentas superior, clique em {icon:cyber-eye} **Olho cibernético
 >
 > E as vilas que a cidade engoliu? Pois é, nas vilas continua tudo na mesma.
 >
-> Aqui quem fala é o Anônimo, seu velho parceiro, andarilho da cidade e catador do metrô. Bora começar juntos mais um dia na Cidade dos Sonhos!”
+> Aqui quem fala é seu velho parceiro, andarilho da cidade, catador do metrô, fora da lei e mercenário: João da Silva. Bora começar juntos mais um dia na Cidade dos Sonhos!”
+<figcaption>Origem do sinal: [{icon:bilibili} 小资历频道 · Bilibili ↗](https://www.bilibili.com/video/BV1JkCez9EVN/)<br>O texto da transmissão vem do vídeo original. Só o trecho em que o locutor se apresenta foi alterado.</figcaption>
+
+### SAMURAI: a máscara de Hannya e a revolta das ruas <!-- toc: SAMURAI -->
+
+<!-- flashback-carousel -->
+![Uma máscara de demônio ruge entre as chamas: o totem do rock de Night City arde para sempre](images/samurai.jpg)
+<img src="images/Night City Stories-1.jpg" alt="A alma do rock nas sombras: a ponta de um cigarro se acende. O microfone espera em silêncio o grito prestes a explodir." />
+<img src="images/Night City Stories-2.jpg" alt="Um salto sobre o palco: entre os holofotes e um mar de gente, uma silhueta incendeia o coração selvagem de Night City." />
+<img src="images/Night City Stories-3.jpg" alt="Um abraço sob as luzes de neon: ternura em tons frios, breve mas verdadeira nesta cidade cruel." />
+<img src="images/Night City Stories-4.jpg" alt="Mãos entrelaçadas: unhas pretas, dedos bem apertados. O azul-turquesa se mistura ao rosa e ao violeta. O desejo arde em silêncio." />
+
+**O símbolo da resistência dos rockerboys.** SAMURAI era a banda de chrome rock de Johnny Silverhand. A música era a arma deles contra megacorporações como a Arasaka e a Militech, que exploravam as pessoas e roubavam sua humanidade. Aquela máscara representava o que as corporações mais temiam: ver o pessoal lá de baixo se levantar contra o sistema.
+
+**Carne e metal, metade demônio, metade cromo.** De tanto cortar e remodelar o corpo para instalar implantes, fica difícil saber onde termina o ser humano e começa a máquina. É assim que vive gente comum em Night City. Nem o seu corpo é mais só seu.
+
+**A ironia de vender rebeldia.** Décadas depois do fim da banda, aquele símbolo antes tão radical estampa jaquetas e todo tipo de produto fabricado em série. É um tema clássico do cyberpunk: o capitalismo engole até o espírito de rebeldia e vende de volta pra você.
+
+**O símbolo da resistência acaba virando etiqueta de grife.** Mas o espírito de quem vive à margem não pertence à elite nem às corporações. Pertence às ruas, aos catadores e aos mercenários que vivem fora da lei. Eles não se deixam domesticar pelas megacorporações. Preferem ser demônios a ser samurais obedientes.
 
 ### David e Lucy na vida real
 
@@ -523,7 +541,7 @@ As lágrimas se misturam à chuva. Já não dá para distinguir qual gota é lá
 > [!TRANSLATION] Tradução para o português
 > Vi coisas em que vocês, humanos, não acreditariam. Naves de ataque em chamas além do ombro de Órion. Vi raios C cintilarem na escuridão perto do Portão de Tannhäuser. Todos esses momentos vão se perder no tempo, como lágrimas na chuva. É hora de morrer.
 
-### Final 3: O puxador de riquixá de uma nova era
+### Final 3: Todos nós temos um futuro brilhante
 
 É noite alta. No cruzamento, as luzes de néon fazem o asfalto brilhar.
 
@@ -533,5 +551,5 @@ Na calçada da loja de conveniência da esquina, seu Zhao, de cabelos grisalhos,
 
 O dia mal clareou e a entrada do mercado de mão de obra já está tomada de gente agachada, à espera de um bico que pague no mesmo dia. Ninguém para de fato para reclamar. O sinal passa do vermelho para o verde. Mais uma vez, alguém dá corda até o fim à mola invisível que põe em movimento o rio de carros e as cabeças grisalhas. Pelas frestas da cidade, cada um corre rumo a mais um amanhã, com o preço já marcado pelos algoritmos e pelas contas.
 
-<img src="images/xinluotuoxiangzi.jpg" alt="O puxador de riquixá de uma nova era" />
+<img src="images/xinluotuoxiangzi.jpg" alt="Todos nós temos um futuro brilhante" />
 <figcaption>Esta imagem foi gerada pelo Gemini com base no conteúdo deste final.</figcaption>

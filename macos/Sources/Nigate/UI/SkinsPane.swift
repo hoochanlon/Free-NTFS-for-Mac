@@ -561,7 +561,6 @@ struct SkinsPane: View {
                 .background(.black.opacity(0.58), in: Circle())
         }
         .buttonStyle(.plain)
-        .help(L10n.t("skin.remove"))
         .accessibilityLabel(L10n.t("skin.remove"))
         .padding(8)
     }

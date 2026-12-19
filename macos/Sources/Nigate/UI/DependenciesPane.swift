@@ -441,8 +441,7 @@ struct DependenciesPane: View {
                             source: discussion,
                             font: .preferredFont(forTextStyle: .body),
                             color: .secondaryLabelColor,
-                            lineSpacing: 3,
-                            displaysLinkToolTips: false
+                            lineSpacing: 3
                         )
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }

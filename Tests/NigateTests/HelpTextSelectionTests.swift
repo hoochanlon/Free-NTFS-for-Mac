@@ -5,6 +5,17 @@ import XCTest
 
 @MainActor
 final class HelpTextSelectionTests: XCTestCase {
+    func testGuideLinksKeepDestinationWithoutHoverText() throws {
+        _ = NSApplication.shared
+        let destination = try XCTUnwrap(URL(string: "https://example.com/guide"))
+        let view = HelpLinkTextView()
+        view.textStorage?.setAttributedString(NSAttributedString(string: "指南", attributes: [.link: destination]))
+        XCTAssertFalse(view.displaysLinkToolTips)
+        XCTAssertNil(view.toolTip)
+        XCTAssertEqual(view.textStorage?.attribute(.link, at: 0, effectiveRange: nil) as? URL, destination)
+        XCTAssertFalse(NigateTextView(frame: .zero).displaysLinkToolTips)
+    }
+
     func testDragAcrossGuideParagraphs() throws {
         let blocks = HelpMarkdownParser.parse("""
         第一段开头 `disk5`

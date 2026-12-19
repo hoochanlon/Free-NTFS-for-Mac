@@ -417,7 +417,7 @@ Haz clic en {icon:cyber-eye} **Ojo cibernético** en la barra de herramientas su
 
 ![Vista previa del tema aplicado con el Ojo cibernético](images/cyberpunk2027.jpg)
 
-### Radio Night City (ニガテ)
+### Radio Night City (ニガテ) <!-- toc: Radio Night City -->
 
 > [!RADIO]
 > “¡Buenos días, Night City!
@@ -428,7 +428,25 @@ Haz clic en {icon:cyber-eye} **Ojo cibernético** en la barra de herramientas su
 >
 > ¿Y los pueblos que se tragó la ciudad? Pues ahí siguen, igual que siempre.
 >
-> Les habla su compa de siempre, el Anónimo, vagabundo de la ciudad y pepenador del Metro. ¡Arranquemos juntos un nuevo día en la Ciudad de los Sueños!”
+> Les habla su compa de siempre, vagabundo de la ciudad, pepenador del Metro, forajido y edgerunner: Juan Pérez. ¡Arranquemos juntos un nuevo día en la Ciudad de los Sueños!”
+<figcaption>Origen de la señal: [{icon:bilibili} 小资历频道 · Bilibili ↗](https://www.bilibili.com/video/BV1JkCez9EVN/)<br>El guion de radio proviene del video original. Solo se modificó la presentación del locutor.</figcaption>
+
+### SAMURAI: la máscara de Hannya y la rabia de la calle <!-- toc: SAMURAI -->
+
+<!-- flashback-carousel -->
+![Una máscara de demonio ruge entre las llamas: el tótem del rock de Night City que nunca se apaga](images/samurai.jpg)
+<img src="images/Night City Stories-1.jpg" alt="El alma del rock entre las sombras: se enciende la punta de un cigarro. El micro espera en silencio el grito que está por estallar." />
+<img src="images/Night City Stories-2.jpg" alt="Un salto sobre el escenario: entre los reflectores y un mar de gente, una silueta prende fuego al corazón salvaje de Night City." />
+<img src="images/Night City Stories-3.jpg" alt="Un abrazo bajo las luces de neón: ternura en tonos fríos, fugaz pero real en esta ciudad tan cruel." />
+<img src="images/Night City Stories-4.jpg" alt="Manos entrelazadas: uñas negras, dedos que se aferran. El azul turquesa se mezcla con el rosa y el violeta. El deseo arde en silencio." />
+
+**El emblema de la rebeldía de los rockerboys.** SAMURAI era la banda de chrome rock de Johnny Silverhand. Su arma era la música. Con ella se enfrentaban a megacorporaciones como Arasaka y Militech, que explotaban a la gente y le arrebataban su humanidad. Esa máscara representaba lo que más temían las corporaciones: que los de abajo se rebelaran contra el sistema.
+
+**Carne y metal, mitad demonio, mitad cromo.** Entre cortes e implantes, el cuerpo se transforma hasta que cuesta distinguir dónde termina lo humano y empieza la máquina. Así vive la gente común de Night City. Ni tu propio cuerpo te pertenece por completo.
+
+**La ironía de ponerle precio a la rebeldía.** Décadas después de que la banda se separara, aquel logo tan radical se vende estampado en chamarras y todo tipo de mercancía producida en serie. Es un tema clásico del cyberpunk: el capitalismo se traga hasta el espíritu de rebeldía y te lo vende de vuelta.
+
+**El símbolo de la resistencia acaba convertido en una etiqueta de marca.** Pero el espíritu de quienes viven al margen no les pertenece a las élites ni a las corporaciones. Es de la calle, de los pepenadores y de los edgerunners que viven fuera de la ley. No se dejan domar por ninguna megacorporación. Prefieren ser demonios antes que samuráis obedientes.
 
 ### David y Lucy en la vida real
 
@@ -523,7 +541,7 @@ Las lágrimas se mezclan con la lluvia. Ya no se distingue qué gota es una lág
 > [!TRANSLATION] Traducción al español
 > He visto cosas que ustedes, los humanos, no creerían. Naves de ataque en llamas más allá del hombro de Orión. Vi los rayos C centellear en la oscuridad cerca de la puerta de Tannhäuser. Todos esos momentos se perderán en el tiempo, como lágrimas en la lluvia. Es hora de morir.
 
-### Final 3: El camello Xiangzi de una nueva era
+### Final 3: Todos tenemos un futuro brillante
 
 A altas horas de la noche, las luces de neón hacen brillar el asfalto en el cruce.
 
@@ -533,5 +551,5 @@ Afuera de la tienda de conveniencia de la esquina, don Zhao, ya entrecano, se ag
 
 Apenas empieza a clarear y a la entrada del mercado de trabajo ya se amontonan, en cuclillas, los jornaleros que esperan una chamba que les paguen ese mismo día. En realidad, nadie se detiene a quejarse. El semáforo cambia de rojo a verde. Una vez más se tensa al máximo el resorte invisible que pone en movimiento el río de autos y las cabezas canosas. Por las rendijas de la ciudad, cada quien se apresura hacia otro mañana al que los algoritmos y las cuentas ya le pusieron precio.
 
-<img src="images/xinluotuoxiangzi.jpg" alt="El camello Xiangzi de una nueva era" />
+<img src="images/xinluotuoxiangzi.jpg" alt="Todos tenemos un futuro brillante" />
 <figcaption>Esta imagen fue generada por Gemini a partir del contenido de este final.</figcaption>

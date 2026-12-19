@@ -67,7 +67,7 @@ enum L10n {
     /// 主窗口页首和托盘批量操作按钮统一使用英文，简繁中文保留原文。其他位置仍按当前语言翻译。
     static func paneActionTitle(_ key: String) -> String {
         if language == .zhCN || language == .zhTW { return t(key) }
-        // 仅缩短按钮上的英文，悬停提示、朗读与确认弹窗仍使用完整译文。
+        // 仅缩短按钮上的英文，朗读与确认弹窗仍使用完整译文。
         switch key {
         case "devices.mountAll": return "All Writable"
         case "devices.restoreAllReadOnly": return "All Read-Only"

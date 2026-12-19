@@ -116,9 +116,8 @@ def cd_assets() -> list[dict[str, str | None]]:
     return tracks
 
 
-def music_enabled() -> bool:
-    config = yaml.safe_load(CONFIG.read_text(encoding="utf-8")) or {}
-    return config.get("music_enabled") is True
+def site_config() -> dict:
+    return yaml.safe_load(CONFIG.read_text(encoding="utf-8")) or {}
 
 
 def watched_paths(music: bool) -> tuple[Path, ...]:
@@ -150,7 +149,7 @@ CD_HEAD = """<script>
     <script src="/assets/js/cd-player.js?__QS__" defer></script>"""
 
 TEMPLATE = """<!DOCTYPE html>
-<html lang="__LANG__">
+<html lang="__LANG__" data-tooltips="__TOOLTIPS__">
   <head>
     <meta charset="UTF-8">
     <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
@@ -288,7 +287,8 @@ def render(source: str) -> bytes:
     html = wrap_fences(html)
     for old, new in LINK_REWRITES:
         html = html.replace(old, new)
-    music = music_enabled()
+    config = site_config()
+    music = config.get("music_enabled") is True
     stamp = source_stamp(music)
     tracks = cd_assets() if music else []
     cd_head = ""
@@ -297,6 +297,7 @@ def render(source: str) -> bytes:
         cd_head = CD_HEAD.replace("__CD_ASSETS__", cd_json.replace("<", "\\u003c"))
     page = (
         TEMPLATE.replace("__LANG__", LANGUAGES[source])
+        .replace("__TOOLTIPS__", "false" if config.get("tooltips_enabled") is False else "true")
         .replace("__CD_HEAD__", cd_head)
         .replace("__CONTENT__", html)
         .replace("__SOURCE__", source)
@@ -329,7 +330,7 @@ class Handler(SimpleHTTPRequestHandler):
     def _dynamic(self):
         path = self.path.split("?", 1)[0]
         if path == "/_preview_stamp":
-            body = source_stamp(music_enabled()).encode("utf-8")
+            body = source_stamp(site_config().get("music_enabled") is True).encode("utf-8")
             send_bytes(self, body, "text/plain; charset=utf-8")
             return body
         source = PAGES.get(path)

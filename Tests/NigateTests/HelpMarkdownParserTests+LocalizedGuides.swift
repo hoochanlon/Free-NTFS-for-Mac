@@ -115,6 +115,42 @@ extension HelpMarkdownParserTests {
         }
     }
 
+    func testLocalizedRadioCreditsLinkToOriginalVideo() throws {
+        let previousLanguage = L10n.language
+        defer { L10n.apply(previousLanguage) }
+
+        let channel = "小资历频道 · Bilibili"
+        let video = "https://www.bilibili.com/video/BV1JkCez9EVN/"
+        for language in AppLanguage.allCases {
+            let blocks = HelpMarkdownParser.parse(try loadGuide(language))
+            let radio = try XCTUnwrap(blocks.first {
+                if case .callout(.radio, _) = $0.content { return true }
+                return false
+            }, language.rawValue)
+            let credit = try XCTUnwrap(radio.radioCredit, language.rawValue)
+            let text = NSMutableAttributedString(attributedString: HelpInlineText.parse(credit))
+            HelpInlineText.embedSymbols(in: text, font: .preferredFont(forTextStyle: .callout), color: .secondaryLabelColor)
+            let lines = text.string.split(separator: "\n")
+            XCTAssertEqual(lines.count, 2, language.rawValue)
+            XCTAssertTrue(lines.first?.hasSuffix("\u{FFFC} \(channel) ↗") == true, language.rawValue)
+            let icon = (text.string as NSString).range(of: "\u{FFFC}").location
+            guard icon != NSNotFound else { continue }
+            let attachment = try XCTUnwrap(text.attribute(.attachment, at: icon, effectiveRange: nil) as? NSTextAttachment)
+            XCTAssertFalse(try XCTUnwrap(attachment.image).isTemplate, language.rawValue)
+            let iconLink = text.attribute(.link, at: icon, effectiveRange: nil) as? URL
+            XCTAssertEqual(iconLink?.absoluteString, video, language.rawValue)
+            let range = (text.string as NSString).range(of: channel)
+            guard range.location != NSNotFound else { continue }
+            let link = text.attribute(.link, at: range.location, effectiveRange: nil) as? URL
+            XCTAssertEqual(link?.absoluteString, video, language.rawValue)
+            let index = HelpSearchIndex(blocks: [radio])
+            XCTAssertEqual(index.search(channel).matches, [
+                HelpSearchMatch(blockID: radio.id, part: .item(0), range: range)
+            ], language.rawValue)
+            XCTAssertTrue(index.search(video).matches.isEmpty, language.rawValue)
+        }
+    }
+
     func testLocalizedGuidesPlaceEndingThreeImmediatelyAfterRoyBattyMonologue() throws {
         let previousLanguage = L10n.language
         defer { L10n.apply(previousLanguage) }
@@ -129,10 +165,10 @@ extension HelpMarkdownParserTests {
         for language in AppLanguage.allCases {
             let blocks = HelpMarkdownParser.parse(try loadGuide(language))
             let sections = try XCTUnwrap(HelpMarkdownIndex.outline(in: blocks).last?.children, language.rawValue)
-            XCTAssertEqual(sections.count, 10, language.rawValue)
-            guard sections.count == 10 else { continue }
-            let endingTwo = blocks[(sections[8].id + 1)..<sections[9].id]
-            let endingThree = blocks[(sections[9].id + 1)...]
+            let second = try XCTUnwrap(sections.dropLast().last, language.rawValue)
+            let third = try XCTUnwrap(sections.last, language.rawValue)
+            let endingTwo = blocks[(second.id + 1)..<third.id]
+            let endingThree = blocks[(third.id + 1)...]
             guard case let .monologue(monologue)? = endingTwo.last?.content else {
                 XCTFail("Expected ending 2 to end with a monologue immediately before ending 3: \(language.rawValue)")
                 continue
@@ -149,7 +185,7 @@ extension HelpMarkdownParserTests {
                 continue
             }
             XCTAssertFalse(alt.isEmpty, language.rawValue)
-            XCTAssertTrue(sections[9].heading.title.hasSuffix(alt), language.rawValue)
+            XCTAssertTrue(third.heading.title.hasSuffix(alt), language.rawValue)
             XCTAssertEqual(monologue.original, original, language.rawValue)
             XCTAssertEqual(monologue.attribution, "—— Roy Batty", language.rawValue)
             XCTAssertEqual(monologue.videoName, videoName, language.rawValue)
@@ -331,10 +367,13 @@ extension HelpMarkdownParserTests {
             XCTAssertTrue(markdown.contains("ExFAT"), language.rawValue)
 
             let sections = outline[7].children.map(\.heading)
-            XCTAssertEqual(sections.map(\.level), Array(repeating: 3, count: 10), language.rawValue)
-            guard sections.count == 10 else { continue }
-            XCTAssertTrue(sections[9].title.contains("3"), language.rawValue)
-            var modernTimes = blocks[(sections[6].blockID + 1)..<sections[7].blockID].makeIterator()
+            XCTAssertEqual(sections.map(\.level), Array(repeating: 3, count: 11), language.rawValue)
+            guard sections.count == 11 else { continue }
+            XCTAssertTrue(sections[10].title.contains("3"), language.rawValue)
+            func sectionBody(_ index: Int) -> ArraySlice<HelpBlock> {
+                blocks[(sections[index].blockID + 1)..<sections[index + 1].blockID]
+            }
+            var modernTimes = sectionBody(7).makeIterator()
             guard case .paragraph? = modernTimes.next()?.content,
                   case .paragraph? = modernTimes.next()?.content,
                   case let .image("images/modern times.jpg", stillAlt)? = modernTimes.next()?.content, !stillAlt.isEmpty,
@@ -354,21 +393,27 @@ extension HelpMarkdownParserTests {
             XCTAssertEqual(markers.count, 1, language.rawValue)
             if language == .zhCN || language == .system {
                 XCTAssertEqual(sections.map(\.title), [
-                    "用「赛博义眼」换肤", "夜之城电台（ニガテ）", "现实中的大卫与露西",
-                    "等我送完这一单", "大卫的一生", "功绩社会的赛博精神病",
+                    "用「赛博义眼」换肤", "夜之城电台（ニガテ）", "武侍乐队（般若鬼面，边缘之怒）",
+                    "现实中的大卫与露西", "等我送完这一单", "大卫的一生", "功绩社会的赛博精神病",
                     "摩登时代与赛博朋克", "结局1：烈焰燃烧荒坂塔", "结局2：雨中泪水独白",
-                    "结局3：新时代的骆驼祥子"
+                    "结局3：我们都有光明的未来"
                 ])
                 XCTAssertTrue(introText.hasPrefix("K 刚失去虚拟伴侣 Joi。"), language.rawValue)
                 XCTAssertTrue(introText.contains("落在我脸上的雪是真的"), language.rawValue)
                 XCTAssertTrue(introText.hasSuffix("我是真的我自己。"), language.rawValue)
             }
+            for section in sections[1...2] {
+                let shortTitle = section.title.prefix { !"（(:".contains($0) }.trimmingCharacters(in: .whitespaces)
+                XCTAssertEqual(section.outlineTitle, shortTitle, language.rawValue)
+                XCTAssertNotEqual(section.title, shortTitle, language.rawValue)
+            }
             let skin = blocks[sections[0].blockID..<sections[1].blockID]
-            let radio = blocks[(sections[1].blockID + 1)..<sections[2].blockID]
-            let outside = blocks[(sections[2].blockID + 1)..<sections[3].blockID]
-            let story = blocks[(sections[3].blockID + 1)..<sections[4].blockID]
-            let david = blocks[(sections[4].blockID + 1)..<sections[5].blockID]
-            let cyberpsychosis = blocks[(sections[5].blockID + 1)..<sections[6].blockID]
+            let radio = sectionBody(1)
+            let samurai = sectionBody(2)
+            let outside = sectionBody(3)
+            let story = sectionBody(4)
+            let david = sectionBody(5)
+            let cyberpsychosis = sectionBody(6)
             let broadcasts = blocks.compactMap { block -> Int? in
                 guard case let .callout(.radio, text) = block.content else { return nil }
                 XCTAssertTrue(text.contains("\n\n"), language.rawValue)
@@ -376,6 +421,19 @@ extension HelpMarkdownParserTests {
             }
             XCTAssertEqual(broadcasts, [sections[1].blockID + 1], language.rawValue)
             XCTAssertFalse(radio.isEmpty, language.rawValue)
+            guard case let .flashbackCarousel(frames)? = samurai.first?.content else {
+                XCTFail("Expected a SAMURAI flashback carousel after the radio section: \(language.rawValue)")
+                continue
+            }
+            XCTAssertEqual(frames.map(\.name), ["images/samurai.jpg"] + (1...4).map {
+                "images/Night City Stories-\($0).jpg"
+            }, language.rawValue)
+            XCTAssertTrue(frames.allSatisfy { !$0.alt.isEmpty }, language.rawValue)
+            XCTAssertEqual(samurai.dropFirst().count, 4, language.rawValue)
+            XCTAssertTrue(samurai.dropFirst().allSatisfy { block in
+                guard case let .paragraph(text) = block.content else { return false }
+                return text.hasPrefix("**") && text.dropFirst(2).contains("** ")
+            }, language.rawValue)
             guard case let .paragraph(keywords)? = cyberpsychosis.first?.content, !keywords.isEmpty,
                   let exchange = cyberpsychosis.dropFirst().first,
                   case let .chat(bubbles) = exchange.content,
@@ -396,7 +454,7 @@ extension HelpMarkdownParserTests {
                 let matches = bubbleIndex.search(bubble.text).matches
                 XCTAssertEqual(matches.map(\.part), [.item(bubble.id)], language.rawValue)
             }
-            let finale = blocks[(sections[7].blockID + 1)..<sections[8].blockID]
+            let finale = sectionBody(8)
             for (paragraphs, count) in [
                 (outside.dropLast(), 3), (david.dropLast(), 2),
                 (cyberpsychosis.dropFirst(3).dropLast(), 3), (finale.dropLast(), 2)
@@ -510,7 +568,8 @@ extension HelpMarkdownParserTests {
             "11.jpg", "12.jpg", "13.jpg", "14.jpg", "15.jpg",
             "bc-1.jpg", "bc-2.jpg", "bc-3.jpg", "cyberpunk2027.jpg", "street2027.jpg", "sh-1.jpg", "sh-2.jpg",
             "yp-1.jpg", "yp-2.jpg", "yp-3.jpg",
-            "cyberninja.jpg", "modern times.jpg", "blade runner 2049.jpg",
+            "Night City Stories-1.jpg", "Night City Stories-2.jpg", "Night City Stories-3.jpg", "Night City Stories-4.jpg",
+            "samurai.jpg", "cyberninja.jpg", "modern times.jpg", "blade runner 2049.jpg",
             "wmy-1.gif", "wmy-2.jpg", "gzt-1.jpg", "sz-1.jpg", "Johnny Silverhand.jpg", "xinluotuoxiangzi.jpg"
         ])
 
@@ -519,7 +578,8 @@ extension HelpMarkdownParserTests {
             let names = blocks.flatMap { block -> [String] in
                 switch block.content {
                 case let .image(name, _): return [name]
-                case let .carousel(slides), let .imageRow(slides): return slides.map { $0.name }
+                case let .carousel(slides), let .flashbackCarousel(slides), let .imageRow(slides):
+                    return slides.map(\.name)
                 default: return []
                 }
             }

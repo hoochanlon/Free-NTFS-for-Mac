@@ -157,6 +157,11 @@
 
   const lyrics = get('.aplayer-lrc');
   if (lyrics) {
+    lyrics.title = {
+      zh: '拖动歌词移动位置，双击还原默认位置',
+      en: 'Drag to move lyrics, double-click to reset',
+      ja: 'ドラッグで歌詞を移動、ダブルクリックで元の位置に戻す',
+    }[lang];
     const actions = document.createElement('div');
     actions.className = 'cd-lyrics-actions';
     lyrics.appendChild(actions);
@@ -165,6 +170,7 @@
       const button = document.createElement('button');
       button.type = 'button';
       button.className = `cd-lyrics-${name}`;
+      button.title = caption;
       label(button, caption);
       button.innerHTML = `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
         stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
@@ -175,24 +181,35 @@
     const close = addAction('close', closeLyricsLabel, 'M6 6l12 12 M18 6L6 18');
 
     let hideTimer;
-    function showTouchActions() {
+    function revealActions() {
       actions.classList.add('is-visible');
       clearTimeout(hideTimer);
       hideTimer = setTimeout(() => actions.classList.remove('is-visible'), 3000);
     }
 
-    // Remember the center, not the edges: each new line can have a different width.
-    const key = 'nigate-aplayer-lyrics-position';
-    let position = null;
+    // Keep the original floating-lyrics key and remember each mode independently.
+    function lyricLayout(key) {
+      let position = null;
+      try {
+        const saved = JSON.parse(localStorage.getItem(key));
+        if (Number.isFinite(saved?.x) && Number.isFinite(saved?.y)) position = saved;
+      } catch {} // Storage may be unavailable in private browsing.
+      return { key, position };
+    }
+    const floating = lyricLayout('nigate-aplayer-lyrics-position');
+    const immersive = lyricLayout('nigate-aplayer-lyrics-position-immersive');
+    let layout = floating;
     let drag = null;
-    try {
-      const saved = JSON.parse(localStorage.getItem(key));
-      if (Number.isFinite(saved?.x) && Number.isFinite(saved?.y)) position = saved;
-    } catch {} // Storage may be unavailable in private browsing.
+
+    // Clip only the moving cues in immersive mode, never the action buttons.
+    const contents = get('.aplayer-lrc-contents');
+    const viewport = document.createElement('div');
+    viewport.className = 'cd-lyrics-viewport';
+    contents.replaceWith(viewport);
+    viewport.appendChild(contents);
 
     // Follow APlayer's active cue. A wrapped line can span several rows, so the
     // fixed 16px steps in APlayer's inline transform aren't usable here.
-    const contents = get('.aplayer-lrc-contents');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const sweep = document.createElement('span');
     sweep.className = 'cd-lyric-sweep';
@@ -244,34 +261,43 @@
     }
 
     function placeLyrics() {
-      const immersive = root.classList.contains('is-immersive');
-      lyrics.classList.toggle('is-positioned', !immersive && !!position);
+      const { position } = layout;
+      lyrics.classList.toggle('is-positioned', !!position);
       reset.disabled = !position;
-      if (immersive || !position) {
+      if (!position) {
         lyrics.style.removeProperty('left');
         lyrics.style.removeProperty('top');
-        if (immersive) centerLyrics();
+        lyrics.style.removeProperty('--cd-room-x');
+        lyrics.style.removeProperty('--cd-room-y');
         return;
+      }
+      // Anchor the center: floating lines change width as the song plays.
+      const { clientWidth, clientHeight } = root;
+      const x = position.x * clientWidth;
+      const y = position.y * clientHeight;
+      const minTop = actions.offsetHeight + 12;
+      if (layout === immersive) {
+        // Near the edges, show fewer surrounding lines instead of pinning
+        // the active cue to the middle of a nearly full-screen column.
+        const roomX = Math.min(x - 8, clientWidth - x - 8);
+        const roomY = Math.min(y - minTop, clientHeight - y - 8);
+        lyrics.style.setProperty('--cd-room-x', `${2 * roomX}px`);
+        lyrics.style.setProperty('--cd-room-y', `${2 * roomY}px`);
       }
       const { width, height } = lyrics.getBoundingClientRect();
       if (!width) return; // Hidden while paused or when lyrics are disabled.
-      const { clientWidth, clientHeight } = document.documentElement;
-      const x = position.x * clientWidth - width / 2;
-      const y = position.y * clientHeight - height / 2;
-      // Keep the controls reachable even when the lyrics are dragged to the top.
-      const minTop = actions.offsetHeight + 12;
-      lyrics.style.left = `${Math.max(8, Math.min(x, clientWidth - width - 8))}px`;
-      lyrics.style.top = `${Math.max(minTop, Math.min(y, clientHeight - height - 8))}px`;
+      lyrics.style.left = `${Math.max(8, Math.min(x - width / 2, clientWidth - width - 8))}px`;
+      lyrics.style.top = `${Math.max(minTop, Math.min(y - height / 2, clientHeight - height - 8))}px`;
     }
 
     function restoreLyrics() {
-      position = null;
+      layout.position = null;
       placeLyrics();
-      try { localStorage.removeItem(key); } catch {}
+      try { localStorage.removeItem(layout.key); } catch {}
     }
 
     lyrics.addEventListener('pointerdown', event => {
-      if (root.classList.contains('is-immersive') || drag || event.button !== 0 || actions.contains(event.target)) return;
+      if (drag || event.button !== 0 || actions.contains(event.target)) return;
       event.preventDefault(); // Don't let a native text/image drag cancel pointer capture.
       const rect = lyrics.getBoundingClientRect();
       drag = {
@@ -291,24 +317,37 @@
         drag.moved = true;
         lyrics.classList.add('is-dragging');
       }
-      const { clientWidth, clientHeight } = document.documentElement;
-      position = { x: (drag.x + dx) / clientWidth, y: (drag.y + dy) / clientHeight };
+      const { clientWidth, clientHeight } = root;
+      layout.position = { x: (drag.x + dx) / clientWidth, y: (drag.y + dy) / clientHeight };
       placeLyrics();
     });
 
+    let lastGestureMoved = false;
     function finishDrag(event) {
       if (!drag || (event && event.pointerId !== drag.id)) return;
-      // An interrupted drag should keep the last visible position, not snap back.
+      lastGestureMoved = drag.moved;
+      // Persist the actual center after clamping, even if the pointer left the page.
       if (drag.moved) {
-        try { localStorage.setItem(key, JSON.stringify(position)); } catch {}
+        const rect = lyrics.getBoundingClientRect();
+        if (rect.width && rect.height) {
+          layout.position = {
+            x: (rect.left + rect.width / 2) / root.clientWidth,
+            y: (rect.top + rect.height / 2) / root.clientHeight,
+          };
+        }
+        try { localStorage.setItem(layout.key, JSON.stringify(layout.position)); } catch {}
       }
+      if (event?.type === 'pointerup' && (drag.moved || event.pointerType === 'touch')) revealActions();
       lyrics.classList.remove('is-dragging');
       drag = null;
-      if (event?.type === 'pointerup' && event.pointerType === 'touch') showTouchActions();
     }
     lyrics.addEventListener('pointerup', finishDrag);
     lyrics.addEventListener('pointercancel', finishDrag);
     lyrics.addEventListener('lostpointercapture', finishDrag);
+    lyrics.addEventListener('dblclick', event => {
+      // Some touch browsers also send a double-click after a tap followed by a drag.
+      if (!lastGestureMoved && !actions.contains(event.target)) restoreLyrics();
+    });
     reset.addEventListener('click', restoreLyrics);
     close.addEventListener('click', () => {
       actions.classList.remove('is-visible');
@@ -320,10 +359,15 @@
     const cueObserver = new MutationObserver(records => {
       if (records.some(record => record.target === contents || record.type === 'attributes')) centerLyrics();
     });
-    setLyricsMode = immersive => {
+    function updateLyrics() {
+      placeLyrics();
+      if (layout === immersive) centerLyrics();
+    }
+    setLyricsMode = active => {
       finishDrag();
+      layout = active ? immersive : floating;
       actions.classList.remove('is-visible');
-      if (immersive) {
+      if (active) {
         cueObserver.observe(contents, { childList: true, subtree: true, attributeFilter: ['class'] });
       } else {
         cueObserver.disconnect();
@@ -332,10 +376,10 @@
         lyrics.classList.remove('is-following');
         lyrics.style.removeProperty('--cd-lyric-offset');
       }
-      placeLyrics();
+      updateLyrics();
     };
-    window.addEventListener('resize', placeLyrics);
-    new ResizeObserver(placeLyrics).observe(lyrics);
+    window.addEventListener('resize', updateLyrics);
+    new ResizeObserver(updateLyrics).observe(lyrics);
   }
 
   ['back', 'forward', 'menu', 'lrc', 'order', 'loop', 'volume-down'].forEach((icon, index) => {

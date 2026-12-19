@@ -110,7 +110,6 @@ struct ChromeSkinsButton: View {
         .buttonStyle(.plain)
         .accessibilityLabel(Text(verbatim: title))
         .accessibilityAddTraits(active ? .isSelected : [])
-        .help(title)
     }
 }
 

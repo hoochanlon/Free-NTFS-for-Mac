@@ -412,7 +412,7 @@ Dans la barre d’outils en haut de la fenêtre, cliquez sur {icon:cyber-eye} **
 
 ![Aperçu du thème appliqué avec l’Œil cybernétique](images/cyberpunk2027.jpg)
 
-### Radio Night City (ニガテ)
+### Radio Night City (ニガテ) <!-- toc: Radio Night City -->
 
 > [!RADIO]
 > « Bonjour, Night City !
@@ -423,7 +423,25 @@ Dans la barre d’outils en haut de la fenêtre, cliquez sur {icon:cyber-eye} **
 >
 > Et les villages engloutis par la ville ? Eh bien, dans les villages, rien ne change.
 >
-> Au micro, c’est votre vieux pote l’Anonyme, vagabond des rues et chiffonnier du métro. Allez, c’est parti pour une nouvelle journée ensemble dans la ville des rêves ! »
+> Au micro, votre vieux pote, vagabond des rues, chiffonnier du métro, hors-la-loi et edgerunner : Jean Dupont. Allez, c’est parti pour une nouvelle journée ensemble dans la ville des rêves ! »
+<figcaption>Source du signal : [{icon:bilibili} 小资历频道 · Bilibili ↗](https://www.bilibili.com/video/BV1JkCez9EVN/)<br>Le texte de l’émission est tiré de la vidéo originale. Seul le passage où l’animateur se présente a été modifié.</figcaption>
+
+### SAMURAI : le masque de Hannya et la rage de la rue <!-- toc: SAMURAI -->
+
+<!-- flashback-carousel -->
+![Un masque de démon rugit dans les flammes : le totem du rock de Night City brûle à jamais](images/samurai.jpg)
+<img src="images/Night City Stories-1.jpg" alt="L’âme du rock dans l’ombre : le bout d’une cigarette rougeoie. Le micro attend en silence le cri qui va jaillir." />
+<img src="images/Night City Stories-2.jpg" alt="Un bond au-dessus de la scène : entre les projecteurs et la marée humaine, une silhouette embrase toute la démesure de Night City." />
+<img src="images/Night City Stories-3.jpg" alt="Une étreinte sous les néons : une tendresse aux teintes froides, fugace mais bien réelle dans cette ville cruelle." />
+<img src="images/Night City Stories-4.jpg" alt="Mains enlacées : ongles noirs, doigts serrés les uns contre les autres. Le cyan se mêle au rose et au violet. Le désir brûle en silence." />
+
+**L’emblème de la révolte des rockerboys.** SAMURAI, c’était le groupe de chrome rock de Johnny Silverhand. La musique était leur arme contre les mégacorpos comme Arasaka et Militech, qui exploitaient les gens et les dépouillaient de leur humanité. Ce masque incarnait autrefois ce que les corpos redoutaient le plus : voir ceux d’en bas se dresser contre le système.
+
+**De chair et de métal, mi-démon, mi-machine.** À force de tailler dans les corps et de les remodeler à coups d’implants, on ne sait plus où finit l’humain et où commence la machine. C’est le quotidien des gens ordinaires de Night City. Même leur corps ne leur appartient plus tout à fait.
+
+**L’ironie d’une révolte à vendre.** Des décennies après la séparation du groupe, ce logo autrefois radical s’étale sur des blousons et des produits dérivés fabriqués en série. Le capitalisme va jusqu’à digérer l’esprit de révolte pour nous le revendre. C’est un grand classique du cyberpunk.
+
+**Le symbole de la résistance finit en étiquette de marque.** Mais l’esprit de ceux qui vivent en marge n’appartient ni aux élites ni aux corpos. Il appartient à la rue, aux chiffonniers et aux edgerunners qui vivent hors la loi. Pas question de se laisser dresser par une mégacorpo. Plutôt devenir des démons que des samouraïs dociles.
 
 ### David et Lucy dans la vraie vie
 
@@ -518,7 +536,7 @@ Les larmes se mêlent à la pluie. Impossible de dire quelle goutte est une larm
 > [!TRANSLATION] Traduction française
 > J’ai vu des choses que vous, les humains, ne croiriez pas. Des vaisseaux d’attaque en flammes au large de l’épaule d’Orion. J’ai vu des rayons C scintiller dans l’obscurité près de la porte de Tannhäuser. Tous ces instants se perdront dans le temps, comme des larmes dans la pluie. Il est temps de mourir.
 
-### Fin 3 : Le Pousse-pousse d’une ère nouvelle
+### Fin 3 : Nous avons tous un avenir radieux
 
 Au cœur de la nuit, au carrefour, les néons font luire l’asphalte.
 
@@ -528,5 +546,5 @@ Devant la supérette du coin, le vieux Zhao, les cheveux grisonnants, se penche 
 
 Le jour pointe à peine qu’à l’entrée du marché du travail, les journaliers se pressent déjà, accroupis, dans l’attente d’une embauche pour la journée, avec la paie le soir même. Personne ne s’arrête vraiment pour se plaindre. Le feu passe du rouge au vert. On remonte à fond, une fois de plus, le ressort invisible qui met en branle le flot des voitures et les têtes grises. Par les interstices de la ville, chacun se hâte vers un nouveau lendemain dont les algorithmes et les factures ont déjà fixé le prix.
 
-<img src="images/xinluotuoxiangzi.jpg" alt="Le Pousse-pousse d’une ère nouvelle" />
+<img src="images/xinluotuoxiangzi.jpg" alt="Nous avons tous un avenir radieux" />
 <figcaption>Cette image a été générée par Gemini à partir du contenu de cette fin.</figcaption>

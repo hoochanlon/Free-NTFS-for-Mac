@@ -9,7 +9,6 @@ struct HelpMarkdownText: NSViewRepresentable {
     var lineSpacing: CGFloat = 0
     var alignment: NSTextAlignment = .left
     var reportsIdealWidth = false
-    var displaysLinkToolTips = true
     var highlights = HelpTextHighlights()
     var isLiteral = false
     var glitchShift: CGFloat = 0
@@ -55,7 +54,6 @@ struct HelpMarkdownText: NSViewRepresentable {
     }
 
     func updateNSView(_ view: HelpLinkTextView, context: Context) {
-        view.displaysLinkToolTips = displaysLinkToolTips
         view.openAnchor = context.environment.openURL
         view.bindSelection(context.environment.helpSelectionBlock)
         if view.glitchShift != glitchShift || view.glitchTyping != glitchTyping {
@@ -135,6 +133,8 @@ struct HelpMarkdownText: NSViewRepresentable {
             }
         }
         HelpInlineText.embedSymbols(in: result, font: font, color: color)
+        // 显式的富文本提示优先于 displaysLinkToolTips；只移除气泡，保留链接和正文。
+        result.removeAttribute(.toolTip, range: NSRange(location: 0, length: result.length))
         return result
     }
 }
@@ -229,7 +229,7 @@ final class HelpTextSelection {
     }
 }
 
-final class HelpLinkTextView: NSTextView {
+final class HelpLinkTextView: NigateTextView {
     private weak var selection: HelpTextSelection?
     fileprivate var blockID = 0
     private var trackingSelection = false

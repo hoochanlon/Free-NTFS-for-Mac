@@ -38,6 +38,8 @@ struct HelpGlitchTyping: Equatable {
     }
 }
 
+private let helpGlitchShifts: [CGFloat] = [3, -6, 8, -6, 8, 2, -1, 0]
+
 /// 气泡、插图和广播依次撕裂，静止期间不逐帧刷新。
 private struct HelpGlitchPulse<Content: View>: View {
     let delayMilliseconds: Int
@@ -71,7 +73,7 @@ private struct HelpGlitchPulse<Content: View>: View {
                             }
                             typingStep = nil
                         }
-                        for step: CGFloat in [3, -6, 8, -6, 8, 2, -1, 0] {
+                        for step in helpGlitchShifts {
                             shift = step
                             try await Task.sleep(for: .milliseconds(65))
                         }
@@ -87,11 +89,23 @@ struct HelpGlitchImage: View {
     let highlighted: Bool
 
     var body: some View {
+        HelpGlitchPulse(delayMilliseconds: 530, paused: highlighted) { shift, _ in
+            HelpGlitchFrame(image: image, shift: shift)
+        }
+    }
+}
+
+/// 精神病插图和闪回轮播共用撕裂带与青、粉色通道偏移。
+private struct HelpGlitchFrame: View {
+    let image: NSImage
+    let shift: CGFloat
+
+    var body: some View {
         let source = Image(nsImage: image).interpolation(.high)
         let cyan = Color(nsColor: HelpGlitchBroadcast.cyan)
         let pink = Color(nsColor: HelpGlitchBroadcast.pink)
-        HelpGlitchPulse(delayMilliseconds: 530, paused: highlighted) { shift, _ in
-            source.resizable().overlay {
+        source.resizable()
+            .overlay {
                 if shift != 0 {
                     Canvas { context, size in
                         let original = context.resolve(source)
@@ -123,6 +137,60 @@ struct HelpGlitchImage: View {
                 }
             }
             .brightness(-Double(abs(shift)) * 0.012)
+    }
+}
+
+/// 只在换片时播放一次故障脉冲，静止期间不重绘画面。
+struct HelpFlashbackSlides: View {
+    let urls: [URL?]
+    let selection: Int
+    let animate: Bool
+
+    @State private var images: [NSImage?] = []
+    @State private var lastSelection: Int?
+    @State private var echo: Int?
+    @State private var shift: CGFloat = 0
+
+    var body: some View {
+        // 统一画框尺寸，让原图和闪回残影都拉伸到同一边界。
+        ZStack {
+            Color.clear
+            ForEach(images.indices, id: \.self) { index in
+                if let image = images[index] {
+                    let selected = index == selection
+                    let ghost = animate && index == echo && !selected
+                    let offset = animate && selected ? shift : 0
+                    HelpGlitchFrame(image: image, shift: ghost ? -shift : offset)
+                        .offset(x: ghost ? -shift : 0)
+                        .opacity(ghost ? Double(abs(shift)) * 0.055 : (selected ? 1 : 0))
+                        .zIndex(ghost ? 1 : 0)
+                }
+            }
+        }
+        .aspectRatio(2, contentMode: .fit)
+        .frame(maxWidth: HelpImageLayout.width)
+        .clipShape(RoundedRectangle(cornerRadius: 8))
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        .onChange(of: urls, initial: true) { _, urls in
+            images = urls.map { $0.flatMap(NSImage.init(contentsOf:)) }
+            lastSelection = selection
+        }
+        .task(id: selection) {
+            let previous = lastSelection
+            lastSelection = selection
+            shift = 0
+            echo = nil
+            guard animate, let previous, previous != selection else { return }
+            do {
+                for (step, displacement) in helpGlitchShifts.enumerated() {
+                    // 新画面先撕裂两拍，再把上一张反向错位叠回，随脉冲消退。
+                    if step == 2 { echo = previous }
+                    shift = displacement
+                    try await Task.sleep(for: .milliseconds(65))
+                }
+                echo = nil
+            } catch { return }
         }
     }
 }

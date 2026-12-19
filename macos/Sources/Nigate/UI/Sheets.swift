@@ -322,7 +322,6 @@ struct ConfirmationVolumeList: View {
             .dialogMessageStyle()
             .lineLimit(1)
             .truncationMode(.middle)
-            .help(rows[index])
     }
 }
 

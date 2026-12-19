@@ -676,6 +676,28 @@ final class HelpMarkdownParserTests: XCTestCase {
         XCTAssertEqual(match.range, NSRange(location: 0, length: 4))
     }
 
+    func testFlashbackCarouselKeepsSpacedPathsAndSearchTargets() throws {
+        let blocks = HelpMarkdownParser.parse("""
+        Intro
+        <!-- flashback-carousel -->
+        ![Emblem](images/samurai.jpg)
+        <img src="images/Night City Stories-1.jpg" alt="Night City" />
+
+        <!-- flashback-carousel -->
+        ![Single](images/1.jpg)
+        """)
+        guard blocks.count == 3,
+              case let .flashbackCarousel(slides) = blocks[1].content,
+              case .image("images/1.jpg", "Single") = blocks[2].content else {
+            return XCTFail("Only the marked pair should use the flashback effect")
+        }
+        XCTAssertEqual(slides.map(\.name), ["images/samurai.jpg", "images/Night City Stories-1.jpg"])
+        let match = try XCTUnwrap(HelpSearchIndex(blocks: blocks).search("City").matches.first)
+        XCTAssertEqual(match.blockID, 1)
+        XCTAssertEqual(match.part, .item(1))
+        XCTAssertEqual(match.range, NSRange(location: 6, length: 4))
+    }
+
     func testOnlyExplicitConsecutiveImagesFormAnImageRow() {
         let blocks = HelpMarkdownParser.parse("""
         Intro

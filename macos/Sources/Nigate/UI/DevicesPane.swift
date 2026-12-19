@@ -57,7 +57,7 @@ struct DevicesPane: View {
     }
 }
 
-/// 主窗口页首和托盘批量操作共用，悬停和朗读仍使用当前语言。
+/// 主窗口页首和托盘批量操作共用，朗读使用当前语言的完整译文。
 struct PaneActionButton: View {
     let key: String
     let systemImage: String
@@ -65,11 +65,9 @@ struct PaneActionButton: View {
     let action: () -> Void
 
     var body: some View {
-        let localized = L10n.t(key)
-        let title = L10n.paneActionTitle(key)
-        let button = Button(action: action) {
+        Button(action: action) {
             Label {
-                Text(title)
+                Text(L10n.paneActionTitle(key))
             } icon: {
                 if let customImage {
                     Image(nsImage: customImage)
@@ -82,11 +80,7 @@ struct PaneActionButton: View {
                 }
             }
         }
-        if title == localized {
-            button
-        } else {
-            button.help(localized).accessibilityLabel(localized)
-        }
+        .accessibilityLabel(L10n.t(key))
     }
 }
 
@@ -139,7 +133,6 @@ struct DeviceBatchActions: View {
             Image(systemName: "arrow.clockwise")
                 .frame(minWidth: compact ? 22 : nil)
         }
-        .help(refresh)
         .accessibilityLabel(refresh)
         .disabled(model.isScanningDevices)
         if TrayBatchAvailability.canMountUnmounted(model.devices) {

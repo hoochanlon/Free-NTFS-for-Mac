@@ -412,7 +412,7 @@ Klicken Sie in der oberen Symbolleiste auf {icon:cyber-eye} **Cyberauge**, um di
 
 ![Vorschau eines mit dem Cyberauge ausgewählten Skins](images/cyberpunk2027.jpg)
 
-### Radio Night City (ニガテ)
+### Radio Night City (ニガテ) <!-- toc: Radio Night City -->
 
 > [!RADIO]
 > „Guten Morgen, Night City!
@@ -423,7 +423,25 @@ Klicken Sie in der oberen Symbolleiste auf {icon:cyber-eye} **Cyberauge**, um di
 >
 > Und die Dörfer, die die Stadt geschluckt hat? Tja, da ist alles beim Alten.
 >
-> Hier ist euer alter Kumpel Niemand, Stadtstreicher und Schrottsammler in der U-Bahn. Starten wir gemeinsam in einen neuen Tag in der Stadt der Träume!“
+> Hier ist euer alter Kumpel, Stadtstreicher, Schrottsammler in der U-Bahn, Gesetzloser und Edgerunner – Max Mustermann. Starten wir gemeinsam in einen neuen Tag in der Stadt der Träume!“
+<figcaption>Signalquelle: [{icon:bilibili} 小资历频道 · Bilibili ↗](https://www.bilibili.com/video/BV1JkCez9EVN/)<br>Der Radiotext stammt aus dem Originalvideo. Nur die Vorstellung des Moderators wurde angepasst.</figcaption>
+
+### SAMURAI: Die Hannya-Maske und die Wut der Straße <!-- toc: SAMURAI -->
+
+<!-- flashback-carousel -->
+![Eine Dämonenmaske brüllt in den Flammen: Night Citys ewig brennendes Rocktotem](images/samurai.jpg)
+<img src="images/Night City Stories-1.jpg" alt="Die Seele des Rock im Schatten: Eine Zigarette glüht auf. Still wartet das Mikro auf den Schrei, der gleich losbricht." />
+<img src="images/Night City Stories-2.jpg" alt="Ein Sprung über der Bühne: Zwischen Scheinwerfern und Menschenmeer entfacht eine Silhouette die ganze Wildheit von Night City." />
+<img src="images/Night City Stories-3.jpg" alt="Eine Umarmung im Neonlicht: Zärtlichkeit in kühlen Farben, flüchtig und doch echt in dieser grausamen Stadt." />
+<img src="images/Night City Stories-4.jpg" alt="Verschlungene Hände: schwarze Nägel, fest ineinander verschränkte Finger. Türkisblau, Rosa und Violett verschmelzen. Lautlos brennt das Verlangen." />
+
+**Das Zeichen des Widerstands der Rockerboys.** SAMURAI war die Chromerock-Band von Johnny Silverhand. Ihre Waffe war die Musik. Damit stellten sie sich Megakonzernen wie Arasaka und Militech entgegen, die Menschen ausbeuteten und ihnen ihre Menschlichkeit nahmen. Die Maske stand einst für das, was die Konzerne am meisten fürchteten: dass sich die ganz unten gegen das System auflehnen.
+
+**Fleisch und Metall, halb Dämon, halb Chrom.** Um Cyberware einzusetzen, schneidet man Körper auf und baut sie um, bis Mensch und Maschine kaum noch zu unterscheiden sind. Für die einfachen Leute in Night City ist das Alltag. Nicht einmal der eigene Körper gehört einem noch ganz.
+
+**Die Ironie der Rebellion als Ware.** Jahrzehnte nach der Auflösung der Band prangt das einst so radikale Logo auf Jacken und Fanartikeln, die millionenfach vom Band laufen. Ein klassisches Motiv des Cyberpunk: Der Kapitalismus schluckt selbst den Geist der Rebellion und verkauft ihn uns zurück.
+
+**Aus dem Zeichen des Widerstands wird ein Markenetikett.** Doch der Geist derer, die am Rand leben, gehört weder den Eliten noch den Konzernen. Er gehört der Straße, den Schrottsammlern und den Edgerunnern, die außerhalb des Gesetzes leben. Sie lassen sich von keinem Konzern zähmen. Lieber sind sie Dämonen als gehorsame Samurai.
 
 ### David und Lucy im echten Leben
 
@@ -518,7 +536,7 @@ Tränen und Regen vermischen sich. Welcher Tropfen eine Träne ist und welcher e
 > [!TRANSLATION] Deutsche Übersetzung
 > Ich habe Dinge gesehen, die ihr Menschen nicht glauben würdet. Brennende Angriffsschiffe vor der Schulter des Orion. Ich sah, wie C-Strahlen nahe dem Tannhäuser-Tor in der Dunkelheit glitzerten. All diese Augenblicke werden in der Zeit verloren gehen, wie Tränen im Regen. Zeit zu sterben.
 
-### Ende 3: Der Rikschakuli einer neuen Zeit
+### Ende 3: Wir alle haben eine strahlende Zukunft vor uns
 
 Spät in der Nacht glänzt der Asphalt an der Kreuzung im Neonlicht.
 
@@ -528,5 +546,5 @@ Vor dem kleinen Laden an der Ecke bückt sich der grauhaarige Herr Zhao und drü
 
 Kaum graut der Morgen, da hocken am Eingang des Arbeitsmarkts schon dicht an dicht die Tagelöhner und warten auf Arbeit, für die es noch am selben Abend Geld gibt. Niemand hält wirklich inne, um zu klagen. Die Ampel springt von Rot auf Grün. Wieder zieht sich die unsichtbare Feder auf, die den Strom der Autos und die grauen Köpfe in Bewegung setzt. Durch die Ritzen der Stadt eilt jeder seinem nächsten Morgen entgegen. Algorithmen und Rechnungen haben den Preis dafür längst festgesetzt.
 
-<img src="images/xinluotuoxiangzi.jpg" alt="Der Rikschakuli einer neuen Zeit" />
+<img src="images/xinluotuoxiangzi.jpg" alt="Wir alle haben eine strahlende Zukunft vor uns" />
 <figcaption>Dieses Bild wurde von Gemini auf Grundlage des Inhalts dieses Endes erstellt.</figcaption>

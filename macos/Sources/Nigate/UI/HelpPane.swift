@@ -399,7 +399,6 @@ private struct HelpOutlineRow: View {
                 } label: {
                     Text(node.heading.outlineTitle ?? node.heading.title)
                         .accessibilityLabel(node.heading.title)
-                        .help(node.heading.title)
                         .font(.system(size: 13, weight: depth == 0 || isActive ? .medium : .regular))
                         .foregroundStyle(isActive ? Color.accentColor : Color.primary.opacity(depth == 0 ? 1 : 0.8))
                         .multilineTextAlignment(.leading)

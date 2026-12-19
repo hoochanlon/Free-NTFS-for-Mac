@@ -71,6 +71,7 @@ let package = Package(
                 .copy("Resources/avatar.svg"),
                 .copy("../../../assets/imgs/app icon/nigate.svg"),
                 .copy("../../../assets/imgs/svg/cyber-eye.svg"),
+                .copy("../../../assets/imgs/svg/bilibili.svg"),
                 .copy("../../../assets/imgs/svg/wechat.svg"),
                 .copy("../../../assets/imgs/svg/pay.svg"),
                 .copy("../../../assets/imgs/svg/pin.svg"),
@@ -100,7 +101,14 @@ let package = Package(
                     "-Xlinker", "__info_plist",
                     "-Xlinker", Context.packageDirectory + "/macos/Info.plist"
                 ], .when(platforms: [.macOS]))
-            ]
+            ],
+            // 主应用统一禁止悬停文字气泡，包括今后新增的界面；不限制图片 alt 和无障碍说明。
+            plugins: [.plugin(name: "NoHoverTooltips")]
+        ),
+        .plugin(
+            name: "NoHoverTooltips",
+            capability: .buildTool(),
+            path: "macos/Plugins/NoHoverTooltips"
         ),
         .testTarget(
             name: "NigateTests",

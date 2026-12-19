@@ -52,12 +52,15 @@ enum HelpImageLayout {
     }
 }
 
-/// 科普图以最宽的一张为准等高显示；窗口变窄时整组等比例缩小。
-private struct HelpIllustrationLayout: Layout {
+/// 以最宽的一张为准等高显示；窗口变窄时整组等比例缩小。
+struct HelpIllustrationLayout: Layout {
+    var maxWidth = HelpImageLayout.width
+    var maxHeight: CGFloat = 480
+
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let width = min(proposal.width ?? HelpImageLayout.width, HelpImageLayout.width)
+        let width = min(proposal.width ?? maxWidth, maxWidth)
         let heights = subviews.map { $0.sizeThatFits(.init(width: width, height: nil)).height }
-        return CGSize(width: width, height: min(480, heights.min() ?? 0))
+        return CGSize(width: width, height: min(maxHeight, heights.min() ?? 0))
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
@@ -117,59 +120,63 @@ private struct HelpImageCarousel: View {
     let blockID: Int
     let results: HelpSearchResults
     let activeMatch: HelpSearchMatch?
+    var flashback = false
     @State private var selection = 0
     @State private var previewURL: URL?
+    @State private var hoveringControls = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.controlActiveState) private var activeState
 
     var body: some View {
         let urls = slides.map { HelpImageLayout.url(for: $0.name) }
-        let zoomLabel = L10n.t("help.zoomImage")
         VStack(spacing: 8) {
-            HStack(spacing: 12) {
-                arrow(-1, symbol: "chevron.left", label: L10n.t("help.previousImage"))
-                ForEach(slides.indices, id: \.self) { index in
-                    Button { selection = index } label: {
-                        Circle()
-                            .fill(index == selection ? Color.accentColor : Color.secondary.opacity(0.4))
-                            .frame(width: 8, height: 8)
-                            .frame(width: 20, height: 24)
-                            .contentShape(Rectangle())
+            if flashback {
+                let animate = !reduceMotion && activeState != .inactive && activeMatch?.blockID != blockID
+                let autoplay = animate && !hoveringControls && slides.count > 1
+                HelpFlashbackSlides(urls: urls, selection: selection, animate: animate)
+                    .task(id: autoplay ? selection : nil) {
+                        guard autoplay else { return }
+                        do {
+                            try await Task.sleep(for: .seconds(4))
+                            selection = (selection + 1) % slides.count
+                        } catch { return }
                     }
-                    .buttonStyle(.plain)
-                    .help(slides[index].alt)
-                    .accessibilityLabel(Text(verbatim: slides[index].alt))
-                    .accessibilityAddTraits(index == selection ? .isSelected : [])
-                }
-                arrow(1, symbol: "chevron.right", label: L10n.t("help.nextImage"))
-                if urls.indices.contains(selection), let url = urls[selection] {
-                    Button { previewURL = url } label: {
-                        Image(systemName: "plus.magnifyingglass").frame(width: 20, height: 20)
+                HStack(spacing: 12) { pageDots }
+                    .onHover { hoveringControls = $0 }
+            } else {
+                let zoomLabel = L10n.t("help.zoomImage")
+                HStack(spacing: 12) {
+                    arrow(-1, symbol: "chevron.left", label: L10n.t("help.previousImage"))
+                    pageDots
+                    arrow(1, symbol: "chevron.right", label: L10n.t("help.nextImage"))
+                    if urls.indices.contains(selection), let url = urls[selection] {
+                        Button { previewURL = url } label: {
+                            Image(systemName: "plus.magnifyingglass").frame(width: 20, height: 20)
+                        }
+                        .accessibilityLabel(Text(verbatim: zoomLabel))
+                        .accessibilityValue(Text(verbatim: slides[selection].alt))
                     }
-                    .help(zoomLabel)
-                    .accessibilityLabel(Text(verbatim: zoomLabel))
-                    .accessibilityValue(Text(verbatim: slides[selection].alt))
                 }
-            }
 
-            HelpIllustrationLayout {
-                ForEach(slides.indices, id: \.self) { index in
-                    if let url = urls[index], let image = NSImage(contentsOf: url) {
-                        Image(nsImage: image)
-                            .resizable()
-                            .interpolation(.high)
-                            .scaledToFit()
-                            .clipShape(RoundedRectangle(cornerRadius: 8))
-                            .contentShape(Rectangle())
-                            .onTapGesture { previewURL = url }
-                            .help(zoomLabel)
-                            .allowsHitTesting(index == selection)
-                            .opacity(index == selection ? 1 : 0)
-                            .accessibilityHidden(true)
+                HelpIllustrationLayout {
+                    ForEach(slides.indices, id: \.self) { index in
+                        if let url = urls[index], let image = NSImage(contentsOf: url) {
+                            Image(nsImage: image)
+                                .resizable()
+                                .interpolation(.high)
+                                .scaledToFit()
+                                .clipShape(RoundedRectangle(cornerRadius: 8))
+                                .contentShape(Rectangle())
+                                .onTapGesture { previewURL = url }
+                                .allowsHitTesting(index == selection)
+                                .opacity(index == selection ? 1 : 0)
+                                .accessibilityHidden(true)
+                        }
                     }
                 }
+                .animation(reduceMotion ? nil : .easeInOut(duration: 0.18), value: selection)
+                .quickLookPreview($previewURL, in: urls.compactMap { $0 })
             }
-            .animation(reduceMotion ? nil : .easeInOut(duration: 0.18), value: selection)
-            .quickLookPreview($previewURL, in: urls.compactMap { $0 })
 
             if slides.indices.contains(selection) {
                 let part = HelpTextPart.item(selection)
@@ -182,12 +189,27 @@ private struct HelpImageCarousel: View {
                 .id(HelpScrollTarget.fragment(blockID, part))
             }
         }
-        .frame(maxWidth: HelpImageLayout.width)
+        .frame(maxWidth: flashback ? .infinity : HelpImageLayout.width)
         .frame(maxWidth: .infinity)
         .onChange(of: activeMatch, initial: true) { _, match in
             guard let match, match.blockID == blockID, case let .item(index) = match.part,
                   slides.indices.contains(index) else { return }
             selection = index
+        }
+    }
+
+    private var pageDots: some View {
+        ForEach(slides.indices, id: \.self) { index in
+            Button { selection = index } label: {
+                Circle()
+                    .fill(index == selection ? Color.accentColor : Color.secondary.opacity(0.4))
+                    .frame(width: 8, height: 8)
+                    .frame(width: 20, height: 24)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text(verbatim: slides[index].alt))
+            .accessibilityAddTraits(index == selection ? .isSelected : [])
         }
     }
 
@@ -197,21 +219,21 @@ private struct HelpImageCarousel: View {
         } label: {
             Image(systemName: symbol).frame(width: 20, height: 20)
         }
-        .help(label)
         .accessibilityLabel(label)
     }
 }
 
 private struct HelpHeadingLink: ViewModifier {
     let anchor: String?
+    @Environment(\.openURL) private var openURL
     @State private var hovering = false
     @FocusState private var focused: Bool
 
     func body(content: Content) -> some View {
         if let anchor, let destination = URL(string: anchor) {
-            let hint = L10n.t("help.jumpToHeading")
             HStack(alignment: .top, spacing: 4) {
-                Link(destination: destination) {
+                // 直接触发页内跳转，避免 Link 在悬停时显示锚点地址。
+                Button { openURL(destination) } label: {
                     Image(systemName: "link")
                         .font(.system(size: 13, weight: .medium))
                         .foregroundStyle(Color.accentColor)
@@ -221,8 +243,10 @@ private struct HelpHeadingLink: ViewModifier {
                 }
                 .buttonStyle(.plain)
                 .focused($focused)
-                .help(hint)
-                .accessibilityLabel(hint)
+                .linkPointer()
+                .accessibilityRemoveTraits(.isButton)
+                .accessibilityAddTraits(.isLink)
+                .accessibilityLabel(L10n.t("help.jumpToHeading"))
                 .accessibilityValue(Text(verbatim: anchor))
                 content
             }
@@ -302,10 +326,15 @@ private struct HelpBlockView: View {
                 originalHighlights: highlights(), attributionHighlights: highlights(.item(0))
             )
         case let .callout(.radio, value):
-            HelpRadioCard(transcript: HelpMarkdownText(
-                source: value, font: bodyFont, color: NSColor(white: 0.94, alpha: 1),
-                lineSpacing: 5, alignment: .natural, highlights: highlights()
-            ))
+            VStack(alignment: .leading, spacing: 8) {
+                HelpRadioCard(transcript: HelpMarkdownText(
+                    source: value, font: bodyFont, color: NSColor(white: 0.94, alpha: 1),
+                    lineSpacing: 5, alignment: .natural, highlights: highlights()
+                ))
+                if let credit = block.radioCredit {
+                    radioCredit(credit)
+                }
+            }
         case let .callout(kind, value):
             callout(kind: kind, text: value)
         case let .chat(messages):
@@ -321,9 +350,25 @@ private struct HelpBlockView: View {
             imageBlock(name: name, alt: alt)
         case let .carousel(slides):
             HelpImageCarousel(slides: slides, blockID: block.id, results: results, activeMatch: activeMatch)
+        case let .flashbackCarousel(slides):
+            HelpImageCarousel(slides: slides, blockID: block.id, results: results, activeMatch: activeMatch, flashback: true)
         case let .imageRow(slides):
             imageRow(slides)
         }
+    }
+
+    private func radioCredit(_ text: String) -> some View {
+        let part = HelpTextPart.item(0)
+        let font = NSFont.preferredFont(forTextStyle: .callout)
+        return HStack(alignment: .top, spacing: 6) {
+            Image(systemName: HelpCalloutKind.radio.symbol)
+                .font(Font(font))
+                .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
+            inline(text, font: font, color: .secondaryLabelColor, lineSpacing: 3, part: part)
+        }
+        .padding(.horizontal, 4)
+        .id(HelpScrollTarget.fragment(block.id, part))
     }
 
     private func chatRow(_ message: HelpChatMessage) -> some View {
@@ -560,7 +605,7 @@ private struct HelpBlockView: View {
                             }
                         }
                         .aspectRatio(size.width / size.height, contentMode: .fit)
-                        .frame(maxWidth: HelpImageLayout.width)
+                        .frame(maxWidth: url.lastPathComponent == "samurai.jpg" ? 260 : HelpImageLayout.width)
                     }
                 }
                 .accessibilityElement(children: .ignore)

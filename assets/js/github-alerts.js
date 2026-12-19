@@ -346,6 +346,35 @@
     if (text) document.title = text;
   }
 
+  function disableTooltips() {
+    // 浏览器气泡来自 title，不改图片 alt、控件标签或网页标题。
+    function clearTip(element) {
+      element.removeAttribute('title');
+      if (element.matches('svg title')) {
+        var icon = element.parentElement;
+        if (!icon.hasAttribute('aria-label') && !icon.hasAttribute('aria-labelledby')) {
+          icon.setAttribute('aria-label', element.textContent);
+        }
+        element.remove();
+      }
+    }
+
+    function scan(element) {
+      if (element.nodeType !== Node.ELEMENT_NODE) return;
+      clearTip(element);
+      element.querySelectorAll('[title], svg title').forEach(clearTip);
+    }
+
+    scan(document.body);
+    // 播放器和歌词控件会在页面初始化后动态生成。
+    new MutationObserver(function (changes) {
+      changes.forEach(function (change) {
+        if (change.type === 'childList') change.addedNodes.forEach(scan);
+        else if (change.target.hasAttribute('title')) clearTip(change.target);
+      });
+    }).observe(document.body, { subtree: true, childList: true, attributeFilter: ['title'] });
+  }
+
   function run() {
     dropDuplicateSiteTitle();
     var root = document.querySelector('.markdown-body') || document.querySelector('.main-content') || document.body;
@@ -353,6 +382,7 @@
     autolink(root);
     highlightCode(root);
     addCopyButtons(root);
+    if (document.documentElement.dataset.tooltips === 'false') disableTooltips();
   }
 
   if (document.readyState === 'loading') {

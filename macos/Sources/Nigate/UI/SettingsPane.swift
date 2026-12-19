@@ -264,7 +264,6 @@ private struct CommandLineToolRow: View {
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
         }
-        .help(tool.path)
     }
 }
 
