@@ -5,6 +5,20 @@ baseurl: /Free-NTFS-for-Mac
 # 网页音乐：true 开启播放器、歌词和歌曲壁纸；false 只显示网页内容。
 music_enabled: true
 
+# 播放列表：按此处顺序播放；未列出的歌曲不显示，enabled: false 可临时隐藏。
+# path 相对于 assets/CD，播放顺序不依赖文件夹编号。
+music_playlist:
+  - path: "空气中的视听与幻觉/苏打绿 - 空气中的视听与幻觉.mp3"
+    enabled: true
+  - path: "我爱台妹/热狗&张震岳 - 我爱台妹.mp3"
+    enabled: true
+  - path: "皇后大道東/罗大佑 - 皇后大道東 (feat. 蔣志光).mp3"
+    enabled: true
+  - path: "故乡/叶启田 - 故乡.mp3"
+    enabled: true
+  - path: "花咲く旅路/原由子 - 花咲く旅路.mp3"
+    enabled: true
+
 # 网页悬停气泡：false 关闭图片、链接和播放器等的提示；true 恢复原有提示。
 tooltips_enabled: false
 

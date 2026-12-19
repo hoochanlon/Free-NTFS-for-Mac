@@ -458,19 +458,16 @@ Ojalá en este mundo David y Lucy puedan ir juntos a la Luna.
 
 <!-- image-row -->
 ![Primer plano de una persona con chamarra amarilla](images/wmy-1.gif)
-![Persona de amarillo con una motoneta junto al cruce peatonal](images/wmy-2.jpg)
-
-### En cuanto entregue este pedido
+![Persona en una escena callejera](images/xl-1.jpg)
+![Edificios altos bajo un cielo azul](images/sh-1.jpg)
 
 > [!CHAT-LEFT] David: Lucy, en cuanto entregue este pedido, nos consigo un depa en Country Garden.
 > [!CHAT-RIGHT] Lucy: David, primero desactiva la aceptación automática de pedidos.
 > [!CHAT-SYSTEM] Sistema: Tienes un nuevo pedido de comida a domicilio. Atiéndelo lo antes posible.
 
 <!-- image-row -->
-![Edificios altos bajo un cielo azul](images/sh-1.jpg)
+![Persona de amarillo con una motoneta junto al cruce peatonal](images/wmy-2.jpg)
 ![Letrero que prohíbe la entrada a repartidores de comida y mensajeros](images/sh-2.jpg)
-
-![Vista de la calle](images/street2027.jpg)
 
 ### La vida de David
 
@@ -478,9 +475,10 @@ A David Martínez nunca se le pasó por la cabeza gobernar Night City. Ni una so
 
 Pero no fue sino hasta el final, cuando Adam Smasher lo hizo pedazos en la azotea de la Torre Arasaka, que lo entendió: en una pista de carreras donde las reglas mismas están diseñadas para obligarte a acelerar sin parar, que alguien común y corriente intente ganar el juego llevando su cuerpo más allá del límite es, de por sí, una apuesta en la que está condenado a perderlo todo.
 
-<!-- image-row -->
+<!-- image-grid -->
 ![Torre de Cantón iluminada de noche](images/gzt-1.jpg)
 ![Resplandor rojo en un callejón estrecho entre edificios](images/sz-1.jpg)
+![La vida real en la calle](images/street2027.jpg)
 
 ### La ciberpsicosis en la sociedad del rendimiento
 

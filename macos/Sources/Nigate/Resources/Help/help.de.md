@@ -453,19 +453,16 @@ Mögen David und Lucy es in dieser Welt gemeinsam bis zum Mond schaffen.
 
 <!-- image-row -->
 ![Nahaufnahme einer Person in gelber Jacke](images/wmy-1.gif)
-![Person in Gelb mit einem Roller am Zebrastreifen](images/wmy-2.jpg)
-
-### Sobald ich diese Bestellung ausgeliefert habe
+![Person in einer Straßenszene](images/xl-1.jpg)
+![Hochhäuser vor blauem Himmel](images/sh-1.jpg)
 
 > [!CHAT-LEFT] David: Lucy, sobald ich diese Bestellung ausgeliefert habe, besorg ich uns eine Wohnung in Country Garden.
 > [!CHAT-RIGHT] Lucy: David, schalt erst mal die automatische Auftragsannahme aus.
 > [!CHAT-SYSTEM] System: Sie haben eine neue Essensbestellung. Bitte bearbeiten Sie sie umgehend.
 
 <!-- image-row -->
-![Hochhäuser vor blauem Himmel](images/sh-1.jpg)
+![Person in Gelb mit einem Roller am Zebrastreifen](images/wmy-2.jpg)
 ![Schild mit Zutrittsverbot für Essenslieferanten und Paketboten](images/sh-2.jpg)
-
-![Straßenszene](images/street2027.jpg)
 
 ### Davids Leben
 
@@ -473,9 +470,10 @@ David Martinez wollte nie über Night City herrschen. Nicht einen Augenblick lan
 
 Doch erst ganz am Ende, als Adam Smasher ihn auf dem Dach des Arasaka Towers zermalmte, begriff er: Auf dieser Rennstrecke sind schon die Regeln so angelegt, dass man immer schneller werden muss, ohne Ende. Wer da als gewöhnlicher Mensch versucht, das Spiel zu gewinnen, indem er seinen Körper über dessen Grenzen treibt, lässt sich auf ein Glücksspiel ein, bei dem von Anfang an feststeht, dass er alles verlieren wird.
 
-<!-- image-row -->
+<!-- image-grid -->
 ![Der nachts beleuchtete Canton Tower](images/gzt-1.jpg)
 ![Roter Lichtschein in einer engen Gasse zwischen Häusern](images/sz-1.jpg)
+![Die echte Straßenwelt](images/street2027.jpg)
 
 ### Cyberpsychose in der Leistungsgesellschaft
 

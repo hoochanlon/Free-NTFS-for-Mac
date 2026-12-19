@@ -15,6 +15,7 @@ struct HelpBlock: Identifiable {
         case carousel([HelpSlide])
         case flashbackCarousel([HelpSlide])
         case imageRow([HelpSlide])
+        case imageGrid([HelpSlide])
     }
 
     let id: Int
@@ -91,6 +92,7 @@ enum HelpMarkdownParser {
         case carousel = "<!-- carousel -->"
         case flashbackCarousel = "<!-- flashback-carousel -->"
         case imageRow = "<!-- image-row -->"
+        case imageGrid = "<!-- image-grid -->"
     }
 
     private struct ParsedListItem {
@@ -173,6 +175,7 @@ enum HelpMarkdownParser {
                     case .carousel: append(.carousel(slides))
                     case .flashbackCarousel: append(.flashbackCarousel(slides))
                     case .imageRow: append(.imageRow(slides))
+                    case .imageGrid: append(.imageGrid(slides))
                     }
                 } else if let image = slides.first {
                     appendImage(image)
@@ -724,7 +727,7 @@ struct HelpSearchIndex {
                 let body = Fragment(blockID: block.id, part: .body, text: alt as NSString)
                 guard let caption = block.imageCaption else { return [body] }
                 return [body, inline(caption, part: .item(0))]
-            case let .carousel(slides), let .flashbackCarousel(slides), let .imageRow(slides):
+            case let .carousel(slides), let .flashbackCarousel(slides), let .imageRow(slides), let .imageGrid(slides):
                 return slides.enumerated().map { index, slide in
                     Fragment(blockID: block.id, part: .item(index), text: slide.alt as NSString)
                 }

@@ -457,19 +457,16 @@ Homebrew 有安裝紀錄，不代表 macFUSE 的執行階段程式庫完整。�
 
 <!-- image-row -->
 ![身穿黃色外套的人物特寫](images/wmy-1.gif)
-![斑馬線旁的黃衣騎士和電動機車](images/wmy-2.jpg)
-
-### 等我送完這一單
+![街景中的人物](images/xl-1.jpg)
+![藍天下的高樓](images/sh-1.jpg)
 
 > [!CHAT-LEFT] 大衛：露西，等我送完這一單，我就帶妳住進碧桂園。
 > [!CHAT-RIGHT] 露西：大衛，你先把自動接單關掉。
 > [!CHAT-SYSTEM] 系統：您有新的外送訂單，請儘快處理。
 
 <!-- image-row -->
-![藍天下的高樓](images/sh-1.jpg)
+![斑馬線旁的黃衣騎士和電動機車](images/wmy-2.jpg)
 ![禁止外送員和快遞員進入的告示](images/sh-2.jpg)
-
-![街景](images/street2027.jpg)
 
 ### 大衛的一生
 
@@ -477,9 +474,10 @@ Homebrew 有安裝紀錄，不代表 macFUSE 的執行階段程式庫完整。�
 
 直到最後，在荒坂塔頂被亞當碎骨砸得粉碎，他才明白：在一條從規則上就設計成要人無止境地加速的賽道上，普通人想靠透支身體贏得這場遊戲，本身就是一場注定要輸個精光的賭局。
 
-<!-- image-row -->
+<!-- image-grid -->
 ![夜色中亮起燈光的廣州塔](images/gzt-1.jpg)
 ![樓房之間透著紅光的窄巷](images/sz-1.jpg)
+![現實街頭](images/street2027.jpg)
 
 ### 績效社會的神機錯亂
 

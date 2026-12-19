@@ -77,25 +77,35 @@ def cd_files() -> list[Path]:
     )
 
 
-def natural_key(value: str) -> tuple:
-    """Sort numeric folder names naturally: 1, 2, 10."""
-    return tuple(
-        (0, int(part)) if part.isdigit() else (1, part.casefold())
-        for part in re.split(r"(\d+)", value)
-        if part
-    )
+def cd_assets(config: dict | None = None) -> list[dict[str, str | None]]:
+    """Build player metadata in music_playlist order from _config.yml."""
+    if config is None:
+        config = site_config()
+    playlist = config.get("music_playlist", [])
+    if not isinstance(playlist, list):
+        return []
 
-
-def cd_assets() -> list[dict[str, str | None]]:
-    """Build player metadata from each album folder under assets/CD."""
+    files = cd_files()
+    audio_by_path = {
+        path.relative_to(CD_ROOT).as_posix(): path
+        for path in files
+        if path.suffix.casefold() in AUDIO_EXTENSIONS
+    }
     tracks = []
-    for audio in cd_files():
-        if audio.suffix.casefold() not in AUDIO_EXTENSIONS:
+    for item in playlist:
+        if not isinstance(item, dict) or item.get("enabled", True) is False:
             continue
+        relative_path = item.get("path")
+        if not isinstance(relative_path, str):
+            continue
+        audio = audio_by_path.get(relative_path)
+        if audio is None:
+            continue
+
         folder = audio.parent
-        siblings = {path.name.casefold(): path for path in cd_files() if path.parent == folder}
+        siblings = [path for path in files if path.parent == folder]
         cover = next(
-            (path for path in siblings.values() if path.suffix.casefold() in COVER_EXTENSIONS),
+            (path for path in siblings if path.suffix.casefold() in COVER_EXTENSIONS),
             None,
         )
         stem = audio.stem
@@ -103,7 +113,12 @@ def cd_assets() -> list[dict[str, str | None]]:
         if not separator:
             artist, name = "", stem
         lrc_names = (f"{stem}.lrc", f"{name}.lrc", f"{folder.name}.lrc")
-        lrc = next((siblings.get(candidate.casefold()) for candidate in lrc_names if siblings.get(candidate.casefold())), None)
+        sibling_by_name = {path.name.casefold(): path for path in siblings}
+        lrc = next(
+            (sibling_by_name.get(candidate.casefold()) for candidate in lrc_names
+             if sibling_by_name.get(candidate.casefold())),
+            None,
+        )
         tracks.append(
             {
                 "folder": folder.name,
@@ -114,7 +129,6 @@ def cd_assets() -> list[dict[str, str | None]]:
                 "cover": "/" + cover.relative_to(ROOT).as_posix() if cover else None,
             }
         )
-    tracks.sort(key=lambda track: (natural_key(track["folder"] or ""), natural_key(track["name"] or "")))
     return tracks
 
 
@@ -295,7 +309,7 @@ def render(source: str) -> bytes:
     config = site_config()
     music = config.get("music_enabled") is True
     stamp = source_stamp(music)
-    tracks = cd_assets() if music else []
+    tracks = cd_assets(config) if music else []
     cd_head = ""
     if tracks:
         cd_json = json.dumps(tracks, ensure_ascii=False, separators=(",", ":"))

@@ -455,19 +455,16 @@ May David and Lucy make it to the moon together in this world.
 
 <!-- image-row -->
 ![Close-up of a person in a yellow jacket](images/wmy-1.gif)
-![Rider in yellow with a scooter by a crosswalk](images/wmy-2.jpg)
-
-### As Soon as I Drop Off This Order
+![Person in a street scene](images/xl-1.jpg)
+![High-rises against a blue sky](images/sh-1.jpg)
 
 > [!CHAT-LEFT] David: Lucy, as soon as I drop off this order, I’ll get us a place at Country Garden.
 > [!CHAT-RIGHT] Lucy: David, turn off auto-accept first.
 > [!CHAT-SYSTEM] System: You have a new food delivery order. Please respond promptly.
 
 <!-- image-row -->
-![High-rises against a blue sky](images/sh-1.jpg)
+![Rider in yellow with a scooter by a crosswalk](images/wmy-2.jpg)
 ![Sign prohibiting entry to food delivery workers and couriers](images/sh-2.jpg)
-
-![Street scene](images/street2027.jpg)
 
 ### The Life of David
 
@@ -475,9 +472,10 @@ David Martinez never wanted to rule Night City. Not once. When he first gritted 
 
 But it wasn’t until the very end, when Adam Smasher crushed him on the roof of Arasaka Tower, that he understood: on this track, the very rules of the race were written to make you go faster and faster, without end. For ordinary people, trying to win that game by pushing their bodies past their limits was a gamble that could only end one way. They’d lose everything.
 
-<!-- image-row -->
+<!-- image-grid -->
 ![Canton Tower lit up at night](images/gzt-1.jpg)
 ![A red glow in a narrow alley between buildings](images/sz-1.jpg)
+![Real street life](images/street2027.jpg)
 
 ### Cyberpsychosis in the Achievement Society
 

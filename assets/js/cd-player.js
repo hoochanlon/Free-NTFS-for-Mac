@@ -5,6 +5,7 @@
 
   // The page template discovers these entries from assets/CD at build time.
   // An empty list is intentional: no CD directory means no player UI.
+  // Build systems pass only configured tracks, already in playlist order.
   const tracks = Array.isArray(window.NIGATE_CD_ASSETS)
     ? window.NIGATE_CD_ASSETS.filter(track => track && track.url)
     : [];
@@ -22,16 +23,6 @@
     { title: '花咲く旅路', name: 'fuji', file: 'fuji.jpg' },
   ];
   let currentWallpaperLayer = null;
-  const naturalOrder = new Intl.Collator(undefined, {
-    numeric: true,
-    sensitivity: 'base',
-  });
-
-  // Keep albums in folder order: 1, 2, 10 instead of lexical 1, 10, 2.
-  tracks.sort((a, b) => {
-    const folderOrder = naturalOrder.compare(a.folder || '', b.folder || '');
-    return folderOrder || naturalOrder.compare(a.name || '', b.name || '');
-  });
 
   const container = document.createElement('section');
   container.id = 'cd-player';

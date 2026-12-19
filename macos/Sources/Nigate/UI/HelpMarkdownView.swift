@@ -358,6 +358,8 @@ private struct HelpBlockView: View {
             HelpImageCarousel(slides: slides, blockID: block.id, results: results, activeMatch: activeMatch, flashback: true)
         case let .imageRow(slides):
             imageRow(slides)
+        case let .imageGrid(slides):
+            imageGrid(slides)
         }
     }
 
@@ -572,6 +574,56 @@ private struct HelpBlockView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 4)
+    }
+
+    @ViewBuilder
+    private func imageGrid(_ slides: [HelpSlide]) -> some View {
+        let images = slides.indices.compactMap { index -> RowImage? in
+            guard let url = HelpImageLayout.url(for: slides[index].name),
+                  let image = NSImage(contentsOf: url), image.size.width > 0, image.size.height > 0 else { return nil }
+            return RowImage(id: index, url: url, image: image)
+        }
+        if images.count == 3 {
+            let gapRatio: CGFloat = 0.03
+            let topRatio = images[0].ratio + images[1].ratio + gapRatio
+            let collageRatio = 1 / ((1 + gapRatio) / topRatio + 1 / images[2].ratio)
+            VStack(spacing: 4) {
+                GeometryReader { geometry in
+                    let width = geometry.size.width
+                    let topHeight = width / topRatio
+                    let gap = topHeight * gapRatio
+                    VStack(spacing: gap) {
+                        HStack(alignment: .top, spacing: gap) {
+                            ForEach(images.prefix(2)) { item in
+                                imageContent(url: item.url, image: item.image,
+                                             size: CGSize(width: topHeight * item.ratio, height: topHeight))
+                                    .accessibilityElement(children: .ignore)
+                                    .accessibilityLabel(accessibilityAlt(slides[item.id].alt))
+                            }
+                        }
+                        let bottom = images[2]
+                        imageContent(url: bottom.url, image: bottom.image,
+                                     size: CGSize(width: width, height: width / bottom.ratio))
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel(accessibilityAlt(slides[bottom.id].alt))
+                    }
+                }
+                .aspectRatio(collageRatio, contentMode: .fit)
+                .frame(maxWidth: HelpImageLayout.width)
+                ForEach(slides.indices, id: \.self) { index in
+                    let part = HelpTextPart.item(index)
+                    let alt = slides[index].alt
+                    if !highlights(part).ranges.isEmpty || (showsCaption(alt) && !images.contains { $0.id == index }) {
+                        imageCaption(alt, part: part)
+                            .id(HelpScrollTarget.fragment(block.id, part))
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 4)
+        } else {
+            imageRow(slides)
+        }
     }
 
     private func imageContent(url: URL, image: NSImage, size: CGSize) -> some View {

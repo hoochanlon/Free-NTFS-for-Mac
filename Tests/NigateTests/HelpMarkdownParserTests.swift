@@ -736,6 +736,39 @@ final class HelpMarkdownParserTests: XCTestCase {
         XCTAssertTrue(index.search("wmy-1.gif").matches.isEmpty)
     }
 
+    func testExplicitImageGridGroupsThreeImagesAndIndexesTheirAltText() {
+        let blocks = HelpMarkdownParser.parse("""
+        <!-- image-grid -->
+        ![Tower](images/gzt-1.jpg)
+        ![Alley](images/sz-1.jpg)
+        ![Street reality](images/street2027.jpg)
+        """)
+        guard blocks.count == 1, case let .imageGrid(slides) = blocks[0].content else {
+            return XCTFail("The explicit image-grid marker should group all three images")
+        }
+        XCTAssertEqual(slides.map { $0.name }, [
+            "images/gzt-1.jpg", "images/sz-1.jpg", "images/street2027.jpg"
+        ])
+        let index = HelpSearchIndex(blocks: blocks)
+        XCTAssertEqual(index.search("Street reality").matches, [
+            HelpSearchMatch(blockID: 0, part: .item(2), range: NSRange(location: 0, length: 14))
+        ])
+        XCTAssertTrue(index.search("image-grid").matches.isEmpty)
+    }
+
+    func testExplicitImageRowKeepsThreeSlidesAsAnImageRow() {
+        let blocks = HelpMarkdownParser.parse("""
+        <!-- image-row -->
+        ![Tower](images/gzt-1.jpg)
+        ![Alley](images/sz-1.jpg)
+        ![Street](images/street2027.jpg)
+        """)
+        guard blocks.count == 1, case let .imageRow(slides) = blocks[0].content else {
+            return XCTFail("An ordinary image-row marker should remain an image row")
+        }
+        XCTAssertEqual(slides.count, 3)
+    }
+
     func testSingleImageCaptionsStayOnMarkdownAndHTMLImageBlocks() {
         let blocks = HelpMarkdownParser.parse("""
         ![Radio](images/a.jpg)

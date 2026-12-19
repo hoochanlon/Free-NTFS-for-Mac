@@ -453,19 +453,16 @@ Puissent David et Lucy, dans ce monde, aller ensemble sur la Lune.
 
 <!-- image-row -->
 ![Gros plan sur une personne en veste jaune](images/wmy-1.gif)
-![Personne en jaune avec un scooter près d’un passage piéton](images/wmy-2.jpg)
-
-### Dès que j’ai livré cette commande
+![Personne dans une scène de rue](images/xl-1.jpg)
+![Tours sur fond de ciel bleu](images/sh-1.jpg)
 
 > [!CHAT-LEFT] David : Lucy, dès que j’ai livré cette commande, je nous trouve un appart à Country Garden.
 > [!CHAT-RIGHT] Lucy : David, commence par désactiver l’acceptation automatique des commandes.
 > [!CHAT-SYSTEM] Système : Vous avez une nouvelle commande de repas à livrer. Merci de la traiter sans tarder.
 
 <!-- image-row -->
-![Tours sur fond de ciel bleu](images/sh-1.jpg)
+![Personne en jaune avec un scooter près d’un passage piéton](images/wmy-2.jpg)
 ![Panneau interdisant l’entrée aux livreurs de repas et de colis](images/sh-2.jpg)
-
-![Scène de rue](images/street2027.jpg)
 
 ### La vie de David
 
@@ -473,9 +470,10 @@ David Martinez n’a jamais songé à régner sur Night City. Pas une seule seco
 
 Mais ce n’est qu’à la toute fin, quand Adam Smasher l’a broyé sur le toit de la tour Arasaka, qu’il a compris : sur une piste où les règles mêmes de la course sont conçues pour qu’on ne cesse jamais d’accélérer, tenter de gagner la partie en poussant son corps au-delà de ses limites, pour le commun des mortels, c’est faire un pari où l’on est sûr de tout perdre.
 
-<!-- image-row -->
+<!-- image-grid -->
 ![La tour de Canton illuminée la nuit](images/gzt-1.jpg)
 ![Lueur rouge dans une ruelle étroite entre les immeubles](images/sz-1.jpg)
+![La vraie vie dans la rue](images/street2027.jpg)
 
 ### La cyberpsychose dans la société de la performance
 

@@ -457,19 +457,16 @@ Homebrew 的安装记录不代表 macFUSE 运行库完整。请从官方来源�
 
 <!-- image-row -->
 ![身穿黄色外套的人物特写](images/wmy-1.gif)
-![斑马线旁的黄衣骑手和电动车](images/wmy-2.jpg)
-
-### 等我送完这一单
+![街景中的人物](images/xl-1.jpg)
+![蓝天下的高楼](images/sh-1.jpg)
 
 > [!CHAT-LEFT] 大卫：露西，等我送完这一单，我就带你住进碧桂园。
 > [!CHAT-RIGHT] 露西：大卫，你先把自动接单关了。
 > [!CHAT-SYSTEM] 系统：您有新的外卖订单，请及时处理。
 
 <!-- image-row -->
-![蓝天下的高楼](images/sh-1.jpg)
+![斑马线旁的黄衣骑手和电动车](images/wmy-2.jpg)
 ![禁止外卖员和快递员入内的告示](images/sh-2.jpg)
-
-![街景](images/street2027.jpg)
 
 ### 大卫的一生
 
@@ -477,9 +474,10 @@ Homebrew 的安装记录不代表 macFUSE 运行库完整。请从官方来源�
 
 可他直到最后在荒坂塔，顶被亚当重锤碾碎才明白：在一条规则本身被设计成无限加速的赛道上，普通人试图靠透支肉体去赢下游戏，本身就是一场注定输光的赌局。
 
-<!-- image-row -->
+<!-- image-grid -->
 ![夜色中亮起灯光的广州塔](images/gzt-1.jpg)
 ![楼房之间透着红光的窄巷](images/sz-1.jpg)
+![现实街头](images/street2027.jpg)
 
 ### 功绩社会的赛博精神病
 

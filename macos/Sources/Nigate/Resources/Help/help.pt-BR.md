@@ -458,19 +458,16 @@ Que neste mundo David e Lucy possam ir juntos à Lua.
 
 <!-- image-row -->
 ![Close de uma pessoa com jaqueta amarela](images/wmy-1.gif)
-![Pessoa de amarelo com uma scooter junto à faixa de pedestres](images/wmy-2.jpg)
-
-### Assim que eu entregar esse pedido
+![Pessoa em uma cena de rua](images/xl-1.jpg)
+![Prédios altos sob um céu azul](images/sh-1.jpg)
 
 > [!CHAT-LEFT] David: Lucy, assim que eu entregar esse pedido, eu arrumo um apê pra gente no Country Garden.
 > [!CHAT-RIGHT] Lucy: David, primeiro desliga o aceite automático de pedidos.
 > [!CHAT-SYSTEM] Sistema: Você recebeu um novo pedido de entrega de comida. Atenda o pedido o quanto antes.
 
 <!-- image-row -->
-![Prédios altos sob um céu azul](images/sh-1.jpg)
+![Pessoa de amarelo com uma scooter junto à faixa de pedestres](images/wmy-2.jpg)
 ![Placa que proíbe a entrada de entregadores de comida e encomendas](images/sh-2.jpg)
-
-![Vista da rua](images/street2027.jpg)
 
 ### A vida de David
 
@@ -478,9 +475,10 @@ Nunca passou pela cabeça de David Martinez dominar Night City. Nem por um segun
 
 Mas foi só no fim, quando Adam Smasher o esmagou no topo da Torre Arasaka, que ele entendeu: numa pista de corrida em que as próprias regras foram feitas para te obrigar a acelerar sem parar, tentar ganhar o jogo levando o corpo além do limite é, para uma pessoa comum, uma aposta em que ela está fadada a perder tudo.
 
-<!-- image-row -->
+<!-- image-grid -->
 ![Torre de Cantão iluminada à noite](images/gzt-1.jpg)
 ![Brilho vermelho em uma viela estreita entre prédios](images/sz-1.jpg)
+![A rua na vida real](images/street2027.jpg)
 
 ### A ciberpsicose na sociedade do desempenho
 

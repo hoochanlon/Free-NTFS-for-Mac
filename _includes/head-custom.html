@@ -17,59 +17,69 @@
 {% if site.music_enabled == true %}
 {% if page.url == '/' or page.url == '/index.html' or page.path == 'README.md' or page.path == 'README.en.md' or page.path == 'README.ja.md' %}
   {% assign cd_audio_count = 0 %}
-  {% for file in site.static_files %}
-    {% assign file_ext = file.name | split: '.' | last | downcase %}
-    {% if file.path contains '/assets/CD/' and file_ext == 'mp3' or file.path contains '/assets/CD/' and file_ext == 'm4a' or file.path contains '/assets/CD/' and file_ext == 'ogg' or file.path contains '/assets/CD/' and file_ext == 'wav' %}
-      {% assign cd_audio_count = cd_audio_count | plus: 1 %}
+  {% for playlist_track in site.music_playlist %}
+    {% if playlist_track.enabled != false and playlist_track.path %}
+      {% assign cd_target_path = '/assets/CD/' | append: playlist_track.path %}
+      {% for file in site.static_files %}
+        {% if file.path == cd_target_path %}
+          {% assign cd_audio_count = cd_audio_count | plus: 1 %}
+          {% break %}
+        {% endif %}
+      {% endfor %}
     {% endif %}
   {% endfor %}
   {% if cd_audio_count > 0 %}
     {% assign cd_emitted = 0 %}
     <script>
       window.NIGATE_CD_ASSETS = [
-        {% for file in site.static_files %}
-          {% assign file_ext = file.name | split: '.' | last | downcase %}
-          {% if file.path contains '/assets/CD/' and file_ext == 'mp3' or file.path contains '/assets/CD/' and file_ext == 'm4a' or file.path contains '/assets/CD/' and file_ext == 'ogg' or file.path contains '/assets/CD/' and file_ext == 'wav' %}
-            {% assign cd_dir = file.path | remove: file.name %}
-            {% assign cd_folder_name = cd_dir | split: '/' | last %}
-            {% assign track_stem = file.name | remove: file.extname %}
-            {% assign track_name = track_stem %}
-            {% assign track_artist = '' %}
-            {% if track_stem contains ' - ' %}
-              {% assign artist_parts = track_stem | split: ' - ' %}
-              {% assign track_artist = artist_parts | first %}
-              {% assign artist_prefix = track_artist | append: ' - ' %}
-              {% assign track_name = track_stem | remove_first: artist_prefix %}
-            {% endif %}
-            {% assign lrc_url = '' %}
-            {% assign cover_url = '' %}
-            {% for sibling in site.static_files %}
-              {% assign sibling_dir = sibling.path | remove: sibling.name %}
-              {% assign sibling_ext = sibling.name | split: '.' | last | downcase %}
-              {% if sibling_dir == cd_dir and sibling_ext == 'lrc' %}
-                {% assign sibling_stem = sibling.name | remove: sibling.extname %}
-                {% if sibling_stem == track_stem or sibling_stem == track_name or sibling_stem == cd_folder_name %}
-                  {% if lrc_url == '' %}
-                    {% assign lrc_url = sibling.path | relative_url %}
-                  {% endif %}
+        {% for playlist_track in site.music_playlist %}
+          {% if playlist_track.enabled != false and playlist_track.path %}
+            {% assign cd_target_path = '/assets/CD/' | append: playlist_track.path %}
+            {% for file in site.static_files %}
+              {% if file.path == cd_target_path %}
+                {% assign cd_dir = file.path | remove: file.name %}
+                {% assign cd_folder_name = cd_dir | split: '/' | last %}
+                {% assign track_stem = file.name | remove: file.extname %}
+                {% assign track_name = track_stem %}
+                {% assign track_artist = '' %}
+                {% if track_stem contains ' - ' %}
+                  {% assign artist_parts = track_stem | split: ' - ' %}
+                  {% assign track_artist = artist_parts | first %}
+                  {% assign artist_prefix = track_artist | append: ' - ' %}
+                  {% assign track_name = track_stem | remove_first: artist_prefix %}
                 {% endif %}
-              {% endif %}
-              {% if sibling_dir == cd_dir %}
-                {% if sibling_ext == 'jpg' or sibling_ext == 'jpeg' or sibling_ext == 'png' or sibling_ext == 'webp' %}
-                  {% if cover_url == '' %}
-                    {% assign cover_url = sibling.path | relative_url %}
+                {% assign lrc_url = '' %}
+                {% assign cover_url = '' %}
+                {% for sibling in site.static_files %}
+                  {% assign sibling_dir = sibling.path | remove: sibling.name %}
+                  {% assign sibling_ext = sibling.name | split: '.' | last | downcase %}
+                  {% if sibling_dir == cd_dir and sibling_ext == 'lrc' %}
+                    {% assign sibling_stem = sibling.name | remove: sibling.extname %}
+                    {% if sibling_stem == track_stem or sibling_stem == track_name or sibling_stem == cd_folder_name %}
+                      {% if lrc_url == '' %}
+                        {% assign lrc_url = sibling.path | relative_url %}
+                      {% endif %}
+                    {% endif %}
                   {% endif %}
-                {% endif %}
+                  {% if sibling_dir == cd_dir %}
+                    {% if sibling_ext == 'jpg' or sibling_ext == 'jpeg' or sibling_ext == 'png' or sibling_ext == 'webp' %}
+                      {% if cover_url == '' %}
+                        {% assign cover_url = sibling.path | relative_url %}
+                      {% endif %}
+                    {% endif %}
+                  {% endif %}
+                {% endfor %}
+                {
+                  "folder": {{ cd_dir | remove_first: '/assets/CD/' | split: '/' | first | jsonify }},
+                  "name": {{ track_name | jsonify }},
+                  "artist": {{ track_artist | jsonify }},
+                  "url": {{ file.path | relative_url | jsonify }},
+                  "lrc": {% if lrc_url != '' %}{{ lrc_url | jsonify }}{% else %}null{% endif %},
+                  "cover": {% if cover_url != '' %}{{ cover_url | jsonify }}{% else %}null{% endif %}
+                }{% assign cd_emitted = cd_emitted | plus: 1 %}{% if cd_emitted < cd_audio_count %},{% endif %}
+                {% break %}
               {% endif %}
             {% endfor %}
-            {
-              "folder": {{ cd_dir | remove_first: '/assets/CD/' | split: '/' | first | jsonify }},
-              "name": {{ track_name | jsonify }},
-              "artist": {{ track_artist | jsonify }},
-              "url": {{ file.path | relative_url | jsonify }},
-              "lrc": {% if lrc_url != '' %}{{ lrc_url | jsonify }}{% else %}null{% endif %},
-              "cover": {% if cover_url != '' %}{{ cover_url | jsonify }}{% else %}null{% endif %}
-            }{% assign cd_emitted = cd_emitted | plus: 1 %}{% if cd_emitted < cd_audio_count %},{% endif %}
           {% endif %}
         {% endfor %}
       ];
