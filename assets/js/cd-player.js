@@ -457,4 +457,9 @@
   }
   ['play', 'pause', 'listswitch'].forEach(event => player.on(event, syncPlayback));
   syncPlayback();
+
+  // Keep the player and its audio graph mounted when switching to downloads.
+  import('./download.js').then(({ bindDownloads }) => bindDownloads(t, () => {
+    if (root.classList.contains('is-immersive')) setImmersive(false);
+  })).catch(error => console.warn('Using standalone download links:', error));
 })();
