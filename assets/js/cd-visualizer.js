@@ -96,29 +96,46 @@
       }
     }
 
-    function sync() {
+    function disable(error) {
       stop();
-      const effect = select.value;
-      const enabled = immersive && effect !== 'off' && !document.hidden;
+      console.warn('Music visualization unavailable:', error);
+      select.parentElement.hidden = true;
+      select.value = 'off';
+    }
+
+    // Redirecting an already audible element through Web Audio can cause a gap.
+    // Set up the permanent output on the play gesture, not on entering immersive
+    // mode. APlayer reuses this element across tracks, even with effects off.
+    async function prepare() {
+      if (select.parentElement.hidden || (source && context.state === 'running')) return;
       try {
-        // Entering immersive mode and choosing an effect are user gestures.
-        // Never redirect playback through a context that hasn't started yet.
-        if (enabled && !context) {
+        if (!context) {
           context = new AudioContext();
           context.addEventListener('statechange', sync);
         }
-        if (context && context.state !== 'running') {
-          if (enabled || (source && !audio.paused)) context.resume().catch(() => {});
+        // Leave native playback alone if the browser blocks Web Audio startup.
+        if (context.state !== 'running') await context.resume();
+        if (source || context.state !== 'running') return;
+        source = context.createMediaElementSource(audio);
+        source.connect(context.destination);
+        sync();
+      } catch (error) {
+        disable(error);
+      }
+    }
+
+    function sync() {
+      stop();
+      if (!source || audio.paused || audio.ended) return;
+      const effect = select.value;
+      try {
+        if (context.state !== 'running') {
+          context.resume().catch(() => {});
           return;
         }
-        if (!enabled || audio.paused || audio.ended || audio.readyState < 3) return;
+        if (!immersive || effect === 'off' || document.hidden || audio.readyState < 3) return;
 
-        // APlayer changes src on the same audio element. Keep its one permanent
-        // output path; only the parallel analyser is removed when drawing stops.
-        if (!source) {
-          source = context.createMediaElementSource(audio);
-          source.connect(context.destination);
-        }
+        // Only the parallel analyser is attached and detached with the canvas.
         analyser = context.createAnalyser();
         analyser.fftSize = 2048;
         analyser.smoothingTimeConstant = .8;
@@ -132,13 +149,12 @@
         }
         paint();
       } catch (error) {
-        stop();
-        console.warn('Music visualization unavailable:', error);
-        select.parentElement.hidden = true;
-        select.value = 'off';
+        disable(error);
       }
     }
 
+    // Also cover playback that did not originate from a player button.
+    audio.addEventListener('play', () => { if (!context) prepare(); });
     audio.addEventListener('playing', sync);
     for (const event of ['pause', 'ended', 'emptied', 'waiting', 'error']) {
       audio.addEventListener(event, stop);
@@ -146,9 +162,12 @@
     document.addEventListener('visibilitychange', sync);
     window.addEventListener('resize', () => { if (!canvas.hidden) sync(); });
     select.addEventListener('change', sync);
-    return active => {
-      immersive = active;
-      sync();
+    return {
+      prepare,
+      setImmersive(active) {
+        immersive = active;
+        sync();
+      },
     };
   }
 

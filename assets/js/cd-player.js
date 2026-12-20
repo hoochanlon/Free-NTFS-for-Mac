@@ -169,11 +169,20 @@
   const focusButton = wallpaperButton('wallpaper-focus');
   document.querySelector('.theme-toggle-wrap')?.prepend(focusButton, wallpaperToggle, picker);
 
-  const setVisualizerMode = window.createCDVisualizer?.(player.audio, t);
+  const visualizer = window.createCDVisualizer?.(player.audio, t);
+  if (visualizer) {
+    // Capture the play gesture before APlayer calls audio.play(), including
+    // clicks dispatched by the keyboard handlers below.
+    container.addEventListener('click', event => {
+      if (player.audio.paused && event.target.closest('.aplayer-pic, .aplayer-icon-play, .aplayer-list li')) {
+        visualizer.prepare();
+      }
+    }, true);
+  }
   let setLyricsMode;
   function setImmersive(active) {
     root.classList.toggle('is-immersive', active);
-    setVisualizerMode?.(active);
+    visualizer?.setImmersive(active);
     setLyricsMode?.(active);
     label(focusButton, active ? exitFocus : enterFocus);
     focusButton.querySelector('path').setAttribute('d', active
