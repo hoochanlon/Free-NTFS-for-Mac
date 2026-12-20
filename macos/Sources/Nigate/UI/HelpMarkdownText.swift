@@ -1,0 +1,379 @@
+import SwiftUI
+import AppKit
+
+/// AppKit 文本：SwiftUI `Text` 的 markdown 链接在 macOS 上不会出手形。
+struct HelpMarkdownText: NSViewRepresentable {
+    let source: String
+    let font: NSFont
+    var color: NSColor = .labelColor
+    var lineSpacing: CGFloat = 0
+    var alignment: NSTextAlignment = .left
+    var reportsIdealWidth = false
+    var highlights = HelpTextHighlights()
+    var isLiteral = false
+    var glitchShift: CGFloat = 0
+    var glitchTyping: HelpGlitchTyping?
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator()
+    }
+
+    final class Coordinator {
+        var highlights = HelpTextHighlights()
+        var isLiteral = false
+        var source = ""
+        var fontSize: CGFloat = 0
+        var lineSpacing: CGFloat = -1
+        var alignment: NSTextAlignment = .natural
+        var tableMeasurement: HelpTableTextMeasurement?
+    }
+
+    func makeNSView(context: Context) -> HelpLinkTextView {
+        let view = HelpLinkTextView()
+        view.drawsBackground = false
+        view.backgroundColor = .clear
+        view.isEditable = false
+        view.isSelectable = true
+        view.isRichText = true
+        view.isVerticallyResizable = false
+        view.isHorizontallyResizable = false
+        view.textContainerInset = .zero
+        view.textContainer?.lineFragmentPadding = 0
+        view.textContainer?.widthTracksTextView = true
+        view.textContainer?.heightTracksTextView = false
+        view.isAutomaticLinkDetectionEnabled = false
+        view.focusRingType = .none
+        view.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        view.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        view.linkTextAttributes = [
+            .foregroundColor: NSColor.linkColor,
+            .underlineStyle: NSUnderlineStyle.single.rawValue,
+            .cursor: NSCursor.pointingHand
+        ]
+        return view
+    }
+
+    func updateNSView(_ view: HelpLinkTextView, context: Context) {
+        view.openAnchor = context.environment.openURL
+        view.bindSelection(context.environment.helpSelectionBlock)
+        if view.glitchShift != glitchShift || view.glitchTyping != glitchTyping {
+            view.glitchShift = glitchShift
+            view.glitchTyping = glitchTyping
+            view.needsDisplay = true
+        }
+        let changed = context.coordinator.source != source
+            || context.coordinator.isLiteral != isLiteral
+            || context.coordinator.fontSize != font.pointSize
+            || context.coordinator.lineSpacing != lineSpacing
+            || context.coordinator.alignment != alignment
+            || (context.coordinator.tableMeasurement != nil) != reportsIdealWidth
+        if changed {
+            let parsed = isLiteral ? NSAttributedString(string: source) : HelpInlineText.parse(source)
+            let text = Self.attributed(parsed, font: font, color: color, lineSpacing: lineSpacing, alignment: alignment)
+            view.textStorage?.setAttributedString(text)
+            context.coordinator.isLiteral = isLiteral
+            context.coordinator.tableMeasurement = reportsIdealWidth ? HelpTableTextMeasurement(text) : nil
+            context.coordinator.source = source
+            context.coordinator.fontSize = font.pointSize
+            context.coordinator.lineSpacing = lineSpacing
+            context.coordinator.alignment = alignment
+            view.window?.invalidateCursorRects(for: view)
+            view.invalidateIntrinsicContentSize()
+        }
+        guard changed || highlights != context.coordinator.highlights else { return }
+        context.coordinator.highlights = highlights
+        guard let layout = view.layoutManager, let storage = view.textStorage else { return }
+        // 临时属性不影响原有链接、选择、复制内容或表格测量。
+        layout.removeTemporaryAttribute(.backgroundColor, forCharacterRange: NSRange(location: 0, length: storage.length))
+        for range in highlights.ranges where NSMaxRange(range) <= storage.length {
+            let color = range == highlights.current ? NSColor.systemOrange.withAlphaComponent(0.68)
+                : NSColor.systemYellow.withAlphaComponent(0.33)
+            layout.addTemporaryAttribute(.backgroundColor, value: color, forCharacterRange: range)
+        }
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, nsView: HelpLinkTextView, context: Context) -> CGSize? {
+        let minHeight = ceil(font.ascender - font.descender + font.leading + lineSpacing)
+        if let measurement = context.coordinator.tableMeasurement {
+            return measurement.size(for: proposal.width, minimumHeight: minHeight)
+        }
+        let proposed = proposal.width ?? nsView.bounds.width
+        let width = (proposed.isFinite && proposed > 0) ? proposed : HelpImageLayout.width
+        guard let container = nsView.textContainer, let layout = nsView.layoutManager else {
+            return CGSize(width: width, height: font.pointSize)
+        }
+        container.containerSize = NSSize(width: width, height: .greatestFiniteMagnitude)
+        layout.ensureLayout(for: container)
+        let used = layout.usedRect(for: container)
+        return CGSize(width: width, height: max(ceil(used.maxY), minHeight))
+    }
+
+    private static func attributed(
+        _ parsed: NSAttributedString,
+        font: NSFont,
+        color: NSColor,
+        lineSpacing: CGFloat,
+        alignment: NSTextAlignment
+    ) -> NSAttributedString {
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.lineSpacing = lineSpacing
+        paragraph.alignment = alignment
+        paragraph.paragraphSpacing = 0
+        paragraph.paragraphSpacingBefore = 0
+        let result = NSMutableAttributedString(attributedString: parsed)
+        let range = NSRange(location: 0, length: result.length)
+        guard range.length > 0 else { return result }
+        result.addAttribute(.paragraphStyle, value: paragraph, range: range)
+        result.enumerateAttributes(in: range, options: []) { attrs, subrange, _ in
+            if attrs[.font] == nil {
+                result.addAttribute(.font, value: font, range: subrange)
+            }
+            if attrs[.link] == nil, attrs[.foregroundColor] == nil {
+                result.addAttribute(.foregroundColor, value: color, range: subrange)
+            }
+        }
+        HelpInlineText.embedSymbols(in: result, font: font, color: color)
+        // 显式的富文本提示优先于 displaysLinkToolTips；只移除气泡，保留链接和正文。
+        result.removeAttribute(.toolTip, range: NSRange(location: 0, length: result.length))
+        return result
+    }
+}
+
+extension EnvironmentValues {
+    @Entry var helpSelectionBlock: HelpSelectionBlock? = nil
+}
+
+struct HelpSelectionBlock {
+    let selection: HelpTextSelection
+    let id: Int
+}
+
+/// 每个阅读区独立维护选区；弱引用不妨碍 LazyVStack 回收离屏的文本控件。
+@MainActor
+final class HelpTextSelection {
+    let views = NSHashTable<HelpLinkTextView>.weakObjects()
+    private weak var owner: HelpLinkTextView?
+    private var anchor = 0
+    private var pieces: [Int: String] = [:]
+    private var spansViews = false
+
+    func clear() {
+        guard owner != nil || spansViews else { return }
+        owner = nil
+        spansViews = false
+        pieces.removeAll()
+        for view in views.allObjects where view.selectedRange().length > 0 {
+            view.setSelectedRange(NSRange(location: 0, length: 0))
+        }
+    }
+
+    func begin(in view: HelpLinkTextView, at offset: Int) {
+        owner = view
+        anchor = offset
+        view.setSelectedRange(NSRange(location: offset, length: 0))
+    }
+
+    func text(for view: HelpLinkTextView) -> String? {
+        guard spansViews, owner === view, !pieces.isEmpty else { return nil }
+        return pieces.keys.sorted().compactMap { pieces[$0] }.joined(separator: "\n")
+    }
+
+    func extend(to point: NSPoint) {
+        guard let owner, let window = owner.window else { return }
+        // 窗口坐标向上为正。同一块中的列表项、表格按从上到下、从左到右排列。
+        let rows = views.allObjects.compactMap { view -> (view: HelpLinkTextView, frame: NSRect)? in
+            guard view.window === window, !view.isHiddenOrHasHiddenAncestor, !view.bounds.isEmpty else { return nil }
+            return (view, view.convert(view.bounds, to: nil))
+        }.sorted { a, b in
+            if a.view.blockID != b.view.blockID { return a.view.blockID < b.view.blockID }
+            if a.frame.maxY != b.frame.maxY { return a.frame.maxY > b.frame.maxY }
+            return a.frame.minX < b.frame.minX
+        }
+        func distance(_ rect: NSRect) -> (CGFloat, CGFloat) {
+            (max(0, rect.minY - point.y, point.y - rect.maxY), max(0, rect.minX - point.x, point.x - rect.maxX))
+        }
+        guard let start = rows.firstIndex(where: { $0.view === owner }),
+              let end = rows.indices.min(by: { distance(rows[$0].frame) < distance(rows[$1].frame) }) else { return }
+        let target = rows[end].view
+        let local = target.convert(point, from: nil)
+        let offset: Int
+        if local.y < target.bounds.minY { offset = 0 }
+        else if local.y >= target.bounds.maxY { offset = target.string.utf16.count }
+        else { offset = target.characterIndexForInsertion(at: local) }
+
+        let forward = (start, anchor) <= (end, offset)
+        let (lower, first) = forward ? (start, anchor) : (end, offset)
+        let (upper, last) = forward ? (end, offset) : (start, anchor)
+        spansViews = start != end
+        // 保留滚动时已经离屏的中间段；反向拖回时剔除选区外的段落。
+        let ids = rows[lower].view.blockID...rows[upper].view.blockID
+        pieces = pieces.filter { ids.contains($0.key) }
+        for row in rows { pieces[row.view.blockID] = nil }
+        for (index, row) in rows.enumerated() {
+            let view = row.view
+            guard (lower...upper).contains(index) else {
+                if view.selectedRange().length > 0 { view.setSelectedRange(NSRange(location: 0, length: 0)) }
+                continue
+            }
+            let string = view.string as NSString
+            let from = index == lower ? min(first, string.length) : 0
+            let to = index == upper ? min(last, string.length) : string.length
+            let range = NSRange(location: from, length: to - from)
+            if range != view.selectedRange() { view.setSelectedRange(range) }
+            if spansViews, range.length > 0 {
+                let separator = index > lower && rows[index - 1].frame.maxY == row.frame.maxY ? "\t" : "\n"
+                let part = string.substring(with: range)
+                pieces[view.blockID] = pieces[view.blockID].map { $0 + separator + part } ?? part
+            }
+        }
+    }
+}
+
+final class HelpLinkTextView: NigateTextView {
+    private weak var selection: HelpTextSelection?
+    fileprivate var blockID = 0
+    private var trackingSelection = false
+
+    func bindSelection(_ block: HelpSelectionBlock?) {
+        guard block?.selection !== selection || blockID != (block?.id ?? 0) else { return }
+        selection?.views.remove(self)
+        selection = block?.selection
+        blockID = block?.id ?? 0
+        selection?.views.add(self)
+    }
+
+    // 插入点在字符右半边时已指向下个字符，链接命中必须看实际字形。
+    private func hitsLink(at point: NSPoint) -> Bool {
+        guard let layout = layoutManager, let container = textContainer, let storage = textStorage else { return false }
+        let origin = textContainerOrigin
+        let local = NSPoint(x: point.x - origin.x, y: point.y - origin.y)
+        let glyph = layout.glyphIndex(for: local, in: container)
+        guard glyph < layout.numberOfGlyphs,
+              layout.boundingRect(forGlyphRange: NSRange(location: glyph, length: 1), in: container).contains(local)
+        else { return false }
+        let index = layout.characterIndexForGlyph(at: glyph)
+        return index < storage.length && storage.attribute(.link, at: index, effectiveRange: nil) != nil
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        guard let selection else { return super.mouseDown(with: event) }
+        let point = convert(event.locationInWindow, from: nil)
+        // 保留原生的 Shift 扩选、双击选词和链接点击。
+        if event.clickCount != 1 || !event.modifierFlags.intersection([.shift, .command, .control, .option]).isEmpty
+            || hitsLink(at: point) {
+            if selection.text(for: self) != nil { selection.clear() }
+            return super.mouseDown(with: event)
+        }
+        selection.clear()
+        guard window?.makeFirstResponder(self) == true else { return super.mouseDown(with: event) }
+        let index = min(characterIndexForInsertion(at: point), string.utf16.count)
+        selection.begin(in: self, at: index)
+        trackingSelection = true
+    }
+
+    override func mouseDragged(with event: NSEvent) {
+        guard trackingSelection else { return super.mouseDragged(with: event) }
+        autoscroll(with: event)
+        selection?.extend(to: event.locationInWindow)
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        guard trackingSelection else { return super.mouseUp(with: event) }
+        trackingSelection = false
+    }
+
+    override func resignFirstResponder() -> Bool {
+        guard super.resignFirstResponder() else { return false }
+        trackingSelection = false
+        selection?.clear()
+        return true
+    }
+
+    override func selectAll(_ sender: Any?) {
+        selection?.clear()
+        super.selectAll(sender)
+    }
+
+    override func copy(_ sender: Any?) {
+        guard let text = selection?.text(for: self) else { return super.copy(sender) }
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(text, forType: .string)
+    }
+
+    override func validateUserInterfaceItem(_ item: NSValidatedUserInterfaceItem) -> Bool {
+        if item.action == #selector(copy(_:)), selection?.text(for: self) != nil { return true }
+        return super.validateUserInterfaceItem(item)
+    }
+
+    var openAnchor: OpenURLAction?
+    var glitchShift: CGFloat = 0
+    var glitchTyping: HelpGlitchTyping?
+
+    override func draw(_ dirtyRect: NSRect) {
+        if let glitchTyping, selectedRange().length == 0,
+           let layout = layoutManager, let container = textContainer,
+           let context = NSGraphicsContext.current?.cgContext {
+            layout.ensureLayout(for: container)
+            glitchTyping.draw(in: self, layout: layout, container: container, context: context)
+            return
+        }
+        super.draw(dirtyRect)
+        guard glitchShift != 0, selectedRange().length == 0,
+              let layout = layoutManager, let container = textContainer,
+              let context = NSGraphicsContext.current?.cgContext else { return }
+
+        // 只重绘每行的两条窄带。复用排版后的字形，不改正文、换行和选区。
+        let origin = textContainerOrigin
+        let shift = glitchShift
+        let range = layout.glyphRange(for: container)
+        let panel = HelpGlitchBroadcast.panel.cgColor
+        let cyan = HelpGlitchBroadcast.cyan.cgColor
+        let pink = HelpGlitchBroadcast.pink.cgColor
+        layout.enumerateLineFragments(forGlyphRange: range) { line, _, _, glyphs, _ in
+            func slice(at fraction: CGFloat, height: CGFloat, dx: CGFloat, tint: CGColor) {
+                let y = origin.y + line.minY + (line.height * fraction).rounded()
+                let band = CGRect(x: origin.x + line.minX, y: y, width: line.width, height: height)
+                guard band.intersects(dirtyRect) else { return }
+                context.saveGState()
+                context.clip(to: band)
+                context.setFillColor(panel)
+                context.fill(band)
+                context.setShadow(offset: CGSize(width: -dx * 0.65, height: 0), blur: 0, color: tint)
+                layout.drawGlyphs(forGlyphRange: glyphs, at: CGPoint(x: origin.x + dx, y: origin.y))
+                context.restoreGState()
+            }
+            slice(at: 0.32 + shift / 80, height: 3, dx: shift, tint: cyan)
+            slice(at: 0.67 - shift / 100, height: 2, dx: -shift * 0.75, tint: pink)
+        }
+    }
+
+    override func clicked(onLink link: Any, at charIndex: Int) {
+        let reference = (link as? URL)?.relativeString ?? (link as? String)
+        if let reference, reference.hasPrefix("#"), let url = URL(string: reference) {
+            openAnchor?(url)
+            return
+        }
+        super.clicked(onLink: link, at: charIndex)
+    }
+
+    override func scrollWheel(with event: NSEvent) {
+        nextResponder?.scrollWheel(with: event)
+    }
+
+    override func resetCursorRects() {
+        super.resetCursorRects()
+        guard let storage = textStorage, let layout = layoutManager, let container = textContainer else { return }
+        let full = NSRange(location: 0, length: storage.length)
+        storage.enumerateAttribute(.link, in: full) { value, range, _ in
+            guard value != nil else { return }
+            let glyphs = layout.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
+            layout.enumerateEnclosingRects(
+                forGlyphRange: glyphs,
+                withinSelectedGlyphRange: NSRange(location: NSNotFound, length: 0),
+                in: container
+            ) { rect, _ in
+                self.addCursorRect(rect, cursor: .pointingHand)
+            }
+        }
+    }
+}

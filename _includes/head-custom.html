@@ -1,0 +1,110 @@
+{% include head-custom-google-analytics.html %}
+<script>
+  (function () {
+    // Primer 0.6 只读取 site.lang，按页面语言修正根元素。
+    {% if page.lang %}document.documentElement.lang = {{ page.lang | jsonify }};{% endif %}
+    try {
+      var saved = localStorage.getItem('nigate-theme');
+      var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    } catch (e) {}
+  })();
+</script>
+<link rel="stylesheet" href="{{ '/assets/css/github-alerts.css' | relative_url }}">
+<link rel="stylesheet" href="{{ '/assets/css/theme.css' | relative_url }}">
+{% if site.lazy_loading_enabled != false %}
+<link rel="stylesheet" href="{{ '/assets/css/loader.css' | relative_url }}">
+<script src="{{ '/assets/js/lazy-loader.js' | relative_url }}" defer></script>
+{% endif %}
+<script src="{{ '/assets/js/i18n.js' | relative_url }}" defer></script>
+<script src="{{ '/assets/js/github-alerts.js' | relative_url }}" defer></script>
+<script src="{{ '/assets/js/theme.js' | relative_url }}" defer></script>
+{% if site.music_enabled == true %}
+{% if page.url == '/' or page.url == '/index.html' or page.path == 'README.md' or page.path == 'README.zh-TW.md' or page.path == 'README.en.md' or page.path == 'README.ja.md' %}
+  {% assign cd_audio_count = 0 %}
+  {% for playlist_track in site.music_playlist %}
+    {% if playlist_track.enabled != false and playlist_track.path %}
+      {% assign cd_target_path = '/assets/CD/' | append: playlist_track.path %}
+      {% for file in site.static_files %}
+        {% if file.path == cd_target_path %}
+          {% assign cd_audio_count = cd_audio_count | plus: 1 %}
+          {% break %}
+        {% endif %}
+      {% endfor %}
+    {% endif %}
+  {% endfor %}
+  {% if cd_audio_count > 0 %}
+    {% assign cd_emitted = 0 %}
+    <script>
+      {%- assign wallpapers = '' | split: '' -%}
+      {%- for file in site.static_files -%}
+        {%- assign wallpaper_path = '/assets/imgs/bg/web wallpapers/' | append: file.name -%}
+        {%- if file.path == wallpaper_path -%}
+          {%- assign wallpapers = wallpapers | push: file.name -%}
+        {%- endif -%}
+      {%- endfor -%}
+      window.NIGATE_WALLPAPERS = {{ wallpapers | jsonify }};
+      window.NIGATE_CD_ASSETS = [
+        {% for playlist_track in site.music_playlist %}
+          {% if playlist_track.enabled != false and playlist_track.path %}
+            {% assign cd_target_path = '/assets/CD/' | append: playlist_track.path %}
+            {% for file in site.static_files %}
+              {% if file.path == cd_target_path %}
+                {% assign cd_dir = file.path | remove: file.name %}
+                {% assign cd_folder_name = cd_dir | split: '/' | last %}
+                {% assign track_stem = file.name | remove: file.extname %}
+                {% assign track_name = track_stem %}
+                {% assign track_artist = '' %}
+                {% if track_stem contains ' - ' %}
+                  {% assign artist_parts = track_stem | split: ' - ' %}
+                  {% assign track_artist = artist_parts | first %}
+                  {% assign artist_prefix = track_artist | append: ' - ' %}
+                  {% assign track_name = track_stem | remove_first: artist_prefix %}
+                {% endif %}
+                {% assign lrc_url = '' %}
+                {% assign cover_url = '' %}
+                {% for sibling in site.static_files %}
+                  {% assign sibling_dir = sibling.path | remove: sibling.name %}
+                  {% assign sibling_ext = sibling.name | split: '.' | last | downcase %}
+                  {% if sibling_dir == cd_dir and sibling_ext == 'lrc' %}
+                    {% assign sibling_stem = sibling.name | remove: sibling.extname %}
+                    {% if sibling_stem == track_stem or sibling_stem == track_name or sibling_stem == cd_folder_name %}
+                      {% if lrc_url == '' %}
+                        {% assign lrc_url = sibling.path | relative_url %}
+                      {% endif %}
+                    {% endif %}
+                  {% endif %}
+                  {% if sibling_dir == cd_dir %}
+                    {% if sibling_ext == 'jpg' or sibling_ext == 'jpeg' or sibling_ext == 'png' or sibling_ext == 'webp' %}
+                      {% if cover_url == '' %}
+                        {% assign cover_url = sibling.path | relative_url %}
+                      {% endif %}
+                    {% endif %}
+                  {% endif %}
+                {% endfor %}
+                {
+                  "folder": {{ cd_dir | remove_first: '/assets/CD/' | split: '/' | first | jsonify }},
+                  "name": {{ track_name | jsonify }},
+                  "artist": {{ track_artist | jsonify }},
+                  "wallpaper": {{ playlist_track.wallpaper | jsonify | replace: '<', '\u003c' }},
+                  "url": {{ file.path | relative_url | jsonify }},
+                  "lrc": {% if lrc_url != '' %}{{ lrc_url | jsonify }}{% else %}null{% endif %},
+                  "cover": {% if cover_url != '' %}{{ cover_url | jsonify }}{% else %}null{% endif %}
+                }{% assign cd_emitted = cd_emitted | plus: 1 %}{% if cd_emitted < cd_audio_count %},{% endif %}
+                {% break %}
+              {% endif %}
+            {% endfor %}
+          {% endif %}
+        {% endfor %}
+      ];
+    </script>
+    <link rel="stylesheet" href="{{ '/assets/vendor/aplayer-1.10.1/APlayer.min.css' | relative_url }}">
+    <link rel="stylesheet" href="{{ '/assets/css/cd-player.css' | relative_url }}">
+    <script src="{{ '/assets/vendor/aplayer-1.10.1/APlayer.min.js' | relative_url }}" defer></script>
+    <script src="{{ '/assets/vendor/wave-2.0.5/wave.min.js' | relative_url }}" defer></script>
+    <script src="{{ '/assets/js/cd-visualizer.js' | relative_url }}" defer></script>
+    <script src="{{ '/assets/js/cd-player.js' | relative_url }}" defer
+            data-auto-wallpaper="{% if site.music_auto_wallpaper_enabled == false %}false{% else %}true{% endif %}"></script>
+  {% endif %}
+{% endif %}
+{% endif %}

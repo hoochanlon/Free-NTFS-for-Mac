@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- 完整版指南末尾的「特别篇：赛博朋克 2027」：true 保留，false 排除正文及专用图片、视频。 -->
+    <key>IncludeCyberpunk2027</key>
+    <true/>
+</dict>
+</plist>

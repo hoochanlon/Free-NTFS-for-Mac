@@ -1,0 +1,627 @@
+# Guia do Nigate
+
+## Capítulo 1. Primeiros passos
+
+Comece pelo que o Nigate faz e pelos riscos; depois confira se as dependências estão prontas.
+
+### Sobre o Nigate e cuidados de segurança
+
+O Nigate é um app nativo do macOS, desenvolvido com Swift e SwiftUI. Ele identifica partições NTFS por meio dos serviços de disco do macOS. Por padrão, o Nigate usa o `ntfs-3g` com o macFUSE para gravar nos volumes.
+
+| Método de montagem | Sistema | Requisitos |
+| --- | --- | --- |
+| ntfs-3g (compatibilidade), padrão | macOS 14+ | macFUSE e `ntfs-3g`. O `fswatch` é opcional. |
+| FSKit (nativo) | macOS 15.4+ | Na versão atual, a opção aparece em cinza e não pode ser selecionada. A assinatura do app não inclui a permissão exigida pelo FSKit. |
+
+O FSKit muda apenas o método de montagem. O reparo e a formatação ainda podem exigir ferramentas externas.
+
+> [!IMPORTANT]
+> A montagem, o reparo e a formatação podem afetar os dados do disco. Antes de começar, faça um backup dos arquivos importantes. Durante as transferências, não desconecte a unidade nem force o encerramento do app. O `ntfsfix` corrige apenas alguns tipos de problema no NTFS e não substitui o `chkdsk` do Windows.
+
+O app não desativa o Gatekeeper nem altera os ajustes globais de segurança. Antes de instalar o macFUSE ou uma extensão do sistema, verifique se o instalador vem de uma fonte confiável.
+
+### Primeiros passos e dependências
+
+1. Em **Dependências do sistema**, selecione **Verificar dependências**. Para usar o método padrão, escolha **Instalar dependências com um clique** e siga as instruções do Terminal e do macOS para instalar os componentes que faltam, inclusive Xcode Command Line Tools e Homebrew, se necessário.
+2. Após a instalação ou a aprovação da extensão do macFUSE, selecione **Verificar dependências** de novo. Confira se o `ntfs-3g` e o macFUSE estão prontos. Na versão atual, pule a etapa do FSKit no capítulo 2.
+3. Conecte a unidade, selecione **Atualizar** em **Dispositivos NTFS** e confira o nome e o identificador do volume. Para gravar em um volume somente leitura, clique em **Leitura e gravação** e autorize a operação quando solicitado.
+
+## Capítulo 2. Preparar o Mac
+
+> [!IMPORTANT]
+> As capturas de tela e a animação deste capítulo ilustram versões antigas. Não são instruções de instalação. Não copie os comandos nem os ajustes de segurança das imagens.
+
+### Verificar a origem do download
+
+Se a fonte não for confiável ou o macOS informar que o app está danificado, não o abra. Baixe outra cópia na página oficial de versões e verifique o arquivo. Se o aviso persistir, não force a abertura.
+
+![](images/1.jpg)
+
+### Autorizar apenas o Nigate
+
+Se o único aviso for que o macOS não consegue verificar o desenvolvedor e você já tiver confirmado que o app é confiável, acesse **Ajustes do Sistema → Privacidade e Segurança** após tentar abri-lo. Se a opção **Abrir Mesmo Assim** aparecer, use-a só para o Nigate. Mantenha o Gatekeeper ativado.
+
+![](images/2.jpg)
+
+![](images/3.jpg)
+
+![](images/4.jpg)
+
+### Aprovar a extensão do macFUSE
+
+Se o macOS bloquear a extensão durante a instalação do macFUSE, confira a origem do instalador e os dados do desenvolvedor. Só aprove a extensão conforme as orientações do sistema se os dados corresponderem à versão oficial. Salve seu trabalho antes de reiniciar o Mac, se necessário.
+
+![](images/bc-3.jpg)
+
+![](images/bc-1.jpg)
+
+![](images/bc-2.jpg)
+
+#### Política de segurança da inicialização em um Mac com chip da Apple
+
+**Segurança Reduzida não equivale a desativar a Proteção da Integridade do Sistema (SIP) e não faz parte da instalação padrão do Nigate.** Só avalie se é preciso mudar a política de segurança da inicialização se a sua versão do macFUSE exigir uma extensão do kernel. Consulte a documentação oficial da Apple e do macFUSE e mantenha a SIP ativada.
+
+![](images/6.jpg)
+
+![](images/7.gif)
+
+![](images/8.jpg)
+
+![](images/9.jpg)
+
+![](images/10.jpg)
+
+![](images/11.jpg)
+
+![](images/12.jpg)
+
+![](images/13.jpg)
+
+![](images/14.jpg)
+
+![](images/15.jpg)
+
+### Ativar a extensão do FSKit do Nigate (somente em versões autorizadas)
+
+Pule esta etapa na versão atual. Mesmo que você ative a extensão, o FSKit continuará indisponível.
+
+Se a sua versão do Nigate foi assinada com a permissão do FSKit e você usa o macOS 15.4 ou posterior, acesse **Ajustes do Sistema → Geral → Itens de Início de Sessão e Extensões → Extensões do Sistema de Arquivos**. Ative **Nigate**, volte ao app e clique em **Verificar dependências**. Aguarde a indicação **FSKit disponível** e só então escolha **Ajustes → Método de montagem → FSKit (nativo)**.
+
+![](images/5.jpg)
+
+## Capítulo 3. Entender o disco
+
+**Como identificar o formato:** selecione o volume no Utilitário de Disco. O Nigate só lista volumes NTFS, por isso os volumes APFS e exFAT não aparecem. **Não formate o disco para que o Nigate o reconheça.**
+
+**Dois cartões de volume nem sempre indicam dois dispositivos.** Por exemplo, `Untitled` (`disk6s2`) e `Untitled 1` (`disk6s3`) estão no mesmo disco externo, `disk6`. Se quiser parar de usar só o primeiro volume por um tempo, escolha “Desmontar”. Para desconectar o disco do Mac, escolha “Ejetar”. Os dois volumes serão desconectados juntos.
+
+### Do dispositivo aos arquivos: o que significam os dados do cartão?
+
+| Termo | Exemplo | O que significa |
+| --- | --- | --- |
+| Dispositivo (disco inteiro) | `disk6` | Neste caso, é o disco externo que você conecta ao Mac. Ele pode ter várias partições. |
+| Tabela de partições | GPT | Indica quais partições existem no disco, onde cada uma começa e quanto espaço ocupa. |
+| Partição | `disk6s2` | Uma parte do espaço do disco. Neste exemplo, é a partição de número 2. |
+| Sistema de arquivos | NTFS | A forma de organizar arquivos e pastas nesse espaço. Outros formatos comuns são exFAT e APFS. |
+| Volume | `Untitled` | Unidade de armazenamento que você pode montar separadamente para guardar arquivos. Aqui, é o volume NTFS da partição 2. |
+| Nome do volume (rótulo) | `Untitled` | O nome que aparece na tela. Você pode alterá-lo, e vários volumes podem ter o mesmo nome. |
+| Identificador | `disk6s2` | Código que o macOS usa no momento para distinguir discos ou partições. O cartão mostra o identificador do disco ou da partição que contém o volume. |
+| Ponto de montagem | `/Volumes/Untitled` | Caminho para acessar os arquivos do volume depois de montá-lo. Ao desmontá-lo, o volume e os arquivos continuam no disco. |
+
+**Montar** um volume é fazer com que o macOS o inclua na estrutura de pastas para que você possa abri-lo no Finder. Um volume montado pode estar no modo somente leitura ou no modo de leitura e gravação. Desmontar um volume não é o mesmo que colocá-lo no modo somente leitura nem desconectar o dispositivo.
+
+### Como interpretar /dev/disk4, disk4s1 e disk4s2
+
+| Exemplo | Como interpretar |
+| --- | --- |
+| `disk4`, `/dev/disk4` | O primeiro é o identificador do disco inteiro. O segundo é o caminho do dispositivo no sistema. O `4` é um número atribuído pelo macOS, não o número da porta USB. |
+| `disk4s1` | Em um disco com partições convencionais, `s1` indica a partição de número 1. Ela pode ser a partição do sistema EFI e não conter arquivos do usuário. |
+| `disk4s2`, `/dev/disk4s2` | A partição de número 2 do mesmo disco e o caminho do dispositivo correspondente. `s2` não significa “segundo volume NTFS” nem indica o tipo de sistema de arquivos. |
+| `/dev/disk6 (external, physical)` | Outro disco. `external` indica que ele é externo e `physical`, que é físico. O texto entre parênteses não faz parte do caminho. |
+
+Os caminhos em `/dev/` apontam para discos ou partições. Para abrir os arquivos, use o ponto de montagem em `/Volumes/`. **O número não é permanente**: ao reconectar o disco ou reiniciar o Mac, o que era `disk4` pode passar a ser `disk6`, e outro dispositivo pode receber o número anterior.
+
+Nem sempre há um volume por partição. Um volume NTFS pode ocupar um disco inteiro sem partições, e um contêiner APFS pode conter vários volumes que compartilham espaço. Se aparecer `synthesized` (disco lógico criado pelo sistema), não dá para identificar o disco físico correspondente só pelo número.
+
+### Como saber se dois volumes estão no mesmo disco?
+
+**No Utilitário de Disco:** escolha “Visualizar” > “Mostrar Todos os Dispositivos” e expanda o disco externo. Veja se os dois volumes aparecem sob o mesmo dispositivo no nível mais alto da lista. Confira também o modelo e a capacidade total do disco. A capacidade exibida no cartão é a do volume e pode ser diferente da capacidade do disco inteiro.
+
+**No Terminal:** execute `diskutil list`. Este exemplo é simplificado. Os números e as capacidades podem ser diferentes no seu Mac. O comando apenas mostra informações, sem alterar o disco.
+
+```text
+/dev/disk6 (external, physical):
+   #: TYPE                  NAME         SIZE       IDENTIFIER
+   0: GUID_partition_scheme             *128.0 GB   disk6
+   1: EFI                   EFI           209.7 MB  disk6s1
+   2: Microsoft Basic Data  Untitled       70.0 GB  disk6s2
+   3: Microsoft Basic Data  Untitled 1     57.8 GB  disk6s3
+```
+
+1. Na coluna `IDENTIFIER`, à direita, procure `disk6s2`, o identificador do cartão. Veja o cabeçalho acima: tanto `disk6s2` quanto `disk6s3` estão no grupo `/dev/disk6`. Já `disk5s2` pertence a outro disco. Mesmo que o nome seja igual, não é o mesmo volume.
+2. A linha `0` mostra o esquema de partições e a capacidade total do disco, não outro volume. A linha `1` corresponde à partição do sistema EFI, que normalmente não aparece na lista de volumes NTFS.
+3. `Microsoft Basic Data` é um tipo de partição. Essa informação, por si só, não confirma que o volume é NTFS. Execute `diskutil info disk6s2` (substitua `disk6s2` pelo seu identificador) e confira `Part of Whole` (disco ao qual a partição pertence, aqui `disk6`), `File System Personality` (sistema de arquivos) e `Mount Point` (ponto de montagem). Esse comando também só consulta informações.
+
+### Ao selecionar um volume, o que será afetado?
+
+Suponha que você esteja usando o cartão de `Untitled` (`disk6s2`) e que o outro volume seja `Untitled 1` (`disk6s3`).
+
+| O que você quer fazer | O que escolher | O que acontece |
+| --- | --- | --- |
+| Alterar o acesso aos arquivos | Leitura e gravação / Restaurar o modo somente leitura | Só muda o modo de montagem do volume selecionado. O outro não é afetado. |
+| Parar de usar um volume temporariamente | Desmontar | Só `Untitled` é desmontado. Você pode continuar usando `Untitled 1` e o dispositivo permanece conectado. |
+| Desconectar o disco do Mac | Ejetar | Todos os volumes de `disk6` são desconectados juntos. Primeiro, feche os arquivos e aguarde o fim das transferências. Só desconecte o disco depois de confirmar que a ejeção foi concluída. |
+| Apagar o disco inteiro | Formatar | O Nigate recria a tabela de partições de `disk6` e **apaga todas as partições e todos os dados. Não é possível desfazer essa ação.** Antes, faça backup dos arquivos importantes de todo o disco. |
+
+**As caixas Ejetar e Formatar listam as partições de dados detectadas no mesmo disco e os respectivos formatos, quando reconhecidos.** Antes de confirmar, confira o identificador do disco inteiro no título e os nomes dos volumes logo abaixo. Se quiser desmontar apenas um volume, cancele e escolha **Desmontar**. **Se quiser formatar apenas uma partição, você deve cancelar.** Use o Gerenciamento de Disco no Windows e confira com cuidado qual partição você selecionou.
+
+### Partições mistas
+
+Um disco pode ter partições de dados NTFS e de outros formatos. Por exemplo, `disk5` contém Ventoy (disk5s1 · ExFAT) e SanDisk (disk5s2 · NTFS). Partições reservadas como EFI, sozinhas, não tornam um disco misto.
+
+`Windows_NTFS` é um tipo de partição. Para conferir o sistema de arquivos real, veja o campo **File System Personality** na saída de `diskutil info` de cada partição.
+
+Só volumes NTFS têm cartões de ação, portanto neste exemplo só o SanDisk tem um. A borda compartilhada e o selo `disk5` agrupam os cartões pelo disco físico. O selo **ExFAT** refere-se a outra partição nesse disco (Ventoy), não ao formato nem às permissões do SanDisk. Quando o grupo está recolhido, o uso de espaço conta apenas volumes NTFS.
+
+Alternar para **Leitura e gravação** ou escolher **Desmontar** afeta somente o SanDisk. **Ejetar** desconecta o dispositivo inteiro, inclusive o Ventoy. **Formatar apaga de forma permanente todas as partições e dados de `disk5`, inclusive as que não aparecem na lista. Faça backup do disco inteiro primeiro.** Em qualquer uma das duas caixas, confira se o destino é o disco inteiro (`disk5`), não uma partição como `disk5s2`.
+
+### Qual é a diferença entre memória e armazenamento? <!-- toc: Memória e armazenamento -->
+
+O espaço disponível no cartão do Nigate indica **quanto espaço ainda há no volume para salvar arquivos**, não quanta memória livre o Mac tem. Quando você abre uma foto, o app processa a imagem na memória. Se você salvar as alterações em um disco externo, fechar o app e ejetar o disco, poderá abrir a foto editada quando conectar o disco novamente.
+
+<!-- carousel -->
+![A memória RAM é uma área de trabalho temporária, enquanto o disco armazena arquivos a longo prazo](images/yp-1.jpg)
+![Comparação de velocidade, capacidade e interfaces de um disco rígido (HDD), um SSD SATA e um SSD M.2 NVMe](images/yp-2.jpg)
+![Usos e taxas de transferência típicas dos discos WD Green, WD Blue, WD Black, WD Red e WD Purple](images/yp-3.jpg)
+
+| Característica | Memória (RAM) | Armazenamento (SSD / HDD) |
+| --- | --- | --- |
+| **Função** | Armazena temporariamente os programas e dados em uso pela CPU | Guarda o sistema, os apps e os arquivos a longo prazo |
+| **Sem energia** | Os dados na memória se perdem | Os dados gravados são preservados |
+| **Velocidade de leitura e gravação** | O tempo de acesso costuma ser de nanossegundos | Um SSD NVMe pode atingir milhares de MB/s em leitura e gravação sequenciais. Um HDD costuma ser mais lento |
+| **Capacidades comuns** | 16 GB, 32 GB | 512 GB, 1 TB, 2 TB ou mais |
+| **O que influencia** | A fluidez ao usar vários apps ao mesmo tempo | A velocidade de inicialização e carregamento, quantos apps você pode instalar e quantos arquivos pode guardar |
+| **Tipos comuns** | Módulos DDR4 ou DDR5 ou memória integrada à placa-mãe | SSD M.2 NVMe, SSD SATA, disco rígido mecânico |
+
+### O que significam as cores dos discos rígidos? <!-- toc: Cores dos discos WD -->
+
+A Western Digital (WD) usa cores para diferenciar suas linhas de produtos. Elas não têm relação com os indicadores de status do Nigate. **A etiqueta do disco indica para que ele foi projetado. Para saber se é possível gravar dados no volume agora, consulte o cartão do volume.**
+
+| Linha | Foco | Rotação típica | Carga de trabalho | Usos comuns | Preço relativo |
+| --- | --- | --- | --- | --- | --- |
+| **WD Green (verde)** | Economia de energia | Cerca de 5.400 rpm | Uso leve e intermitente | Dados pouco acessados, downloads | Baixo |
+| **WD Blue (azul)** | Uso doméstico geral | 5.400 ou 7.200 rpm | Leitura e gravação no dia a dia | Computadores de casa e do escritório | Baixo |
+| **WD Red / Red Plus / Red Pro (vermelho)** | NAS | Aproximadamente 5.400 a 7.200 rpm | Operação contínua, otimizada para RAID | NAS com várias baias, como os da Synology e da QNAP | Médio a alto |
+| **WD Black (preto)** | Alto desempenho | Geralmente 7.200 rpm | Leitura e gravação frequentes de arquivos grandes | Jogos, edição de vídeo, estações de trabalho | Alto |
+
+O disco roxo (WD Purple), mostrado na terceira imagem do carrossel acima, foi projetado para gravação contínua, como a de vídeos de câmeras de segurança. As velocidades e os preços apresentados servem apenas como referência. A rotação e o prazo de garantia variam conforme o modelo. **Não dá para saber quanto tempo um disco vai durar só pela cor.**
+
+## Capítulo 4. Interface e status
+
+A barra de título, a barra de menus e os cartões de volume usam os mesmos ícones e cores.
+
+### Guia de ícones
+
+**Navegação**
+
+- {sf:puzzlepiece.extension} Dependências　·　{sf:externaldrive} Dispositivos NTFS
+- {sf:questionmark.circle} Ajuda　·　{sf:gearshape} Ajustes
+
+**Barra de título**
+
+- {sf:cup.and.saucer.fill} Modos de prevenção de repouso
+- {sf:lock.shield} Proteção de estado (pressione e segure por 3 segundos)
+- {sf:power} Encerrar　·　{sf:heart.fill} Apoio
+- {icon:cyber-eye} Olho cibernético　·　{sf:info.circle} Sobre
+- {sf:sun.max.fill} Aparência clara　·　{sf:moon.fill} Aparência escura
+
+**Indicador de estado**: o ponto pequeno ao lado do título.
+
+- {sf:circle.fill:green} Verde: todos os volumes montados em leitura e gravação
+- {sf:circle.fill:orange} Laranja: todos os volumes montados em somente leitura
+- {sf:circle.fill:gray} Cinza: nada montado (nenhum volume NTFS reconhecido ou todos desmontados)
+- {sf:circle.fill:red} Vermelho: falta uma dependência essencial (somente barra de título; o ícone da barra de menus não fica vermelho por isso)
+
+Vários estados aparecem em segmentos de largura igual, da esquerda para a direita: verde, laranja e depois cinza, independentemente da quantidade de volumes. A coloração do ícone da barra de menus está na próxima seção.
+
+**Ações do dispositivo**
+
+- {sf:arrow.clockwise} Atualizar　·　{sf:externaldrive} Montar
+- {sf:pencil} Leitura e gravação　·　{sf:eye} Restaurar somente leitura
+- {sf:eject} Desmontar volume　·　{sf:externaldrive.badge.xmark} Ejetar o dispositivo inteiro
+- {sf:wrench.and.screwdriver} Reparar　·　{sf:character.cursor.ibeam} Renomear
+- {sf:internaldrive} Formatar o disco inteiro
+
+Cada ícone de ação tem um rótulo de texto. O ícone do disco e o texto de estado em cada cartão ficam verdes para leitura e gravação, laranja para somente leitura e cinza quando o volume está desmontado.
+
+### Indicador de status dinâmico
+
+O ícone do Nigate na barra de menus muda de cor conforme o estado de montagem dos discos. As cores aparecem no ícone em faixas de mesma largura, da esquerda para a direita, na mesma ordem dos pontos da barra de título. Durante a leitura, gravação ou exclusão de dados, o brilho da faixa correspondente aumenta e diminui suavemente. Clique no ícone para abrir a lista de volumes. Fechar a janela principal deixa o app na barra de menus.
+
+Se você desativar **Status dinâmico na barra de menus** em **Ajustes → Status e avisos** ou se a lista ainda não tiver volumes NTFS, o ícone permanece na cor original. Com **Reduzir movimento** em Acessibilidade, o ícone ainda muda de cor, mas não pulsa.
+
+- **Branco**: todos os volumes montados estão em leitura e gravação e não há transferência.
+- **Pulso verde** (branco para verde): um volume de leitura e gravação está lendo, gravando ou copiando.
+- **Laranja**: todos os volumes montados estão em somente leitura. Atividade em um volume somente leitura faz a faixa laranja pulsar do claro ao escuro; ela não fica verde.
+- **Cinza**: nenhum volume NTFS está montado.
+- **Faixas verde / laranja / cinza**: vários estados de montagem compartilham segmentos iguais da esquerda para a direita, independentemente da quantidade. Faixas ativas pulsam.
+- **Pulso vermelho** (branco para vermelho): arquivos estão sendo excluídos. Se também houver transferência, o ícone fica verde à esquerda e vermelho à direita, e as duas faixas pulsam. O vermelho da barra de título indica uma dependência essencial ausente; não é o mesmo vermelho da barra de menus.
+
+### Anel de progresso
+
+Durante a montagem, a cópia ou a desmontagem, a janela principal mostra o progresso da operação e um pequeno arco contorna o orifício do ícone na barra de menus.
+
+Em **Ajustes → Status e avisos**, a opção **Anel de progresso na barra de menus** vem ativada por padrão. Desativá-la oculta apenas o arco. Isso não afeta o indicador de progresso da janela principal, o indicador de atividade do disco nem a operação em andamento.
+
+Na formatação, o anel funciona de outra forma:
+
+- Depois de **Formatar**, **o anel aparece assim que a confirmação é exibida**. O disco ainda não está sendo apagado; o anel só indica que o Nigate espera a confirmação.
+- Cancelar, dispensar o diálogo ou fechar a janela interrompe o anel. Se os avisos da Dynamic Island e os de cancelamento estiverem ativados, o nome da operação cancelada aparecerá por alguns instantes. O aviso só indica que você cancelou a confirmação. Ele não desfaz ações já executadas.
+- Se você confirmar, o anel continua até o fim da formatação do disco inteiro.
+
+## Capítulo 5. Usar a lista de volumes
+
+Quando você conecta uma unidade NTFS, o Nigate a examina e lista os volumes reconhecidos em **Dispositivos NTFS**. Cada cartão mostra o nome do volume, o identificador do disco ou da partição que o contém, o ponto de montagem, o espaço disponível e a capacidade total do volume. Selecione **Atualizar** para buscar dispositivos novamente. Os controles de ações em lote permitem montar volumes, restaurar o modo somente leitura, desmontar volumes ou ejetar os discos correspondentes, conforme as ações disponíveis.
+
+**Grupos de volumes:** quando o grupo está recolhido, o número de volumes, a capacidade e o espaço usado incluem apenas os volumes NTFS do disco. Expandir ou recolher o grupo não muda o alcance das ações. **Ejetar todos desconecta todos os volumes de cada disco afetado, inclusive os que não são NTFS.** Salve os arquivos e aguarde o fim das transferências.
+
+### O que cada ação faz
+
+- **Somente leitura**: você pode ler os arquivos, mas não pode alterá-los. A Inicialização Rápida ou a hibernação do Windows pode deixar o sistema de arquivos em um estado inseguro. Desligue o Windows por completo antes de reconectar a unidade ao Mac.
+- **Leitura e gravação**: feche os apps que estiverem usando o volume, selecione **Leitura e gravação** e autorize a operação quando solicitado. O Nigate monta o volume de novo com o método escolhido. Se a montagem com o FSKit falhar, o Nigate não muda automaticamente para o `ntfs-3g`.
+- **Voltar ao modo somente leitura**: o Nigate remonta o volume em modo somente leitura de acordo com o método escolhido. Isso não repara o volume nem desfaz as gravações anteriores.
+- **Desmontar**: desmonta o sistema de arquivos, mas mantém o dispositivo conectado. Atualize a lista de dispositivos para montá-lo novamente.
+- **Ejetar**: solicita ao macOS que ejete o dispositivo. Aguarde a conclusão bem-sucedida da operação antes de desconectá-lo. Primeiro, feche os apps que estiverem usando a unidade.
+- **Reparar**: faça um backup antes de começar, pois há risco de perda de dados. Com autorização de administrador, o Nigate desmonta o volume, interrompendo as leituras e gravações em andamento, e executa o `ntfsfix` para corrigir problemas básicos. Se o reparo for bem-sucedido, o volume sempre será montado no modo somente leitura. Para gravar, ative **Leitura e gravação** manualmente. Se o reparo falhar, anote o erro e evite repetir a operação em unidades com dados importantes.
+- **Renomear**: digite um novo nome para o volume. O Nigate desmonta o dispositivo, atualiza o rótulo NTFS e o nome da partição e restaura o modo anterior, seja somente leitura ou leitura e gravação. O nome deve ter de 1 a 32 caracteres e não pode conter `\\ / : * ? " < > |`. Não transfira arquivos durante essa operação.
+
+### Diferença entre desmontar e ejetar
+
+| Ação | Montagem do sistema de arquivos | Conexão do dispositivo | Como usar novamente |
+| --- | --- | --- | --- |
+| Desmontar | Desfeita | O dispositivo continua conectado | Atualize a lista e monte o volume novamente |
+| Ejetar | Desfeita ao ejetar o dispositivo | O sistema recebe uma solicitação para desconectar o dispositivo | Reconecte o dispositivo |
+
+Desmontar uma unidade não é o mesmo que desconectá-la com segurança. Use **Ejetar** e aguarde a confirmação antes de desconectar a unidade.
+
+### Formatação
+
+A formatação apaga todas as partições e todos os dados do disco inteiro. Não é possível desfazer essa operação. O Nigate recria o disco inteiro com um mapa de partição GPT e um sistema de arquivos NTFS, em vez de apagar apenas o volume selecionado. Antes de começar, faça um backup e confira se a unidade selecionada e a capacidade indicada estão corretas.
+
+Por segurança, a formatação só é permitida quando o macOS confirma que o destino é um disco físico externo inteiro e não é o disco de inicialização. Discos internos, virtuais ou sintetizados e imagens de disco não podem ser formatados. As informações sobre o dispositivo, a partição e o protocolo devem estar completas e ser coerentes entre si. Se alguma informação estiver ausente, for desconhecida ou entrar em conflito com outra, a formatação será bloqueada. Durante a formatação, não desconecte a unidade, não desligue o Mac nem force o encerramento do app.
+
+### Montagem automática para leitura e gravação
+
+Com essa opção ativada, o Nigate verifica os volumes NTFS mesmo com a janela fechada. A montagem automática pode exigir autorização de administrador.
+
+| Estado do volume NTFS | O que o Nigate faz |
+| --- | --- |
+| Montado em modo somente leitura | Tenta montá-lo de novo para leitura e gravação. |
+| Já permite gravação ou não está montado | Ignora o volume. |
+| Você selecionou **Voltar ao modo somente leitura** ou o reparo manual foi bem-sucedido | Mantém o volume em modo somente leitura durante a conexão atual até você selecionar **Leitura e gravação**. |
+
+## Capítulo 6. Ajustes do app
+
+Abertura no login, idioma, aparência e prevenção de repouso ficam aqui.
+
+### Ajustes
+
+Em **Geral**, escolha o idioma da interface e configure as opções **Abrir ao iniciar sessão** e **Aba ao iniciar**.
+
+Em **Ajustes → Status e avisos**, você pode ativar ou desativar cada opção separadamente:
+
+- **Avisos na Dynamic Island**: mostra o progresso das operações e mensagens temporárias na parte superior da janela principal.
+- **Mostrar cancelamentos na Dynamic Island**: vem desativado por padrão. Quando esta opção e **Avisos na Dynamic Island** estão ativados, o nome da operação cancelada aparece por alguns instantes.
+- **Anel de progresso na barra de menus**: vem ativado por padrão. Ao desativá-lo, você oculta apenas o anel da barra de menus.
+- **Status dinâmico na barra de menus**: o ícone muda de cor conforme o estado de montagem dos discos e pulsa suavemente durante a leitura, gravação ou exclusão de dados.
+
+Em **Operações e segurança**, ative **Lembrar a senha até encerrar o app** para reutilizar a senha de administrador na montagem de volumes e em outras operações. A senha fica apenas na memória até você encerrar o app e não é salva nas Chaves. O botão **Esquecer a senha atual**, à direita de **Senha atual**, fica desativado quando não há senha na memória. Se você desativar a opção de lembrar a senha ou apagar a senha da memória, o Nigate voltará a solicitá-la na próxima vez que precisar de autorização.
+
+Em **Operações e segurança**, a opção **Confirmar operações em lote** vem ativada por padrão. O Nigate só pede confirmação quando a operação envolve vários dispositivos. Vários volumes do mesmo dispositivo contam como um único dispositivo.
+
+Em **Operações e segurança → Modo de repouso**, escolha **Permitir repouso**, **Impedir repouso de forma inteligente** ou **Nunca entrar em repouso**. O Nigate lembra sua escolha.
+
+A **Proteção de estado** impede que você altere o modo de repouso nos ajustes, na barra de título e na barra de menus. Por padrão, a proteção dura até você encerrar o Nigate. Para ativá-la sempre que abrir o app, ative **Restaurar a proteção ao abrir o Nigate** logo abaixo.
+
+Se você desativar apenas essa opção, a proteção continuará ativa na sessão atual. Se desativar a **Proteção de estado** ou mantiver o escudo da barra de título ou de menus pressionado por 3 segundos para desbloquear o modo, a restauração automática também será desativada.
+
+O **Método de montagem** padrão é o `ntfs-3g` (compatibilidade) com o macFUSE. Na versão atual, o FSKit aparece em cinza e não pode ser selecionado. Você só pode escolhê-lo se a assinatura do app incluir a permissão do FSKit e a extensão estiver pronta (capítulo 2).
+
+**Ferramenta de linha de comando: iniciador integrado `nigate`**
+
+No Terminal, use no máximo uma opção por vez. O iniciador só abre o app, leva você a uma seção ou exibe informações. Ele não monta volumes e não é o script independente da pasta `ninja/`.
+
+| Comando | Resultado |
+| --- | --- |
+| `nigate` | Abre a janela principal. |
+| `nigate -d` ou `nigate --devices` | Abre **Dispositivos NTFS**. |
+| `nigate -s` ou `nigate --settings` | Abre **Ajustes**. |
+| `nigate -h` ou `nigate --help` | Mostra como usar o comando no Terminal. |
+| `nigate -v` ou `nigate --version` | Mostra a versão. |
+
+Na primeira vez que você abre o app em `/Applications/Nigate.app`, o Nigate tenta criar um link em `/usr/local/bin/nigate` se o iniciador for executável e o caminho estiver livre. Abrir o app a partir de uma imagem de disco não conta como primeira tentativa. O Nigate pede autorização de administrador se necessário e não sobrescreve comandos existentes.
+
+A opção **Ferramenta de linha de comando** só aparece em **Ajustes** quando é preciso instalar o iniciador, resolver um conflito ou verificar um alias antigo. Escolha **Instalar**, **Instalar e reparar** ou **Reparar alias**, conforme o caso. O reparo transforma em comentário a linha de `~/.zshrc` com o alias antigo que aponta para `nigate.shortcut`. Depois, feche e reabra o Terminal.
+
+Fechar a janela não encerra o Nigate. Ele continua disponível na barra de menus. Use o ícone na barra de menus para reabrir a janela ou gerenciar dispositivos NTFS. As preferências de idioma e aparência são salvas automaticamente. Você também pode controlar a prevenção de repouso pela barra de título.
+
+**Planos de fundo personalizados**: clique em {icon:cyber-eye} **Olho cibernético** na barra de ferramentas superior e escolha **Adicionar imagem ou vídeo** em **Configurações do plano de fundo**. O limite é de 10 MB por imagem e 200 MB por vídeo. Você pode ter até 11 planos de fundo personalizados no total, sem contar os incluídos no app. Se o conteúdo do arquivo for idêntico, o app não importará a imagem de novo, mesmo que você mude o nome do arquivo. Ao atingir o limite, use **Apagar plano de fundo** para remover primeiro um plano de fundo personalizado antigo.
+
+Para apagar vários planos de fundo de uma só vez, clique em **Selecionar vários** na seção **Planos de fundo personalizados**. Marque as imagens ou os vídeos que deseja apagar ou clique em **Selecionar tudo**. Clique em **Apagar seleção** e confirme. Só as cópias salvas no app são apagadas. Os arquivos originais ficam intactos.
+
+### Prevenção de repouso e proteção de estado
+
+Clique na xícara de café na barra de título para alternar entre **Permitir repouso → Nunca entrar em repouso → Prevenção inteligente de repouso → Permitir repouso**. A prevenção inteligente de repouso é o modo padrão. A proteção de estado bloqueia esse controle.
+
+- **Permitir repouso**: o Nigate não impede que o sistema entre em repouso.
+- **Nunca entrar em repouso**: impede o repouso por inatividade o tempo todo, mesmo quando a unidade está ociosa. Use esse modo para tarefas demoradas.
+- **Prevenção inteligente de repouso**: monitora apenas os volumes NTFS montados. O Nigate impede o repouso enquanto detecta atividade nesses volumes e volta a permiti-lo cerca de 20 segundos após o fim da atividade. Se não houver volumes NTFS montados, o Nigate não bloqueia o repouso.
+
+A prevenção de repouso termina quando você encerra o app. Para ativar ou desativar a proteção de estado, mantenha o escudo da barra de título pressionado por 3 segundos. Esse recurso ajuda a evitar alterações acidentais, mas não protege os discos contra falhas ou perda de dados.
+
+## Capítulo 7. Solução de problemas
+
+### Por que meu volume não aparece?
+
+Confira o formato no Utilitário de Disco. O Nigate só cria cartões para volumes NTFS reconhecidos, não para APFS ou exFAT. Se for NTFS, clique em **Atualizar** e expanda o grupo do disco.
+
+### Por que meu volume está em modo somente leitura?
+
+Por padrão, o macOS monta volumes NTFS em modo somente leitura. Confira se o método de montagem escolhido está pronto e selecione **Leitura e gravação**. Se você usou a Inicialização Rápida ou a hibernação do Windows, desligue o Windows por completo antes de reconectar a unidade ao Mac.
+
+### A montagem falha ou excede o tempo limite
+
+Aguarde o fim das transferências, clique em **Atualizar** e depois em **Verificar dependências**. Feche os apps que estiverem usando o volume e confira se há autorizações pendentes. Se o FSKit não estiver disponível, veja se o macFUSE e o `ntfs-3g` estão prontos e escolha manualmente **Ajustes → Método de montagem → ntfs-3g (compatibilidade)**.
+
+### Por que não consigo escolher o FSKit?
+
+A assinatura da versão atual do Nigate não inclui a permissão exigida pelo FSKit. Por isso, a opção continua em cinza mesmo que você ative a extensão. Você não precisa pagar por uma conta de desenvolvedor da Apple. Use o método padrão, `ntfs-3g` com macFUSE.
+
+O autor tem um orçamento limitado e, por enquanto, não consegue pagar a anuidade do Apple Developer Program. [Discussão sobre assinatura de código para o FSKit (xntfs #8)](https://github.com/HuanchuanTech/xntfs/issues/8#issuecomment-6810632539)
+
+Se você já faz parte do Apple Developer Program e obteve a autorização para o módulo do FSKit, pode modificar e compilar o Nigate por conta própria e depois assinar o app e a extensão com seu próprio certificado de desenvolvedor.
+
+Somente para versões assinadas com a permissão do FSKit:
+
+- **Extensão não detectada:** confirme se o Mac usa o macOS 15.4 ou posterior e se a extensão do Nigate está instalada e registrada no sistema.
+- **Extensão desativada:** ative-a nos Ajustes do Sistema (capítulo 2).
+- **Extensão ativada, mas não pronta:** clique de novo em **Verificar dependências** e aguarde a indicação **FSKit disponível**.
+
+### Erro `Resource busy` ou `umount: Operation not permitted`
+
+Feche as janelas do Finder e os apps que estiverem usando o volume. Se o macOS negar acesso, confira em **Privacidade e Segurança** as permissões solicitadas pelo Nigate e conceda apenas as necessárias para a operação. Se o problema persistir, anote o erro e procure suporte. Não execute comandos destrutivos.
+
+### Por que o volume está no modo somente leitura após o reparo?
+
+Isso é normal após um reparo manual bem-sucedido. Para gravar, selecione **Leitura e gravação**. O `ntfsfix` só corrige alguns problemas. Se necessário, verifique a unidade com o `chkdsk` no Windows. Se não conseguir acessar dados importantes, pare de gravar na unidade e priorize a recuperação dos dados.
+
+### Por que o macFUSE está indisponível se o Homebrew indica que está instalado?
+
+O registro de instalação do Homebrew não garante que as bibliotecas do macFUSE estejam completas. Atualize ou reinstale uma versão compatível da fonte oficial, confira a aprovação da extensão (capítulo 2) e clique em **Verificar dependências**.
+
+### Onde está meu dispositivo após a desmontagem?
+
+A desmontagem apenas desfaz a montagem do sistema de arquivos. O dispositivo continua conectado. Atualize a lista de dispositivos para montá-lo novamente. Use **Ejetar** antes de desconectá-lo.
+
+### Fechar a janela encerra o Nigate?
+
+Não. O Nigate continua na barra de menus. Aguarde o fim das operações de disco e selecione **Encerrar** nesse menu.
+
+### Por que `nigate` ainda abre um atalho antigo?
+
+Um alias antigo pode ter prioridade sobre o iniciador. Confira **Ferramenta de linha de comando** (capítulo 6), repare o alias e reabra o Terminal.
+
+Para obter mais ajuda, consulte a [central de solução de problemas](https://github.com/hoochanlon/Free-NTFS-for-Mac/issues). Ao relatar um problema, informe a versão do macOS, os detalhes do dispositivo, a operação realizada e a mensagem de erro completa. Nunca inclua senhas nem o conteúdo de arquivos pessoais.
+
+## Especial: Cyberpunk 2027
+
+### Mude o plano de fundo com o Olho cibernético
+
+Na barra de ferramentas superior, clique em {icon:cyber-eye} **Olho cibernético** para abrir as **Configurações do plano de fundo**. Para aplicar este tema, vá até **Planos de fundo incluídos** e selecione a cena noturna destacada com uma borda azul na imagem abaixo. Se preferir usar uma imagem ou um vídeo seu como plano de fundo, clique em **Adicionar imagem ou vídeo**.
+
+![](images/cyberpunk2027/2027-01.jpg)
+<figcaption>As imagens de fundo das primeiras versões vieram de um vídeo de [{icon:bilibili} @保安队长叶大宝 ↗](https://www.bilibili.com/video/BV1pSkmzYE1e) e dos comentários do vídeo.</figcaption>
+
+### Rádio Night City (ニガテ) <!-- toc: Rádio Night City -->
+
+> [!RADIO]
+> “Bom dia, Night City!
+>
+> Saiu o resultado do sorteio de ontem da ‘Loteria da Morte por Excesso de Trabalho’. Foram trinta ganhadores, nem um a mais, nem um a menos! Graças a essa sentença de morte chamada ‘Garantia de Entrega no Prazo’, só nos cruzamentos foram dez entregadores pro saco. E ainda teve cliente que deu nota baixa! Pelo jeito, vai rolar desconto no pagamento de todo mundo. O pessoal do atendimento do aplicativo não vai engolir essa, né?
+>
+> Mais um caso de ‘queda livre’ num colégio de elite. A polícia já isolou a área em frente ao prédio. Qual dos nossos craques em resolver simulados aprontou essa desta vez? Enquanto isso, no pronto-socorro do hospital ali perto, a equipe ainda luta pra salvar os escravos do trampo que desabaram sob o peso das horas extras e das metas de desempenho.
+>
+> E as vilas que a cidade engoliu? Pois é, nas vilas continua tudo na mesma.
+>
+> Aqui quem fala é seu velho parceiro, andarilho da cidade, catador do metrô, fora da lei e mercenário: João da Silva. Bora começar juntos mais um dia na Cidade dos Sonhos!”
+<figcaption>Origem do sinal: [{icon:bilibili} 小资历频道 · Bilibili ↗](https://www.bilibili.com/video/BV1JkCez9EVN/)<br>O texto da transmissão vem do vídeo original. Só o trecho em que o locutor se apresenta foi alterado.</figcaption>
+
+### SAMURAI: a máscara de Hannya e a revolta das ruas <!-- toc: SAMURAI -->
+
+<!-- flashback-carousel -->
+<img src="images/cyberpunk2027/2027-02.jpg" alt="Uma máscara de demônio ruge entre as chamas: o totem do rock de Night City arde para sempre" />
+<img src="images/cyberpunk2027/2027-03.jpg" alt="A alma do rock nas sombras: a ponta de um cigarro se acende. O microfone espera em silêncio o grito prestes a explodir." />
+<img src="images/cyberpunk2027/2027-04.jpg" alt="Um salto sobre o palco: entre os holofotes e um mar de gente, uma silhueta incendeia o coração selvagem de Night City." />
+<img src="images/cyberpunk2027/2027-05.jpg" alt="Um abraço sob as luzes de neon: ternura em tons frios, breve mas verdadeira nesta cidade cruel." />
+<img src="images/cyberpunk2027/2027-06.jpg" alt="Mãos entrelaçadas: unhas pretas, dedos bem apertados. O azul-turquesa se mistura ao rosa e ao violeta. O desejo arde em silêncio." />
+<figcaption>1: logo da banda SAMURAI (Cyberpunk 2077) · 2–5: Cyberpunk: Night City Stories</figcaption>
+
+**O símbolo da resistência dos rockerboys.** SAMURAI era a banda de chrome rock de Johnny Silverhand. A música era a arma deles contra megacorporações como a Arasaka e a Militech, que exploravam as pessoas e roubavam sua humanidade. Aquela máscara representava o que as corporações mais temiam: ver o pessoal lá de baixo se levantar contra o sistema.
+
+**Carne e metal, metade demônio, metade cromo.** De tanto cortar e remodelar o corpo para instalar implantes, fica difícil saber onde termina o ser humano e começa a máquina. É assim que vive gente comum em Night City. Nem o seu corpo é mais só seu.
+
+**A ironia de vender rebeldia.** Décadas depois do fim da banda, aquele símbolo antes tão radical estampa jaquetas e todo tipo de produto fabricado em série. É um tema clássico do cyberpunk: o capitalismo engole até o espírito de rebeldia e vende de volta pra você.
+
+**O símbolo da resistência acaba virando etiqueta de grife.** Mas o espírito de quem vive à margem não pertence à elite nem às corporações. Pertence às ruas, aos catadores e aos mercenários que vivem fora da lei. Eles não se deixam domesticar pelas megacorporações. Preferem ser demônios a ser samurais obedientes.
+
+### David e Lucy na vida real
+
+Em Night City, David tem um Sandevistan. Na vida real, ele só tem uma moto elétrica e uma contagem regressiva que o faz correr como se a vida dele dependesse de cada entrega.
+
+Em Night City, Lucy sonha em fugir da cidade. Na vida real, talvez ela só queira que o turno de hoje acabe um pouco mais cedo e que as pernas e os pés doloridos ainda aguentem a caminhada de volta até o quarto que ela aluga.
+
+Que neste mundo David e Lucy possam ir juntos à Lua.
+
+<!-- image-row -->
+![](images/cyberpunk2027/2027-07.jpg)
+![](images/cyberpunk2027/2027-08.jpg)
+
+> [!CHAT-LEFT] David: Lucy, assim que eu entregar esse pedido, eu arrumo um apê pra gente no Country Garden.
+> [!CHAT-RIGHT] Lucy: David, primeiro desliga o aceite automático de pedidos.
+> [!CHAT-SYSTEM] Sistema: Você recebeu um novo pedido de entrega de comida. Atenda o pedido o quanto antes.
+
+<!-- image-row -->
+![](images/cyberpunk2027/2027-09.jpg)
+![](images/cyberpunk2027/2027-10.jpg)
+
+### A vida de David
+
+Nunca passou pela cabeça de David Martinez dominar Night City. Nem por um segundo. No começo, quando cerrou os dentes e deixou que enfiassem à força um Sandevistan na sua coluna, ele só queria terminar de pagar as mensalidades da escola e o aluguel. A mãe dele tinha se matado de trabalhar pra dar conta dessas despesas. Mais tarde, se ele arriscava a vida pegando um serviço de alto risco atrás do outro, era só pra juntar dinheiro suficiente pra dar a Lucy, a garota que ele amava, uma passagem pra Lua. Achava que, se corresse rápido o bastante, aguentasse o tranco e instalasse no corpo o equipamento mais caro, conseguiria escapar por esforço próprio daquela cidade que devorava as pessoas vivas.
+
+Mas foi só no fim, quando Adam Smasher o esmagou no topo da Torre Arasaka, que ele entendeu: numa pista de corrida em que as próprias regras foram feitas para te obrigar a acelerar sem parar, tentar ganhar o jogo levando o corpo além do limite é, para uma pessoa comum, uma aposta em que ela está fadada a perder tudo.
+
+Em Night City, não há lendas vivas. No fim, o nome de cada lenda vira um drinque no cardápio do Afterlife, pra quem passar por ali pedir e beber aos poucos, gole a gole.
+
+<!-- image-grid -->
+![](images/cyberpunk2027/2027-11.jpg)
+![](images/cyberpunk2027/2027-12.gif)
+![](images/cyberpunk2027/2027-13.jpg)
+![](images/cyberpunk2027/2027-14.jpg)
+![](images/cyberpunk2027/2027-15.jpg)
+![](images/cyberpunk2027/2027-16.jpg)
+![](images/cyberpunk2027/2027-22.jpg)
+![](images/cyberpunk2027/2027-23.jpg)
+![](images/cyberpunk2027/2027-24.jpg)
+<figcaption>A imagem no canto superior esquerdo foi compartilhada por [@不寻轨迹的风](https://space.bilibili.com/1771250514) · o poema na imagem central da segunda fileira foi escrito por [@不世出的作词家](https://space.bilibili.com/398389415)<br>Ambos aparecem nos comentários do vídeo [{icon:bilibili} 《赛博朋克：大卫，你太依赖“使俺胃舒坦”了》 ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)</figcaption>
+
+### A ciberpsicose na sociedade do desempenho
+
+Asfixia, desespero, colapso, loucura, holofotes, ciberpsicose, violência indiscriminada — Mata! Mata! Mata!
+
+> [!CHAT-GLITCH-LEFT] ？！@#￥%&×
+> [!CHAT-GLITCH-RIGHT] @#$%^&*()_+~!
+
+![](images/cyberpunk2027/2027-17.jpg)
+<figcaption>Imagem de Cyberpunk 2077, 2020. Fonte: CD Projekt Red</figcaption>
+
+A Night City de Cyberpunk: Mercenários não é uma fantasia sobre um futuro distante. É um retrato da nossa realidade que leva a lógica do capitalismo tardio às últimas consequências. Para Fredric Jameson, o cyberpunk era a expressão literária máxima do capitalismo tardio justamente porque tira da vida tudo o que ela tem de sagrado. Gloria, uma mulher comum, se mata de trabalhar pra manter o filho na escola. Como não tem dinheiro pra pagar a assinatura da Trauma Team, é largada na rua numa noite de chuva. Acaba morrendo por não ter como pagar a cirurgia. Até as cinzas dela saem de uma máquina de cremação de autoatendimento. Assim que ela morre, o sistema bloqueia as contas do aluguel, da água e da luz. A existência de uma pessoa se resume a uma soma de boletos e avisos de cobrança. O capitalismo vai mais longe, atravessa as fronteiras do corpo e entra na fase do “biocapitalismo”. No mercado de trabalho, ter um corpo inteiramente orgânico é quase uma deficiência. Órgãos e nervos viram peças que dá pra remover e trocar por modelos melhores. Ao instalar implantes militares, David oferece como garantia o sistema nervoso central e os anos que ainda tem pela frente. Pede um adiantamento da própria vida em troca de uma vantagem passageira sobre os concorrentes. Só pra continuar vivo, é preciso se vender num contrato sem direito a rescisão.
+
+O poder público sai de cena por completo. No lugar dele, megacorporações como a Arasaka e a Militech instauram uma nova ordem feudal. Elas têm exércitos particulares e gozam de direitos de extraterritorialidade. A polícia de Night City (NCPD) e a Trauma Team prestam serviços de acordo com o plano que você paga. O sistema é feito pra tratar quem está embaixo como material descartável, gente que nem vale a pena socorrer. A divisão vertical da cidade cimenta a segregação de classes. Lá embaixo, ninguém vê a luz do sol. A vida é comer comida sintética e desviar de bala perdida. Lá em cima tem sol, carne de verdade e tecnologia pra prolongar a vida. Dá até pra fugir pra Lua. A educação também fica nas mãos de quem pode pagar pelo equipamento exigido. Pra um garoto pobre, até um chip pirata cobra um preço alto demais. De tanto tentar subir na vida por conta própria, ele só consegue se destruir. Três vezes David se aproxima da Torre Arasaka. No fim, as forças da corporação o esmagam sem o menor esforço. O caminho pra cima já estava fechado fazia tempo.
+
+O sistema fecha o ciclo quando faz as pessoas explorarem a si mesmas, anestesia os sentidos e tira proveito até da revolta. Oficialmente, a ciberpsicose é uma doença do indivíduo. Na prática, é o que acontece quando a necessidade de sobreviver obriga você a dar mais do que tem. David decide instalar cada vez mais implantes e tomar injeções de imunossupressores só pra não ficar pra trás. Quando enfim desmorona, recebe um rótulo e é eliminado. Na “sociedade do desempenho” de que fala Byung-Chul Han, ninguém explora você com mais crueldade do que você mesmo. A neurodança entorpece a raiva com uma dose barata de dopamina, e a passagem pra Lua transforma a própria fuga em mercadoria. Os mercenários parecem rebeldes, mas nas mãos dos intermediários que fazem o serviço sujo das corporações eles são descartáveis. O capital dá um jeito de encaixar na cadeia produtiva até as lendas que se contam sobre eles. No banco de dados da corporação, a luta em que David consome o que lhe resta de vida se resume a dados de teste prontos pra serem extraídos. Só um resto de humanidade escapa a essa lógica fria, algo que não dá pra medir nem converter em dinheiro: a vontade de Lucy de que David viva e viva bem, e a escolha de David de deixar pra ela a chance de viver. A crueldade de Night City mexe tanto com a gente porque amplia o que está bem diante dos nossos olhos: o corpo no limite, o café e os remédios pra dormir, os bicos que um algoritmo controla, os vídeos curtos que a gente vai passando com o dedo até de madrugada. O futuro já chegou. Só não foi distribuído por igual.
+
+> [!CHAT-GLITCH] A Kang Tao alerta: não dê crédito às notícias negativas que forças estrangeiras divulgam sobre a nossa empresa! Após apuração, confirmamos que não passam de boatos!
+
+### Tempos modernos e cyberpunk
+
+Quando o trabalho serve apenas para garantir a sobrevivência, ele nos aliena do nosso ser genérico. Atormenta o corpo e esmaga o espírito. Não é um trabalho voluntário, mas forçado. Pessoas de carne e osso têm de se submeter às exigências abstratas do processo de produção: se a máquina acelera, os operários têm de acelerar o ritmo também. O ser humano se torna uma peça da máquina, um mero apêndice dela. Para os capitalistas, só há um critério para avaliar o trabalho: quanto se produz em determinado tempo. É assim que a alienação do trabalho leva à alienação do ser humano.
+
+Os operários são tratados não só como material de consumo que se pode substituir a qualquer momento, mas também como cordeiros levados ao matadouro. Tocados pela imensa engrenagem do capitalismo, são reduzidos a meios de produção, a instrumentos de que os capitalistas se servem para ganhar dinheiro numa economia baseada na propriedade privada. Tempos modernos retrata justamente o conflito entre a iniciativa privada e a busca humana pela felicidade na era industrial. Carlitos, o vagabundo, enlouquece, quebra tudo na fábrica, subverte a ordem e volta a sorrir depois de tanto tempo. Naquele instante, já nem se sabe quem é humano de verdade.
+
+<img src="images/cyberpunk2027/2027-18.jpg" alt="Fotograma de Tempos modernos" />
+<figcaption>Em Tempos modernos (1936), Carlitos, o vagabundo interpretado por Charlie Chaplin, é engolido pelas engrenagens de uma máquina.</figcaption>
+
+K acaba de perder Joi, sua companheira virtual. Num anúncio holográfico gigantesco, Joi se inclina na direção dele e o chama de “Joe”. K achava que ela tinha escolhido aquele nome só para ele. Foram os humanos que fabricaram o corpo de K, implantaram suas memórias e até programaram a mulher mais próxima dele. Talvez até aquele nome, que ele via como uma prova do amor de Joi, seja uma mentira. K faz o trabalho que os humanos não querem fazer e suporta a crueldade e o desprezo deles. Mas, nestes últimos instantes da minha vida, a neve que cai no meu rosto é de verdade. O que eu sinto é de verdade. Eu sou eu mesmo, de verdade.
+
+<img src="images/cyberpunk2027/2027-19.jpg" alt="K, o caçador de androides" />
+<figcaption>Em Blade Runner 2049 (2017), K reconhece em um anúncio holográfico o rosto de Joi, o amor que perdeu.</figcaption>
+
+<!-- reveal-on-hover -->
+O que poderia provar que estou mesmo vivo? O que este mundo significa para mim e o que eu significo para ele? Afinal, que sentido faz ser “eu”?
+
+### Final 1: A Torre Arasaka em chamas
+
+Somos todos um só. A desgraça dos outros também é a sua. Por isso, não pergunte por quem os sinos dobram. Eles dobram por você. A sociedade é um imenso navio, e estamos todos a bordo. Se hoje a desgraça atinge um de nós, amanhã pode muito bem ser a sua vez. Então, nunca fique indiferente à desgraça e ao sofrimento dos outros. Numa avalanche, nenhum floco de neve é inocente.
+
+> [!POEM]
+> Nos olhos sombrios, nem uma lágrima.
+> Sentados ao tear, rangem os dentes:
+> “Alemanha, tecemos tua mortalha,
+> nela entretecemos uma tríplice maldição —
+>   Tecemos, tecemos!
+>
+> “Maldito seja o Deus a quem rezamos
+> no frio do inverno, nas garras da fome.
+> Em vão tivemos esperança, em vão esperamos;
+> ele zombou de nós, nos iludiu, nos fez de tolos —
+>   Tecemos, tecemos!
+>
+> “Maldito seja o rei, o rei dos ricos,
+> a quem nossa miséria não comoveu,
+> que nos arranca até o último vintém
+> e manda nos matar a tiros como cães —
+>   Tecemos, tecemos!
+>
+> “Maldita seja a falsa pátria,
+> onde só prosperam a vergonha e a infâmia,
+> onde toda flor é partida ainda em botão,
+> onde a podridão engorda os vermes —
+>   Tecemos, tecemos!
+>
+> “A lançadeira voa, o tear estala,
+> tecemos sem descanso, noite e dia.
+> Velha Alemanha, tecemos tua mortalha,
+> nela entretecemos uma tríplice maldição —
+>   Tecemos, tecemos!”
+>
+> —— Heinrich Heine, “Os tecelões da Silésia” (1844)
+<figcaption>Nota: Em 1844, Heine escreveu este poema em apoio à revolta dos tecelões da Silésia (Schlesien).</figcaption>
+
+À custa de quem se construiu essa prosperidade? Por quem os sinos dobram? Farei do que resta do meu corpo uma fogueira!
+
+<img src="images/cyberpunk2027/2027-20.jpg" alt="Johnny Silverhand" />
+<figcaption>Em Cyberpunk 2077 (2020), Johnny Silverhand lidera os rebeldes em uma revolta contra a Torre Arasaka.</figcaption>
+
+### Final 2: Monólogo “Lágrimas na chuva”
+
+As lembranças de Roy não podem ser arquivadas nem digitalizadas. Tampouco é possível entregá-las a outra pessoa para que ela verifique se são verdadeiras. Só no fim ele admite: só eu posso provar que existo. Quando eu morrer, serei apagado do universo sem deixar o menor vestígio.
+
+No fim da vida, Roy contempla com serenidade a grandeza de tudo o que viveu. Ele perdoa e redime o homem que o perseguia para matá-lo. Esse homem vê Roy morrer com os próprios olhos. Mas, no fim das contas, não temos como comprovar aquilo que não vivemos na própria pele, e até imaginar é difícil. Uma distância intransponível sempre nos separará do mundo que Roy via. Os outros vão se lembrar de você, mas não do mundo que você viu.
+
+As lágrimas se misturam à chuva. Já não dá para distinguir qual gota é lágrima e qual é chuva. Não se pode reter uma gota sequer.
+
+> [!MONOLOGUE] Roy Batty.mp4
+> I've seen things you people wouldn't believe. Attack ships on fire off the shoulder of Orion. I watched C-beams glitter in the dark near the Tannhäuser Gate. All those moments will be lost in time, like tears in rain. Time to die.
+>
+> —— Roy Batty
+> [!TRANSLATION] Tradução para o português
+> Vi coisas em que vocês, humanos, não acreditariam. Naves de ataque em chamas além do ombro de Órion. Vi raios C cintilarem na escuridão perto do Portão de Tannhäuser. Todos esses momentos vão se perder no tempo, como lágrimas na chuva. É hora de morrer.
+
+### Final 3: Todos nós temos um futuro brilhante
+
+É noite alta. No cruzamento, as luzes de néon fazem o asfalto brilhar.
+
+Sentado no carro que aluga para trabalhar como motorista de aplicativo, A-Ming não tira os olhos da contagem regressiva na tela. Os segundos que tem para aceitar a corrida vão se esgotando. Era assim que Xiangzi, em outros tempos, olhava para os varais de um riquixá no pátio de quem alugava aquelas carroças de duas rodas. Ele acha que basta rodar mais quatro horas por dia para quitar o financiamento do carro, erguer a cabeça e ser dono do próprio nariz. Ao lado dele, o velho Chen, entregador de comida, acaba de passar no amarelo e enxuga a chuva do rosto. No cesto da bicicleta, duas marmitas. As duas estão atrasadas, e cada atraso vai lhe custar um desconto no pagamento. Ainda assim, num gesto de sempre, ele ajeita os óculos velhos, embaçados. Já foi auxiliar de escritório. Até hoje, cada vez que aceita um pedido, repete em pensamento, pela dignidade que ainda encontra nessas palavras: “A cada um segundo o seu trabalho.”
+
+Na calçada da loja de conveniência da esquina, seu Zhao, de cabelos grisalhos, se curva para achatar as caixas de papelão que recolheu. Ainda veste o colete refletivo que herdou de um faxineiro do turno do dia. Já passou há muito da idade de se aposentar, mas não tem coragem de parar. O filho ainda não terminou de pagar o financiamento da casa, e os remédios da mulher estão cada vez mais caros. A dignidade da palavra “aposentadoria” ficou para os outros.
+
+O dia mal clareou e a entrada do mercado de mão de obra já está tomada de gente agachada, à espera de um bico que pague no mesmo dia. Ninguém para de fato para reclamar. O sinal passa do vermelho para o verde. Mais uma vez, alguém dá corda até o fim à mola invisível que põe em movimento o rio de carros e as cabeças grisalhas. Pelas frestas da cidade, cada um corre rumo a mais um amanhã, com o preço já marcado pelos algoritmos e pelas contas.
+
+<img src="images/cyberpunk2027/2027-21.jpg" alt="Todos nós temos um futuro brilhante" />
+<figcaption>Esta imagem foi gerada pelo Gemini com base no conteúdo deste final.</figcaption>
+
+> [!POEM]
+> Engoli uma lua de ferro
+> Eles chamam isso de parafuso
+> Engoli a água suja da fábrica, as encomendas de desemprego
+> Toda aquela juventude, curvada diante das máquinas, morreu cedo demais
+> Engoli a correria, engoli o não ter pra onde ir
+> engoli as passarelas, engoli uma vida tomada pela ferrugem
+> Não consigo engolir mais nada
+> Tudo o que um dia engoli
+> agora jorra da minha garganta
+> e se estende pelo chão da minha pátria, feito um poema de vergonha
+>
+> —— Xu Lizhi (许立志), “Engoli uma lua de ferro”
+
+### Fontes das imagens e agradecimentos
+
+A Cidade da Noite é fictícia, mas as pessoas que correm pelas ruas da cidade são reais.
+
+Agradecemos a quem registra a vida com imagens e a expressa em palavras. Foram essas imagens e textos espalhados pelos cantos da internet que nos permitiram enxergar o David e a Lucy reais para além do mundo cyberpunk.
+
+Parte das imagens e animações deste especial foi coletada na internet. Como muitos materiais foram republicados ou não trazem informações sobre a publicação original, ainda não foi possível confirmar os autores e as fontes iniciais de alguns deles. Sempre que possível, indicamos as fontes conhecidas e agradecemos a todos os criadores.
+
+Os direitos autorais das obras de terceiros pertencem aos respectivos titulares e não estão abrangidos pela licença MIT deste projeto.
+
+Se você é o autor, titular dos direitos ou conhece a fonte original de algum material, entre em contato por [e-mail](mailto:hoochanlon@outlook.com). Vamos verificar as informações, complementar os créditos, corrigir a fonte ou remover o material.

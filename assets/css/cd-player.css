@@ -1,0 +1,586 @@
+/* Leave the end of the page reachable above the fixed player. */
+body.has-cd-player {
+  padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px));
+}
+
+#cd-player {
+  --cd-accent: #72509b;
+  --cd-surface: #fff;
+  --cd-ink: #251f32;
+  --cd-muted: #625c71;
+  --cd-border: #e7e2ed;
+  --cd-highlight: #f0eaf8;
+  --cd-edge: calc(8px + env(safe-area-inset-left, 0px));
+  --cd-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  background: transparent;
+  color: var(--cd-ink);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+html[data-theme='dark'] #cd-player {
+  --cd-accent: #d4b6fb;
+  --cd-surface: #1e1c26;
+  --cd-ink: #f7f4ff;
+  --cd-muted: #c9c2d6;
+  --cd-border: #423d50;
+  --cd-highlight: #3a314b;
+}
+
+/* APlayer fixes the controls and the playlist to the viewport separately. */
+#cd-player,
+#cd-player .aplayer-body {
+  left: var(--cd-edge);
+  right: calc(8px + env(safe-area-inset-right, 0px));
+  bottom: var(--cd-bottom);
+  box-sizing: border-box;
+}
+
+/* Ignore APlayer's inline desktop width; the fixed insets constrain small screens. */
+#cd-player:not(.aplayer-narrow) .aplayer-body {
+  width: auto !important;
+}
+
+#cd-player.aplayer-narrow .aplayer-info,
+#cd-player .aplayer-list-hide {
+  visibility: hidden;
+}
+
+#cd-player.aplayer-narrow,
+#cd-player.aplayer-narrow .aplayer-body {
+  width: 84px !important; /* 66px cover + 18px switcher */
+}
+
+#cd-player .aplayer-body,
+#cd-player .aplayer-list {
+  background: var(--cd-surface);
+  border-color: var(--cd-border);
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(32, 19, 55, .16);
+}
+
+/* APlayer updates the inline cover on track changes. Rotate only the artwork. */
+#cd-player .aplayer-pic {
+  background-size: 0 0;
+  background-color: transparent !important;
+}
+
+#cd-player .aplayer-pic::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  background-color: var(--cd-accent);
+  background-image: inherit;
+  background-position: center;
+  background-size: cover;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35), 0 0 0 2px #26242c, 0 0 0 3px var(--cd-border);
+  pointer-events: none;
+}
+
+/* The play button occupies the spindle hole when paused. */
+#cd-player.is-playing .aplayer-pic::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cd-surface);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .55), 0 0 0 4px rgba(255, 255, 255, .45);
+  pointer-events: none;
+}
+
+@keyframes cd-spin {
+  to { transform: rotate(1turn); }
+}
+
+#cd-player .aplayer-miniswitcher {
+  border-radius: 0 12px 12px 0;
+  background: var(--cd-highlight);
+}
+
+#cd-player .aplayer-list {
+  margin-bottom: 74px;
+}
+
+#cd-player .aplayer-list-hide,
+#cd-player .aplayer-info {
+  border: none;
+}
+
+#cd-player .aplayer-list li {
+  border-color: var(--cd-border);
+}
+
+#cd-player .aplayer-list li:hover,
+#cd-player .aplayer-list-light {
+  background: var(--cd-highlight);
+}
+
+#cd-player .aplayer-author,
+#cd-player .aplayer-list-author,
+#cd-player .aplayer-list-index,
+#cd-player .aplayer-time {
+  color: var(--cd-muted);
+}
+
+#cd-player .aplayer-icon path {
+  fill: var(--cd-muted);
+}
+
+#cd-player .aplayer-icon:hover path {
+  fill: var(--cd-accent);
+}
+
+#cd-player :focus-visible {
+  outline: 2px solid var(--cd-accent);
+  outline-offset: -2px;
+}
+
+/* Keep APlayer in charge of timing and the lyrics toggle. */
+#cd-player:not(.is-playing) .aplayer-lrc {
+  display: none;
+}
+
+#cd-player .aplayer-lrc {
+  margin: auto;
+  height: auto;
+  overflow: visible;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  text-shadow: none;
+}
+
+/* Size to the visible lines so short lyrics can move all the way to either edge. */
+#cd-player .aplayer-lrc.is-positioned {
+  right: auto;
+  bottom: auto;
+  margin: 0;
+  width: max-content;
+  min-width: 80px;
+  z-index: 100;
+}
+
+#cd-player .aplayer-lrc.is-dragging {
+  cursor: grabbing;
+  outline: 1px dashed var(--cd-accent);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
+#cd-player .cd-lyrics-actions {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  padding: 2px;
+  gap: 2px;
+  border: 1px solid var(--cd-border);
+  border-radius: 999px;
+  background: var(--cd-surface);
+  box-shadow: 0 2px 8px rgba(32, 19, 55, .14);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .15s ease;
+}
+
+/* Bridge the gap so moving from the lyrics to a button keeps it visible. */
+#cd-player .cd-lyrics-actions::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 -6px;
+}
+
+@media (hover: hover) {
+  #cd-player .aplayer-lrc:not(.is-dragging):hover .cd-lyrics-actions {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+#cd-player .aplayer-lrc:not(.is-dragging) .cd-lyrics-actions:is(.is-visible, :has(:focus-visible)) {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#cd-player .cd-lyrics-actions button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--cd-muted);
+  cursor: pointer;
+}
+
+#cd-player .cd-lyrics-actions svg {
+  width: 17px;
+  height: 17px;
+}
+
+#cd-player .cd-lyrics-actions path {
+  fill: none;
+}
+
+#cd-player .cd-lyrics-actions button:disabled {
+  opacity: .4;
+  cursor: default;
+}
+
+#cd-player .cd-lyrics-actions button:enabled:is(:hover, :focus-visible) {
+  color: var(--cd-accent);
+  background: var(--cd-highlight);
+}
+
+@media (pointer: coarse) {
+  #cd-player .cd-lyrics-actions button {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+/* APlayer normally scrolls its cues in fixed 16px steps. */
+#cd-player .aplayer-lrc-contents {
+  transform: none !important;
+  transition: none;
+  cursor: inherit;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+#cd-player .aplayer-lrc p:not(.aplayer-lrc-current) {
+  display: none;
+}
+
+#cd-player .aplayer-lrc p {
+  overflow-wrap: anywhere;
+  color: var(--cd-ink);
+}
+
+@media (max-width: 767px) {
+  #cd-player .aplayer-lrc {
+    bottom: calc(var(--cd-bottom) + 74px);
+    width: min(420px, 92vw);
+    max-width: min(420px, 92vw);
+    background: var(--cd-surface);
+    border-radius: 8px;
+    box-shadow: 0 2px 12px rgba(32, 19, 55, .12);
+  }
+
+  #cd-player .aplayer-lrc-current {
+    padding: 7px 10px !important;
+  }
+
+  html:not(.is-immersive) #cd-player:not(.aplayer-narrow):has(.aplayer-list:not(.aplayer-list-hide)) .aplayer-lrc:not(.is-positioned) {
+    bottom: calc(var(--cd-bottom) + 184px);
+  }
+}
+
+/* Desktop lyrics float directly over the page, clear of the controls. */
+@media (min-width: 768px) {
+  #cd-player .aplayer-lrc {
+    max-width: min(960px, 100% - 16px);
+  }
+
+  /* Only the text should intercept clicks, not the empty space either side. */
+  #cd-player .aplayer-lrc:not(.is-positioned) {
+    left: 112px;
+    right: 112px;
+    bottom: calc(var(--cd-bottom) + clamp(12px, 3vh, 36px));
+    pointer-events: none;
+  }
+
+  #cd-player .aplayer-lrc-contents {
+    width: fit-content;
+    margin: auto;
+    pointer-events: auto;
+  }
+
+  /* Allow room for the 400px player without jumping up when its list opens. */
+  html:not(.is-immersive) #cd-player:not(.aplayer-narrow) .aplayer-lrc:not(.is-positioned) {
+    left: calc(var(--cd-edge) + 420px);
+    right: clamp(24px, 100% - 1080px, 428px);
+  }
+
+  #cd-player .aplayer-lrc p {
+    height: auto !important;
+    line-height: 1.45 !important;
+    font-size: clamp(16px, 1.35vw, 21px);
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-wrap: balance;
+    color: var(--cd-muted);
+    opacity: 1;
+    overflow: visible;
+    text-shadow: 0 0 3px var(--cd-surface), 0 2px 6px rgba(28, 15, 54, .24);
+    transition: none;
+  }
+
+  @supports (paint-order: stroke fill) {
+    #cd-player .aplayer-lrc p {
+      -webkit-text-stroke: .14em var(--cd-surface);
+      paint-order: stroke fill;
+    }
+  }
+
+  #cd-player .aplayer-lrc p.aplayer-lrc-current {
+    color: var(--cd-accent);
+    font-size: clamp(24px, 2.25vw, 36px);
+    font-weight: 800;
+  }
+
+  #cd-player .aplayer-lrc .aplayer-lrc-current + p {
+    display: block;
+  }
+}
+
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  html:not(.is-immersive) #cd-player .aplayer-lrc:not(.is-positioned) .aplayer-lrc-current {
+    animation: cd-lyric-in .2s ease-out;
+  }
+}
+
+@keyframes cd-lyric-in {
+  from { opacity: .6; transform: translateY(5px); }
+}
+
+/* Keep the native menu for keyboard navigation and touch pickers. */
+.cd-visualizer-picker {
+  display: none;
+  position: relative;
+  color: white;
+}
+
+html.is-immersive .cd-visualizer-picker:not([hidden]) {
+  display: flex;
+  align-items: center;
+}
+
+.cd-visualizer-picker select {
+  appearance: none;
+  height: 44px;
+  padding: 0 32px 0 42px;
+  color: inherit;
+  color-scheme: dark;
+  font: 500 14px/1.4 system-ui, sans-serif;
+  background: rgba(10, 14, 20, .48);
+  border: 1px solid rgba(255, 255, 255, .24);
+  border-radius: 24px;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  cursor: pointer;
+}
+
+.cd-visualizer-picker select:hover {
+  background: rgba(10, 14, 20, .72);
+}
+
+.cd-visualizer-picker select:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+
+.cd-visualizer-picker svg,
+.cd-visualizer-picker::after {
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.cd-visualizer-picker svg {
+  left: 13px;
+  width: 20px;
+  height: 20px;
+}
+
+.cd-visualizer-picker::after {
+  content: '';
+  right: 16px;
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.cd-visualizer {
+  position: fixed;
+  z-index: 0;
+  pointer-events: none;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: min(19vh, 180px);
+  opacity: .72;
+}
+
+/* Desktop lyrics occupy the right column. Leave them clear of the rings. */
+.cd-visualizer:is([data-effect='shine'], [data-effect='glow']) {
+  left: 26%;
+  bottom: 50%;
+  transform: translate(-50%, 50%);
+  width: min(44vw, 72vh, 680px);
+  height: auto;
+  opacity: .86;
+}
+
+@media (max-width: 767px) {
+  .cd-visualizer:is([data-effect='shine'], [data-effect='glow']) {
+    left: 50%;
+    width: min(94vw, 68vh);
+    opacity: .4;
+  }
+}
+
+@media (max-width: 360px) {
+  .cd-visualizer-picker svg {
+    display: none;
+  }
+
+  .cd-visualizer-picker select {
+    padding-left: 12px;
+  }
+}
+
+/* Move the whole column; only the inner stack follows the active cue. */
+html.is-immersive #cd-player .aplayer-lrc {
+  --cd-column-top: max(70px + env(safe-area-inset-top, 0px), 12vh);
+  --cd-column-bottom: max(var(--cd-bottom) + 76px, 12vh);
+  --cd-column-width: min(44vw, 760px);
+  --cd-column-height: calc(100% - var(--cd-column-top) - var(--cd-column-bottom));
+  position: fixed;
+  top: var(--cd-column-top);
+  bottom: auto;
+  left: auto;
+  right: max(5vw, env(safe-area-inset-right, 0px));
+  width: var(--cd-column-width);
+  height: var(--cd-column-height);
+  z-index: 98;
+  background: transparent;
+  box-shadow: none;
+  pointer-events: auto;
+  text-align: left;
+  --cd-lyric-size: clamp(18px, min(2.2vw, 3.8vh), 34px);
+  --cd-lyric-origin: left center;
+}
+
+html.is-immersive #cd-player .aplayer-lrc.is-positioned {
+  right: auto;
+  width: min(var(--cd-column-width), max(240px, var(--cd-room-x)));
+  height: min(var(--cd-column-height), max(6 * var(--cd-lyric-size), var(--cd-room-y)));
+}
+
+html.is-immersive #cd-player .cd-lyrics-viewport {
+  height: 100%;
+  overflow: hidden;
+  --cd-lyric-fade: linear-gradient(transparent, #000 20%, #000 80%, transparent);
+  -webkit-mask-image: var(--cd-lyric-fade);
+  mask-image: var(--cd-lyric-fade);
+}
+
+/* In immersive mode, toggle lyrics only from the player controls. */
+html.is-immersive #cd-player .cd-lyrics-actions {
+  display: none;
+}
+
+/* The playlist can overlap the lower cues on narrow screens. */
+html.is-immersive #cd-player .aplayer-list {
+  position: relative;
+  z-index: 99;
+}
+
+html.is-immersive #cd-player .aplayer-lrc-contents {
+  position: relative;
+  width: 100%;
+  margin: 0;
+  transform: translateY(var(--cd-lyric-offset, 0px)) !important;
+}
+
+/* Keep wrapping identical as the active cue changes. */
+html.is-immersive #cd-player .aplayer-lrc p {
+  display: block;
+  height: auto !important;
+  padding: clamp(6px, 1.5vh, 18px) 12px !important;
+  line-height: 1.45 !important;
+  font-size: var(--cd-lyric-size);
+  font-weight: 650;
+  letter-spacing: .035em;
+  text-wrap: balance;
+  overflow: visible;
+  color: #fff;
+  -webkit-text-stroke: 0;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .95), 0 3px 18px rgba(0, 0, 0, .7);
+  opacity: .55;
+  transform-origin: var(--cd-lyric-origin);
+  transform: scale(.86);
+  transition: none;
+}
+
+html.is-immersive #cd-player .aplayer-lrc p.aplayer-lrc-current {
+  --cd-sung-color: #ffd45c;
+  color: var(--cd-sung-color);
+  opacity: 1;
+  transform: none;
+  /* A normal text-shadow would paint on top of the clipped gradient. */
+  text-shadow: none;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .95)) drop-shadow(0 3px 9px rgba(0, 0, 0, .7));
+}
+
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  @media (forced-colors: none) {
+    html.is-immersive #cd-player .cd-lyric-sweep {
+      /* Slice one gradient across all wrapped rows, not one per row. */
+      -webkit-box-decoration-break: slice;
+      box-decoration-break: slice;
+      background-image: linear-gradient(to right,
+        var(--cd-sung-color) calc(var(--cd-sung) - .15em),
+        rgba(255, 255, 255, .84) calc(var(--cd-sung) + .15em));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+  }
+}
+
+@media (max-width: 767px) {
+  html.is-immersive #cd-player .aplayer-lrc {
+    left: 0;
+    right: 0;
+    --cd-column-width: min(94vw, 560px);
+    max-width: 560px;
+    text-align: center;
+    --cd-lyric-size: clamp(17px, min(5.5vw, 4.5vh), 26px);
+    --cd-lyric-origin: center;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #cd-player .aplayer-pic::before {
+    animation: cd-spin 20s linear infinite paused;
+  }
+
+  #cd-player.is-playing .aplayer-pic::before {
+    animation-play-state: running;
+  }
+
+  html.is-immersive #cd-player .is-following .aplayer-lrc-contents {
+    transition: transform .42s cubic-bezier(.22, .68, .25, 1);
+  }
+
+  html.is-immersive #cd-player .aplayer-lrc.is-following p {
+    transition: opacity .32s ease, transform .42s ease;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #cd-player * {
+    transition: none;
+  }
+}

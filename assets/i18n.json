@@ -1,0 +1,226 @@
+{
+  "zh-CN": {
+    "readme": "README.md",
+    "theme": {
+      "toLight": "切换到日间模式",
+      "toDark": "切换到夜间模式"
+    },
+    "player": {
+      "title": "音乐播放器",
+      "play": "播放",
+      "pause": "暂停",
+      "previous": "上一首",
+      "next": "下一首",
+      "playlist": "播放列表",
+      "lyrics": "歌词",
+      "order": "播放顺序",
+      "loop": "循环模式",
+      "volume": "音量",
+      "toggle": "展开或收起播放器",
+      "restoreLyrics": "还原歌词默认位置",
+      "hideLyrics": "关闭歌词",
+      "moveLyrics": "拖动歌词移动位置，双击还原默认位置",
+      "chooseWallpaper": "选择壁纸",
+      "showPage": "默认背景",
+      "followSong": "跟随歌曲",
+      "enterFocus": "进入沉浸模式",
+      "exitFocus": "退出沉浸模式 (Esc)"
+    },
+    "visualizer": {
+      "title": "音乐可视化",
+      "bars": "律动频谱",
+      "wave": "流光波浪",
+      "shine": "星芒光环",
+      "glow": "呼吸光晕",
+      "off": "关闭效果"
+    },
+    "markdown": {
+      "note": "说明",
+      "tip": "提示",
+      "important": "重要",
+      "warning": "警告",
+      "caution": "注意",
+      "copy": "复制",
+      "copied": "已复制！"
+    },
+    "download": {
+      "loading": "正在查找最新版安装包…",
+      "ready": "如果下载没有自动开始，请点击下方文件名。",
+      "missingLite": "最新发布中暂未提供 Lite 精简版。",
+      "missingFull": "最新发布中暂未提供 Full 完整版。",
+      "fallback": "无法自动下载，请点击 GitHub 发布页查看。",
+      "release": "在 GitHub 查看最新版本",
+      "website": "返回官网",
+      "project": "返回项目主页",
+      "navigation": "页面导航"
+    }
+  },
+  "zh-TW": {
+    "readme": "README.zh-TW.md",
+    "theme": {
+      "toLight": "切換到淺色模式",
+      "toDark": "切換到深色模式"
+    },
+    "player": {
+      "title": "音樂播放器",
+      "play": "播放",
+      "pause": "暫停",
+      "previous": "上一首",
+      "next": "下一首",
+      "playlist": "播放清單",
+      "lyrics": "歌詞",
+      "order": "播放順序",
+      "loop": "循環模式",
+      "volume": "音量",
+      "toggle": "展開或收合播放器",
+      "restoreLyrics": "還原歌詞的預設位置",
+      "hideLyrics": "關閉歌詞",
+      "moveLyrics": "拖移歌詞可調整位置，按兩下可還原預設位置",
+      "chooseWallpaper": "選擇桌布",
+      "showPage": "預設背景",
+      "followSong": "跟隨歌曲",
+      "enterFocus": "進入沉浸模式",
+      "exitFocus": "結束沉浸模式 (Esc)"
+    },
+    "visualizer": {
+      "title": "音樂視覺化",
+      "bars": "律動頻譜",
+      "wave": "流光波浪",
+      "shine": "星芒光環",
+      "glow": "呼吸光暈",
+      "off": "關閉效果"
+    },
+    "markdown": {
+      "note": "說明",
+      "tip": "提示",
+      "important": "重要",
+      "warning": "警告",
+      "caution": "注意",
+      "copy": "複製",
+      "copied": "已複製！"
+    },
+    "download": {
+      "loading": "正在查詢最新版本…",
+      "ready": "如果沒有自動開始下載，請按一下下方的檔名。",
+      "missingLite": "最新版本尚未提供 Lite 精簡版。",
+      "missingFull": "最新版本尚未提供 Full 完整版。",
+      "fallback": "無法自動下載，請前往 GitHub 發行頁面手動下載。",
+      "release": "在 GitHub 查看最新版本",
+      "website": "返回官網",
+      "project": "返回專案首頁",
+      "navigation": "頁面導覽"
+    }
+  },
+  "en": {
+    "readme": "README.en.md",
+    "theme": {
+      "toLight": "Switch to light mode",
+      "toDark": "Switch to dark mode"
+    },
+    "player": {
+      "title": "Music player",
+      "play": "Play",
+      "pause": "Pause",
+      "previous": "Previous track",
+      "next": "Next track",
+      "playlist": "Playlist",
+      "lyrics": "Lyrics",
+      "order": "Playback order",
+      "loop": "Repeat mode",
+      "volume": "Volume",
+      "toggle": "Expand or collapse player",
+      "restoreLyrics": "Restore default lyric position",
+      "hideLyrics": "Hide lyrics",
+      "moveLyrics": "Drag to move lyrics, double-click to reset",
+      "chooseWallpaper": "Choose wallpaper",
+      "showPage": "Default background",
+      "followSong": "Follow current song",
+      "enterFocus": "Enter immersive mode",
+      "exitFocus": "Exit immersive mode (Esc)"
+    },
+    "visualizer": {
+      "title": "Music visualizer",
+      "bars": "Spectrum",
+      "wave": "Waves",
+      "shine": "Starburst",
+      "glow": "Pulse",
+      "off": "Off"
+    },
+    "markdown": {
+      "note": "Note",
+      "tip": "Tip",
+      "important": "Important",
+      "warning": "Warning",
+      "caution": "Caution",
+      "copy": "Copy",
+      "copied": "Copied!"
+    },
+    "download": {
+      "loading": "Looking for the latest release…",
+      "ready": "If the download doesn’t start, click the filename below.",
+      "missingLite": "The latest release doesn’t include Nigate Lite yet.",
+      "missingFull": "The latest release doesn’t include the full edition yet.",
+      "fallback": "Couldn’t start the download. Use GitHub Releases to download manually.",
+      "release": "View the latest release on GitHub",
+      "website": "Back to official website",
+      "project": "Back to project homepage",
+      "navigation": "Page navigation"
+    }
+  },
+  "ja": {
+    "readme": "README.ja.md",
+    "theme": {
+      "toLight": "ライトモードに切り替え",
+      "toDark": "ダークモードに切り替え"
+    },
+    "player": {
+      "title": "音楽プレーヤー",
+      "play": "再生",
+      "pause": "一時停止",
+      "previous": "前の曲",
+      "next": "次の曲",
+      "playlist": "プレイリスト",
+      "lyrics": "歌詞",
+      "order": "再生順序",
+      "loop": "リピート",
+      "volume": "音量",
+      "toggle": "プレーヤーを展開・縮小",
+      "restoreLyrics": "歌詞をデフォルト位置に戻す",
+      "hideLyrics": "歌詞を非表示にする",
+      "moveLyrics": "ドラッグで歌詞を移動、ダブルクリックで元の位置に戻す",
+      "chooseWallpaper": "壁紙を選択",
+      "showPage": "既定の背景",
+      "followSong": "曲に合わせて切り替える",
+      "enterFocus": "没入モードに入る",
+      "exitFocus": "没入モードを終了 (Esc)"
+    },
+    "visualizer": {
+      "title": "ビジュアライザー",
+      "bars": "スペクトラム",
+      "wave": "光の波",
+      "shine": "星のリング",
+      "glow": "光の鼓動",
+      "off": "オフ"
+    },
+    "markdown": {
+      "note": "補足",
+      "tip": "ヒント",
+      "important": "重要",
+      "warning": "警告",
+      "caution": "注意",
+      "copy": "コピー",
+      "copied": "コピーしました！"
+    },
+    "download": {
+      "loading": "最新版を確認しています…",
+      "ready": "ダウンロードが始まらない場合は、下のファイル名をクリックしてください。",
+      "missingLite": "最新リリースでは軽量版（Lite）はまだ公開されていません。",
+      "missingFull": "最新リリースでは通常版（Full）はまだ公開されていません。",
+      "fallback": "自動ダウンロードに失敗しました。GitHub のリリースページから手動でダウンロードしてください。",
+      "release": "GitHub で最新版を確認する",
+      "website": "公式サイトに戻る",
+      "project": "プロジェクトページに戻る",
+      "navigation": "ページナビゲーション"
+    }
+  }
+}

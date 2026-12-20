@@ -1,0 +1,680 @@
+import SwiftUI
+import AppKit
+import ImageIO
+
+@MainActor
+struct WindowFieldAppearance: DynamicProperty {
+    @EnvironmentObject private var model: AppModel
+    @Environment(\.colorScheme) private var colorScheme
+
+    var isTranslucent: Bool {
+        colorScheme == .light && model.activeSkinID != nil
+    }
+
+    func background(focused: Bool, cornerRadius: CGFloat) -> some View {
+        RoundedRectangle(cornerRadius: cornerRadius)
+            .fill(Color(nsColor: .textBackgroundColor).opacity(isTranslucent ? 0.28 : 1))
+            .strokeBorder(focused ? Color.accentColor : Color.primary.opacity(0.16), lineWidth: focused ? 2 : 1)
+    }
+}
+
+struct SheetTextFieldChrome: ViewModifier {
+    private var field = WindowFieldAppearance()
+    @FocusState private var focused: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .textFieldStyle(.plain)
+            .font(.title3)
+            .focused($focused)
+            .padding(.horizontal, 8)
+            .frame(minHeight: 28)
+            .background {
+                field.background(focused: focused, cornerRadius: 6)
+                    .onTapGesture { focused = true }
+            }
+    }
+}
+
+struct AboutSheet: View {
+    @EnvironmentObject private var model: AppModel
+    @Environment(\.dismiss) private var dismiss
+
+    private static let fullAppIcon = loadAppIcon("nigate")
+    private static let liteAppIcon = loadAppIcon("nigate-lite")
+
+    private static func loadAppIcon(_ name: String) -> NSImage? {
+        guard let url = Bundle.module.url(forResource: name, withExtension: "svg"),
+              let image = NSImage(contentsOf: url) else { return nil }
+        image.size = NSSize(width: 44, height: 44)
+        return image
+    }
+
+    private static let authorAvatar: NSImage? = loadAuthorAvatar()
+    private static let githubGlyph = AboutGlyph.loadSVG("github")
+    private static let blogGlyph = AboutGlyph.loadSVG("blog")
+    private static let mailGlyph = AboutGlyph.loadSVG("email")
+    private static let technologies = "SwiftUI · DiskArbitration · macFUSE · ntfs-3g"
+
+    private static func loadAuthorAvatar() -> NSImage? {
+        guard let url = Bundle.module.url(forResource: "avatar", withExtension: "svg") else { return nil }
+        let pixelSize = 176
+        let options: [CFString: Any] = [
+            kCGImageSourceShouldCache: true,
+            kCGImageSourceThumbnailMaxPixelSize: pixelSize,
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true
+        ]
+        if let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+           let cgImage = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) {
+            return NSImage(cgImage: cgImage, size: NSSize(width: 88, height: 88))
+        }
+        return NSImage(contentsOf: url)
+    }
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var avatarAngle = 0.0
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 10) {
+                if let appIcon = model.hasGuide ? Self.fullAppIcon : Self.liteAppIcon {
+                    Image(nsImage: appIcon)
+                        .resizable()
+                        .interpolation(.high)
+                        .aspectRatio(contentMode: .fit)
+                        .frame(width: 44, height: 44)
+                        .accessibilityLabel(model.appDisplayName)
+                } else {
+                    Image(systemName: "bolt.horizontal.circle.fill")
+                        .font(.title)
+                        .foregroundStyle(Palette.accent)
+                }
+                VStack(alignment: .leading) {
+                    Text(L10n.t("about.title")).font(.title2.weight(.semibold))
+                    Text(verbatim: "\(model.appDisplayName) \(appVersion)").foregroundStyle(.secondary)
+                }
+            }
+            Text(L10n.t("about.description"))
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(alignment: .center, spacing: 16) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(L10n.t("about.softwareInfo")).font(.headline)
+                        authorLine
+                        Text("\(L10n.t("about.version")) \(appVersion)")
+                        Text("\(L10n.t("about.requirement")) macOS 14+")
+                    }
+                    Spacer(minLength: 8)
+                    if let authorAvatar = Self.authorAvatar {
+                        Image(nsImage: authorAvatar)
+                            .resizable()
+                            .interpolation(.high)
+                            .aspectRatio(contentMode: .fill)
+                            .frame(width: 88, height: 88)
+                            .clipShape(Circle())
+                            .overlay(Circle().stroke(Color.primary.opacity(0.08), lineWidth: 1))
+                            .rotationEffect(.degrees(avatarAngle))
+                            .contentShape(Circle())
+                            .onHover { inside in
+                                guard !reduceMotion else { return }
+                                withAnimation(.easeInOut(duration: 0.6)) {
+                                    avatarAngle = inside ? 360 : 0
+                                }
+                            }
+                            .accessibilityLabel("hoochanlon")
+                    }
+                }
+                technologyLine
+            }
+            VStack(alignment: .leading, spacing: 10) {
+                aboutContact(
+                    destination: URL(string: authorBlog)!,
+                    tint: Palette.blog,
+                    icon: Self.blogGlyph,
+                    fallback: "globe",
+                    label: L10n.t("about.blog"),
+                    value: authorBlog
+                )
+                aboutContact(
+                    destination: URL(string: "mailto:\(authorEmail)")!,
+                    tint: Palette.mail,
+                    icon: Self.mailGlyph,
+                    fallback: "envelope.fill",
+                    label: L10n.t("about.email"),
+                    value: authorEmail
+                )
+                aboutContact(
+                    destination: URL(string: githubRepo)!,
+                    tint: Palette.github,
+                    icon: Self.githubGlyph,
+                    fallback: "chevron.left.forwardslash.chevron.right",
+                    label: L10n.t("about.projectLink"),
+                    value: githubRepo
+                )
+            }
+            .font(.body)
+            Button(L10n.t("about.checkUpdates")) {
+                Task { await model.checkUpdates() }
+            }
+            .controlSize(.large)
+            .frame(maxWidth: .infinity, alignment: .center)
+        }
+        .padding(24)
+        .frame(width: 520)
+        .background { SheetDismissBackground() }
+        .overlay(alignment: .topTrailing) {
+            SheetCloseButton(image: Self.paperclip, fallback: "paperclip", dismiss: dismiss)
+                .accessibilityLabel(L10n.t("about.ok"))
+                .padding(8)
+        }
+    }
+
+    private static let paperclip = AboutGlyph.loadSVG("paperclip")
+
+    private var authorLine: some View {
+        let label = L10n.t("about.author")
+        return HStack(alignment: .lastTextBaseline, spacing: 0) {
+            Text(verbatim: "\(label) hoochanlon(")
+            annotatedCharacter("胡", reading: "Hwu")
+            annotatedCharacter("成", reading: "Cheng")
+            annotatedCharacter("龍", reading: "Lung")
+            Text(verbatim: ")")
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: "\(label) hoochanlon (胡成龍, Hwu Cheng Lung)"))
+    }
+
+    private func annotatedCharacter(_ character: String, reading: String) -> some View {
+        VStack(spacing: 0) {
+            Text(verbatim: reading)
+                .font(.system(size: 8, weight: .medium))
+                .foregroundStyle(.secondary)
+            Text(verbatim: character)
+        }
+        .padding(.horizontal, 1)
+        .fixedSize()
+    }
+
+    /// 一行能放下就保持「标签 + 技术栈」；否则整串技术名换到下一行，避免最后一项孤行。
+    private var technologyLine: some View {
+        let label = L10n.t("about.technology")
+        return ViewThatFits(in: .horizontal) {
+            Text("\(label) \(Self.technologies)")
+                .lineLimit(1)
+                .fixedSize(horizontal: true, vertical: false)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(label)
+                Text(Self.technologies)
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(label) \(Self.technologies)")
+    }
+
+    private func aboutContact(
+        destination: URL,
+        tint: Color,
+        icon: NSImage?,
+        fallback: String,
+        label: String,
+        value: String
+    ) -> some View {
+        Button {
+            NSWorkspace.shared.open(destination)
+        } label: {
+            HStack(alignment: .center, spacing: 8) {
+                AboutGlyph(image: icon, fallback: fallback)
+                    .foregroundStyle(tint)
+                (Text(label).foregroundStyle(.primary) + Text(value).underline().foregroundStyle(tint))
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .contentShape(Rectangle())
+            .linkPointer()
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(label)\(value)")
+    }
+}
+
+/// 关于页品牌图标：优先 bundle 内 SVG（模板色跟随链接），缺失时回退 SF Symbol。
+private struct AboutGlyph: View {
+    let image: NSImage?
+    let fallback: String
+
+    var body: some View {
+        Group {
+            if let image {
+                Image(nsImage: image)
+                    .resizable()
+                    .renderingMode(.template)
+                    .interpolation(.high)
+                    .aspectRatio(contentMode: .fit)
+            } else {
+                Image(systemName: fallback)
+                    .font(.system(size: 13))
+            }
+        }
+        .frame(width: 16, height: 16)
+        .accessibilityHidden(true)
+    }
+
+    static func loadSVG(_ name: String) -> NSImage? {
+        let url = Bundle.module.url(forResource: name, withExtension: "svg", subdirectory: "svg")
+            ?? Bundle.module.url(forResource: name, withExtension: "svg")
+        guard let url, let image = NSImage(contentsOf: url) else { return nil }
+        image.isTemplate = true
+        image.size = NSSize(width: 16, height: 16)
+        return image
+    }
+}
+
+struct WindowConfirm: Identifiable {
+    let id = UUID()
+    var title: String
+    var message: String
+    var volumeRows: [String] = []
+    var prefersWideLayout: Bool = false
+    var symbol: String
+    var critical: Bool
+    var confirmTitle: String
+    var cancellationNotice: DeviceNotice? = nil
+    var deviceAction: DeviceAction? = nil
+    var action: @MainActor () -> Void
+}
+
+struct DialogHeader: View {
+    let title: String
+    let message: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(title)
+                .font(.title3.weight(.semibold))
+                .fixedSize(horizontal: false, vertical: true)
+            if !message.isEmpty {
+                Text(message)
+                    .dialogMessageStyle()
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+}
+
+struct ConfirmationVolumeList: View {
+    let rows: [String]
+    private let visibleLimit = 5
+    private let rowSpacing: CGFloat = 5
+
+    var body: some View {
+        let firstRows = VStack(alignment: .leading, spacing: rowSpacing) {
+            ForEach(rows.indices.prefix(visibleLimit), id: \.self) { index in
+                row(at: index)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .fixedSize(horizontal: false, vertical: true)
+
+        if rows.count > visibleLimit {
+            // 用前五行的实际高度限定滚动区域，不依赖固定字号或行高。
+            firstRows.hidden().overlay {
+                ScrollView(.vertical) {
+                    LazyVStack(alignment: .leading, spacing: rowSpacing) {
+                        ForEach(rows.indices, id: \.self) { index in
+                            row(at: index)
+                        }
+                    }
+                    .padding(.trailing, 12)
+                }
+            }
+        } else {
+            firstRows
+        }
+    }
+
+    private func row(at index: Int) -> some View {
+        Text(verbatim: rows[index])
+            .dialogMessageStyle()
+            .lineLimit(1)
+            .truncationMode(.middle)
+    }
+}
+
+struct WindowConfirmCard: View {
+    @EnvironmentObject private var model: AppModel
+    let confirm: WindowConfirm
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            DialogHeader(title: confirm.title, message: confirm.message)
+            if !confirm.volumeRows.isEmpty {
+                ConfirmationVolumeList(rows: confirm.volumeRows)
+            }
+            SheetConfirmationButtons {
+                Button(L10n.t("dialog.cancel")) { model.cancelWindowConfirm() }
+                    .keyboardShortcut(.cancelAction)
+                Button(confirm.confirmTitle) { model.acceptWindowConfirm() }
+                    .keyboardShortcut(.defaultAction)
+                    .tint(confirm.critical ? Palette.error : nil)
+            }
+        }
+        .windowConfirmChrome(width: confirm.prefersWideLayout ? 540 : 480)
+    }
+}
+
+struct SheetConfirmationButtons<Buttons: View>: View {
+    var spacing: CGFloat? = nil
+    @ViewBuilder let buttons: Buttons
+
+    var body: some View {
+        // 在候选布局外右对齐，避免把 Spacer 旁的额外间距算进按钮所需宽度。
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: spacing) { buttons }
+            HStack(spacing: 6) { buttons }.controlSize(.regular)
+            VStack(alignment: .trailing) { buttons }
+        }
+        .controlSize(.large)
+        .frame(maxWidth: .infinity, alignment: .trailing)
+    }
+}
+
+struct QuitConfirmSheet: View {
+    @EnvironmentObject private var model: AppModel
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 8) {
+                Image(systemName: "power.circle")
+                    .font(.title2.weight(.semibold))
+                    .foregroundStyle(Palette.error)
+                Text(L10n.t("tray.quitConfirmTitle"))
+                    .font(.title2.weight(.semibold))
+            }
+            Text(L10n.t("tray.quitConfirmMessage"))
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack {
+                Spacer()
+                Button(L10n.t("dialog.cancel")) { model.cancelQuit() }
+                    .keyboardShortcut(.cancelAction)
+                Button(L10n.t("tray.quit")) { model.confirmQuit() }
+                    .buttonStyle(.borderedProminent)
+                    .tint(Palette.error)
+                    .keyboardShortcut(.defaultAction)
+            }
+            .controlSize(.large)
+        }
+        .windowConfirmChrome()
+    }
+}
+
+private extension View {
+    func dialogMessageStyle() -> some View {
+        font(.body)
+            .foregroundStyle(.secondary)
+    }
+
+    /// 保留实底隔开遮罩下的设备文字，只在弹窗圆角内叠加当前皮肤。
+    func windowConfirmChrome(width: CGFloat = 420) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
+        return padding(24)
+            .frame(width: width)
+            .background {
+                // 只给弹窗底板投影，避免文字和按钮在弹窗内部也投出阴影。
+                shape.fill(Color(nsColor: .controlBackgroundColor))
+                    .shadow(color: .black.opacity(0.38), radius: 28, y: 12)
+                    .overlay { SkinBackground(surface: .dialog).clipShape(shape) }
+            }
+            .overlay(shape.strokeBorder(Color.primary.opacity(0.18), lineWidth: 1))
+    }
+}
+
+/// 只监听弹窗外的父窗口点击，弹窗内部的空白区域不触发关闭。
+private struct SheetDismissBackground: View {
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        ParentClickMonitor(dismiss: dismiss)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+
+    /// macOS 的 sheet 会阻止父窗口接收普通的 SwiftUI 点击手势。
+    private struct ParentClickMonitor: NSViewRepresentable {
+        let dismiss: DismissAction
+
+        final class Coordinator {
+            var monitor: Any?
+        }
+
+        func makeCoordinator() -> Coordinator { Coordinator() }
+
+        func makeNSView(context: Context) -> NSView {
+            let anchor = NSView()
+            context.coordinator.monitor = NSEvent.addLocalMonitorForEvents(matching: .leftMouseDown) { [weak anchor] event in
+                guard let sheet = anchor?.window, let parent = sheet.sheetParent,
+                      parent.attachedSheet === sheet, sheet.attachedSheet == nil,
+                      let window = event.window, window === parent || window === sheet else { return event }
+                let point = window.convertPoint(toScreen: event.locationInWindow)
+                guard !sheet.frame.contains(point),
+                      parent.contentLayoutRect.contains(parent.convertPoint(fromScreen: point)) else { return event }
+                dismiss()
+                return nil
+            }
+            return anchor
+        }
+
+        func updateNSView(_ nsView: NSView, context: Context) {}
+
+        static func dismantleNSView(_ nsView: NSView, coordinator: Coordinator) {
+            if let monitor = coordinator.monitor { NSEvent.removeMonitor(monitor) }
+        }
+    }
+}
+
+private struct SheetCloseButton: View {
+    let image: NSImage?
+    let fallback: String
+    let dismiss: DismissAction
+    @State private var isHovered = false
+
+    var body: some View {
+        Button {
+            dismiss()
+        } label: {
+            ZStack {
+                if isHovered {
+                    Circle()
+                        .fill(Color(.sRGB, red: 1, green: 95.0 / 255, blue: 87.0 / 255))
+                        .frame(width: 12, height: 12)
+                        .overlay {
+                            Image(systemName: "xmark")
+                                .font(.system(size: 7, weight: .bold))
+                                .foregroundStyle(.black.opacity(0.65))
+                        }
+                } else if let image {
+                    Image(nsImage: image)
+                        .resizable()
+                        .renderingMode(image.isTemplate ? .template : .original)
+                        .interpolation(.high)
+                        .scaledToFit()
+                        .frame(width: 26, height: 26)
+                        .foregroundStyle(.red)
+                } else {
+                    Image(systemName: fallback)
+                        .font(.system(size: 22))
+                        .foregroundStyle(.red)
+                }
+            }
+            // 切换图标时保持同一个悬停和点击区域，避免指针在边缘时反复切换。
+            .frame(width: 28, height: 28)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover { isHovered = $0 }
+        .keyboardShortcut(.cancelAction)
+    }
+}
+
+struct SupportSheet: View {
+    @Environment(\.dismiss) private var dismiss
+
+    private static let pin = Bundle.module.url(forResource: "pin", withExtension: "svg")
+        .flatMap { NSImage(contentsOf: $0) }
+    private static let wechatIcon = AboutGlyph(image: AboutGlyph.loadSVG("wechat"), fallback: "message.fill")
+    private static let sponsorIcon = AboutGlyph(image: AboutGlyph.loadSVG("pay"), fallback: "cup.and.saucer.fill")
+    private static let wechatImage = loadQRCode("Wechat")
+    private static let sponsorImage = loadQRCode("Sponsor Code")
+
+    var body: some View {
+        VStack(spacing: 18) {
+            VStack(spacing: 6) {
+                HStack(spacing: 8) {
+                    Image(systemName: "heart.fill")
+                        .foregroundStyle(Palette.heart)
+                        .accessibilityHidden(true)
+                    Text(L10n.t("support.title"))
+                        .font(.title2.weight(.semibold))
+                }
+                Text(L10n.t("support.subtitle"))
+                    .foregroundStyle(.secondary)
+            }
+            .padding(.horizontal, 24)
+
+            HStack(alignment: .top, spacing: 28) {
+                supportColumn(
+                    title: L10n.t("support.wechatTitle"), icon: Self.wechatIcon, tint: .green,
+                    image: Self.wechatImage,
+                    action: L10n.t("support.wechatAction"), detail: L10n.t("support.wechatDetail")
+                )
+                supportColumn(
+                    title: L10n.t("support.sponsorTitle"), icon: Self.sponsorIcon, tint: .orange,
+                    image: Self.sponsorImage,
+                    action: L10n.t("support.sponsorAction"), detail: L10n.t("support.sponsorDetail")
+                )
+            }
+
+            VStack(spacing: 12) {
+                Divider()
+                Text(L10n.t("support.note"))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .multilineTextAlignment(.center)
+        .padding(24)
+        .frame(width: 476)
+        .fixedSize(horizontal: false, vertical: true)
+        .background { SheetDismissBackground() }
+        .overlay(alignment: .topLeading) {
+            SheetCloseButton(image: Self.pin, fallback: "pin.fill", dismiss: dismiss)
+                .accessibilityLabel(L10n.t("support.ok"))
+                .padding(8)
+        }
+    }
+
+    private func supportColumn(
+        title: String, icon: AboutGlyph, tint: Color, image: NSImage?, action: String, detail: String
+    ) -> some View {
+        VStack(spacing: 10) {
+            Label {
+                Text(title)
+            } icon: {
+                icon.foregroundStyle(tint)
+            }
+            .font(.system(size: 14, weight: .medium))
+
+            Group {
+                if let image {
+                    Image(nsImage: image)
+                        .resizable()
+                        .interpolation(.high)
+                        .scaledToFit()
+                } else {
+                    Image(systemName: "photo.badge.exclamationmark")
+                        .font(.largeTitle)
+                        .foregroundStyle(.gray)
+                }
+            }
+            .frame(width: 150, height: 150)
+            .padding(6)
+            .background(.white, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .accessibilityHidden(true)
+
+            VStack(spacing: 3) {
+                Text(action)
+                Text(detail).foregroundStyle(.secondary)
+            }
+            .font(.system(size: 12))
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
+    }
+
+    private static func loadQRCode(_ name: String) -> NSImage? {
+        guard let url = Bundle.module.url(forResource: name, withExtension: "png", subdirectory: "support") else {
+            return nil
+        }
+        return NSImage(contentsOf: url)
+    }
+}
+
+struct PasswordSheet: View {
+    @EnvironmentObject private var model: AppModel
+    let state: PasswordSheetState
+    @State private var password = ""
+    @State private var visible = false
+    @State private var save: Bool
+
+    init(state: PasswordSheetState) {
+        self.state = state
+        _save = State(initialValue: state.savePassword)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            let prompt = L10n.t("messages.passwordDialog.prompt")
+            DialogHeader(title: state.title, message: prompt)
+            HStack {
+                Group {
+                    if visible {
+                        TextField("", text: $password)
+                    } else {
+                        SecureField("", text: $password)
+                    }
+                }
+                .accessibilityLabel(prompt)
+                .modifier(SheetTextFieldChrome())
+                let showTitle = L10n.t("messages.passwordDialog.showPassword")
+                let hideTitle = L10n.t("messages.passwordDialog.hidePassword")
+                Button {
+                    visible.toggle()
+                } label: {
+                    // 按较宽的本地化标题预留空间，切换时不改变输入框宽度。
+                    ZStack {
+                        Text(showTitle).opacity(visible ? 0 : 1)
+                        Text(hideTitle).opacity(visible ? 1 : 0)
+                    }
+                }
+                .controlSize(.large)
+                .fixedSize(horizontal: true, vertical: false)
+                .accessibilityLabel(visible ? hideTitle : showTitle)
+            }
+            Toggle(L10n.t("messages.passwordDialog.savePassword"), isOn: $save)
+            HStack {
+                Spacer()
+                Button(L10n.t("messages.passwordDialog.cancel")) { model.cancelPassword(for: state.id) }
+                    .keyboardShortcut(.cancelAction)
+                    .disabled(model.passwordValidationInProgress)
+                Button(L10n.t("messages.passwordDialog.confirm")) {
+                    model.submitPassword(password, save: save)
+                }
+                .disabled(model.passwordValidationInProgress)
+                .keyboardShortcut(.defaultAction)
+            }
+            .controlSize(.large)
+        }
+        .padding(20)
+        .frame(width: 420)
+    }
+}

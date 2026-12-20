@@ -1,0 +1,486 @@
+import SwiftUI
+import NigateFSKitCore
+
+@MainActor
+extension AppLanguage {
+    private var iconName: String {
+        switch self {
+        case .system: "earth"
+        case .zhCN: "cn"
+        case .zhTW: "tw"
+        case .ja: "jp"
+        case .ko: "kr"
+        case .en: "us"
+        case .de: "de"
+        case .ru: "ru"
+        case .uk: "ua"
+        case .esMX: "mx"
+        case .ptBR: "br"
+        case .fr: "fr"
+        }
+    }
+
+    private static let menuIcons: [AppLanguage: NSImage] = {
+        var images: [AppLanguage: NSImage] = [:]
+        for language in allCases {
+            guard let url = L10n.resource("flags/\(language.iconName).svg"),
+                  let image = NSImage(contentsOf: url) else { continue }
+            // 原生菜单按 NSImage 的逻辑尺寸排版，而非 SwiftUI 的 frame。
+            image.size = NSSize(width: 16, height: 16)
+            image.isTemplate = false
+            images[language] = image
+        }
+        return images
+    }()
+
+    var menuIcon: NSImage? { Self.menuIcons[self] }
+}
+
+struct LanguagePicker: NSViewRepresentable {
+    @Binding var selection: AppLanguage
+
+    func makeCoordinator() -> Coordinator { Coordinator(selection: $selection) }
+
+    func makeNSView(context: Context) -> NSPopUpButton {
+        // 让系统按上下空间选择展开方向，避免将当前语言固定在按钮位置。
+        let button = NSPopUpButton(frame: .zero, pullsDown: true)
+        button.isBordered = false
+        button.imagePosition = .imageLeading
+        // 下拉模式的首项仅用于收起时显示当前语言。
+        button.addItem(withTitle: "")
+        button.item(at: 0)?.isHidden = true
+        for language in AppLanguage.allCases {
+            button.addItem(withTitle: language.rawValue)
+            button.lastItem?.image = language.menuIcon
+            button.lastItem?.representedObject = language
+        }
+        context.coordinator.button = button
+        button.menu?.delegate = context.coordinator
+        button.target = context.coordinator
+        button.action = #selector(Coordinator.selectLanguage(_:))
+        return button
+    }
+
+    func updateNSView(_ button: NSPopUpButton, context: Context) {
+        context.coordinator.selection = $selection
+        button.setAccessibilityLabel(L10n.t("settings.language"))
+        for item in button.itemArray {
+            guard let language = item.representedObject as? AppLanguage else { continue }
+            let title = L10n.t("settings.languages.\(language.rawValue)")
+            if item.title != title { item.title = title }
+            item.state = language == selection ? .on : .off
+            if language == selection {
+                button.select(item)
+                button.item(at: 0)?.title = title
+                button.item(at: 0)?.image = item.image
+            }
+        }
+        button.synchronizeTitleAndSelectedItem()
+    }
+
+    @MainActor
+    final class Coordinator: NSObject, NSMenuDelegate {
+        weak var button: NSPopUpButton?
+        var selection: Binding<AppLanguage>
+
+        init(selection: Binding<AppLanguage>) { self.selection = selection }
+
+        func confinementRect(for menu: NSMenu, on screen: NSScreen?) -> NSRect {
+            guard let window = button?.window else { return screen?.visibleFrame ?? .zero }
+            // 每次展开时用当前窗口的屏幕坐标，兼容窗口移动和跨屏显示。
+            let bounds = window.convertToScreen(window.contentLayoutRect).insetBy(dx: 8, dy: 8)
+            guard let screen, bounds.intersects(screen.visibleFrame) else { return bounds }
+            return bounds.intersection(screen.visibleFrame)
+        }
+
+        @objc func selectLanguage(_ sender: NSPopUpButton) {
+            if let language = sender.selectedItem?.representedObject as? AppLanguage {
+                selection.wrappedValue = language
+            }
+        }
+    }
+}
+
+@MainActor
+final class CommandLineToolUI: ObservableObject {
+    enum Action { case install, installAndRepair, repairAlias }
+
+    let path = "/usr/local/bin/nigate"
+    @Published private(set) var status: CommandLineTool.Status = .unavailable
+    @Published private(set) var aliasStatus: LegacyNigateAlias.Status = .absent
+    @Published private var isWorking = false
+    private var didCheckFirstLaunch = false
+
+    static func shouldShowSettings(status: CommandLineTool.Status, aliasStatus: LegacyNigateAlias.Status) -> Bool {
+        switch status {
+        case .available, .conflict: true
+        case .installed: aliasStatus != .absent
+        case .unavailable: false
+        }
+    }
+
+    var showsSettingsSection: Bool {
+        Self.shouldShowSettings(status: status, aliasStatus: aliasStatus)
+    }
+
+    var summary: String {
+        switch status {
+        case .available: L10n.t("settings.commandLineTool.description")
+        case .installed: L10n.t("dependencies.installed")
+        case .conflict: L10n.t("settings.commandLineTool.conflict")
+        case .unavailable: L10n.t("settings.commandLineTool.unavailable")
+        }
+    }
+
+    var aliasNotice: String? {
+        switch aliasStatus {
+        case .absent: nil
+        case .detected: L10n.t("settings.commandLineTool.aliasDetected")
+        case .manual: L10n.t("settings.commandLineTool.aliasManual")
+        }
+    }
+
+    var canPerformAction: Bool {
+        !isWorking && (status == .available || (status == .installed && aliasStatus == .detected))
+    }
+
+    var installButton: (title: String, action: Action) {
+        if aliasStatus == .detected {
+            (L10n.t("settings.commandLineTool.installAndRepair"), .installAndRepair)
+        } else {
+            (L10n.t("settings.commandLineTool.install"), .install)
+        }
+    }
+
+    func checkFirstLaunch(model: AppModel) {
+        // 主窗口可以重建；跨启动的一次性判断由 CommandLineTool 负责。
+        guard !didCheckFirstLaunch, model.quitPhase == .idle else { return }
+        didCheckFirstLaunch = true
+        switch CommandLineTool().installOnFirstLaunch() {
+        case .skipped:
+            return
+        case .installed:
+            refresh()
+        case .needsAuthorization:
+            refresh()
+            guard status == .available, model.windowConfirm == nil, model.passwordSheet == nil,
+                  model.renameDevice == nil, model.alert == nil, !model.aboutOpen, !model.supportOpen else { return }
+            var message = "\(summary)\n\(path)\n\n\(L10n.t("devices.restoreConfirmNote"))"
+            if let aliasNotice { message += "\n\n\(aliasNotice)" }
+            // 固定用户看到的操作，避免等待确认时刷新别名状态导致额外修复。
+            let button = installButton
+            model.presentWindowConfirm(
+                title: L10n.t("settings.commandLineTool.title"),
+                message: message,
+                symbol: "terminal",
+                confirmTitle: button.title
+            ) { [weak model] in
+                guard let model else { return }
+                self.performAction(button.action, model: model)
+            }
+        }
+    }
+
+    func refresh() {
+        guard !isWorking else { return }
+        status = CommandLineTool().status()
+        aliasStatus = status == .available || status == .installed ? LegacyNigateAlias().status() : .absent
+    }
+
+    func performAction(_ action: Action, model: AppModel) {
+        guard canPerformAction else { return }
+        isWorking = true
+        Task {
+            defer {
+                isWorking = false
+                refresh()
+            }
+            do {
+                switch action {
+                case .install, .installAndRepair:
+                    try await CommandLineTool().install()
+                    if action == .installAndRepair && !Task.isCancelled {
+                        repairAlias(model: model)
+                    }
+                case .repairAlias:
+                    repairAlias(model: model)
+                }
+            } catch is CancellationError {
+                return
+            } catch {
+                model.alert = AppAlert(
+                    title: L10n.t("dialog.error"),
+                    message: L10n.t("settings.commandLineTool.installFailed"),
+                    kind: .error
+                )
+            }
+        }
+    }
+
+    private func repairAlias(model: AppModel) {
+        do {
+            guard try LegacyNigateAlias().disable() else { return }
+            model.alert = AppAlert(
+                title: L10n.t("settings.commandLineTool.title"),
+                message: L10n.t("settings.commandLineTool.aliasRepaired"),
+                kind: .info
+            )
+        } catch {
+            model.alert = AppAlert(
+                title: L10n.t("settings.commandLineTool.aliasRepairFailed"),
+                message: L10n.t("settings.commandLineTool.aliasManual"),
+                kind: .error
+            )
+        }
+    }
+}
+
+private struct CommandLineToolRow: View {
+    @EnvironmentObject private var model: AppModel
+    @EnvironmentObject private var tool: CommandLineToolUI
+
+    var body: some View {
+        LabeledContent {
+            if tool.status == .available {
+                let button = tool.installButton
+                Button(button.title) { tool.performAction(button.action, model: model) }
+                    .modifier(WindowActionChrome())
+                    .disabled(!tool.canPerformAction)
+            } else if tool.status == .installed && tool.aliasStatus == .detected {
+                Button(L10n.t("settings.commandLineTool.repairAlias")) { tool.performAction(.repairAlias, model: model) }
+                    .modifier(WindowActionChrome())
+                    .disabled(!tool.canPerformAction)
+            }
+        } label: {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(tool.summary)
+                Text(verbatim: tool.path)
+                    .font(.system(.callout, design: .monospaced))
+                    .foregroundStyle(.secondary)
+                if let notice = tool.aliasNotice {
+                    Text(notice).font(.callout)
+                }
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+struct SettingsPane: View {
+    @EnvironmentObject private var model: AppModel
+    @EnvironmentObject private var tool: CommandLineToolUI
+
+    /// 依赖 @Published fsKitControlPlane，避免只读 MountBackendPolicy 静态值导致 UI 不刷新。
+    private var fsKitSelectable: Bool {
+        _ = model.fsKitControlPlane
+        return MountBackendPolicy.canUseFSKit()
+    }
+
+    var body: some View {
+        settingsForm
+            // 即使命令行区段已隐藏，也要能发现外部删除的链接或新增的旧别名。
+            .onAppear { tool.refresh() }
+            .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+                tool.refresh()
+            }
+    }
+
+    private var settingsForm: some View {
+        let rowBackground: Color? = model.activeSkinID == nil ? nil : WindowCardBackground.skinFill
+        return Form {
+            Section(L10n.t("settings.general")) {
+                LabeledContent(L10n.t("settings.language")) {
+                    LanguagePicker(selection: bind(\.language)).fixedSize()
+                }
+                Toggle(L10n.t("settings.autoStart"), isOn: bind(\.autoStart))
+                Picker(L10n.t("settings.startupTab"), selection: $model.startupTab) {
+                    Text(L10n.t("tabs.dependencies")).tag(AppTab.dependencies)
+                    Text(L10n.t("tabs.devices")).tag(AppTab.devices)
+                    if model.hasGuide {
+                        Text(L10n.t("tabs.help")).tag(AppTab.help)
+                    }
+                    Text(L10n.t("tabs.settings")).tag(AppTab.settings)
+                }
+            }
+            .listRowBackground(rowBackground)
+            Section(L10n.t("settings.statusAndHints")) {
+                Toggle(isOn: bind(\.dynamicIslandHints)) {
+                    Text(L10n.t("settings.dynamicIslandHints"))
+                    Text(L10n.t("settings.dynamicIslandHintsDesc"))
+                }
+                Toggle(isOn: bind(\.dynamicIslandCancellationHints)) {
+                    Text(L10n.t("settings.dynamicIslandCancellationHints"))
+                    Text(L10n.t("settings.dynamicIslandCancellationHintsDesc"))
+                }
+                .padding(.leading, 16)
+                .disabled(!model.settings.dynamicIslandHints)
+                Toggle(isOn: bind(\.trayOperationRing)) {
+                    Text(L10n.t("settings.operationProgressRing"))
+                    Text(L10n.t("settings.operationProgressRingDesc"))
+                }
+                Toggle(isOn: bind(\.trayActivityPulse)) {
+                    Text(L10n.t("settings.dynamicStatusIndicator"))
+                    Text(L10n.t("settings.dynamicStatusIndicatorDesc"))
+                }
+            }
+            .listRowBackground(rowBackground)
+            Section(L10n.t("settings.operationsAndSafety")) {
+                Toggle(isOn: bind(\.savePassword)) {
+                    Text(L10n.t("settings.savePassword"))
+                    Text(L10n.t("settings.savePasswordDesc"))
+                }
+                LabeledContent(L10n.t("settings.currentPassword")) {
+                    Button(L10n.t("settings.deletePassword")) { [model] in
+                        model.presentWindowConfirm(
+                            title: L10n.t("settings.deletePasswordConfirm"),
+                            symbol: "key.slash",
+                            confirmTitle: L10n.t("dialog.confirm")
+                        ) { [weak model] in
+                            model?.deleteSavedPassword()
+                        }
+                    }
+                    .modifier(WindowActionChrome())
+                    .controlSize(.large)
+                    .disabled(!model.hasRememberedPassword)
+                }
+                Toggle(isOn: bind(\.confirmBatchActions)) {
+                    Text(L10n.t("settings.confirmBatchActions"))
+                    Text(L10n.t("settings.confirmBatchActionsDesc"))
+                }
+                Toggle(isOn: bind(\.confirmEject)) {
+                    Text(L10n.t("settings.confirmEject"))
+                    Text(L10n.t("settings.confirmEjectDesc"))
+                }
+                sleepModeRow
+                Toggle(isOn: Binding(
+                    get: { model.protectLocked },
+                    set: { locked in
+                        if locked != model.protectLocked { model.toggleProtect() }
+                    }
+                )) {
+                    Text(L10n.t("app.protect"))
+                    Text(L10n.t("settings.protectDesc"))
+                }
+                Toggle(isOn: $model.restoreStatusLock) {
+                    Text(L10n.t("settings.restoreStatusLock"))
+                    Text(L10n.t("settings.restoreStatusLockDesc"))
+                }
+                .padding(.leading, 16)
+                .disabled(!model.protectLocked)
+            }
+            .listRowBackground(rowBackground)
+            if tool.showsSettingsSection {
+                Section(L10n.t("settings.commandLineTool.title")) {
+                    CommandLineToolRow()
+                }
+                .listRowBackground(rowBackground)
+            }
+            Section(L10n.t("settings.advanced")) {
+                advancedSettings
+            }
+            .listRowBackground(rowBackground)
+        }
+        .formStyle(.grouped)
+        .scrollContentBackground(model.activeSkinID != nil ? .hidden : .automatic)
+        .contentMargins(.bottom, 40, for: .scrollContent)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }
+
+    private var sleepModeRow: some View {
+        let title = Text(L10n.t("settings.sleepMode"))
+        let picker = Picker(selection: $model.sleepMode) {
+            ForEach([SleepMode.off, .smart, .always], id: \.self) { mode in
+                Text(SleepChrome.title(mode)).tag(mode)
+            }
+        } label: { title }
+        .labelsHidden()
+
+        return VStack(alignment: .leading, spacing: 2) {
+            HStack {
+                (model.protectLocked ? Text("\(title) \(Image(systemName: "lock.fill"))") : title)
+                    .fixedSize()
+                Spacer(minLength: 12)
+                ViewThatFits(in: .horizontal) {
+                    picker.pickerStyle(.segmented).fixedSize()
+                    picker.pickerStyle(.menu)
+                }
+                .disabled(model.protectLocked)
+            }
+            Text(sleepModeDescription)
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private var sleepModeDescription: String {
+        if model.protectLocked { return L10n.t("settings.preventSleepLockedDesc") }
+        switch model.sleepMode {
+        case .off: return L10n.t("settings.preventSleepOffDesc")
+        case .smart: return L10n.t("settings.preventSleepSmartDesc")
+        case .always: return L10n.t("settings.preventSleepAlwaysDesc")
+        }
+    }
+
+    private var advancedSettings: some View {
+        LabeledContent {
+            // macOS 的 Picker 不一定会把选项上的 disabled 传给菜单项。
+            Menu {
+                backendOption(.ntfs3gCompatibility, title: L10n.t("settings.ntfs3gCompatibilityBackend"))
+                backendOption(.fsKit, title: fsKitLabel)
+                    .disabled(!fsKitSelectable)
+            } label: {
+                Text(model.settings.mountBackend == .fsKit ? fsKitLabel : L10n.t("settings.ntfs3gCompatibilityBackend"))
+            }
+            .fixedSize()
+        } label: {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(L10n.t("settings.mountBackend"))
+                Text(mountBackendDescription)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private var mountBackendDescription: String {
+        if fsKitSelectable { return L10n.t("settings.mountBackendDesc") }
+        guard let diagnostic = model.fsKitControlPlane.diagnostic else {
+            return L10n.t("settings.mountBackendUnavailableDesc")
+        }
+        if diagnostic == .moduleEntitlementMissing {
+            return L10n.t("settings.fsKitSigningUnavailable")
+        }
+        return L10n.fsKitDiagnosticText(diagnostic)
+    }
+
+    private var fsKitLabel: String {
+        let base = L10n.t("settings.fsKitBackend")
+        return fsKitSelectable ? base : "\(base) — \(L10n.t("settings.fsKitBackendUnavailable"))"
+    }
+
+    private func backendOption(_ backend: NigateMountBackend, title: String) -> some View {
+        Button {
+            model.selectMountBackend(backend)
+        } label: {
+            if model.settings.mountBackend == backend {
+                Label(title, systemImage: "checkmark")
+            } else {
+                Text(title)
+            }
+        }
+    }
+
+    private func bind<T>(_ keyPath: WritableKeyPath<AppSettings, T>) -> Binding<T> {
+        Binding(
+            get: { model.settings[keyPath: keyPath] },
+            set: { value in
+                model.settings[keyPath: keyPath] = value
+                model.persist()
+            }
+        )
+    }
+}

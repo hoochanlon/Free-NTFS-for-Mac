@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>en</string>
+    <!-- 界面翻译存放在 JSON 而非 .lproj 中，需显式声明语言供系统文件选择器等原生界面使用。 -->
+    <key>CFBundleLocalizations</key>
+    <array>
+        <string>zh-Hans</string>
+        <string>zh-Hant</string>
+        <string>en</string>
+        <string>ja</string>
+        <string>ko</string>
+        <string>de</string>
+        <string>fr</string>
+        <string>es-MX</string>
+        <string>pt-BR</string>
+        <string>ru</string>
+        <string>uk</string>
+    </array>
+    <key>CFBundleExecutable</key>
+    <string>Nigate</string>
+    <key>CFBundleIdentifier</key>
+    <string>io.hoochanlon.github</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>CFBundleName</key>
+    <string>Nigate</string>
+    <key>CFBundleIconFile</key>
+    <string>AppIcon</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <!-- 版本只改这里的两个字符串。界面、扩展和 DMG 文件名都从这里读取。 -->
+    <key>CFBundleShortVersionString</key>
+    <string>5.0.5</string>
+    <key>CFBundleVersion</key>
+    <string>5.0.5</string>
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleTypeRole</key>
+            <string>Viewer</string>
+            <key>CFBundleURLName</key>
+            <string>io.hoochanlon.github.nigate</string>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string>nigate</string>
+            </array>
+        </dict>
+    </array>
+    <key>LSApplicationCategoryType</key>
+    <string>public.app-category.utilities</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>14.0</string>
+    <!-- 默认是菜单栏代理。主窗口出现时再升为 regular，避免无窗口时 Dock 留下「正在后台运行」。 -->
+    <key>LSUIElement</key>
+    <true/>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+    <key>NSPrincipalClass</key>
+    <string>NSApplication</string>
+    <key>NSAppleEventsUsageDescription</key>
+    <string>Nigate needs to control Terminal to install the required software.</string>
+    <key>NSRemovableVolumesUsageDescription</key>
+    <string>Nigate needs access to removable drives to unmount NTFS volumes and remount them for reading and writing.</string>
+</dict>
+</plist>

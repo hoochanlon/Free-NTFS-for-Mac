@@ -1,0 +1,327 @@
+#!/bin/bash
+set -euo pipefail
+
+MACOS_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+PROJECT_ROOT="$(cd "$MACOS_ROOT/.." && pwd)"
+cd "$PROJECT_ROOT"
+
+source "$MACOS_ROOT/Scripts/package-options.sh"
+SIGNING_IDENTITY="${DEVELOPER_ID_APPLICATION:-}"
+NOTARY_PROFILE="${NOTARY_PROFILE:-}"
+NOTARIZE="${NOTARIZE:-0}"
+EXTENSION_PROJECT="$MACOS_ROOT/NigateFSKitExtension.xcodeproj"
+
+require_command() {
+  if ! command -v "$1" >/dev/null 2>&1; then
+    printf 'Required command not found: %s\n' "$1" >&2
+    exit 1
+  fi
+}
+
+for command in swift iconutil codesign plutil ditto file rsync diff; do
+  require_command "$command"
+done
+
+# 只有显式启用 FSKit 才让 Xcode 用已安装的扩展 profile 签名；不自动申请权限。
+USE_RESTRICTED_ENTITLEMENTS="${FSKIT_RESTRICTED_ENTITLEMENTS-0}"
+case "$USE_RESTRICTED_ENTITLEMENTS" in
+  1)
+    if [[ -z "$SIGNING_IDENTITY" || "$SIGNING_IDENTITY" == "-" || ! ${DEVELOPMENT_TEAM:-} =~ ^[A-Za-z0-9]{10}$ ||
+          -z "${FSKIT_PROVISIONING_PROFILE_SPECIFIER:-}" ]]; then
+      printf '%s\n' 'FSKIT_RESTRICTED_ENTITLEMENTS=1 需要非 ad-hoc 的 DEVELOPER_ID_APPLICATION、10 位 DEVELOPMENT_TEAM 和 FSKIT_PROVISIONING_PROFILE_SPECIFIER（已安装的扩展描述文件名称或 UUID）。' >&2
+      exit 1
+    fi
+    require_command xcodebuild
+    require_command security
+    require_command python3
+    if [[ ! -d "$EXTENSION_PROJECT" ]]; then
+      printf 'FSKit extension project not found: %s\n' "$EXTENSION_PROJECT" >&2
+      exit 1
+    fi
+    XCODE_BUILD_ROOT="$PROJECT_ROOT/.build/xcode-${CONFIGURATION}-fskit"
+    XCODE_SIGNING_SETTINGS=(
+      CODE_SIGN_IDENTITY="$SIGNING_IDENTITY"
+      DEVELOPMENT_TEAM="$DEVELOPMENT_TEAM"
+      FSKIT_PROVISIONING_PROFILE_SPECIFIER="$FSKIT_PROVISIONING_PROFILE_SPECIFIER"
+      OTHER_CODE_SIGN_FLAGS=--timestamp
+    )
+    ;;
+  0)
+    if [[ -z "$SIGNING_IDENTITY" || "$SIGNING_IDENTITY" == "-" ]]; then
+      SIGNING_IDENTITY=""
+      printf '%s\n' '本地构建使用 ad-hoc 签名。' >&2
+    fi
+    printf '%s\n' '默认构建不打包 FSKit 扩展。需要 FSKit 时请配置签名并设置 FSKIT_RESTRICTED_ENTITLEMENTS=1。' >&2
+    ;;
+  *)
+    printf '%s\n' 'FSKIT_RESTRICTED_ENTITLEMENTS 只能为 0 或 1。' >&2
+    exit 2
+    ;;
+esac
+
+# SwiftPM 只负责主应用；FSKit 必须由 ExtensionKit target 生成真实 .appex。
+swift build -c "$CONFIGURATION" --product nigate
+BIN_DIR="$(swift build --show-bin-path -c "$CONFIGURATION")"
+APP_BINARY="$BIN_DIR/nigate"
+
+APP_SOURCE_PLIST="$MACOS_ROOT/Info.plist"
+MARKETING_VERSION="$(plutil -extract CFBundleShortVersionString raw -o - "$APP_SOURCE_PLIST")"
+CURRENT_PROJECT_VERSION="$(plutil -extract CFBundleVersion raw -o - "$APP_SOURCE_PLIST")"
+if [[ -z "$MARKETING_VERSION" || -z "$CURRENT_PROJECT_VERSION" || "$MARKETING_VERSION" == *'$('* || "$CURRENT_PROJECT_VERSION" == *'$('* ]]; then
+  printf 'macos/Info.plist needs concrete CFBundleShortVersionString and CFBundleVersion\n' >&2
+  exit 1
+fi
+
+if [[ "$USE_RESTRICTED_ENTITLEMENTS" == "1" ]]; then
+  XCODE_CONFIGURATION="$(tr '[:lower:]' '[:upper:]' <<< "${CONFIGURATION:0:1}")${CONFIGURATION:1}"
+  XCODE_PRODUCT_DIR="$XCODE_BUILD_ROOT/Build/Products/$XCODE_CONFIGURATION"
+  xcodebuild \
+    -project "$EXTENSION_PROJECT" \
+    -target NigateFSKitExtension \
+    -configuration "$XCODE_CONFIGURATION" \
+    -sdk macosx \
+    OBJROOT="$XCODE_BUILD_ROOT/Build/Intermediates" \
+    SYMROOT="$XCODE_BUILD_ROOT/Build/Products" \
+    CONFIGURATION_BUILD_DIR="$XCODE_PRODUCT_DIR" \
+    MARKETING_VERSION="$MARKETING_VERSION" \
+    CURRENT_PROJECT_VERSION="$CURRENT_PROJECT_VERSION" \
+    "${XCODE_SIGNING_SETTINGS[@]}" \
+    build
+  EXTENSION_PRODUCT="$XCODE_PRODUCT_DIR/NigateFSKitExtension.appex"
+fi
+
+validate_macho_executable() {
+  local executable="$1"
+  local description
+
+  if [[ ! -f "$executable" || ! -x "$executable" ]]; then
+    printf 'Executable is missing or not executable: %s\n' "$executable" >&2
+    exit 1
+  fi
+  description="$(file -b "$executable")"
+  if [[ "$description" != Mach-O* ]]; then
+    printf 'Expected a Mach-O executable at %s, got: %s\n' "$executable" "$description" >&2
+    exit 1
+  fi
+}
+
+validate_plist_value() {
+  local plist="$1"
+  local key_path="$2"
+  local expected="$3"
+  local actual
+
+  actual="$(plutil -extract "$key_path" raw -o - "$plist")" || {
+    printf 'Missing plist key %s in %s\n' "$key_path" "$plist" >&2
+    exit 1
+  }
+  if [[ "$actual" != "$expected" ]]; then
+    printf 'Unexpected plist value %s=%s in %s; expected %s\n' \
+      "$key_path" "$actual" "$plist" "$expected" >&2
+    exit 1
+  fi
+}
+
+SIGNING_ARGS=(--force --sign "${SIGNING_IDENTITY:--}")
+if [[ -n "$SIGNING_IDENTITY" ]]; then
+  SIGNING_ARGS+=(--options runtime --timestamp)
+fi
+
+copy_resources() {
+  local source="$BIN_DIR/Nigate_Nigate.bundle"
+  local target="$APP/Contents/Resources/Nigate_Nigate.bundle"
+  local resources="$target"
+  # 兼容 SwiftPM 的平铺资源包和带 Contents 的 macOS 资源包。
+  if [[ -d "$source/Contents/Resources" ]]; then
+    resources="$target/Contents/Resources"
+  fi
+
+  local help_source="$MACOS_ROOT/Sources/Nigate/Resources/Help"
+  if [[ "$PACKAGE_NAME" == "Nigate" && "$INCLUDE_CYBERPUNK_2027" == true ]]; then
+    cp -R "$source" "$target"
+    # 默认构建须保留所有语言、图片和视频，防止打包时静默缺失。
+    diff -rq -x .DS_Store "$help_source" "$resources/Help"
+    return
+  fi
+
+  # 只过滤复制到成品的文件；不修改源目录或 SwiftPM 缓存。
+  local excludes=(--exclude='/Help' --exclude='/Contents/Resources/Help' --exclude='/Contents/_CodeSignature')
+  if [[ "$PACKAGE_NAME" == "Nigate-Lite" ]]; then
+    excludes+=(--exclude='/os wallpapers' --exclude='/Contents/Resources/os wallpapers'
+               --exclude='/cyber-eye.svg' --exclude='/Contents/Resources/cyber-eye.svg')
+  fi
+  rsync -a "${excludes[@]}" "$source/" "$target/"
+
+  if [[ "$PACKAGE_NAME" == "Nigate-Lite" ]]; then
+    if [[ -e "$resources/Help" || -e "$resources/os wallpapers" ||
+          -e "$resources/cyber-eye.svg" || ! -f "$resources/Locales/zh-CN.json" ]]; then
+      echo "Unexpected Lite resources in $target" >&2
+      exit 1
+    fi
+    # SwiftPM 资源包也使用蓝青图标，避免从 Bundle.module 取到正式版图标。
+    cp "$APP/Contents/Resources/AppIcon-Lite.icns" "$resources/AppIcon.icns"
+  else
+    swift "$MACOS_ROOT/Scripts/package-standard-guide.swift" "$help_source" "$resources/Help"
+  fi
+
+  # 资源变化后不能沿用 SwiftPM 的原签名。
+  if [[ -f "$target/Contents/Info.plist" ]]; then
+    codesign "${SIGNING_ARGS[@]}" "$target"
+    codesign --verify --strict "$target"
+  fi
+}
+
+# 两版复用同一次 SwiftPM 和 Xcode 构建，各自组装、签名和公证。
+build_app() (
+  local PACKAGE_NAME="$1"
+  local DIST_DIR="$PROJECT_ROOT/dist"
+  local STAGING_ROOT
+  # 避免 Finder 在图标及 Info.plist 尚未就绪时缓存半成品。
+  mkdir -p "$DIST_DIR"
+  STAGING_ROOT="$(mktemp -d "$DIST_DIR/.app-staging.XXXXXX")"
+  trap 'rm -rf "$STAGING_ROOT"' EXIT
+  APP="$STAGING_ROOT/$PACKAGE_NAME.app"
+  APP_PLIST="$APP/Contents/Info.plist"
+  mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources/bin"
+  printf 'APPL????' > "$APP/Contents/PkgInfo"
+
+  cp "$APP_BINARY" "$APP/Contents/MacOS/Nigate"
+  chmod +x "$APP/Contents/MacOS/Nigate"
+  /usr/bin/install -m 755 "$MACOS_ROOT/Scripts/nigate.sh" "$APP/Contents/Resources/bin/nigate"
+  cp "$MACOS_ROOT/Info.plist" "$APP_PLIST"
+  # macOS 从主应用包读取权限说明，而不是 SwiftPM 的 Nigate_Nigate.bundle。
+  cp -R "$MACOS_ROOT/Resources/"*.lproj "$APP/Contents/Resources/"
+  plutil -lint "$APP/Contents/Resources/"*.lproj/InfoPlist.strings
+  local SOURCE_ICON="$MACOS_ROOT/Sources/Nigate/Resources/AppIcon.icns"
+  cp "$MACOS_ROOT/Sources/Nigate/Resources/AppIcon-white.icns" "$APP/Contents/Resources/AppIcon-white.icns" 2>/dev/null || true
+  if [[ "$PACKAGE_NAME" == "Nigate-Lite" ]]; then
+    local LITE_ICONSET="$STAGING_ROOT/AppIcon-Lite.iconset"
+    swift "$MACOS_ROOT/Scripts/generate-lite-icon.swift" "$SOURCE_ICON" "$LITE_ICONSET"
+    iconutil -c icns -o "$APP/Contents/Resources/AppIcon-Lite.icns" "$LITE_ICONSET"
+    plutil -replace CFBundleName -string "Nigate Lite" "$APP_PLIST"
+    plutil -insert CFBundleDisplayName -string "Nigate Lite" "$APP_PLIST"
+    plutil -replace CFBundleIconFile -string AppIcon-Lite "$APP_PLIST"
+    validate_plist_value "$APP_PLIST" "CFBundleIconFile" "AppIcon-Lite"
+  else
+    cp "$SOURCE_ICON" "$APP/Contents/Resources/AppIcon.icns"
+  fi
+  copy_resources
+
+  # macOS 会列出包内的文件系统扩展，即使它没有可用的模块授权。
+  EXTENSION="$APP/Contents/Extensions/NigateFSKitExtension.appex"
+  if [[ "$USE_RESTRICTED_ENTITLEMENTS" == "1" ]]; then
+    mkdir -p "$APP/Contents/Extensions"
+    ditto "$EXTENSION_PRODUCT" "$EXTENSION"
+    EXTENSION_PLIST="$EXTENSION/Contents/Info.plist"
+    validate_macho_executable "$EXTENSION/Contents/MacOS/NigateFSKitExtension"
+    plutil -lint "$EXTENSION_PLIST"
+    validate_plist_value "$EXTENSION_PLIST" "CFBundlePackageType" "XPC!"
+    validate_plist_value "$EXTENSION_PLIST" "CFBundleExecutable" "NigateFSKitExtension"
+    validate_plist_value "$EXTENSION_PLIST" "LSMinimumSystemVersion" "15.4"
+    validate_plist_value "$EXTENSION_PLIST" \
+      "EXAppExtensionAttributes.EXExtensionPointIdentifier" "com.apple.fskit.fsmodule"
+    validate_plist_value "$EXTENSION_PLIST" \
+      "EXAppExtensionAttributes.FSSupportsBlockResources" "true"
+    validate_plist_value "$EXTENSION_PLIST" "CFBundleShortVersionString" "$MARKETING_VERSION"
+    validate_plist_value "$EXTENSION_PLIST" "CFBundleVersion" "$CURRENT_PROJECT_VERSION"
+  else
+    plutil -insert NigateFSKitExcluded -bool true "$APP_PLIST"
+  fi
+
+  validate_macho_executable "$APP/Contents/MacOS/Nigate"
+  plutil -lint "$APP_PLIST"
+  validate_plist_value "$APP_PLIST" "CFBundlePackageType" "APPL"
+  validate_plist_value "$APP_PLIST" "LSMinimumSystemVersion" "14.0"
+  validate_plist_value "$APP_PLIST" "CFBundleShortVersionString" "$MARKETING_VERSION"
+  validate_plist_value "$APP_PLIST" "CFBundleVersion" "$CURRENT_PROJECT_VERSION"
+
+  # 正式扩展已由 Xcode 签名；不要用 --deep 重签。通过 mount -F 挂载无需宿主声明 fskit.mount。
+  codesign "${SIGNING_ARGS[@]}" "$APP"
+  codesign --verify --deep --strict "$APP"
+  if codesign -d --entitlements - "$APP" 2>/dev/null | grep -Fq 'com.apple.developer.fskit.mount'; then
+    printf '%s\n' '主应用签名不应包含 com.apple.developer.fskit.mount。' >&2
+    exit 1
+  fi
+
+  if [[ "$USE_RESTRICTED_ENTITLEMENTS" == "1" ]]; then
+    codesign --verify --deep --strict "$EXTENSION"
+    # --strict 本身也接受 ad-hoc。对宿主和扩展的实际证书另验 Apple 信任链和团队。
+    codesign --verify -R="anchor apple generic and certificate leaf[subject.OU] = \"$DEVELOPMENT_TEAM\"" \
+      "$EXTENSION" "$APP" || {
+        printf '%s\n' 'FSKit 构建要求宿主和扩展均使用指定团队的 Apple 签发证书。' >&2
+        exit 1
+      }
+    # 检查最终包内的签名与嵌入的 profile，而不是源模板。plistlib 按完整键名和布尔类型解析。
+    python3 - "$EXTENSION" "$DEVELOPMENT_TEAM" "$FSKIT_PROVISIONING_PROFILE_SPECIFIER" <<'PY'
+import datetime
+import plistlib
+import subprocess
+import sys
+from pathlib import Path
+
+
+def require(condition, message):
+    if not condition:
+        sys.exit("FSKit 签名检查失败：" + message)
+
+
+def read_plist(command, label):
+    try:
+        return plistlib.loads(subprocess.check_output(command))
+    except (subprocess.CalledProcessError, plistlib.InvalidFileException):
+        sys.exit("FSKit 签名检查失败：无法读取" + label)
+
+
+extension, team, specifier = sys.argv[1:]
+contents = Path(extension) / "Contents"
+profile_path = contents / "embedded.provisionprofile"
+require(profile_path.is_file(), "扩展缺少 embedded.provisionprofile")
+profile = read_plist(["security", "cms", "-D", "-i", str(profile_path)], "扩展 profile")
+require(specifier in (profile.get("Name"), profile.get("UUID")), "嵌入的 profile 与指定名称或 UUID 不符")
+require(team in profile.get("TeamIdentifier", []), "profile 不属于指定团队")
+now = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
+require(profile.get("ExpirationDate", datetime.datetime.min) > now, "profile 已过期或缺少有效期")
+
+signed = read_plist(["codesign", "-d", "--entitlements", "-", "--xml", extension], "扩展签名 entitlements")
+allowed = profile.get("Entitlements", {})
+module = "com.apple.developer.fskit.fsmodule"
+require(allowed.get(module) is True, "profile 未授权 " + module)
+require(signed.get(module) is True, "扩展实际签名缺少布尔 true 的 " + module)
+require(signed.get("com.apple.security.app-sandbox") is True, "扩展未启用 sandbox")
+require(signed.get("com.apple.developer.team-identifier") == team, "扩展签名团队不符")
+
+bundle_id = plistlib.loads((contents / "Info.plist").read_bytes())["CFBundleIdentifier"]
+app_id = signed.get("com.apple.application-identifier")
+require(app_id == allowed.get("com.apple.application-identifier") and
+        any(app_id == prefix + "." + bundle_id for prefix in profile.get("ApplicationIdentifierPrefix", [])),
+        "扩展签名、profile 与 Bundle ID 不匹配：" + bundle_id)
+PY
+  elif [[ -e "$EXTENSION" ]]; then
+    printf '%s\n' '默认构建不应包含 Nigate FSKit 扩展。' >&2
+    exit 1
+  fi
+
+  if [[ "$NOTARIZE" == "1" ]]; then
+    if [[ -z "$SIGNING_IDENTITY" || -z "$NOTARY_PROFILE" ]]; then
+      printf '%s\n' 'NOTARIZE=1 要求同时设置 DEVELOPER_ID_APPLICATION 和 NOTARY_PROFILE。' >&2
+      exit 1
+    fi
+    ARCHIVE="$PROJECT_ROOT/dist/$PACKAGE_NAME-notarization.zip"
+    rm -f "$ARCHIVE"
+    ditto -c -k --keepParent "$APP" "$ARCHIVE"
+    xcrun notarytool submit "$ARCHIVE" --keychain-profile "$NOTARY_PROFILE" --wait
+    xcrun stapler staple "$APP"
+    xcrun stapler validate "$APP"
+    codesign --verify --deep --strict --verbose=2 "$APP"
+  fi
+
+  # 签名和可选公证均成功后，再用完整的应用替换上一次的产物。
+  local OUTPUT_APP="$DIST_DIR/$PACKAGE_NAME.app"
+  rm -rf "$OUTPUT_APP"
+  mv "$APP" "$OUTPUT_APP"
+  printf 'Built %s\n' "$OUTPUT_APP"
+)
+
+for name in "${PACKAGE_NAMES[@]}"; do
+  build_app "$name"
+done

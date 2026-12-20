@@ -1,0 +1,75 @@
+title: Nigate
+url: https://hoochanlon.github.io
+baseurl: /Free-NTFS-for-Mac
+
+# 网页音乐：true 开启播放器和歌词；false 只显示网页内容。
+music_enabled: true
+
+# 歌曲壁纸：true 默认跟随歌曲切换；false 只手动选图。手动选图后，切歌不会覆盖选择。
+music_auto_wallpaper_enabled: true
+
+# 播放列表：按此处顺序播放；未列出的歌曲不显示，enabled: false 可临时隐藏。
+# path 相对于 assets/CD，播放顺序不依赖文件夹编号。
+# wallpaper 填 assets/imgs/bg/web wallpapers/ 下的图片文件名（含扩展名）。
+# 多首歌可以共用一张图；留空或文件不存在时使用网页默认背景。
+music_playlist:
+  - path: "空气中的视听与幻觉/苏打绿 - 空气中的视听与幻觉.mp3"
+    wallpaper: "sodagreen air.jpg"
+    enabled: true
+  - path: "我爱台妹/热狗&张震岳 - 我爱台妹.mp3"
+    wallpaper: "taimei.jpg"
+    enabled: true
+  - path: "花咲く旅路/原由子 - 花咲く旅路.mp3"
+    wallpaper: "fuji.jpg"
+    enabled: true
+
+# 网页悬停气泡：false 关闭图片、链接和播放器等的提示；true 恢复原有提示。
+tooltips_enabled: false
+
+# 图片懒加载：false 关闭原生懒加载及加载占位动画。
+lazy_loading_enabled: true
+
+theme: jekyll-theme-primer
+plugins:
+  - jekyll-seo-tag
+  - jekyll-sitemap
+
+# 站点地图只列出产品页，不收录应用内帮助和构建产物。
+defaults:
+  - scope:
+      path: ""
+    values:
+      sitemap: false
+  - scope:
+      path: "README*.md"
+    values:
+      layout: nigate
+      sitemap: true
+      image: /assets/imgs/app%20icon/nigate.png
+  - scope:
+      path: README.md
+    values:
+      lang: zh-CN
+      title: Mac 免费 NTFS 读写工具（开源）
+      description: Nigate 是一款免费开源的 Mac NTFS 读写工具。通过 macFUSE 和 ntfs-3g，在 macOS 14 及以上版本中直接用 Finder 读写 NTFS 移动硬盘和 U 盘，支持自动挂载和批量切换读写模式。
+  - scope:
+      path: README.zh-TW.md
+    values:
+      lang: zh-TW
+      locale: zh_TW
+      title: Mac 免費開源 NTFS 讀寫工具
+      description: Nigate 是免費開源的 Mac NTFS 讀寫工具。搭配 macFUSE 和 ntfs-3g，即可在 macOS 14 以上版本透過 Finder 讀寫 NTFS 外接硬碟和隨身碟，並支援自動掛載和批次切換讀寫模式。
+  - scope:
+      path: README.en.md
+    values:
+      lang: en
+      locale: en_US
+      title: Free NTFS Read and Write Access for Mac
+      description: Read and write NTFS drives in Finder with Nigate, a free, open-source app for macOS 14 and later. Learn how to install it and mount drives automatically.
+  - scope:
+      path: README.ja.md
+    values:
+      lang: ja
+      locale: ja_JP
+      title: Mac で NTFS を読み書きできる無料アプリ
+      description: Nigate は、Mac の Finder で NTFS 形式の外付け HDD や USB メモリを読み書きできる無料のオープンソースアプリです。macOS 14 以降に対応し、自動マウントや複数のドライブの一括切り替えができます。

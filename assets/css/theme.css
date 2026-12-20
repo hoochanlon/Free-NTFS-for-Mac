@@ -1,0 +1,710 @@
+/* 夜间模式：页面色板 + 右上角开关。
+   图标动画来自 theme-toggles 4.10.1 Around（MIT）
+   https://github.com/AlfieJones/theme-toggles */
+
+.theme-toggle.theme-toggle--reversed .theme-toggle__around {
+  transform: scale(-1, 1);
+}
+.theme-toggle {
+  --theme-toggle__around--duration: 500ms;
+}
+.theme-toggle__around * {
+  transform-origin: center;
+  transition: transform calc(var(--theme-toggle__around--duration) * 0.6) ease;
+}
+.theme-toggle__around > g g circle {
+  transition-duration: calc(var(--theme-toggle__around--duration) * 0.2);
+}
+.theme-toggle__around > g g :nth-child(1) {
+  transition-delay: calc(var(--theme-toggle__around--duration) * 0.253);
+}
+.theme-toggle__around > g g :nth-child(2) {
+  transition-delay: calc(var(--theme-toggle__around--duration) * 0.348);
+}
+.theme-toggle__around > g g :nth-child(3) {
+  transition-delay: calc(var(--theme-toggle__around--duration) * 0.443);
+}
+.theme-toggle__around > g g :nth-child(4) {
+  transition-delay: calc(var(--theme-toggle__around--duration) * 0.538);
+}
+.theme-toggle__around > g g :nth-child(5) {
+  transition-delay: calc(var(--theme-toggle__around--duration) * 0.633);
+}
+.theme-toggle__around > g g :nth-child(6) {
+  transition-delay: calc(var(--theme-toggle__around--duration) * 0.728);
+}
+.theme-toggle__around > :first-child path {
+  transition-property: transform, d;
+}
+.theme-toggle input[type='checkbox']:checked ~ .theme-toggle__around *,
+.theme-toggle--toggled:not(label).theme-toggle .theme-toggle__around * {
+  transition-delay: 0s;
+  transition-duration: var(--theme-toggle__around--duration);
+}
+.theme-toggle input[type='checkbox']:checked ~ .theme-toggle__around > g > circle,
+.theme-toggle--toggled:not(label).theme-toggle .theme-toggle__around > g > circle {
+  transform: scale(1.4);
+}
+.theme-toggle input[type='checkbox']:checked ~ .theme-toggle__around > g g circle,
+.theme-toggle--toggled:not(label).theme-toggle .theme-toggle__around > g g circle {
+  transform: scale(0);
+  transition-duration: calc(var(--theme-toggle__around--duration) * 0.4);
+}
+.theme-toggle input[type='checkbox']:checked ~ .theme-toggle__around > :first-child,
+.theme-toggle--toggled:not(label).theme-toggle .theme-toggle__around > :first-child {
+  transform: rotate(-90deg);
+}
+.theme-toggle input[type='checkbox']:checked ~ .theme-toggle__around > :first-child path,
+.theme-toggle--toggled:not(label).theme-toggle .theme-toggle__around > :first-child path {
+  d: path('M-12-14h42v30a1 1 0 00-16 13H0Z');
+}
+@supports not (d: path('')) {
+  .theme-toggle input[type='checkbox']:checked ~ .theme-toggle__around:first-child path,
+  .theme-toggle--toggled:not(label).theme-toggle .theme-toggle__around:first-child path {
+    transform: translate3d(-12px, -14px, 0);
+  }
+}
+.theme-toggle {
+  border: none;
+  background: 0 0;
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle:not(.theme-toggle--force-motion) * {
+    transition: none !important;
+  }
+}
+
+html {
+  --accent-gradient: linear-gradient(90deg, #df2029, #ff8652);
+  --section-rule: rgba(94, 61, 53, 0.26);
+  --page-ink: #24292f;
+  --page-muted: #57606a;
+  --page-link: #0969da;
+  --page-surface: transparent;
+  --page-surface-strong: rgba(255, 255, 255, 0.92);
+  --page-border: transparent;
+  --page-shadow: none;
+  background-color: #ffffff;
+}
+
+/* 阅读时让壁纸的颜色透过正文，在明暗两种主题下保留文字对比度。 */
+html[data-wallpaper-tone='dark'] {
+  --accent-gradient: linear-gradient(90deg, #b4232f, #d86b32);
+  --section-rule: rgba(20, 53, 91, 0.28);
+  --page-ink: #101828;
+  --page-muted: #303c4e;
+  --page-link: #004d9e;
+  --page-surface: rgba(255, 255, 255, 0.72);
+  --page-surface-strong: rgba(255, 255, 255, 0.90);
+  --page-border: rgba(255, 255, 255, 0.38);
+  --page-shadow: 0 16px 60px rgba(0, 0, 0, 0.16);
+}
+
+html[data-theme='dark'][data-wallpaper-tone='dark'] {
+  --page-ink: #f5f8ff;
+  --page-muted: #d3dce8;
+  --page-link: #a8d6ff;
+  --page-surface: rgba(9, 14, 23, 0.72);
+  --page-surface-strong: rgba(13, 20, 34, 0.90);
+  --page-border: rgba(255, 255, 255, 0.16);
+  --page-shadow: 0 16px 60px rgba(0, 0, 0, 0.28);
+}
+
+/* 壁纸单独成层，夜间滤镜不影响正文和演示图。 */
+html::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url('../imgs/bg/web wallpapers/macos minimal white wallpaper.webp') center / cover no-repeat;
+}
+
+/* 播放器切歌时叠加新壁纸，用透明度交叉淡化，避免背景瞬间跳变。 */
+.page-wallpaper {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  transition:
+    opacity 720ms cubic-bezier(.22, .61, .36, 1),
+    filter 720ms cubic-bezier(.22, .61, .36, 1);
+}
+
+/* 常规夜间模式也要处理默认浅色壁纸；否则白底会压过浅色文字。 */
+html[data-theme='dark'] .page-wallpaper[data-scene='default'] {
+  filter: brightness(.3) saturate(.82) contrast(1.04);
+}
+
+/* 竖屏按每张图的主体取景，避免只剩下纯色背景。 */
+@media (orientation: portrait) {
+  .page-wallpaper[data-scene='sodagreen air.jpg'] { background-position: 20% center; }
+  .page-wallpaper[data-scene='taimei.jpg'] { background-position: 54% center; }
+}
+
+/* 保持画面中心通透，只在歌词和控件附近压暗边缘。 */
+html.is-immersive .page-wallpaper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, .52), transparent 30%),
+    radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, .22));
+}
+
+.page-wallpaper--next {
+  opacity: 0;
+  transition:
+    opacity 720ms cubic-bezier(.22, .61, .36, 1),
+    filter 720ms cubic-bezier(.22, .61, .36, 1);
+}
+
+.page-wallpaper--next.is-visible {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-wallpaper--next {
+    transition: none;
+  }
+}
+
+body,
+.markdown-body {
+  background-color: transparent;
+  color: var(--page-ink);
+}
+
+.markdown-body:is(main, .main-content) :is(a) {
+  color: var(--page-link);
+}
+
+.markdown-body:is(main, .main-content) :is(h1, h2, h3, h4, h5, h6) {
+  color: var(--page-ink);
+}
+
+.markdown-body:is(main, .main-content) :is(blockquote, .text-gray) {
+  color: var(--page-muted);
+}
+
+/* 内容容器会随壁纸配置平滑切换形态，而不是把整张壁纸盖成一层白。 */
+.markdown-body:is(main, .main-content) {
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 0;
+  background: var(--page-surface);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transition:
+    padding 720ms cubic-bezier(.22, .61, .36, 1),
+    background-color 720ms cubic-bezier(.22, .61, .36, 1),
+    border-color 720ms cubic-bezier(.22, .61, .36, 1),
+    border-radius 720ms cubic-bezier(.22, .61, .36, 1),
+    box-shadow 720ms cubic-bezier(.22, .61, .36, 1),
+    backdrop-filter 720ms cubic-bezier(.22, .61, .36, 1),
+    color 720ms cubic-bezier(.22, .61, .36, 1);
+}
+
+.markdown-body:is(main, .main-content) :is(a, h1, h2, h3, h4, h5, h6, blockquote) {
+  transition: color 720ms cubic-bezier(.22, .61, .36, 1);
+}
+
+/* 深色壁纸上使用内容卡片，保证正文的局部对比度。 */
+html[data-wallpaper-tone='dark'] .markdown-body:is(main, .main-content) {
+  padding: clamp(1.2rem, 3.5vw, 2.8rem) clamp(1rem, 4.5vw, 3.2rem);
+  border: 1px solid var(--page-border);
+  border-radius: 28px;
+  background: var(--page-surface);
+  box-shadow: var(--page-shadow);
+  -webkit-backdrop-filter: blur(18px) saturate(1.12);
+  backdrop-filter: blur(18px) saturate(1.12);
+  transition:
+    background-color 720ms cubic-bezier(.22, .61, .36, 1),
+    border-color 720ms cubic-bezier(.22, .61, .36, 1),
+    box-shadow 720ms cubic-bezier(.22, .61, .36, 1),
+    color 720ms cubic-bezier(.22, .61, .36, 1);
+}
+
+html[data-wallpaper-tone='dark'] .markdown-body:is(main, .main-content) :is(table th, table td) {
+  background: var(--page-surface-strong);
+}
+
+html[data-wallpaper-tone='dark'] .markdown-body:is(main, .main-content) :is(pre, .highlight, .highlighter-rouge) {
+  background: var(--page-surface-strong);
+}
+
+/* 刷新和跨语言跳转都会创建新文档，只让正文入场，壁纸和固定控件保持原位。 */
+@media screen and (prefers-reduced-motion: no-preference) {
+  html::after {
+    content: '';
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    height: 3px;
+    pointer-events: none;
+    background: var(--accent-gradient);
+    transform-origin: left;
+    opacity: 0;
+    animation: nigate-page-progress 620ms ease-out;
+  }
+
+  .markdown-body:is(main, .main-content) {
+    animation: nigate-page-enter 420ms cubic-bezier(0.2, 0.75, 0.25, 1);
+  }
+}
+
+@keyframes nigate-page-progress {
+  0%   { opacity: 1; transform: scaleX(0.08); }
+  70%  { opacity: 1; transform: scaleX(1); }
+  100% { opacity: 0; transform: scaleX(1); }
+}
+
+@keyframes nigate-page-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* 产品页由 Jekyll 输出为 main，本地预览使用 .main-content。 */
+.markdown-body:is(main, .main-content):lang(zh) {
+  max-width: 50rem;
+  --body-leading: 1.8;
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  line-break: strict;
+  word-break: normal;
+}
+
+.markdown-body:is(main, .main-content):lang(en) {
+  max-width: 44rem;
+  --body-leading: 1.7;
+  word-break: normal;
+}
+
+.markdown-body:is(main, .main-content):lang(ja) {
+  max-width: 46rem;
+  --body-leading: 1.9;
+  font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Yu Gothic Medium', 'Yu Gothic', Meiryo, sans-serif;
+  line-break: strict;
+  word-break: normal;
+}
+
+.markdown-body:is(main, .main-content) :is(p, li, td) {
+  line-height: var(--body-leading, 1.8);
+  text-wrap: pretty;
+}
+
+.markdown-body:is(main, .main-content) :is(h1, h2, h3) {
+  text-wrap: balance;
+}
+
+.markdown-body:is(main, .main-content) > h2 {
+  margin-top: 2rem;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.markdown-body:is(main, .main-content) > h2::after {
+  content: '';
+  display: block;
+  height: 3px;
+  margin-top: 0.4em;
+  border-radius: 3px;
+  background:
+    var(--accent-gradient) left center / 2.5em 100% no-repeat,
+    linear-gradient(90deg, var(--section-rule), transparent) center / 100% 1px no-repeat;
+}
+
+.markdown-body:is(main, .main-content) > h3 {
+  margin-bottom: 0.5rem;
+}
+
+.markdown-body:is(main, .main-content) > p[align='center'] > img[alt='demo'] ~ em {
+  font-size: 0.875em;
+  font-style: normal;
+}
+
+/* 英日文的简介、步骤和问题标题较长，窄屏下为多行文本留出间距。 */
+.markdown-body:is(main, .main-content):is(:lang(en), :lang(ja)) > h1 {
+  font-size: clamp(1.25rem, 6.5vw, 2rem);
+}
+
+.markdown-body:is(main, .main-content):is(:lang(en), :lang(ja)) > :is(h2, h3) {
+  line-height: 1.45;
+}
+
+.markdown-body:is(main, .main-content):is(:lang(en), :lang(ja)) > ol > li + li {
+  margin-top: 0.75em;
+}
+
+.markdown-body:is(main, .main-content):is(:lang(en), :lang(ja)) > p[align='center'] {
+  text-wrap: balance;
+}
+
+/* 支持日语分词的浏览器优先在短语之间折行，其余沿用严格禁则。 */
+.markdown-body:is(main, .main-content):lang(ja) > :is(h2, h3, p[align='center']) {
+  word-break: auto-phrase;
+}
+
+.markdown-body .language-switcher a {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.markdown-body .language-switcher img,
+.markdown-body img[alt='Nigate'],
+.markdown-body .download-buttons img {
+  background-color: transparent;
+}
+
+.markdown-body .download-buttons {
+  display: inline-grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: min(100%, 340px);
+  vertical-align: middle;
+  margin-bottom: 0.5rem;
+}
+
+.markdown-body .download-buttons img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+}
+
+.markdown-body .download-buttons a:is(:hover, :focus-visible) img {
+  box-shadow: 0 3px 10px rgb(0 0 0 / 20%);
+}
+
+.markdown-body .download-note {
+  font-size: 0.875em;
+  text-wrap: balance;
+}
+
+.markdown-body img[alt='demo'] {
+  max-width: 100%;
+  height: auto;
+}
+
+.markdown-body table {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+html[data-theme='dark'] {
+  --accent-gradient: linear-gradient(90deg, #ff605e, #ffbc82);
+  --section-rule: rgba(255, 210, 185, 0.32);
+  color-scheme: dark;
+  background-color: #0d1117;
+}
+
+html[data-theme='dark']::before {
+  /* 反转明暗后还原暖色弧线，让浅色底融入夜间底色。 */
+  filter: invert(1) hue-rotate(180deg);
+  mix-blend-mode: screen;
+  opacity: 0.6;
+}
+
+html[data-theme='dark'] body {
+  color: #c9d1d9;
+}
+
+html[data-theme='dark'] .markdown-body {
+  color: #c9d1d9;
+  background: transparent;
+}
+
+html[data-theme='dark'] .markdown-body a {
+  color: #58a6ff;
+}
+
+html[data-theme='dark'] .markdown-body h1,
+html[data-theme='dark'] .markdown-body h2,
+html[data-theme='dark'] .markdown-body h3,
+html[data-theme='dark'] .markdown-body h4,
+html[data-theme='dark'] .markdown-body h5,
+html[data-theme='dark'] .markdown-body h6 {
+  color: #f0f6fc;
+  border-bottom-color: #21262d;
+}
+
+html[data-theme='dark'] .markdown-body h1 a,
+html[data-theme='dark'] .markdown-body h2 a,
+html[data-theme='dark'] .markdown-body h3 a {
+  color: inherit;
+}
+
+html[data-theme='dark'] .markdown-body table tr,
+html[data-theme='dark'] .markdown-body table th,
+html[data-theme='dark'] .markdown-body table td {
+  background-color: #0d1117;
+  border-color: #30363d;
+}
+
+html[data-theme='dark'] .markdown-body table tr:nth-child(2n) {
+  background-color: #161b22;
+}
+
+html[data-theme='dark'] .markdown-body :not(pre) > code,
+html[data-theme='dark'] .markdown-body tt {
+  background-color: rgba(110, 118, 129, 0.4);
+  color: #c9d1d9;
+}
+
+html[data-theme='dark'] .markdown-body pre code {
+  background: transparent;
+  color: inherit;
+}
+
+html[data-theme='dark'] .markdown-body pre,
+html[data-theme='dark'] .highlighter-rouge,
+html[data-theme='dark'] .highlight {
+  background-color: #161b22;
+  color: #c9d1d9;
+}
+
+html[data-theme='dark'] .markdown-body blockquote {
+  color: #8b949e;
+  border-left-color: #3b434b;
+}
+
+html[data-theme='dark'] .markdown-body hr {
+  background-color: #21262d;
+}
+
+html[data-theme='dark'] .markdown-body img {
+  background: transparent;
+}
+
+html[data-theme='dark'] .footer,
+html[data-theme='dark'] .text-gray {
+  color: #8b949e !important;
+  border-color: #21262d !important;
+}
+
+html[data-theme='dark'] .markdown-alert {
+  color: inherit;
+}
+
+html[data-theme='dark'] .markdown-alert-note {
+  border-left-color: #1f6feb;
+  background: rgba(31, 111, 235, 0.15);
+}
+
+html[data-theme='dark'] .markdown-alert-note .markdown-alert-title {
+  color: #58a6ff;
+}
+
+html[data-theme='dark'] .markdown-alert-tip {
+  border-left-color: #238636;
+  background: rgba(35, 134, 54, 0.15);
+}
+
+html[data-theme='dark'] .markdown-alert-tip .markdown-alert-title {
+  color: #3fb950;
+}
+
+html[data-theme='dark'] .markdown-alert-important {
+  border-left-color: #8957e5;
+  background: rgba(137, 87, 229, 0.15);
+}
+
+html[data-theme='dark'] .markdown-alert-important .markdown-alert-title {
+  color: #a371f7;
+}
+
+html[data-theme='dark'] .markdown-alert-warning {
+  border-left-color: #9e6a03;
+  background: rgba(187, 128, 9, 0.15);
+}
+
+html[data-theme='dark'] .markdown-alert-warning .markdown-alert-title {
+  color: #d29922;
+}
+
+html[data-theme='dark'] .markdown-alert-caution {
+  border-left-color: #da3633;
+  background: rgba(248, 81, 73, 0.15);
+}
+
+html[data-theme='dark'] .markdown-alert-caution .markdown-alert-title {
+  color: #f85149;
+}
+
+html[data-theme='dark'] .copy-code {
+  color: #8b949e;
+  background: #21262d;
+  border-color: #30363d;
+  box-shadow: none;
+}
+
+html[data-theme='dark'] .copy-code:hover {
+  color: #e6edf3;
+  background: #30363d;
+  border-color: #8b949e;
+}
+
+html[data-theme='dark'] .copy-code.copied {
+  color: #3fb950;
+  border-color: #238636;
+}
+
+.theme-toggle-wrap {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 40;
+  display: flex;
+  gap: 8px;
+}
+
+.theme-toggle-wrap > button {
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-size: 22px;
+  color: #24292f;
+  background: #ffffff;
+  border: 1px solid #d0d7de;
+  border-radius: 999px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+}
+
+/* 壁纸选择器：缩略图只在展开时加载。 */
+.wallpaper-picker {
+  position: absolute;
+  inset: calc(100% + 10px) 0 auto auto;
+  box-sizing: border-box;
+  width: min(320px, 100vw - 32px);
+  max-height: calc(100dvh - 90px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 12px;
+  border: 1px solid #d0d7de;
+  border-radius: 16px;
+  background: #fff;
+  color: #24292f;
+  box-shadow: 0 12px 32px #0f172a30;
+}
+
+.wallpaper-picker:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+html[data-theme='dark'] .wallpaper-picker,
+html.is-immersive .wallpaper-picker {
+  background: #21262d;
+  border-color: #484f58;
+  color: #e6edf3;
+}
+
+.wallpaper-picker button {
+  display: grid;
+  gap: 5px;
+  padding: 5px;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: 500 13px/1.4 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.wallpaper-picker button:hover { background: #80808022; }
+.wallpaper-picker button[aria-pressed='true'] { border-color: #388bfd; }
+.wallpaper-picker button:focus-visible { outline: 2px solid currentColor; }
+.wallpaper-picker .wallpaper-follow { grid-column: 1 / -1; padding: 9px; }
+.wallpaper-picker img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 5px;
+  object-fit: cover;
+}
+
+.theme-toggle-wrap > button[hidden] {
+  display: none;
+}
+
+.theme-toggle-wrap > button:disabled {
+  cursor: default;
+}
+
+.theme-toggle-wrap > button:disabled svg {
+  opacity: .4;
+}
+
+.theme-toggle-wrap > button:enabled:hover {
+  background: #f6f8fa;
+}
+
+.theme-toggle-wrap > button:focus-visible {
+  outline: 2px solid #0969da;
+  outline-offset: 2px;
+}
+
+html[data-theme='dark'] .theme-toggle-wrap > button {
+  color: #e6edf3;
+  background: #21262d;
+  border-color: #30363d;
+  box-shadow: 0 8px 24px rgba(1, 4, 9, 0.45);
+}
+
+html[data-theme='dark'] .theme-toggle-wrap > button:enabled:hover {
+  background: #30363d;
+}
+
+/* 保留正文占位，退出沉浸模式时仍停在原来的阅读位置。 */
+html.is-immersive {
+  overflow: hidden;
+}
+
+html.is-immersive .markdown-body {
+  visibility: hidden;
+}
+
+html.is-immersive .theme-toggle-wrap {
+  z-index: 101;
+}
+
+html.is-immersive .theme-toggle-wrap > button {
+  color: white;
+  background: rgba(10, 14, 20, .38);
+  border-color: rgba(255, 255, 255, .24);
+  box-shadow: none;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+html.is-immersive .theme-toggle-wrap > button:enabled:hover {
+  background: rgba(10, 14, 20, .72);
+}
+
+html.is-immersive .theme-toggle-wrap > button:focus-visible {
+  outline-color: white;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+}

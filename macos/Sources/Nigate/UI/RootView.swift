@@ -1,0 +1,553 @@
+import SwiftUI
+import AppKit
+
+enum Palette {
+    static let accent = Color(red: 0, green: 0.48, blue: 1)
+    /// 关于图标：浅一点的信息蓝，不要海军深蓝。
+    static let about = Color(red: 0.29, green: 0.64, blue: 1)
+    static let success = Color(red: 0.20, green: 0.78, blue: 0.35)
+    static let warning = Color(red: 1, green: 0.58, blue: 0)
+    static let error = Color(red: 1, green: 0.23, blue: 0.19)
+    static let coffee = Color(red: 0.55, green: 0.27, blue: 0.07)
+    static let smart = Color(red: 0.10, green: 0.61, blue: 0.56)
+    static let heart = Color(red: 0.92, green: 0.28, blue: 0.40)
+    /// GitHub 常用紫（图标与项目地址同色）。
+    static let github = Color(red: 0.51, green: 0.31, blue: 0.87)
+    /// 博客 / RSS 常用橙。
+    static let blog = Color(red: 0.95, green: 0.40, blue: 0.13)
+    /// 邮箱常用红，避免三条联系方式都落成链接蓝。
+    static let mail = Color(red: 0.91, green: 0.26, blue: 0.21)
+}
+
+private struct LinkPointerModifier: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .overlay {
+                LinkCursorProbe()
+                    .allowsHitTesting(false)
+            }
+            .onHover { hovering in
+                // SwiftUI 会在同一轮把光标改回箭头/I 形，推迟一拍才能稳住手形。
+                DispatchQueue.main.async {
+                    if hovering {
+                        NSCursor.pointingHand.set()
+                    } else {
+                        NSCursor.arrow.set()
+                    }
+                }
+            }
+    }
+}
+
+private struct LinkCursorProbe: NSViewRepresentable {
+    func makeNSView(context: Context) -> LinkCursorView {
+        LinkCursorView()
+    }
+
+    func updateNSView(_ nsView: LinkCursorView, context: Context) {}
+}
+
+/// 点击穿透，只用跟踪区域把手形钉在链接上。
+private final class LinkCursorView: NSView {
+    override init(frame frameRect: NSRect) {
+        super.init(frame: frameRect)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        trackingAreas.forEach(removeTrackingArea)
+        addTrackingArea(
+            NSTrackingArea(
+                rect: .zero,
+                options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect, .cursorUpdate],
+                owner: self,
+                userInfo: nil
+            )
+        )
+    }
+
+    override func cursorUpdate(with event: NSEvent) {
+        NSCursor.pointingHand.set()
+    }
+
+    override func mouseEntered(with event: NSEvent) {
+        NSCursor.pointingHand.set()
+    }
+
+    override func mouseExited(with event: NSEvent) {
+        NSCursor.arrow.set()
+    }
+
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        nil
+    }
+}
+
+extension View {
+    func linkPointer() -> some View {
+        modifier(LinkPointerModifier())
+    }
+
+    /// 只作用于弹窗下方的页面：阻止滚轮、触控板和直接拖动滚动条。
+    func dialogBackgroundLocked(_ locked: Bool) -> some View {
+        scrollDisabled(locked)
+            .allowsHitTesting(!locked)
+    }
+}
+
+/// 系统 sheet 和 alert 由 macOS 负责过渡；自绘弹层和菜单栏面板共用淡入淡出的时长和曲线。
+enum PopupMotion {
+    static let duration: TimeInterval = 0.18
+    static let animation = Animation.easeInOut(duration: duration)
+}
+
+/// 灵动岛只保留最新进度，独立的操作结果则按到达顺序显示。
+struct IslandNoticeQueue {
+    struct Input: Equatable {
+        let enabled: Bool
+        let progress: String?
+        let toast: String?
+        var batchProgress: String? = nil
+        var progressKey: DeviceNotice.Key? = nil
+    }
+
+    struct Message: Hashable {
+        let text: String
+        let isProgress: Bool
+        var isBatch = false
+        var deviceKey: DeviceNotice.Key? = nil
+
+        var minimumDuration: Duration {
+            // 按实际字宽估算阅读量，中英文混排、分行的卷名都计入。进度只限制最短停留时间。
+            let width = text.split(whereSeparator: \.isNewline).reduce(CGFloat.zero) {
+                $0 + RootView.NoticeLayout.width(String($1))
+            }
+            let seconds = 1.2 + Double(width) / 120
+            return .seconds(min(isProgress ? 4 : 6, max(2, seconds)))
+        }
+    }
+
+    private(set) var current: Message?
+    private(set) var deadline: ContinuousClock.Instant?
+    private var progress: Message?
+    private var pendingToasts: [Message] = []
+
+    mutating func update(_ input: Input, at now: ContinuousClock.Instant = .now) {
+        guard input.enabled else {
+            self = IslandNoticeQueue()
+            return
+        }
+        if let toast = input.toast {
+            enqueue(Message(text: toast, isProgress: false))
+        }
+        // 批量操作跨卷共用一个进度，忽略单卷进度的更新和短暂清空。
+        let next = (input.batchProgress ?? input.progress).map {
+            Message(text: $0, isProgress: true, isBatch: input.batchProgress != nil, deviceKey: input.progressKey)
+        }
+        // 长操作结束后也留一点空隙等结果，避免胶囊刚收起又弹出。
+        if progress != nil, next == nil, current?.isProgress == true, pendingToasts.isEmpty {
+            deadline = max(deadline ?? now, now + .milliseconds(300))
+        }
+        progress = next
+        advance(at: now)
+    }
+
+    // 设备结果已经按身份和阶段去重，不能再按文案或当前显示项合并。
+    mutating func enqueueDeviceResult(_ result: DeviceNotice.Result, at now: ContinuousClock.Instant = .now) {
+        pendingToasts.append(Message(text: result.text, isProgress: false, isBatch: result.isBatch,
+                                     deviceKey: result.key))
+        advance(at: now)
+    }
+
+    // 手动检查的开始和结果即使与正在显示的文案相同，也要按顺序显示。
+    mutating func enqueueUpdateCheck(_ text: String, at now: ContinuousClock.Instant = .now) {
+        pendingToasts.append(Message(text: text, isProgress: false))
+        advance(at: now)
+    }
+
+    private mutating func enqueue(_ message: Message) {
+        guard pendingToasts.last != message, current != message else { return }
+        pendingToasts.append(message)
+    }
+
+    mutating func advance(at now: ContinuousClock.Instant = .now) {
+        // 从实际上屏时算起，后续更新不重置当前消息的阅读时间。
+        if let deadline, now < deadline { return }
+        deadline = nil
+        if let progress {
+            guard progress != current else { return }
+            current = progress
+        } else if !pendingToasts.isEmpty {
+            current = pendingToasts.removeFirst()
+        } else {
+            current = nil
+        }
+        if let current { deadline = now + current.minimumDuration }
+    }
+}
+
+/// 队列清空时先保留最后一条消息的尺寸，等胶囊收完才移除视图。
+private struct IslandNoticePresentation: View {
+    let message: IslandNoticeQueue.Message?
+    let reduceMotion: Bool
+    @State private var retained: IslandNoticeQueue.Message?
+    @State private var expanded: Bool
+
+    init(message: IslandNoticeQueue.Message?, reduceMotion: Bool) {
+        self.message = message
+        self.reduceMotion = reduceMotion
+        _expanded = State(initialValue: message != nil)
+    }
+
+    var body: some View {
+        ZStack(alignment: .top) {
+            if let visible = message ?? retained {
+                RootView.noticeFrame(visible, expansion: expanded ? 1 : 0, reduceMotion: reduceMotion)
+                    .transition(.identity)
+            }
+        }
+        .frame(maxWidth: RootView.NoticeLayout.maxWidth)
+        .onChange(of: message, initial: true) { _, next in
+            if let next { retained = next }
+            let show = next != nil
+            guard show != expanded else { return }
+            // 每个方向只走一条曲线，展开早些提速，收起稍快，不在中途刹停或折返。
+            let motion = show
+                ? Animation.timingCurve(0.20, 0, 0.22, 1, duration: 0.36)
+                : Animation.timingCurve(0.36, 0, 0.50, 1, duration: 0.30)
+            withAnimation(reduceMotion ? nil : motion, completionCriteria: .removed) {
+                expanded = show
+            } completion: {
+                // 收拢途中来了新消息时，沿用同一个胶囊反向展开。
+                if !show && !expanded { retained = nil }
+            }
+        }
+    }
+}
+
+/// 在固定的布局区域内只改变绘制路径，避免每帧测量和调整背景的 frame。
+private struct IslandCapsule: InsettableShape {
+    var expansion: CGFloat
+    var insetAmount: CGFloat = 0
+
+    var animatableData: CGFloat {
+        get { expansion }
+        set { expansion = newValue }
+    }
+
+    func inset(by amount: CGFloat) -> Self {
+        var copy = self
+        copy.insetAmount += amount
+        return copy
+    }
+
+    func path(in rect: CGRect) -> Path {
+        // 高度先于宽度展开，收起时保留饱满的圆头，文字始终在胶囊内。
+        let remaining = 1 - min(1, max(0, expansion))
+        let dx = rect.width * remaining / 2 + insetAmount
+        let dy = rect.height * remaining * remaining / 2 + insetAmount
+        guard dx < rect.width / 2, dy < rect.height / 2 else { return Path() }
+        return Capsule().path(in: rect.insetBy(dx: dx, dy: dy))
+    }
+}
+
+struct RootView: View {
+    @EnvironmentObject private var model: AppModel
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var notices = IslandNoticeQueue()
+    @State private var dependencyCheckInProgress = false
+
+    private var popupAnimation: Animation? {
+        reduceMotion ? nil : PopupMotion.animation
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            TitleChrome()
+                .zIndex(1)
+            tabBar
+            Divider()
+            Group {
+                switch model.tab {
+                case .dependencies: DependenciesPane(isChecking: $dependencyCheckInProgress)
+                case .devices: DevicesPane()
+                case .help: HelpPane()
+                case .settings: SettingsPane()
+                case .skins: SkinsPane()
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .dialogBackgroundLocked(model.hasPresentedDialog)
+        }
+        .id(model.languageStamp)
+        .frame(minWidth: WindowLayout.width, maxWidth: WindowLayout.width, minHeight: WindowLayout.minHeight)
+        .background {
+            // 背景铺到窗口顶边，标题栏控件仍按安全区布局。
+            SkinBackground().ignoresSafeArea(.container, edges: .top)
+        }
+        .background(MainWindowLock())
+        .sheet(item: Binding(
+            get: { model.passwordSheet },
+            set: { [id = model.passwordSheet?.id] sheet in
+                // 旧弹窗退场时，下一次授权可能已经开始。
+                if sheet == nil, let id { model.cancelPassword(for: id) }
+            }
+        )) { sheet in
+            PasswordSheet(state: sheet)
+                .interactiveDismissDisabled(model.passwordValidationInProgress)
+                .background { SkinBackground(surface: .dialog).ignoresSafeArea() }
+        }
+        .sheet(isPresented: $model.aboutOpen) {
+            AboutSheet()
+                .background { SkinBackground(surface: .dialog).ignoresSafeArea() }
+        }
+        .sheet(isPresented: $model.supportOpen) {
+            SupportSheet()
+                .background { SkinBackground(surface: .dialog).ignoresSafeArea() }
+        }
+        .sheet(item: $model.renameDevice) { device in
+            RenameSheet(device: device)
+                .background { SkinBackground(surface: .dialog).ignoresSafeArea() }
+        }
+        .alert(
+            model.alert?.title ?? "",
+            isPresented: Binding(
+                get: { model.alert != nil },
+                set: { if !$0 { model.alert = nil } }
+            )
+        ) {
+            Button(L10n.t("dialog.ok"), role: .cancel) { model.alert = nil }
+        } message: {
+            Text(model.alert?.message ?? "")
+        }
+        .overlay {
+            GeometryReader { proxy in
+                windowModal(size: proxy.size)
+            }
+        }
+        .overlay {
+            // 提示独立延伸到红绿灯所在的标题栏，不改变主内容的安全区。
+            topNotice
+                .padding(.top, 6)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                .ignoresSafeArea(.container, edges: .top)
+                .allowsHitTesting(false)
+        }
+        .onReceive(model.updateCheckNotices) { text in
+            guard model.settings.dynamicIslandHints else { return }
+            notices.enqueueUpdateCheck(text)
+        }
+        .onReceive(model.deviceResults) { result in
+            notices.enqueueDeviceResult(result)
+        }
+        .onChange(of: noticeInput, initial: true) { _, input in
+            notices.update(input)
+            // 临时消息交给显示队列计时；关闭时直接丢弃，重新开启只恢复进行中的操作。
+            if let toast = input.toast, model.toast == toast { model.toast = nil }
+        }
+        .task(id: notices.deadline) {
+            guard let deadline = notices.deadline else { return }
+            do { try await Task.sleep(until: deadline, clock: .continuous) } catch { return }
+            guard notices.deadline == deadline else { return }
+            notices.advance()
+        }
+        // 放在所有 sheet 和确认层的外侧，让弹窗首帧就能读取主窗口已解码的图片。
+        .modifier(SkinImageProvider())
+        .preferredColorScheme(model.settings.themeIsLight ? .light : .dark)
+    }
+
+    enum NoticeLayout {
+        static var font: NSFont { .systemFont(ofSize: 12, weight: .semibold) }
+        static let maxWidth: CGFloat = 640
+        static let inset: CGFloat = 16
+        static let iconSpace: CGFloat = 22
+
+        static func width(_ line: String) -> CGFloat {
+            (line as NSString).size(withAttributes: [.font: font]).width
+        }
+
+        static func displayText(_ text: String) -> String {
+            guard !text.contains(where: \.isNewline),
+                  let colon = text.firstIndex(of: "：") ?? text.range(of: ": ")?.lowerBound,
+                  colon != text.startIndex else { return text }
+
+            // 短提示保持单行；长提示按实际字宽判断，避免把最后一个卷名单独挤到下一行。
+            guard width(text) > 320 else { return text }
+            let title = String(text[...colon])
+            let detail = text[text.index(after: colon)...].trimmingCharacters(in: .whitespaces)
+            let available = maxWidth - 2 * (inset + iconSpace)
+            // 任一段放不下一行时保留自然折行，让长提示能利用两行的全部空间。
+            guard !detail.isEmpty, width(title) <= available, width(detail) <= available else { return text }
+            return title + "\n" + detail
+        }
+    }
+
+    private var noticeInput: IslandNoticeQueue.Input {
+        let progress = model.islandProgress
+        return .init(
+            enabled: model.settings.dynamicIslandHints,
+            progress: progress?.text ?? (dependencyCheckInProgress ? L10n.t("dependencies.checking") : nil),
+            toast: model.toast,
+            batchProgress: progress?.isBatch == true ? progress?.text : nil,
+            progressKey: progress?.key
+        )
+    }
+
+    private var topNotice: some View {
+        Self.noticeView(model.settings.dynamicIslandHints ? notices.current : nil, reduceMotion: reduceMotion)
+    }
+
+    static func noticeView(_ message: IslandNoticeQueue.Message?, reduceMotion: Bool) -> some View {
+        IslandNoticePresentation(message: message, reduceMotion: reduceMotion)
+    }
+
+    static func noticeFrame(_ message: IslandNoticeQueue.Message, expansion: CGFloat, reduceMotion: Bool) -> some View {
+        Text(verbatim: NoticeLayout.displayText(message.text))
+            .font(Font(NoticeLayout.font))
+            .multilineTextAlignment(.center)
+            .lineLimit(2)
+            .minimumScaleFactor(0.9)
+            .accessibilityLabel(Text(verbatim: message.text))
+            .id(message)
+            .transition(.opacity)
+            // 两侧等宽留白，图标不挤占文字的中心位置。
+            .padding(.horizontal, NoticeLayout.iconSpace)
+            .overlay(alignment: .leading) {
+                if message.isProgress {
+                    ProgressView()
+                        .controlSize(.small)
+                        .tint(.white)
+                        .environment(\.colorScheme, .dark)
+                } else {
+                    Image(systemName: "info.circle.fill")
+                        .font(.system(size: 15))
+                        .foregroundStyle(.mint)
+                        .accessibilityHidden(true)
+                }
+            }
+            .foregroundStyle(.white)
+            .padding(.horizontal, NoticeLayout.inset)
+            .frame(minHeight: 34)
+            // 内容切换和外壳收放分别计时，连续消息不重播收放动画。
+            .animation(reduceMotion ? nil : PopupMotion.animation, value: message)
+            // 内容只做等比缩放，和外壳共用同一条动画曲线，不重新排版文字。
+            .scaleEffect(expansion)
+            .opacity(Double(expansion))
+            .background {
+                let capsule = IslandCapsule(expansion: expansion)
+                capsule.fill(.black)
+                    .overlay { capsule.strokeBorder(.white.opacity(0.16), lineWidth: 0.75) }
+                    .shadow(color: .black.opacity(0.2), radius: 5, y: 2)
+            }
+    }
+
+    private func windowModal(size: CGSize) -> some View {
+        let isPresented = model.quitConfirmOpen || model.windowConfirm != nil
+        return ZStack {
+            // 切换确认卡片时复用整窗遮罩，保留灰底拖动窗口的热区。
+            if isPresented {
+                Color.black.opacity(0.46)
+                    .overlay { WindowMoveScrim().frame(width: size.width, height: size.height) }
+                    .transition(.opacity)
+            }
+            if model.quitConfirmOpen {
+                QuitConfirmSheet()
+                    .transition(.opacity)
+                    .zIndex(1)
+            } else if let confirm = model.windowConfirm {
+                WindowConfirmCard(confirm: confirm)
+                    .id(confirm.id)
+                    .transition(.opacity)
+                    .zIndex(1)
+            }
+        }
+        .frame(width: size.width, height: size.height)
+        .animation(popupAnimation, value: model.quitConfirmOpen)
+        .animation(popupAnimation, value: model.windowConfirm?.id)
+        // 关闭即放行点击，不让淡出中的拖窗遮罩截走下一次操作。
+        .allowsHitTesting(isPresented)
+    }
+
+    private var tabBar: some View {
+        MainTabBar()
+    }
+}
+
+struct MainTabBar: View {
+    // 与托盘的两行状态区留出相近的宽度，计数变化时不挪动标签。
+    static let minimumStatusWidth: CGFloat = 300
+    static let inset: CGFloat = 16
+    static let gap: CGFloat = 12
+
+    var body: some View {
+        HStack(spacing: Self.gap) {
+            MainTabButtons().layoutPriority(1)
+            ChromeStatus(compact: false)
+                .frame(minWidth: Self.minimumStatusWidth, maxWidth: .infinity,
+                       minHeight: 32, alignment: .trailing)
+        }
+        .padding(.horizontal, Self.inset)
+        .padding(.vertical, 8)
+    }
+}
+
+struct MainTabButtons: View {
+    @EnvironmentObject private var model: AppModel
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            buttons(padding: 12)
+            buttons(padding: 8)
+            buttons(padding: 6).fontWidth(.condensed)
+        }
+    }
+
+    private func buttons(padding: CGFloat) -> some View {
+        HStack(spacing: 6) {
+            tabButton(.dependencies, "puzzlepiece.extension", L10n.t("tabs.dependencies"), padding: padding)
+            tabButton(.devices, "externaldrive", L10n.t("tabs.devices"), padding: padding)
+            if model.hasGuide {
+                tabButton(.help, "questionmark.circle", L10n.t("tabs.help"), padding: padding)
+            }
+            tabButton(.settings, "gearshape", L10n.t("tabs.settings"), padding: padding)
+        }
+        .fixedSize()
+    }
+
+    private func tabButton(_ tab: AppTab, _ icon: String, _ title: String, padding: CGFloat) -> some View {
+        Button {
+            model.setTab(tab)
+        } label: {
+            HStack(spacing: 6) {
+                Image(systemName: icon)
+                Text(title)
+            }
+            .font(.system(size: 13, weight: .semibold))
+            .padding(.horizontal, padding)
+            .padding(.vertical, 7)
+            .background(model.tab == tab ? Color.accentColor.opacity(0.16) : Color.clear, in: Capsule())
+            .contentShape(Rectangle())
+            .foregroundStyle(model.tab == tab ? Color.accentColor : Color.primary.opacity(0.75))
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// 确认层盖住整窗。灰底按下时拖动窗口，卡片按钮在更上层，不会跟着被拖。
+private struct WindowMoveScrim: NSViewRepresentable {
+    func makeNSView(context: Context) -> WindowMoveScrimView {
+        WindowMoveScrimView()
+    }
+
+    func updateNSView(_ nsView: WindowMoveScrimView, context: Context) {}
+}
+
+private final class WindowMoveScrimView: NSView {
+    override func mouseDown(with event: NSEvent) {
+        window?.performDrag(with: event)
+    }
+}

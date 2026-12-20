@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <script src="./assets/js/i18n.js" data-auto-lang defer></script>
+    <title>Nigate for macOS</title>
+    <link rel="icon" href="./assets/imgs/app%20icon/nigate.png">
+    <script>
+      const root = document.documentElement;
+      root.dataset.wallpaper = 'default';
+      try {
+        const wallpaper = localStorage.getItem('nigate-wallpaper');
+        if (wallpaper && /^[^/\\]+\.(?:jpe?g|png|webp|avif|gif)$/i.test(wallpaper)) {
+          const image = new Image();
+          image.onload = () => {
+            root.style.setProperty('--wallpaper', `url("${image.src}")`);
+            root.dataset.wallpaper = wallpaper;
+          };
+          image.src = `./assets/imgs/bg/web wallpapers/${encodeURIComponent(wallpaper)}`;
+        }
+        const theme = localStorage.getItem('nigate-theme');
+        const dark = theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      } catch {}
+    </script>
+    <style>
+      :root { color-scheme: light dark; font: 1rem/1.6 system-ui, sans-serif; }
+      html { min-height: 100%; background: #fff; }
+      html[data-theme='light'] { color-scheme: light; color: #24292f; }
+      html[data-theme='dark'] { color-scheme: dark; color: #f5f8ff; }
+      html::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background: var(--wallpaper, url('./assets/imgs/bg/web wallpapers/macos minimal white wallpaper.webp')) center / cover no-repeat;
+      }
+      html[data-theme='dark'][data-wallpaper='default']::before { filter: brightness(.3) saturate(.82) contrast(1.04); }
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: transparent; }
+      main { padding: 2rem 1rem; text-align: center; overflow-wrap: anywhere; }
+      h1 { margin: .25rem 0; font-size: 1.6rem; letter-spacing: -.02em; }
+      a { color: #0969da; text-underline-offset: .2em; }
+      #file:not([hidden]) {
+        display: inline-block;
+        padding: .65rem 1.25rem;
+        border: 1px solid #a6a6a6;
+        border-radius: .75rem;
+        background: #000;
+        color: #fff;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      #file:hover { background: #242424; }
+      .return-links { display: flex; justify-content: center; flex-wrap: wrap; gap: .65rem; margin-top: 1.25rem; }
+      .return-links a {
+        padding: .45rem .85rem;
+        border: 1px solid rgba(100, 110, 120, .45);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, .82);
+        color: #24292f;
+        font-weight: 600;
+        text-decoration: none;
+        backdrop-filter: blur(10px);
+      }
+      .return-links a:hover { background: rgba(255, 255, 255, .96); }
+      html[data-theme='dark'] .return-links a { background: rgba(20, 25, 34, .82); color: #f5f8ff; border-color: rgba(255, 255, 255, .35); }
+      html[data-theme='dark'] .return-links a:hover { background: rgba(20, 25, 34, .96); }
+      @media (orientation: portrait) {
+        html[data-wallpaper='sodagreen air.jpg']::before { background-position: 20% center; }
+        html[data-wallpaper='taimei.jpg']::before { background-position: 54% center; }
+      }
+      @media (prefers-color-scheme: dark) { a { color: #58a6ff; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img id="brand-icon" src="./assets/imgs/app%20icon/nigate.svg" alt="Nigate app icon" width="96" height="96">
+      <h1>Nigate for macOS</h1>
+      <p id="message" role="status"></p>
+      <a id="file" hidden></a>
+      <p><a id="release" href="https://github.com/hoochanlon/Free-NTFS-for-Mac/releases/latest">GitHub Releases</a></p>
+      <nav class="return-links" aria-label="Page navigation">
+        <a id="website" href="https://hoochanlon.github.io/Free-NTFS-for-Mac/">Nigate</a>
+        <a id="project" href="https://github.com/hoochanlon/Free-NTFS-for-Mac">GitHub</a>
+      </nav>
+    </main>
+    <script type="module">
+      const params = new URLSearchParams(location.search);
+      const lite = params.get('edition') === 'lite';
+      const { home, t } = await window.NigateI18n;
+      if (lite) {
+        document.title = 'Nigate Lite for macOS';
+        document.querySelector('h1').textContent = document.title;
+        const brandIcon = document.getElementById('brand-icon');
+        brandIcon.alt = 'Nigate Lite app icon';
+        brandIcon.style.filter = 'hue-rotate(188deg) saturate(.88)';
+      }
+      const message = document.getElementById('message');
+      const file = document.getElementById('file');
+      const releaseLink = document.getElementById('release');
+      const websiteLink = document.getElementById('website');
+      const projectLink = document.getElementById('project');
+      message.textContent = t('download.loading', '…');
+      releaseLink.textContent = t('download.release', releaseLink.textContent);
+      websiteLink.textContent = t('download.website', websiteLink.textContent);
+      websiteLink.href = home;
+      projectLink.textContent = t('download.project', projectLink.textContent);
+      const nav = document.querySelector('.return-links');
+      nav.setAttribute('aria-label', t('download.navigation', nav.getAttribute('aria-label')));
+
+      async function downloadLatest() {
+        const repo = 'hoochanlon/Free-NTFS-for-Mac';
+        try {
+          const response = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, {
+            cache: 'no-store',
+            signal: AbortSignal.timeout(10000)
+          });
+          if (!response.ok) throw new Error(`GitHub HTTP ${response.status}`);
+          const release = await response.json();
+          if (release.draft || release.prerelease) throw new Error('Not a stable release');
+
+          // 即使只有一个附件，也不能用另一版的 DMG 代替用户选择的版本。
+          const version = release.tag_name.replace(/^v/i, '');
+          const expected = `Nigate${lite ? '-Lite' : ''}-${version}.dmg`;
+          const dmg = release.assets.find(asset => asset.state === 'uploaded' && asset.name === expected);
+          if (!dmg) {
+            message.textContent = t(lite ? 'download.missingLite' : 'download.missingFull', `${expected} unavailable`);
+            return;
+          }
+          if (!dmg.browser_download_url.startsWith(`https://github.com/${repo}/releases/download/`)) {
+            throw new Error('Invalid download URL');
+          }
+
+          file.href = dmg.browser_download_url;
+          file.textContent = dmg.name;
+          file.hidden = false;
+          message.textContent = t('download.ready', 'Download:');
+          location.replace(file.href);
+        } catch {
+          message.textContent = t('download.fallback', 'Download manually via GitHub Releases.');
+        }
+      }
+
+      downloadLatest();
+    </script>
+  </body>
+</html>

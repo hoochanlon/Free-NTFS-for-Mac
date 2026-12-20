@@ -1,0 +1,235 @@
+#!/bin/bash
+set -euo pipefail
+
+MACOS_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+PROJECT_ROOT="$(cd "$MACOS_ROOT/.." && pwd)"
+cd "$PROJECT_ROOT"
+
+source "$MACOS_ROOT/Scripts/package-options.sh"
+SIGNING_IDENTITY="${DEVELOPER_ID_APPLICATION:-}"
+NOTARY_PROFILE="${NOTARY_PROFILE:-}"
+NOTARIZE="${NOTARIZE:-0}"
+ASSET_DIR="$PROJECT_ROOT/dmg-assets"
+DIST_DIR="$PROJECT_ROOT/dist"
+if [[ ! -d "$ASSET_DIR" ]]; then
+  echo "DMG assets directory not found: $ASSET_DIR" >&2
+  exit 1
+fi
+
+for command in diskutil osascript sips; do
+  if ! command -v "$command" >/dev/null 2>&1; then
+    echo "$command is required to create a styled DMG." >&2
+    exit 1
+  fi
+done
+
+# 按能力选择后端；新后端运行失败时直接报错，不以旧命令掩盖错误。
+IMAGE_BACKEND=hdiutil
+if diskutil image create from --help >/dev/null 2>&1 && \
+   diskutil image attach --help >/dev/null 2>&1; then
+  IMAGE_BACKEND=diskutil
+elif ! command -v hdiutil >/dev/null 2>&1; then
+  echo "hdiutil is required on macOS versions without diskutil image support." >&2
+  exit 1
+fi
+
+if [[ "$NOTARIZE" == "1" && ( -z "$SIGNING_IDENTITY" || -z "$NOTARY_PROFILE" ) ]]; then
+  echo "NOTARIZE=1 requires DEVELOPER_ID_APPLICATION and NOTARY_PROFILE." >&2
+  exit 1
+fi
+
+VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$MACOS_ROOT/Info.plist")"
+# DMG 单独提交公证，两版共用一次主应用构建。
+NOTARIZE=0 "$MACOS_ROOT/Scripts/build.sh" "$CONFIGURATION" "$EDITION"
+
+# 相对旧版 1024×760 按 0.75 等比缩小，图标与坐标同步缩放。
+WINDOW_WIDTH=768
+WINDOW_HEIGHT=570
+WINDOW_X=120
+WINDOW_Y=120
+
+detach_image() {
+  if [[ -z "$MOUNT_DEVICE" ]]; then
+    return 0
+  fi
+  if [[ "$IMAGE_BACKEND" == "diskutil" ]]; then
+    diskutil eject "$MOUNT_DEVICE" >/dev/null 2>&1 || {
+      diskutil unmountDisk force "$MOUNT_DEVICE" >/dev/null &&
+        diskutil eject "$MOUNT_DEVICE" >/dev/null
+    }
+  else
+    hdiutil detach "$MOUNT_DEVICE" >/dev/null 2>&1 ||
+      hdiutil detach -force "$MOUNT_DEVICE" >/dev/null
+  fi
+}
+
+cleanup() {
+  if ! detach_image; then
+    echo "Unable to eject $MOUNT_DEVICE; staging files preserved at $STAGING_ROOT" >&2
+    return
+  fi
+  rm -rf "$STAGING_ROOT"
+}
+
+# 每个镜像在独立子 Shell 内挂载和清理，失败时只清理本次工作目录。
+package_dmg() (
+  local PACKAGE_NAME="$1"
+  APP="$DIST_DIR/$PACKAGE_NAME.app"
+  STAGING_ROOT="$(mktemp -d "$PROJECT_ROOT/.dmg-staging.XXXXXX")"
+  STAGING_DIR="$STAGING_ROOT/$PACKAGE_NAME"
+  DMG_PATH="$DIST_DIR/$PACKAGE_NAME-${VERSION}.dmg"
+  RW_DMG_PATH="$STAGING_ROOT/$PACKAGE_NAME-${VERSION}-rw.dmg"
+  VOLUME_NAME="${DMG_VOLUME_NAME:-${PACKAGE_NAME//-/ } ${VERSION}}"
+  BACKGROUND_IMAGE="$STAGING_DIR/.background/dmg-background.png"
+  MOUNT_POINT=""
+  MOUNT_DEVICE=""
+  trap cleanup EXIT
+
+  mkdir -p "$STAGING_DIR/.background" "$DIST_DIR"
+  cp -R "$APP" "$STAGING_DIR/$PACKAGE_NAME.app"
+  cp -R "$ASSET_DIR"/. "$STAGING_DIR/"
+  if [[ "$PACKAGE_NAME" == "Nigate-Lite" ]]; then
+    # 只改 Lite 暂存副本，源资产和正式版保持不变。
+    sed -i '' "s/Nigate\\.app/${PACKAGE_NAME}.app/g" \
+      "$STAGING_DIR/提示损坏？点我.command" "$STAGING_DIR/README.md"
+  fi
+
+  FSKIT_EXTENSION="$STAGING_DIR/$PACKAGE_NAME.app/Contents/Extensions/NigateFSKitExtension.appex"
+  if [[ "${FSKIT_RESTRICTED_ENTITLEMENTS:-0}" == "1" ]]; then
+    if [[ ! -x "$FSKIT_EXTENSION/Contents/MacOS/NigateFSKitExtension" ]]; then
+      echo "Missing FSKit extension executable in staged app: $FSKIT_EXTENSION" >&2
+      exit 1
+    fi
+  elif [[ -e "$FSKIT_EXTENSION" ]]; then
+    echo "Unexpected FSKit extension in default DMG: $FSKIT_EXTENSION" >&2
+    exit 1
+  fi
+
+  # Finder only accepts a background picture from the mounted, writable image.
+  sips -s format png "$ASSET_DIR/dmg-background.svg" --out "$BACKGROUND_IMAGE" >/dev/null
+  rm -f "$STAGING_DIR/dmg-background.svg"
+  ln -s /Applications "$STAGING_DIR/Applications"
+
+  rm -f "$DMG_PATH"
+  if [[ "$IMAGE_BACKEND" == "diskutil" ]]; then
+    diskutil image create from --format RAW --volumeName "$VOLUME_NAME" \
+      "$STAGING_DIR" "$RW_DMG_PATH"
+  else
+    hdiutil create \
+      -volname "$VOLUME_NAME" \
+      -srcfolder "$STAGING_DIR" \
+      -ov \
+      -format UDRW \
+      "$RW_DMG_PATH"
+  fi
+
+  # 不要 nobrowse：Finder 必须能看到卷，才能保存安装窗口布局。
+  if [[ "$IMAGE_BACKEND" == "diskutil" ]]; then
+    ATTACH_OUTPUT="$(diskutil image attach "$RW_DMG_PATH")"
+  else
+    ATTACH_OUTPUT="$(hdiutil attach -noverify -noautoopen -readwrite "$RW_DMG_PATH")"
+  fi
+  # 两个后端均输出制表符分隔的设备、类型、挂载点；只卸载本次返回的设备。
+  MOUNT_DEVICE="$(printf '%s\n' "$ATTACH_OUTPUT" | awk '/^\/dev\//{print $1; exit}')"
+  MOUNT_POINT="$(printf '%s\n' "$ATTACH_OUTPUT" | awk -F '\t' '/\/Volumes\//{print $NF; exit}')"
+  MOUNT_POINT="${MOUNT_POINT%"${MOUNT_POINT##*[![:space:]]}"}"
+  if [[ -z "$MOUNT_DEVICE" || -z "$MOUNT_POINT" ]]; then
+    printf 'Unable to identify attached DMG device or mount point:\n%s\n' "$ATTACH_OUTPUT" >&2
+    exit 1
+  fi
+
+  for _ in $(seq 1 50); do
+    if [[ -d "$MOUNT_POINT/$PACKAGE_NAME.app" ]]; then
+      break
+    fi
+    sleep 0.1
+  done
+
+  if [[ ! -d "$MOUNT_POINT/$PACKAGE_NAME.app" ]]; then
+    echo "Unable to find mounted DMG volume: $MOUNT_POINT" >&2
+    exit 1
+  fi
+
+  WINDOW_RIGHT=$((WINDOW_X + WINDOW_WIDTH))
+  WINDOW_BOTTOM=$((WINDOW_Y + WINDOW_HEIGHT))
+
+  style_dmg_window() {
+    osascript <<APPLESCRIPT
+set mountAlias to POSIX file "$MOUNT_POINT" as alias
+set backgroundAlias to POSIX file "$MOUNT_POINT/.background/dmg-background.png" as alias
+tell application "Finder"
+  reopen
+  activate
+  open mountAlias
+  delay 1
+  set win to container window of mountAlias
+  tell win
+    set current view to icon view
+    set toolbar visible to false
+    set sidebar width to 0
+    set statusbar visible to true
+    set bounds to {$WINDOW_X, $WINDOW_Y, $WINDOW_RIGHT, $WINDOW_BOTTOM}
+  end tell
+  set opts to the icon view options of win
+  tell opts
+    set icon size to 96
+    set text size to 12
+    set arrangement to not arranged
+  end tell
+  set background picture of opts to backgroundAlias
+  set position of item "$PACKAGE_NAME.app" of mountAlias to {192, 188}
+  set position of item "Applications" of mountAlias to {576, 188}
+  set position of item "README.md" of mountAlias to {192, 398}
+  set position of item "提示损坏？点我.command" of mountAlias to {576, 398}
+  close win
+  delay 0.4
+  open mountAlias
+  delay 2
+  set win to container window of mountAlias
+  set bounds of win to {$WINDOW_X, $WINDOW_Y, $WINDOW_RIGHT, $WINDOW_BOTTOM}
+  close win
+end tell
+APPLESCRIPT
+  }
+
+  styled=0
+  for attempt in 1 2 3 4 5 6; do
+    if style_dmg_window; then
+      styled=1
+      break
+    fi
+    echo "Finder not ready for DMG styling (attempt $attempt), retrying..." >&2
+    sleep 1
+  done
+  if [[ "$styled" -ne 1 ]]; then
+    echo "Finder could not style the DMG window for volume: $VOLUME_NAME" >&2
+    exit 1
+  fi
+
+  sync
+  sleep 1
+  detach_image
+  MOUNT_POINT=""
+  MOUNT_DEVICE=""
+  if [[ "$IMAGE_BACKEND" == "diskutil" ]]; then
+    diskutil image create from --format UDZO "$RW_DMG_PATH" "$DMG_PATH"
+  else
+    hdiutil convert "$RW_DMG_PATH" \
+      -format UDZO \
+      -imagekey zlib-level=9 \
+      -ov \
+      -o "$DMG_PATH" >/dev/null
+  fi
+
+  if [[ "$NOTARIZE" == "1" ]]; then
+    xcrun notarytool submit "$DMG_PATH" --keychain-profile "$NOTARY_PROFILE" --wait
+    xcrun stapler staple "$DMG_PATH"
+    xcrun stapler validate "$DMG_PATH"
+  fi
+
+  echo "Built $DMG_PATH"
+)
+
+for name in "${PACKAGE_NAMES[@]}"; do
+  package_dmg "$name"
+done
