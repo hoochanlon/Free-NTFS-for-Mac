@@ -131,8 +131,12 @@ swift test                       # 运行测试
 
 ## 反馈与支持
 
+<div align="center" markdown="1">
+
 | 微信联系作者 | 自愿赞助 |
 | :---: | :---: |
 | <img src="assets/imgs/support/Wechat.png" alt="作者微信二维码" width="200" height="198" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async"> | <img src="assets/imgs/support/Sponsor%20Code.png" alt="Nigate 赞助二维码" width="200" height="200" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async"> |
+
+</div>
 
 感谢所有[贡献者](ACKNOWLEDGMENTS.md)。

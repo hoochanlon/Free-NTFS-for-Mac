@@ -131,8 +131,12 @@ swift test                       # 執行測試
 
 ## 意見回饋與支持
 
+<div align="center" markdown="1">
+
 | 透過微信聯絡作者 | 自由贊助 |
 | :---: | :---: |
 | <img src="assets/imgs/support/Wechat.png" alt="作者的微信 QR Code" width="200" height="198" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async"> | <img src="assets/imgs/support/Sponsor%20Code.png" alt="贊助 Nigate 的 QR Code" width="200" height="200" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async"> |
+
+</div>
 
 感謝所有[貢獻者](ACKNOWLEDGMENTS.md)。

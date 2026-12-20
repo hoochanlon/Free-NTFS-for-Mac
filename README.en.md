@@ -117,8 +117,12 @@ The Bash scripts in `ninja/` run independently of the Nigate app. See the [Ninja
 
 ## Feedback and support
 
+<div align="center" markdown="1">
+
 | Contact the author on WeChat | Support Nigate |
 | :---: | :---: |
 | <img src="assets/imgs/support/Wechat.png" alt="WeChat QR code for the author" width="200" height="198" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async"> | <img src="assets/imgs/support/Sponsor%20Code.png" alt="QR code for donations to Nigate" width="200" height="200" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async"> |
+
+</div>
 
 Thanks to all our [contributors](ACKNOWLEDGMENTS.md).

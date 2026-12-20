@@ -117,8 +117,12 @@ swift test                       # テストを実行
 
 ## お問い合わせと支援
 
+<div align="center" markdown="1">
+
 | WeChat で作者に連絡 | Nigate への寄付 |
 | :---: | :---: |
 | <img src="assets/imgs/support/Wechat.png" alt="作者の WeChat の QR コード" width="200" height="198" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async"> | <img src="assets/imgs/support/Sponsor%20Code.png" alt="Nigate への寄付用 QR コード" width="200" height="200" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async"> |
+
+</div>
 
 [ご協力いただいた皆さま](ACKNOWLEDGMENTS.md)に感謝します。
