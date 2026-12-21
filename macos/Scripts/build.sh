@@ -160,7 +160,7 @@ copy_resources() {
     excludes+=(--exclude='madeintaiwan-2.svg')
   fi
   if [[ "$SHOW_MY_NAME_BADGE" == false ]]; then
-    excludes+=(--exclude='myname.svg')
+    excludes+=(--exclude='hwuchenglung.svg')
   fi
   local help_source="$MACOS_ROOT/Sources/Nigate/Resources/Help"
   if [[ "$PACKAGE_NAME" == "Nigate-Lite" || "$INCLUDE_CYBERPUNK_2027" == false ]]; then
@@ -176,7 +176,7 @@ copy_resources() {
   validate_badge_resource "$resources/madeinchina-2.svg" MadeInBadge "$MADE_IN_BADGE" china-2
   validate_badge_resource "$resources/madeintaiwan-1.svg" MadeInBadge "$MADE_IN_BADGE" taiwan-1
   validate_badge_resource "$resources/madeintaiwan-2.svg" MadeInBadge "$MADE_IN_BADGE" taiwan-2
-  validate_badge_resource "$resources/myname.svg" ShowMyNameBadge "$SHOW_MY_NAME_BADGE" true
+  validate_badge_resource "$resources/hwuchenglung.svg" ShowMyNameBadge "$SHOW_MY_NAME_BADGE" true
 
   if [[ "$PACKAGE_NAME" == "Nigate-Lite" ]]; then
     if [[ -e "$resources/Help" || -e "$resources/os wallpapers" ||

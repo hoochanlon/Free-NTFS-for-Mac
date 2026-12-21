@@ -62,7 +62,7 @@ struct AboutSheet: View {
 
     private static let myNameBadge: NSImage? = {
         if let buildFlags, buildFlags["ShowMyNameBadge"] as? Bool != true { return nil }
-        guard let url = Bundle.module.url(forResource: "myname", withExtension: "svg") else { return nil }
+        guard let url = Bundle.module.url(forResource: "hwuchenglung", withExtension: "svg") else { return nil }
         return NSImage(contentsOf: url)
     }()
 

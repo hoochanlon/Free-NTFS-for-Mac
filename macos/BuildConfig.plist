@@ -8,7 +8,7 @@
     <!-- 完整版和 Lite 版「关于」窗口的产地徽标：china-1 / china-2 / taiwan-1 / taiwan-2 / none（不显示）。仅打包选中的 SVG。 -->
     <key>MadeInBadge</key>
     <string>taiwan-1</string>
-    <!-- 完整版和 Lite 版的「关于」窗口：true 显示作者签名，false 隐藏且不打包 myname.svg。 -->
+    <!-- 完整版和 Lite 版的「关于」窗口：true 显示作者签名，false 隐藏且不打包 hwuchenglung.svg。 -->
     <key>ShowMyNameBadge</key>
     <true/>
 </dict>
