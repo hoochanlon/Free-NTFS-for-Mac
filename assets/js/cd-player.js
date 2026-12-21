@@ -16,7 +16,7 @@
   const wallpaperBase = new URL('../wallpapers/', document.currentScript.src);
   const autoWallpaper = document.currentScript.dataset.autoWallpaper !== 'false';
   const { lang, t, assets } = await window.NigateI18n;
-  const defaultWallpaper = 'macos minimal white wallpaper.webp';
+  const defaultWallpaper = 'macOS 極簡白色桌布.webp';
   const wallpaperConfig = new Map((window.NIGATE_WALLPAPER_CONFIG || []).map(item => [item.file, item]));
   // Use the site's file inventory rather than inferring a wallpaper from a song title.
   const wallpapers = (window.NIGATE_WALLPAPERS || []).filter(file =>

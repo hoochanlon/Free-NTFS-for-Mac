@@ -31,7 +31,7 @@
 <script src="{{ '/assets/js/poem.js' | relative_url }}" defer data-poems="{{ poems | sort | jsonify | escape }}"></script>
 {% endif %}
 {% if site.music_enabled == true %}
-{% if page.url == '/' or page.url == '/index.html' or page.path == 'README.md' or page.path == 'README.zh-TW.md' or page.path == 'README.en.md' or page.path == 'README.ja.md' %}
+{% if page.url == '/' or page.url == '/index.html' or page.path == 'README.md' or page.path == 'README.zh-CN.md' or page.path == 'README.en.md' or page.path == 'README.ja.md' %}
   {% assign cd_audio_count = 0 %}
   {% for playlist_track in site.music_playlist %}
     {% if playlist_track.enabled != false and playlist_track.path %}

@@ -8,41 +8,41 @@ music_enabled: true
 # 歌曲壁纸：true 默认跟随歌曲切换；false 只手动选图。手动选图后，切歌不会覆盖选择。
 music_auto_wallpaper_enabled: true
 
-# 壁纸：file 填 assets/wallpapers/ 下的文件名。新图片会自动列出。
-# name 未配置或留空时显示文件名，默认背景则沿用当前语言的名称。
+# 桌布：file 填入 assets/wallpapers/ 下的檔名。新圖片會自動列出。
+# name 未設定或留空時顯示檔名，預設背景則沿用目前語言的名稱。
 wallpapers:
-  - file: "macos minimal white wallpaper.webp"
+  - file: "macOS 極簡白色桌布.webp"
     name: ""
-  - file: "fuji.jpg"
+  - file: "富士山.jpg"
     name: "富士山"
-  - file: "sodagreen air.jpg"
-    name: "空气中的视听与幻觉"
-  - file: "taimei.jpg"
-    name: "我爱台妹"
-  - file: "Anthem of the Heart.jpg"
-    name: "心欲呐喊"
-  - file: "taichung station.jpg"
-    name: "台中火车站（旧）"
+  - file: "空氣中的視聽與幻覺.jpg"
+    name: "空氣中的視聽與幻覺"
+  - file: "我愛台妹.jpg"
+    name: "我愛台妹"
+  - file: "心欲吶喊.jpg"
+    name: "心欲吶喊"
+  - file: "臺中火車站（舊）.jpg"
+    name: "臺中火車站（舊）"
 
-# 播放列表：按此处顺序播放；未列出的歌曲不显示，enabled: false 可临时隐藏。
-# path 相对于 assets/CD，播放顺序不依赖文件夹编号。
-# wallpaper 填 assets/wallpapers/ 下的图片文件名（含扩展名）。
-# 多首歌可以共用一张图；留空或文件不存在时使用网页默认背景。
+# 播放清單：依下列順序播放；未列出的歌曲不顯示，enabled: false 可暫時隱藏。
+# path 相對於 assets/CD，不依賴資料夾編號。
+# wallpaper 填入 assets/wallpapers/ 下的圖片檔名（含副檔名）。
+# 多首歌可以共用一張圖；留空或找不到檔案時使用網頁預設背景。
 music_playlist:
-  - path: "空气中的视听与幻觉/苏打绿 - 空气中的视听与幻觉.mp3"
-    wallpaper: "sodagreen air.jpg"
+  - path: "空氣中的視聽與幻覺/蘇打綠 - 空氣中的視聽與幻覺.mp3"
+    wallpaper: "空氣中的視聽與幻覺.jpg"
     enabled: true
-  - path: "海海人生/王杰 - 海海人生.mp3"
-    wallpaper: "taichung station.jpg"
+  - path: "海海人生/王傑 - 海海人生.mp3"
+    wallpaper: "臺中火車站（舊）.jpg"
     enabled: true
-  - path: "我爱台妹/热狗&张震岳 - 我爱台妹.mp3"
-    wallpaper: "taimei.jpg"
+  - path: "我愛台妹/熱狗&張震嶽 - 我愛台妹.mp3"
+    wallpaper: "我愛台妹.jpg"
     enabled: true
   - path: "花咲く旅路/原由子 - 花咲く旅路.mp3"
-    wallpaper: "fuji.jpg"
+    wallpaper: "富士山.jpg"
     enabled: true
-  - path: "時の流れに身をまかせ/邓丽君 - 時の流れに身をまかせ.mp3"
-    wallpaper: "Anthem of the Heart.jpg"
+  - path: "時の流れに身をまかせ/鄧麗君 - 時の流れに身をまかせ.mp3"
+    wallpaper: "心欲吶喊.jpg"
     enabled: true
 
 # 网页悬停气泡：false 关闭图片、链接和播放器等的提示；true 恢复原有提示。
@@ -71,16 +71,16 @@ defaults:
   - scope:
       path: README.md
     values:
-      lang: zh-CN
-      title: Mac 免费 NTFS 读写工具（开源）
-      description: Nigate 是一款免费开源的 Mac NTFS 读写工具。通过 macFUSE 和 ntfs-3g，在 macOS 14 及以上版本中直接用 Finder 读写 NTFS 移动硬盘和 U 盘，支持自动挂载和批量切换读写模式。
-  - scope:
-      path: README.zh-TW.md
-    values:
       lang: zh-TW
       locale: zh_TW
       title: Mac 免費開源 NTFS 讀寫工具
       description: Nigate 是免費開源的 Mac NTFS 讀寫工具。搭配 macFUSE 和 ntfs-3g，即可在 macOS 14 以上版本透過 Finder 讀寫 NTFS 外接硬碟和隨身碟，並支援自動掛載和批次切換讀寫模式。
+  - scope:
+      path: README.zh-CN.md
+    values:
+      lang: zh-CN
+      title: Mac 免费 NTFS 读写工具（开源）
+      description: Nigate 是一款免费开源的 Mac NTFS 读写工具。通过 macFUSE 和 ntfs-3g，在 macOS 14 及以上版本中直接用 Finder 读写 NTFS 移动硬盘和 U 盘，支持自动挂载和批量切换读写模式。
   - scope:
       path: README.en.md
     values:

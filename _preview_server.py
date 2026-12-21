@@ -8,8 +8,8 @@
 
 浏览器打开：
 
-    http://127.0.0.1:4173/_preview.html      简体中文 README.md
-    http://127.0.0.1:4173/README.zh-TW.html  正体中文（台湾）
+    http://127.0.0.1:4173/_preview.html      正体中文（台湾） README.md
+    http://127.0.0.1:4173/README.zh-CN.html  简体中文
     http://127.0.0.1:4173/README.en.html     英文
     http://127.0.0.1:4173/README.ja.html     日文
 

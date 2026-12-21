@@ -118,7 +118,7 @@ html::before {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: url('../wallpapers/macos minimal white wallpaper.webp') center / cover no-repeat;
+  background: url('../wallpapers/macOS 極簡白色桌布.webp') center / cover no-repeat;
 }
 
 /* 播放器切歌时叠加新壁纸，用透明度交叉淡化，避免背景瞬间跳变。 */
@@ -142,8 +142,8 @@ html[data-theme='dark'] .page-wallpaper[data-scene='default'] {
 
 /* 竖屏按每张图的主体取景，避免只剩下纯色背景。 */
 @media (orientation: portrait) {
-  .page-wallpaper[data-scene='sodagreen air.jpg'] { background-position: 20% center; }
-  .page-wallpaper[data-scene='taimei.jpg'] { background-position: 54% center; }
+  .page-wallpaper[data-scene='空氣中的視聽與幻覺.jpg'] { background-position: 20% center; }
+  .page-wallpaper[data-scene='我愛台妹.jpg'] { background-position: 54% center; }
 }
 
 /* 保持画面中心通透，只在歌词和控件附近压暗边缘。 */

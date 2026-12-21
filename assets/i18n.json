@@ -1,6 +1,14 @@
 {
   "zh-CN": {
-    "readme": "README.md",
+    "readme": "README.zh-CN.md",
+    "assets": {
+      "wallpapers": {
+        "心欲吶喊.jpg": "心欲呐喊",
+        "空氣中的視聽與幻覺.jpg": "空气中的视听与幻觉",
+        "臺中火車站（舊）.jpg": "台中火车站（旧）",
+        "我愛台妹.jpg": "我爱台妹"
+      }
+    },
     "theme": {
       "toLight": "切换到日间模式",
       "toDark": "切换到夜间模式"
@@ -64,14 +72,8 @@
     }
   },
   "zh-TW": {
-    "readme": "README.zh-TW.md",
+    "readme": "README.md",
     "assets": {
-      "wallpapers": {
-        "Anthem of the Heart.jpg": "心欲吶喊",
-        "sodagreen air.jpg": "空氣中的視聽與幻覺",
-        "taichung station.jpg": "臺中火車站（舊）",
-        "taimei.jpg": "我愛台妹"
-      },
       "poems": {
         "台中.txt": "臺中.txt"
       }

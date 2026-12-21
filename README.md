@@ -4,18 +4,18 @@
 
 <h1 align="center">Nigate (Free-NTFS-for-Mac)</h1>
 
-<p align="center">免费开源的 NTFS 读写工具，适用于 macOS 14 及以上版本。</p>
+<p align="center">免費開源的 NTFS 讀寫工具，適用於 macOS 14 以上版本。</p>
 
 <p align="center">
-  <a href="mailto:hoochanlon@outlook.com"><img src="./assets/images/badges/hwuchenglung.svg" alt="作者胡成龙的签名（点击发送邮件）" width="88" align="middle" /></a>
+  <a href="mailto:hoochanlon@outlook.com"><img src="./assets/images/badges/hwuchenglung.svg" alt="作者胡成龍的簽名（點此寄信給作者）" width="88" align="middle" /></a>
   &emsp;
-  <img src="./assets/images/badges/madeintaiwan-2.svg" alt="台湾制造" width="100" align="middle" />
+  <img src="./assets/images/badges/madeintaiwan-2.svg" alt="台灣製造" width="100" align="middle" />
 </p>
 
 <div class="language-switcher" align="center" markdown="1">
 
-[<img src="./assets/images/flags/cn.svg" alt="" width="18" height="18" align="texttop" />&nbsp;简体中文](README.md) &nbsp;·&nbsp;
-[<img src="./assets/images/flags/tw.svg" alt="" width="18" height="18" align="texttop" />&nbsp;正體中文（台灣）](README.zh-TW.md) &nbsp;·&nbsp;
+[<img src="./assets/images/flags/tw.svg" alt="" width="18" height="18" align="texttop" />&nbsp;正體中文（台灣）](README.md) &nbsp;·&nbsp;
+[<img src="./assets/images/flags/cn.svg" alt="" width="18" height="18" align="texttop" />&nbsp;简体中文](README.zh-CN.md) &nbsp;·&nbsp;
 [<img src="./assets/images/flags/us.svg" alt="" width="18" height="18" align="texttop" />&nbsp;English](README.en.md) &nbsp;·&nbsp;
 [<img src="./assets/images/flags/jp.svg" alt="" width="18" height="18" align="texttop" />&nbsp;日本語](README.ja.md)
 
@@ -23,120 +23,120 @@
 
 <p align="center">
   <span class="download-buttons">
-    <a href="https://hoochanlon.github.io/Free-NTFS-for-Mac/download.html?lang=zh-CN"><img src="./assets/images/downloads/download-macos.svg" alt="下载 Nigate Full 完整版（macOS DMG）" width="164" height="56" /></a>
-    <a href="https://hoochanlon.github.io/Free-NTFS-for-Mac/download.html?lang=zh-CN&amp;edition=lite"><img src="./assets/images/downloads/download-macos-lite.svg" alt="下载 Nigate Lite 精简版（macOS DMG）" width="164" height="56" /></a>
+    <a href="https://hoochanlon.github.io/Free-NTFS-for-Mac/download.html?lang=zh-TW"><img src="./assets/images/downloads/download-macos.svg" alt="下載 Nigate Full 完整版（macOS DMG）" width="164" height="56" /></a>
+    <a href="https://hoochanlon.github.io/Free-NTFS-for-Mac/download.html?lang=zh-TW&amp;edition=lite"><img src="./assets/images/downloads/download-macos-lite.svg" alt="下載 Nigate Lite 精簡版（macOS DMG）" width="164" height="56" /></a>
   </span><br />
-  <span class="download-note">Full 完整版和 Lite 精简版的 NTFS 读写功能相同。仅完整版提供内置指南手册和「赛博义眼」换肤功能。</span><br />
-  <a href="https://github.com/hoochanlon/Free-NTFS-for-Mac/releases/latest">更新说明</a> &nbsp;·&nbsp; <a href="https://github.com/hoochanlon/Free-NTFS-for-Mac/releases">历史版本</a>
+  <span class="download-note">Full 完整版與 Lite 精簡版的 NTFS 讀寫功能相同。只有完整版提供內建指南手冊和「賽博義眼」換膚功能。</span><br />
+  <a href="https://github.com/hoochanlon/Free-NTFS-for-Mac/releases/latest">更新說明</a> &nbsp;·&nbsp; <a href="https://github.com/hoochanlon/Free-NTFS-for-Mac/releases">歷代版本</a>
 </p>
 
-## 快速开始
+## 快速入門
 
-1. 点击上方的 Full 或 Lite 按钮下载最新版 DMG。打开后，将 `Nigate.app`（完整版）或 `Nigate-Lite.app`（精简版）拖到「应用程序」。
-2. 打开 Nigate，在「系统依赖」中点击「检查依赖」。默认读写方式需要 macFUSE 和 `ntfs-3g`。如有缺失，点击「一键安装依赖」，按系统提示批准扩展后重新检查。
-3. 接入 NTFS 磁盘，在「NTFS 卷」中找到目标卷，点击「读写」，按提示进行管理员授权。挂载成功后即可在 Finder 中写入文件。
+1. 按一下上方的 Full 或 Lite 按鈕，下載最新版 DMG。打開後，將 `Nigate.app`（完整版）或 `Nigate-Lite.app`（精簡版）拖移到「應用程式」檔案夾。
+2. 開啟 Nigate，在「系統相依項目」中按一下「檢查相依項目」。預設的讀寫方式需要 macFUSE 和 `ntfs-3g`。若有缺少的元件，請按一下「一鍵安裝相依項目」，依照系統提示核准延伸功能後再檢查一次。
+3. 接上 NTFS 磁碟，在「NTFS 卷宗」中找到要使用的卷宗，按一下「讀寫」，再依提示以管理者身分授權。掛載成功後，就能在 Finder 中寫入檔案。
 
-Nigate 也支持自动挂载、批量切换读写模式，并可在传输文件时防止 Mac 休眠。应用界面和[完整版内置指南](macos/Sources/Nigate/Resources/Help/help.zh-CN.md)支持简体中文、[正体中文（台湾）](macos/Sources/Nigate/Resources/Help/help.zh-TW.md)等 11 种语言，默认跟随系统，可在「设置 → 语言」中切换。
+Nigate 也能自動掛載磁碟、一次切換多個卷宗的讀寫模式，並在傳輸檔案時防止 Mac 進入睡眠。應用程式介面和[完整版內建指南](macos/Sources/Nigate/Resources/Help/help.zh-TW.md)支援正體中文（台灣）等 11 種語言。預設會跟隨系統語言，也可以在「設定 → 語言」中切換。
 
 <p align="center">
   <img width="720" height="487" alt="demo" src="./assets/images/demo.gif" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async" /><br />
-  <em>演示图使用旧版界面，按钮名称和位置以当前版本为准。</em>
+  <em>示範動畫使用舊版介面，按鈕名稱與位置請以目前版本為準。</em>
 </p>
 
-## 挂载后端
+## 掛載後端
 
-日常读写 NTFS 磁盘，请在「设置 → 挂载后端」中使用默认的 **ntfs-3g（兼容）**，配合 macFUSE 即可。
+平常讀寫 NTFS 磁碟時，請在「設定 → 掛載後端」中保留預設的 **ntfs-3g（相容）**，搭配 macFUSE 即可。
 
-**为什么 FSKit（原生）是灰色的？**
+**為什麼「FSKit（原生）」呈現灰色，無法選取？**
 
-Nigate 是一个由个人维护的免费开源项目。目前项目预算不足以支付 Apple Developer Program 的年费，因此暂时无法提供带有 FSKit 模块授权签名的发布版。感谢你的理解。
+Nigate 是由個人維護的免費開源專案。目前專案預算不足以支付 Apple Developer Program 的年費，因此暫時無法提供具備 FSKit 模組簽署權限的發行版。感謝你的體諒。
 
-将使用 FSKit 的应用分发给其他 Mac 用户时，开发者是否需要用 Developer ID 签名？xntfs 项目作者 kkHAIKE 在 [Issue #8](https://github.com/HuanchuanTech/xntfs/issues/8) 中[回复道](https://github.com/HuanchuanTech/xntfs/issues/8#issuecomment-6810632539)：「理论上是的，fskit 需要授权」。
+將使用 FSKit 的應用程式發佈給其他 Mac 使用者時，開發者是否需要用 Developer ID 簽署？xntfs 專案作者 kkHAIKE 在 [Issue #8](https://github.com/HuanchuanTech/xntfs/issues/8) 中[回覆](https://github.com/HuanchuanTech/xntfs/issues/8#issuecomment-6810632539)，理論上需要，因為 FSKit 需要授權。
 
-这是当前发布版的限制，不是你的 Mac 设置有误。你不需要加入开发者计划，也不必反复开关文件系统扩展。使用 `ntfs-3g` 读写不受此限制。
+這是目前發行版的限制，與你的 Mac 設定無關。你不需要加入開發者計畫，也不必反覆開關檔案系統延伸功能。使用 `ntfs-3g` 讀寫不受此限制。
 
-如果你已加入 Apple Developer Program 并获得 FSKit 模块授权，可以自行修改和编译 Nigate，再用自己的开发者证书为应用和扩展签名。
+如果你已加入 Apple Developer Program 並取得 FSKit 模組授權，可以自行修改並編譯 Nigate，再用自己的開發者憑證簽署應用程式和延伸功能。
 
-如果你使用的是带有相应签名授权的构建，需在 macOS 15.4 或更高版本上启用 Nigate 文件系统扩展，待检测就绪后才能选择 FSKit。挂载失败时不会自动切换到 `ntfs-3g`。
+如果你使用的版本已取得授權並完成簽署，請在 macOS 15.4 以上版本中啟用 Nigate 檔案系統延伸功能。等 Nigate 確認延伸功能已就緒後，才能選取 FSKit。掛載失敗時不會自動切換到 `ntfs-3g`。
 
-## 常见问题与数据安全
+## 常見問題與資料安全
 
-### 找不到磁盘？
+### 找不到磁碟？
 
-在「磁盘工具」中确认卷格式。Nigate 只列出 NTFS 卷，macOS 可直接读写 APFS 和 exFAT。
+請在「磁碟工具程式」中確認卷宗格式。Nigate 只會列出 NTFS 卷宗，macOS 可直接讀寫 APFS 和 exFAT。
 
-### 从 Windows 转接后仍是只读？
+### 從 Windows 接回 Mac 後仍是唯讀？
 
-休眠或快速启动可能让 NTFS 卷无法写入。请先在 Windows 中完全关机，再将磁盘接回 Mac。
+Windows 的休眠或快速啟動功能可能讓 NTFS 卷宗無法寫入。請先將 Windows 完全關機，再把磁碟接回 Mac。
 
-### macOS 阻止打开应用？ 
+### macOS 阻擋應用程式開啟？
 
-确认来源可信后，仅在「系统设置 → 隐私与安全性」中放行该应用，不要全局关闭 Gatekeeper。
+確認來源可信後，請到「系統設定 → 隱私權與安全性」，只允許開啟這個應用程式，不要停用整個系統的 Gatekeeper。
 
 > [!WARNING]
-> 操作前请备份重要数据，传输完成后再推出磁盘。**格式化会永久清除整块磁盘上的所有分区和数据**，仅限非启动的外置物理磁盘。
+> 操作前請先備份重要資料，等檔案傳輸完成後再退出磁碟。**格式化會永久清除整顆磁碟上的所有分割區和資料**，僅適用於非啟動磁碟的外接實體磁碟。
 >
-> 手动修复也可能导致数据丢失。`ntfsfix` 只能处理部分问题，不能替代 Windows 的 `chkdsk`。修复成功后，卷会以只读方式重新挂载，如需写入请再次点击「读写」。
+> 手動修復也可能造成資料遺失。`ntfsfix` 只能處理部分問題，無法取代 Windows 的 `chkdsk`。修復成功後，卷宗會以唯讀模式重新掛載。若要寫入，請再按一次「讀寫」。
 
-## 从源码运行与构建
+## 從原始碼執行與建置
 
-在仓库根目录使用 Swift 6 工具链。打包需要 Xcode；FSKit 扩展的构建配置使用 `/opt/homebrew` 下的 `libntfs-3g.a` 和 `libintl.a`（gettext）。
+請在專案根目錄使用 Swift 6 工具鏈。封裝需要 Xcode；FSKit 延伸功能的建置設定會用到 `/opt/homebrew` 下的 `libntfs-3g.a` 和 `libintl.a`（gettext）。
 
 ```sh
-swift run nigate                 # 运行主应用（完整版）
-swift run nigate --lite          # 运行 Lite 版（不提供指南和换肤）
-swift test                       # 运行测试
-./macos/Scripts/build.sh         # 生成 dist/Nigate.app
-./macos/Scripts/package-dmg.sh   # 构建应用并生成 dist/Nigate-<版本>.dmg
-./macos/Scripts/package-dmg.sh lite   # 只生成精简版
-./macos/Scripts/package-dmg.sh all    # 同时生成完整版和精简版
-./macos/Scripts/package-dmg.sh release lite   # 兼容旧写法：只生成精简版
-./macos/Scripts/package-dmg.sh release both   # 兼容旧写法：同时生成两个版本
+swift run nigate                 # 執行主程式（完整版）
+swift run nigate --lite          # 執行 Lite 版（不含指南和換膚功能）
+swift test                       # 執行測試
+./macos/Scripts/build.sh         # 產生 dist/Nigate.app
+./macos/Scripts/package-dmg.sh   # 建置應用程式並產生 dist/Nigate-<版本>.dmg
+./macos/Scripts/package-dmg.sh lite   # 只產生精簡版
+./macos/Scripts/package-dmg.sh all    # 同時產生完整版和精簡版
+./macos/Scripts/package-dmg.sh release lite   # 舊版語法：只產生精簡版
+./macos/Scripts/package-dmg.sh release both   # 舊版語法：同時產生兩個版本
 ```
 
-`build.sh` 和 `package-dmg.sh` 支持直接指定 `lite` 或 `all`（同时构建两版），默认构建 `release full`。原有的 `[release|debug] [full|lite|both]` 参数形式仍可使用。
+`build.sh` 和 `package-dmg.sh` 可直接指定 `lite` 或 `all`（同時建置兩個版本），預設建置 `release full`。原有的 `[release|debug] [full|lite|both]` 參數格式仍可使用。
 
-完整版保留所有语言的指南手册和「赛博义眼」换肤功能。精简版打包时不包含指南、内置壁纸和换肤图标，输出为 `dist/Nigate-Lite.app` 和 `dist/Nigate-Lite-<版本>.dmg`。
+完整版保留所有語言的指南手冊和「賽博義眼」換膚功能。精簡版封裝時不包含指南、內建桌布和換膚圖示，輸出檔案為 `dist/Nigate-Lite.app` 和 `dist/Nigate-Lite-<版本>.dmg`。
 
-完整版 DMG 中的应用为 `Nigate.app`，精简版为 `Nigate-Lite.app`。两版共用设置，精简版不会应用或清除完整版保存的皮肤偏好。打包脚本默认使用临时签名，不提交公证。
+完整版 DMG 中的應用程式為 `Nigate.app`，精簡版則為 `Nigate-Lite.app`。兩個版本共用設定，精簡版不會套用或清除完整版儲存的外觀偏好設定。封裝指令稿預設使用臨時簽章，不會送交 Apple 公證。
 
-## 本地预览网页
+## 在本機預覽網頁
 
-安装 Python 3.9 或更高版本后，在仓库根目录运行：
+安裝 Python 3.9 以上版本後，在專案根目錄執行：
 
 ```sh
 ./preview.sh
 ```
 
-首次运行时，脚本会在 `.cache/preview-venv` 创建虚拟环境并联网安装 `Markdown`。之后运行同一条命令即可，无需手动激活环境。
+第一次執行時，指令稿會在 `.cache/preview-venv` 建立虛擬環境，並連上網路安裝 `Markdown` 和 `PyYAML`。之後只要執行相同的指令即可，不必手動啟用虛擬環境。
 
-用浏览器打开 `http://127.0.0.1:4173/`，可在页面顶部切换简体中文、正体中文（台湾）、英文和日文。保存 `README*.md`、`assets/css/theme.css` 或 `assets/js/theme.js` 后，页面会自动刷新。在终端按 `Ctrl+C` 停止预览。
+用瀏覽器開啟 `http://127.0.0.1:4173/`，即可在頁面頂端切換簡體中文、正體中文（台灣）、英文和日文。儲存 `README*.md`、`assets/css/theme.css` 或 `assets/js/theme.js` 後，頁面會自動重新整理。在「終端機」按下 `Ctrl+C` 即可停止預覽。
 
-## ninja 命令行脚本
+## ninja 命令列指令稿
 
-`ninja/` 下的 Bash 脚本可独立于 Nigate 应用运行。具体用法见 [Ninja 使用说明](ninja/README.md)。
+`ninja/` 目錄下的 Bash 指令稿可以獨立執行，不需要開啟 Nigate。詳情請參閱 [Ninja 使用說明（簡體中文）](ninja/README.md)。
 
-| 脚本 | 用途 |
+| 指令稿 | 用途 |
 | --- | --- |
-| [`nigate.sh`](ninja/nigate.sh) | 持续检测新接入的 NTFS 卷，通过 macFUSE 和 `ntfs-3g` 重新挂载为可读写模式。 |
-| [`kamui.sh`](ninja/kamui.sh) | 通过 `anylinuxfs` 挂载或卸载 Linux 分区，查看挂载状态。 |
-| [`kunai.sh`](ninja/kunai.sh) | 安装 macFUSE、`ntfs-3g-mac` 等 NTFS 读写依赖。 |
-| [`ninpo.sh`](ninja/ninpo.sh) | 卸载 NTFS 相关依赖，可选择保留 Homebrew。 |
-| [`shuriken.sh`](ninja/shuriken.sh) | 查看 Gatekeeper 和系统完整性保护（SIP）的状态，管理应用运行权限。 |
+| [`nigate.sh`](ninja/nigate.sh) | 持續偵測新接上的 NTFS 卷宗，透過 macFUSE 和 `ntfs-3g` 重新掛載為可讀寫模式。 |
+| [`kamui.sh`](ninja/kamui.sh) | 透過 `anylinuxfs` 掛載或卸載 Linux 分割區，查看掛載狀態。 |
+| [`kunai.sh`](ninja/kunai.sh) | 安裝 macFUSE、`ntfs-3g-mac` 等 NTFS 讀寫所需的相依項目。 |
+| [`ninpo.sh`](ninja/ninpo.sh) | 移除 NTFS 相關的相依項目，可選擇保留 Homebrew。 |
+| [`shuriken.sh`](ninja/shuriken.sh) | 查看 Gatekeeper 和系統完整性保護（SIP）的狀態，管理應用程式的執行權限。 |
 
-`kamui-lang.sh` 和 `shuriken-lang.sh` 为各自的主脚本提供简体中文和英文提示，请与主脚本放在同一目录，无需单独运行。
+`kamui-lang.sh` 和 `shuriken-lang.sh` 分別為對應的主指令稿提供簡體中文和英文提示。請將兩者與各自的主指令稿放在同一個目錄，不必單獨執行。
 
 > [!WARNING]
-> `nigate.sh` 和 `kunai.sh` 会尝试在整个系统范围内关闭 Gatekeeper。运行前请先检查脚本内容。
+> `nigate.sh` 和 `kunai.sh` 會嘗試停用整個系統的 Gatekeeper。執行前請先檢查指令稿內容。
 
-## 反馈与支持
+## 意見回饋與支持
 
 <div align="center" markdown="1">
 
-| 通过 Telegram 联系作者 | 自愿赞助 |
+| 透過 Telegram 聯絡作者 | 自由贊助 |
 | :---: | :---: |
-| <img src="assets/images/support/telegram.png" alt="作者的 Telegram 二维码" width="200" height="199" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async"> | <img src="assets/images/support/Sponsor%20Code.png" alt="Nigate 赞助二维码" width="200" height="200" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async"> |
+| <img src="assets/images/support/telegram.png" alt="作者的 Telegram QR Code" width="200" height="199" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async"> | <img src="assets/images/support/Sponsor%20Code.png" alt="贊助 Nigate 的 QR Code" width="200" height="200" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async"> |
 
 </div>
 
-<p align="center">感谢所有<a href="ACKNOWLEDGMENTS.md">贡献者</a>。</p>
+<p align="center">感謝所有<a href="ACKNOWLEDGMENTS.md">貢獻者</a>。</p>
