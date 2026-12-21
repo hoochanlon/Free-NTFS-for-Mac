@@ -3,7 +3,7 @@
 
   if (typeof window.APlayer !== 'function') return;
 
-  // The page template discovers these entries from assets/web/CD at build time.
+  // The page template discovers these entries from assets/CD at build time.
   // An empty list is intentional: no CD directory means no player UI.
   // Build systems pass only configured tracks, already in playlist order.
   const tracks = Array.isArray(window.NIGATE_CD_ASSETS)

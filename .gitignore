@@ -21,6 +21,8 @@ fuse-ext2.build
 .LSOverride
 ._*
 Icon?
+!macos/Sources/Nigate/Resources/Icons/
+!assets/images/icons/
 
 # Xcode 用户与本地状态
 xcuserdata/

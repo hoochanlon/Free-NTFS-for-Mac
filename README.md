@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./assets/imgs/app%20icon/nigate.svg" alt="Nigate" width="150" height="150" />
+  <img src="./assets/images/icons/nigate.svg" alt="Nigate" width="150" height="150" />
 </p>
 
 <h1 align="center">Nigate (Free-NTFS-for-Mac)</h1>
@@ -14,17 +14,17 @@
 
 <div class="language-switcher" align="center" markdown="1">
 
-[<img src="./assets/imgs/flags/cn.svg" alt="" width="18" height="18" align="texttop" />&nbsp;简体中文](README.md) &nbsp;·&nbsp;
-[<img src="./assets/imgs/flags/tw.svg" alt="" width="18" height="18" align="texttop" />&nbsp;正體中文（台灣）](README.zh-TW.md) &nbsp;·&nbsp;
-[<img src="./assets/imgs/flags/us.svg" alt="" width="18" height="18" align="texttop" />&nbsp;English](README.en.md) &nbsp;·&nbsp;
-[<img src="./assets/imgs/flags/jp.svg" alt="" width="18" height="18" align="texttop" />&nbsp;日本語](README.ja.md)
+[<img src="./assets/images/flags/cn.svg" alt="" width="18" height="18" align="texttop" />&nbsp;简体中文](README.md) &nbsp;·&nbsp;
+[<img src="./assets/images/flags/tw.svg" alt="" width="18" height="18" align="texttop" />&nbsp;正體中文（台灣）](README.zh-TW.md) &nbsp;·&nbsp;
+[<img src="./assets/images/flags/us.svg" alt="" width="18" height="18" align="texttop" />&nbsp;English](README.en.md) &nbsp;·&nbsp;
+[<img src="./assets/images/flags/jp.svg" alt="" width="18" height="18" align="texttop" />&nbsp;日本語](README.ja.md)
 
 </div>
 
 <p align="center">
   <span class="download-buttons">
-    <a href="https://hoochanlon.github.io/Free-NTFS-for-Mac/download.html?lang=zh-CN"><img src="./assets/imgs/svg/download-macos.svg" alt="下载 Nigate Full 完整版（macOS DMG）" width="164" height="56" /></a>
-    <a href="https://hoochanlon.github.io/Free-NTFS-for-Mac/download.html?lang=zh-CN&amp;edition=lite"><img src="./assets/imgs/svg/download-macos-lite.svg" alt="下载 Nigate Lite 精简版（macOS DMG）" width="164" height="56" /></a>
+    <a href="https://hoochanlon.github.io/Free-NTFS-for-Mac/download.html?lang=zh-CN"><img src="./assets/images/downloads/download-macos.svg" alt="下载 Nigate Full 完整版（macOS DMG）" width="164" height="56" /></a>
+    <a href="https://hoochanlon.github.io/Free-NTFS-for-Mac/download.html?lang=zh-CN&amp;edition=lite"><img src="./assets/images/downloads/download-macos-lite.svg" alt="下载 Nigate Lite 精简版（macOS DMG）" width="164" height="56" /></a>
   </span><br />
   <span class="download-note">Full 完整版和 Lite 精简版的 NTFS 读写功能相同。仅完整版提供内置指南手册和「赛博义眼」换肤功能。</span><br />
   <a href="https://github.com/hoochanlon/Free-NTFS-for-Mac/releases/latest">更新说明</a> &nbsp;·&nbsp; <a href="https://github.com/hoochanlon/Free-NTFS-for-Mac/releases">历史版本</a>
@@ -39,7 +39,7 @@
 Nigate 也支持自动挂载、批量切换读写模式，并可在传输文件时防止 Mac 休眠。应用界面和[完整版内置指南](macos/Sources/Nigate/Resources/Help/help.zh-CN.md)支持简体中文、[正体中文（台湾）](macos/Sources/Nigate/Resources/Help/help.zh-TW.md)等 11 种语言，默认跟随系统，可在「设置 → 语言」中切换。
 
 <p align="center">
-  <img width="720" height="487" alt="demo" src="./demo.gif" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async" /><br />
+  <img width="720" height="487" alt="demo" src="./assets/images/demo.gif" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async" /><br />
   <em>演示图使用旧版界面，按钮名称和位置以当前版本为准。</em>
 </p>
 
@@ -110,7 +110,7 @@ swift test                       # 运行测试
 
 首次运行时，脚本会在 `.cache/preview-venv` 创建虚拟环境并联网安装 `Markdown`。之后运行同一条命令即可，无需手动激活环境。
 
-用浏览器打开 `http://127.0.0.1:4173/`，可在页面顶部切换简体中文、正体中文（台湾）、英文和日文。保存 `README*.md`、`assets/web/css/theme.css` 或 `assets/web/js/theme.js` 后，页面会自动刷新。在终端按 `Ctrl+C` 停止预览。
+用浏览器打开 `http://127.0.0.1:4173/`，可在页面顶部切换简体中文、正体中文（台湾）、英文和日文。保存 `README*.md`、`assets/css/theme.css` 或 `assets/js/theme.js` 后，页面会自动刷新。在终端按 `Ctrl+C` 停止预览。
 
 ## ninja 命令行脚本
 
@@ -135,14 +135,14 @@ swift test                       # 运行测试
 
 | 通过 Telegram 联系作者 | 自愿赞助 |
 | :---: | :---: |
-| <img src="assets/imgs/support/telegram.png" alt="作者的 Telegram 二维码" width="200" height="199" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async"> | <img src="assets/imgs/support/Sponsor%20Code.png" alt="Nigate 赞助二维码" width="200" height="200" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async"> |
+| <img src="assets/images/support/telegram.png" alt="作者的 Telegram 二维码" width="200" height="199" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async"> | <img src="assets/images/support/Sponsor%20Code.png" alt="Nigate 赞助二维码" width="200" height="200" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async"> |
 
 </div>
 
 感谢所有[贡献者](ACKNOWLEDGMENTS.md)。
 
 <p align="center">
-  <img src="./assets/imgs/svg/hwuchenglung.svg" alt="作者胡成龙的签名"  height="103" align="middle" />
+  <img src="./assets/images/badges/hwuchenglung.svg" alt="作者胡成龙的签名"  height="103" align="middle" />
   &nbsp;&nbsp;
-  <img src="./assets/imgs/svg/madeintaiwan-2.svg" alt="台湾制造"  height="103" align="middle" />
+  <img src="./assets/images/badges/madeintaiwan-2.svg" alt="台湾制造"  height="103" align="middle" />
 </p>

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./assets/imgs/app%20icon/nigate.svg" alt="Nigate" width="150" height="150" />
+  <img src="./assets/images/icons/nigate.svg" alt="Nigate" width="150" height="150" />
 </p>
 
 <h1 align="center">Nigate (Free-NTFS-for-Mac)</h1>
@@ -14,17 +14,17 @@
 
 <div class="language-switcher" align="center" markdown="1">
 
-[<img src="./assets/imgs/flags/cn.svg" alt="" width="18" height="18" align="texttop" />&nbsp;简体中文](README.md) &nbsp;·&nbsp;
-[<img src="./assets/imgs/flags/tw.svg" alt="" width="18" height="18" align="texttop" />&nbsp;正體中文（台灣）](README.zh-TW.md) &nbsp;·&nbsp;
-[<img src="./assets/imgs/flags/us.svg" alt="" width="18" height="18" align="texttop" />&nbsp;English](README.en.md) &nbsp;·&nbsp;
-[<img src="./assets/imgs/flags/jp.svg" alt="" width="18" height="18" align="texttop" />&nbsp;日本語](README.ja.md)
+[<img src="./assets/images/flags/cn.svg" alt="" width="18" height="18" align="texttop" />&nbsp;简体中文](README.md) &nbsp;·&nbsp;
+[<img src="./assets/images/flags/tw.svg" alt="" width="18" height="18" align="texttop" />&nbsp;正體中文（台灣）](README.zh-TW.md) &nbsp;·&nbsp;
+[<img src="./assets/images/flags/us.svg" alt="" width="18" height="18" align="texttop" />&nbsp;English](README.en.md) &nbsp;·&nbsp;
+[<img src="./assets/images/flags/jp.svg" alt="" width="18" height="18" align="texttop" />&nbsp;日本語](README.ja.md)
 
 </div>
 
 <p align="center">
   <span class="download-buttons">
-    <a href="https://hoochanlon.github.io/Free-NTFS-for-Mac/download.html?lang=ja"><img src="./assets/imgs/svg/download-macos.svg" alt="Nigate Full 通常版をダウンロード（macOS 用 DMG）" width="164" height="56" /></a>
-    <a href="https://hoochanlon.github.io/Free-NTFS-for-Mac/download.html?lang=ja&amp;edition=lite"><img src="./assets/imgs/svg/download-macos-lite.svg" alt="Nigate Lite 軽量版をダウンロード（macOS 用 DMG）" width="164" height="56" /></a>
+    <a href="https://hoochanlon.github.io/Free-NTFS-for-Mac/download.html?lang=ja"><img src="./assets/images/downloads/download-macos.svg" alt="Nigate Full 通常版をダウンロード（macOS 用 DMG）" width="164" height="56" /></a>
+    <a href="https://hoochanlon.github.io/Free-NTFS-for-Mac/download.html?lang=ja&amp;edition=lite"><img src="./assets/images/downloads/download-macos-lite.svg" alt="Nigate Lite 軽量版をダウンロード（macOS 用 DMG）" width="164" height="56" /></a>
   </span><br />
   <span class="download-note">通常版（Full）と軽量版（Lite）の NTFS 読み書き機能は共通です。内蔵ガイドと「サイバー義眼」によるスキン変更機能は通常版でのみ利用できます。</span><br />
   <a href="https://github.com/hoochanlon/Free-NTFS-for-Mac/releases/latest">リリースノート</a> &nbsp;·&nbsp; <a href="https://github.com/hoochanlon/Free-NTFS-for-Mac/releases">過去のバージョン</a>
@@ -39,7 +39,7 @@
 自動マウントや複数のボリュームの読み取り専用・読み書きの一括切り替えに対応し、ファイル転送中は Mac のスリープを防ぐこともできます。画面と[通常版の内蔵ガイド](macos/Sources/Nigate/Resources/Help/help.ja.md)は 11 言語に対応しています。初期設定ではシステムの言語を使用します。「設定 → 言語」で変更できます。
 
 <p align="center">
-  <img width="720" height="487" alt="demo" src="./demo.gif" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async" /><br />
+  <img width="720" height="487" alt="demo" src="./assets/images/demo.gif" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async" /><br />
   <em>デモは旧バージョンの画面です。現在のボタン名や配置とは異なる場合があります。</em>
 </p>
 
@@ -121,14 +121,14 @@ swift test                       # テストを実行
 
 | Telegram で作者に連絡 | Nigate への寄付 |
 | :---: | :---: |
-| <img src="assets/imgs/support/telegram.png" alt="作者の Telegram 連絡用 QR コード" width="200" height="199" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async"> | <img src="assets/imgs/support/Sponsor%20Code.png" alt="Nigate への寄付用 QR コード" width="200" height="200" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async"> |
+| <img src="assets/images/support/telegram.png" alt="作者の Telegram 連絡用 QR コード" width="200" height="199" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async"> | <img src="assets/images/support/Sponsor%20Code.png" alt="Nigate への寄付用 QR コード" width="200" height="200" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async"> |
 
 </div>
 
 [ご協力いただいた皆さま](ACKNOWLEDGMENTS.md)に感謝します。
 
 <p align="center">
-  <img src="./assets/imgs/svg/hwuchenglung.svg" alt="作者・胡成龍の署名" height="103" align="middle" />
+  <img src="./assets/images/badges/hwuchenglung.svg" alt="作者・胡成龍の署名" height="103" align="middle" />
   &nbsp;&nbsp;
-  <img src="./assets/imgs/svg/madeintaiwan-2.svg" alt="台湾製" height="103" align="middle" />
+  <img src="./assets/images/badges/madeintaiwan-2.svg" alt="台湾製" height="103" align="middle" />
 </p>

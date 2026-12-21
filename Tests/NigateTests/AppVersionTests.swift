@@ -59,6 +59,23 @@ final class AppVersionTests: XCTestCase {
         XCTAssertNil(AppVersion.concrete("$(CURRENT_PROJECT_VERSION)"))
     }
 
+    func testAppImagesAreAvailableInResourceSubdirectories() throws {
+        let images = [
+            "AppIcons/AppIcon.icns", "AppIcons/AppIcon-white.icns",
+            "AppIcons/nigate.svg", "AppIcons/nigate-lite.svg",
+            "About/avatar.svg", "About/blog.svg", "About/email.svg", "About/github.svg",
+            "Icons/bilibili.svg", "Icons/cyber-eye.svg", "Icons/list-check.svg",
+            "Icons/lite.svg", "Icons/paperclip.svg", "Icons/pin.svg",
+            "Badges/hwuchenglung.svg", "Badges/madeinchina-1.svg", "Badges/madeinchina-2.svg",
+            "Badges/madeintaiwan-1.svg", "Badges/madeintaiwan-2.svg",
+            "Support/pay.svg", "Support/telegram.svg", "Support/telegram.png", "Support/Sponsor Code.png"
+        ]
+        for path in images {
+            let url = try XCTUnwrap(L10n.resource(path), path)
+            XCTAssertTrue(url.path.hasSuffix("/" + path), url.path)
+        }
+    }
+
     func testUsageDescriptionsCoverBundleLocalizations() throws {
         let plist = try appPlist()
         let data = try Data(contentsOf: plist)

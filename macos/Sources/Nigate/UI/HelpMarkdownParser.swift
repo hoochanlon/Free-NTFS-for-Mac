@@ -663,7 +663,7 @@ enum HelpInlineText {
     }
 
     private static func inlineIcon(symbol: String?, asset: String?, font: NSFont, tint: NSColor?) -> NSImage? {
-        if let asset, let url = Bundle.module.url(forResource: asset, withExtension: "svg"),
+        if let asset, let url = Bundle.module.url(forResource: asset, withExtension: "svg", subdirectory: "Icons"),
            let icon = NSImage(contentsOf: url) {
             // SVG 使用 1em 尺寸。Bilibili 图标自带留白，按原色绘制，不随链接变蓝。
             if asset == "bilibili" {

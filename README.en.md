@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./assets/imgs/app%20icon/nigate.svg" alt="Nigate" width="150" height="150" />
+  <img src="./assets/images/icons/nigate.svg" alt="Nigate" width="150" height="150" />
 </p>
 
 <h1 align="center">Nigate (Free-NTFS-for-Mac)</h1>
@@ -14,17 +14,17 @@
 
 <div class="language-switcher" align="center" markdown="1">
 
-[<img src="./assets/imgs/flags/cn.svg" alt="" width="18" height="18" align="texttop" />&nbsp;简体中文](README.md) &nbsp;·&nbsp;
-[<img src="./assets/imgs/flags/tw.svg" alt="" width="18" height="18" align="texttop" />&nbsp;正體中文（台灣）](README.zh-TW.md) &nbsp;·&nbsp;
-[<img src="./assets/imgs/flags/us.svg" alt="" width="18" height="18" align="texttop" />&nbsp;English](README.en.md) &nbsp;·&nbsp;
-[<img src="./assets/imgs/flags/jp.svg" alt="" width="18" height="18" align="texttop" />&nbsp;日本語](README.ja.md)
+[<img src="./assets/images/flags/cn.svg" alt="" width="18" height="18" align="texttop" />&nbsp;简体中文](README.md) &nbsp;·&nbsp;
+[<img src="./assets/images/flags/tw.svg" alt="" width="18" height="18" align="texttop" />&nbsp;正體中文（台灣）](README.zh-TW.md) &nbsp;·&nbsp;
+[<img src="./assets/images/flags/us.svg" alt="" width="18" height="18" align="texttop" />&nbsp;English](README.en.md) &nbsp;·&nbsp;
+[<img src="./assets/images/flags/jp.svg" alt="" width="18" height="18" align="texttop" />&nbsp;日本語](README.ja.md)
 
 </div>
 
 <p align="center">
   <span class="download-buttons">
-    <a href="https://hoochanlon.github.io/Free-NTFS-for-Mac/download.html?lang=en"><img src="./assets/imgs/svg/download-macos.svg" alt="Download Nigate Full (macOS DMG)" width="164" height="56" /></a>
-    <a href="https://hoochanlon.github.io/Free-NTFS-for-Mac/download.html?lang=en&amp;edition=lite"><img src="./assets/imgs/svg/download-macos-lite.svg" alt="Download Nigate Lite (macOS DMG)" width="164" height="56" /></a>
+    <a href="https://hoochanlon.github.io/Free-NTFS-for-Mac/download.html?lang=en"><img src="./assets/images/downloads/download-macos.svg" alt="Download Nigate Full (macOS DMG)" width="164" height="56" /></a>
+    <a href="https://hoochanlon.github.io/Free-NTFS-for-Mac/download.html?lang=en&amp;edition=lite"><img src="./assets/images/downloads/download-macos-lite.svg" alt="Download Nigate Lite (macOS DMG)" width="164" height="56" /></a>
   </span><br />
   <span class="download-note">Full and Lite offer the same NTFS read/write. Only Full includes the built-in guide and the Cyber Eye skin switcher.</span><br />
   <a href="https://github.com/hoochanlon/Free-NTFS-for-Mac/releases/latest">Release notes</a> &nbsp;·&nbsp; <a href="https://github.com/hoochanlon/Free-NTFS-for-Mac/releases">All releases</a>
@@ -39,7 +39,7 @@
 Nigate can also mount volumes automatically, switch multiple volumes between read-only and read-write modes, and keep your Mac awake during transfers. The interface and the [built-in guide](macos/Sources/Nigate/Resources/Help/help.en.md) in Nigate Full support 11 languages. Nigate uses your system language by default. To change it, go to **Settings → Language**.
 
 <p align="center">
-  <img width="720" height="487" alt="demo" src="./demo.gif" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async" /><br />
+  <img width="720" height="487" alt="demo" src="./assets/images/demo.gif" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async" /><br />
   <em>The demo shows an earlier version. Button labels and locations may differ.</em>
 </p>
 
@@ -121,14 +121,14 @@ The Bash scripts in `ninja/` run independently of the Nigate app. See the [Ninja
 
 | Contact the author on Telegram | Support Nigate |
 | :---: | :---: |
-| <img src="assets/imgs/support/telegram.png" alt="Telegram QR code for the author" width="200" height="199" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async"> | <img src="assets/imgs/support/Sponsor%20Code.png" alt="QR code for donations to Nigate" width="200" height="200" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async"> |
+| <img src="assets/images/support/telegram.png" alt="Telegram QR code for the author" width="200" height="199" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async"> | <img src="assets/images/support/Sponsor%20Code.png" alt="QR code for donations to Nigate" width="200" height="200" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async"> |
 
 </div>
 
 Thanks to all our [contributors](ACKNOWLEDGMENTS.md).
 
 <p align="center">
-  <img src="./assets/imgs/svg/hwuchenglung.svg" alt="Signature of Hwu Cheng-lung" height="103" align="middle" />
+  <img src="./assets/images/badges/hwuchenglung.svg" alt="Signature of Hwu Cheng-lung" height="103" align="middle" />
   &nbsp;&nbsp;
-  <img src="./assets/imgs/svg/madeintaiwan-2.svg" alt="Made in Taiwan" height="103" align="middle" />
+  <img src="./assets/images/badges/madeintaiwan-2.svg" alt="Made in Taiwan" height="103" align="middle" />
 </p>

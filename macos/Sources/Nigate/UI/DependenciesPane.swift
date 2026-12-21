@@ -116,7 +116,7 @@ struct DependenciesPane: View {
         .modifier(WindowActionChrome())
     }
 
-    private static let checkIcon = Bundle.module.url(forResource: "list-check", withExtension: "svg")
+    private static let checkIcon = Bundle.module.url(forResource: "list-check", withExtension: "svg", subdirectory: "Icons")
         .flatMap { NSImage(contentsOf: $0) }
 
     @ViewBuilder

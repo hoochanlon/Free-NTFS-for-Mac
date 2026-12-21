@@ -73,7 +73,7 @@ struct ChromeSkinsButton: View {
     let action: () -> Void
 
     private static let eye: Image = {
-        guard let url = Bundle.module.url(forResource: "cyber-eye", withExtension: "svg"),
+        guard let url = Bundle.module.url(forResource: "cyber-eye", withExtension: "svg", subdirectory: "Icons"),
               let image = NSImage(contentsOf: url) else { return Image(systemName: "eye") }
         image.isTemplate = true
         return Image(nsImage: image).renderingMode(.template)
@@ -164,7 +164,7 @@ struct LiteWordmark: View {
     }
 
     private static let logo: NSImage? = {
-        guard let url = Bundle.module.url(forResource: "lite", withExtension: "svg"),
+        guard let url = Bundle.module.url(forResource: "lite", withExtension: "svg", subdirectory: "Icons"),
               let loaded = NSImage(contentsOf: url) else { return nil }
         let image = loaded.copy() as? NSImage ?? loaded
         image.isTemplate = true
@@ -190,7 +190,7 @@ struct NigateMark: View {
     }
 
     private static let nigateLogo: NSImage? = {
-        guard let url = Bundle.module.url(forResource: "AppIcon-white", withExtension: "icns"),
+        guard let url = Bundle.module.url(forResource: "AppIcon-white", withExtension: "icns", subdirectory: "AppIcons"),
               let loaded = NSImage(contentsOf: url) else { return nil }
         let image = loaded.copy() as? NSImage ?? loaded
         image.isTemplate = true

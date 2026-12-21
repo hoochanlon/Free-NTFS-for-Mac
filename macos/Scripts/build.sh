@@ -138,54 +138,61 @@ validate_badge_resource() {
 copy_resources() {
   local source="$BIN_DIR/Nigate_Nigate.bundle"
   local target="$APP/Contents/Resources/Nigate_Nigate.bundle"
-  local resources="$target"
+  local prefix=""
   # 兼容 SwiftPM 的平铺资源包和带 Contents 的 macOS 资源包。
   if [[ -d "$source/Contents/Resources" ]]; then
-    resources="$target/Contents/Resources"
+    prefix="/Contents/Resources"
   fi
+  local resources="$target$prefix"
+  local resource_dir="$MACOS_ROOT/Sources/Nigate/Resources"
 
-  # swift run 直接读取 BuildConfig；成品只通过图标资源是否存在来控制显示。
-  # 只过滤复制到成品的文件；不修改源目录或 SwiftPM 缓存。
-  local excludes=(--exclude='/Contents/_CodeSignature' --exclude='BuildConfig.plist')
-  if [[ "$MADE_IN_BADGE" != china-1 ]]; then
-    excludes+=(--exclude='madeinchina-1.svg')
-  fi
-  if [[ "$MADE_IN_BADGE" != china-2 ]]; then
-    excludes+=(--exclude='madeinchina-2.svg')
-  fi
-  if [[ "$MADE_IN_BADGE" != taiwan-1 ]]; then
-    excludes+=(--exclude='madeintaiwan-1.svg')
-  fi
-  if [[ "$MADE_IN_BADGE" != taiwan-2 ]]; then
-    excludes+=(--exclude='madeintaiwan-2.svg')
-  fi
-  if [[ "$SHOW_MY_NAME_BADGE" == false ]]; then
-    excludes+=(--exclude='hwuchenglung.svg')
-  fi
-  local help_source="$MACOS_ROOT/Sources/Nigate/Resources/Help"
+  # 只从 SwiftPM 资源包复制当前资源目录，避免增量构建残留旧版平铺图标、壁纸及 BuildConfig。
+  local filters=(--exclude='/Contents/_CodeSignature')
   if [[ "$PACKAGE_NAME" == "Nigate-Lite" || "$INCLUDE_CYBERPUNK_2027" == false ]]; then
-    excludes+=(--exclude='/Help' --exclude='/Contents/Resources/Help')
+    filters+=(--exclude="$prefix/Help")
   fi
   if [[ "$PACKAGE_NAME" == "Nigate-Lite" ]]; then
-    excludes+=(--exclude='/os wallpapers' --exclude='/Contents/Resources/os wallpapers'
-               --exclude='/cyber-eye.svg' --exclude='/Contents/Resources/cyber-eye.svg')
+    filters+=(--exclude="$prefix/Wallpapers" --exclude="$prefix/Icons/cyber-eye.svg")
   fi
-  rsync -a "${excludes[@]}" "$source/" "$target/"
+  # swift run 直接读取 BuildConfig；成品只通过图标资源是否存在来控制显示。
+  if [[ "$MADE_IN_BADGE" != none ]]; then
+    filters+=(--include="$prefix/Badges/madein$MADE_IN_BADGE.svg")
+  fi
+  if [[ "$SHOW_MY_NAME_BADGE" == true ]]; then
+    filters+=(--include="$prefix/Badges/hwuchenglung.svg")
+  fi
+  filters+=(--exclude="$prefix/Badges/*")
+  local directory
+  for directory in "$resource_dir"/*/; do
+    filters+=(--include="$prefix/$(basename "$directory")/")
+  done
+  filters+=(--include='/Info.plist' --exclude="$prefix/*")
+  rsync -a "${filters[@]}" "$source/" "$target/"
 
-  validate_badge_resource "$resources/madeinchina-1.svg" MadeInBadge "$MADE_IN_BADGE" china-1
-  validate_badge_resource "$resources/madeinchina-2.svg" MadeInBadge "$MADE_IN_BADGE" china-2
-  validate_badge_resource "$resources/madeintaiwan-1.svg" MadeInBadge "$MADE_IN_BADGE" taiwan-1
-  validate_badge_resource "$resources/madeintaiwan-2.svg" MadeInBadge "$MADE_IN_BADGE" taiwan-2
-  validate_badge_resource "$resources/hwuchenglung.svg" ShowMyNameBadge "$SHOW_MY_NAME_BADGE" true
+  local badges="$resources/Badges"
+  validate_badge_resource "$badges/madeinchina-1.svg" MadeInBadge "$MADE_IN_BADGE" china-1
+  validate_badge_resource "$badges/madeinchina-2.svg" MadeInBadge "$MADE_IN_BADGE" china-2
+  validate_badge_resource "$badges/madeintaiwan-1.svg" MadeInBadge "$MADE_IN_BADGE" taiwan-1
+  validate_badge_resource "$badges/madeintaiwan-2.svg" MadeInBadge "$MADE_IN_BADGE" taiwan-2
+  validate_badge_resource "$badges/hwuchenglung.svg" ShowMyNameBadge "$SHOW_MY_NAME_BADGE" true
 
+  local help_source="$resource_dir/Help"
+
+  if [[ -e "$resources/BuildConfig.plist" || ! -f "$resources/Locales/zh-CN.json" ||
+        ! -f "$resources/Flags/earth.svg" || ! -f "$resources/Icons/lite.svg" ]]; then
+    echo "Unexpected shared resources in $target" >&2
+    exit 1
+  fi
   if [[ "$PACKAGE_NAME" == "Nigate-Lite" ]]; then
-    if [[ -e "$resources/Help" || -e "$resources/os wallpapers" ||
-          -e "$resources/cyber-eye.svg" || ! -f "$resources/Locales/zh-CN.json" ]]; then
+    if [[ -e "$resources/Help" || -e "$resources/Wallpapers" || -e "$resources/Icons/cyber-eye.svg" ]]; then
       echo "Unexpected Lite resources in $target" >&2
       exit 1
     fi
     # SwiftPM 资源包也使用蓝青图标，避免从 Bundle.module 取到正式版图标。
-    cp "$APP/Contents/Resources/AppIcon-Lite.icns" "$resources/AppIcon.icns"
+    cp "$APP/Contents/Resources/AppIcon-Lite.icns" "$resources/AppIcons/AppIcon.icns"
+  elif [[ ! -f "$resources/Icons/cyber-eye.svg" || ! -d "$resources/Wallpapers" ]]; then
+    echo "Missing Full resources in $target" >&2
+    exit 1
   elif [[ "$INCLUDE_CYBERPUNK_2027" == true ]]; then
     # 默认构建须保留所有语言、图片和视频，防止打包时静默缺失。
     diff -rq -x .DS_Store "$help_source" "$resources/Help"
@@ -221,8 +228,9 @@ build_app() (
   # macOS 从主应用包读取权限说明，而不是 SwiftPM 的 Nigate_Nigate.bundle。
   cp -R "$MACOS_ROOT/Resources/"*.lproj "$APP/Contents/Resources/"
   plutil -lint "$APP/Contents/Resources/"*.lproj/InfoPlist.strings
-  local SOURCE_ICON="$MACOS_ROOT/Sources/Nigate/Resources/AppIcon.icns"
-  cp "$MACOS_ROOT/Sources/Nigate/Resources/AppIcon-white.icns" "$APP/Contents/Resources/AppIcon-white.icns" 2>/dev/null || true
+  local icon_dir="$MACOS_ROOT/Sources/Nigate/Resources/AppIcons"
+  local SOURCE_ICON="$icon_dir/AppIcon.icns"
+  cp "$icon_dir/AppIcon-white.icns" "$APP/Contents/Resources/AppIcon-white.icns"
   if [[ "$PACKAGE_NAME" == "Nigate-Lite" ]]; then
     local LITE_ICONSET="$STAGING_ROOT/AppIcon-Lite.iconset"
     swift "$MACOS_ROOT/Scripts/generate-lite-icon.swift" "$SOURCE_ICON" "$LITE_ICONSET"

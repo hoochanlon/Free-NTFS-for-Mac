@@ -23,7 +23,7 @@ extension AppLanguage {
     private static let menuIcons: [AppLanguage: NSImage] = {
         var images: [AppLanguage: NSImage] = [:]
         for language in allCases {
-            guard let url = L10n.resource("flags/\(language.iconName).svg"),
+            guard let url = L10n.resource("Flags/\(language.iconName).svg"),
                   let image = NSImage(contentsOf: url) else { continue }
             // 原生菜单按 NSImage 的逻辑尺寸排版，而非 SwiftUI 的 frame。
             image.size = NSSize(width: 16, height: 16)

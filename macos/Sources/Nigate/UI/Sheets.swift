@@ -45,7 +45,7 @@ struct AboutSheet: View {
     private static let liteAppIcon = loadAppIcon("nigate-lite")
 
     private static func loadAppIcon(_ name: String) -> NSImage? {
-        guard let url = Bundle.module.url(forResource: name, withExtension: "svg"),
+        guard let url = Bundle.module.url(forResource: name, withExtension: "svg", subdirectory: "AppIcons"),
               let image = NSImage(contentsOf: url) else { return nil }
         image.size = NSSize(width: 44, height: 44)
         return image
@@ -62,7 +62,7 @@ struct AboutSheet: View {
 
     private static let myNameBadge: NSImage? = {
         if let buildFlags, buildFlags["ShowMyNameBadge"] as? Bool != true { return nil }
-        guard let url = Bundle.module.url(forResource: "hwuchenglung", withExtension: "svg") else { return nil }
+        guard let url = Bundle.module.url(forResource: "hwuchenglung", withExtension: "svg", subdirectory: "Badges") else { return nil }
         return NSImage(contentsOf: url)
     }()
 
@@ -79,7 +79,7 @@ struct AboutSheet: View {
             (id: "taiwan-2", resource: "madeintaiwan-2", label: "Made in Taiwan")
         ]
         for variant in variants where selected == nil || selected == variant.id {
-            guard let url = Bundle.module.url(forResource: variant.resource, withExtension: "svg"),
+            guard let url = Bundle.module.url(forResource: variant.resource, withExtension: "svg", subdirectory: "Badges"),
                   let data = try? Data(contentsOf: url),
                   let light = NSImage(data: data) else { continue }
 
@@ -100,7 +100,7 @@ struct AboutSheet: View {
     private static let technologies = "SwiftUI · DiskArbitration · macFUSE · ntfs-3g"
 
     private static func loadAuthorAvatar() -> NSImage? {
-        guard let url = Bundle.module.url(forResource: "avatar", withExtension: "svg") else { return nil }
+        guard let url = Bundle.module.url(forResource: "avatar", withExtension: "svg", subdirectory: "About") else { return nil }
         let pixelSize = 176
         let options: [CFString: Any] = [
             kCGImageSourceShouldCache: true,
@@ -184,7 +184,7 @@ struct AboutSheet: View {
         }
     }
 
-    private static let paperclip = AboutGlyph.loadSVG("paperclip")
+    private static let paperclip = AboutGlyph.loadSVG("paperclip", in: "Icons")
 
     private var softwareInfoAndContacts: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -357,10 +357,9 @@ private struct AboutGlyph: View {
         .accessibilityHidden(true)
     }
 
-    static func loadSVG(_ name: String) -> NSImage? {
-        let url = Bundle.module.url(forResource: name, withExtension: "svg", subdirectory: "svg")
-            ?? Bundle.module.url(forResource: name, withExtension: "svg")
-        guard let url, let image = NSImage(contentsOf: url) else { return nil }
+    static func loadSVG(_ name: String, in directory: String = "About") -> NSImage? {
+        guard let url = Bundle.module.url(forResource: name, withExtension: "svg", subdirectory: directory),
+              let image = NSImage(contentsOf: url) else { return nil }
         image.isTemplate = true
         image.size = NSSize(width: 16, height: 16)
         return image
@@ -617,10 +616,14 @@ private struct SheetCloseButton: View {
 struct SupportSheet: View {
     @Environment(\.dismiss) private var dismiss
 
-    private static let pin = Bundle.module.url(forResource: "pin", withExtension: "svg")
+    private static let pin = Bundle.module.url(forResource: "pin", withExtension: "svg", subdirectory: "Icons")
         .flatMap { NSImage(contentsOf: $0) }
-    private static let telegramIcon = AboutGlyph(image: AboutGlyph.loadSVG("telegram"), fallback: "paperplane.fill")
-    private static let sponsorIcon = AboutGlyph(image: AboutGlyph.loadSVG("pay"), fallback: "cup.and.saucer.fill")
+    private static let telegramIcon = AboutGlyph(
+        image: AboutGlyph.loadSVG("telegram", in: "Support"), fallback: "paperplane.fill"
+    )
+    private static let sponsorIcon = AboutGlyph(
+        image: AboutGlyph.loadSVG("pay", in: "Support"), fallback: "cup.and.saucer.fill"
+    )
     private static let telegramImage = loadQRCode("telegram")
     private static let sponsorImage = loadQRCode("Sponsor Code")
 
@@ -710,7 +713,7 @@ struct SupportSheet: View {
     }
 
     private static func loadQRCode(_ name: String) -> NSImage? {
-        guard let url = Bundle.module.url(forResource: name, withExtension: "png") else {
+        guard let url = Bundle.module.url(forResource: name, withExtension: "png", subdirectory: "Support") else {
             return nil
         }
         return NSImage(contentsOf: url)

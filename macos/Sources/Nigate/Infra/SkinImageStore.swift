@@ -170,7 +170,7 @@ actor SkinImageStore {
 
     private func mediaURL(for id: String) -> URL? {
         if let builtIn = Self.catalog.first(where: { $0.id == id }) {
-            return Bundle.module.url(forResource: builtIn.file, withExtension: nil, subdirectory: "os wallpapers")
+            return Bundle.module.url(forResource: builtIn.file, withExtension: nil, subdirectory: "Wallpapers")
         }
         return try? existingCopy(for: id)
     }

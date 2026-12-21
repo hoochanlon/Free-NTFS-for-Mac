@@ -41,7 +41,7 @@ final class TrayController: NSObject {
     private var resizeGrabOffset: CGFloat = 0
     private var resizeChrome: CGFloat = 0
     private lazy var trayLogo: NSImage? = {
-        guard let url = Bundle.module.url(forResource: "AppIcon-white", withExtension: "icns"),
+        guard let url = Bundle.module.url(forResource: "AppIcon-white", withExtension: "icns", subdirectory: "AppIcons"),
               let logo = NSImage(contentsOf: url) else { return nil }
         // 原图和各状态色带复用同一张放大后的蒙版，避免叠加时二次缩放。
         return drawStatusItemCanvas { bounds in

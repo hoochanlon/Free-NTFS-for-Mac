@@ -12,6 +12,11 @@ case "${1:-start}" in
     *) echo "用法：$0 [start|restart]" >&2; exit 2 ;;
 esac
 
+# 提醒先更新 README 和 Pages 的共用素材，不在预览时覆盖工作区改动。
+if [ -d macos/Sources/Nigate/Resources ]; then
+    sh _sync_web_assets.sh --check
+fi
+
 if [ ! -x "$python" ]; then
     if ! python3 -c 'import sys; sys.exit(sys.version_info < (3, 9))' 2>/dev/null; then
         echo '本地网页预览需要 Python 3.9 或更高版本，请安装后重试。' >&2

@@ -31,7 +31,7 @@ from markdown.extensions.toc import slugify_unicode
 
 ROOT = Path(__file__).resolve().parent
 CONFIG = ROOT / "_config.yml"
-WEB_ROOT = ROOT / "assets" / "web"
+WEB_ROOT = ROOT / "assets"
 CD_ROOT = WEB_ROOT / "CD"
 WALLPAPER_ROOT = WEB_ROOT / "wallpapers"
 POEM_ROOT = WEB_ROOT / "poems"
@@ -169,20 +169,20 @@ ALERT_RE = re.compile(r"^>\s*\[!\w+\]")
 LIST_RE = re.compile(r"^((?:> ?)*)([ \t]*)([*+-]|\d+\.)([ \t].*)$")
 PRE_RE = re.compile(r"<pre>.*?</pre>", re.S)
 
-POEM_HEAD = """<link rel="stylesheet" href="/assets/web/css/poem.css?__QS__">
-    <script src="/assets/web/js/poem.js?__QS__" defer data-poems="__POEMS__"></script>"""
+POEM_HEAD = """<link rel="stylesheet" href="/assets/css/poem.css?__QS__">
+    <script src="/assets/js/poem.js?__QS__" defer data-poems="__POEMS__"></script>"""
 
 CD_HEAD = """<script>
       window.NIGATE_WALLPAPERS = __WALLPAPERS__;
       window.NIGATE_WALLPAPER_CONFIG = __WALLPAPER_CONFIG__;
       window.NIGATE_CD_ASSETS = __CD_ASSETS__;
     </script>
-    <link rel="stylesheet" href="/assets/web/vendor/aplayer-1.10.1/APlayer.min.css?__QS__">
-    <link rel="stylesheet" href="/assets/web/css/cd-player.css?__QS__">
-    <script src="/assets/web/vendor/aplayer-1.10.1/APlayer.min.js?__QS__" defer></script>
-    <script src="/assets/web/vendor/wave-2.0.5/wave.min.js?__QS__" defer></script>
-    <script src="/assets/web/js/cd-visualizer.js?__QS__" defer></script>
-    <script src="/assets/web/js/cd-player.js?__QS__" defer data-auto-wallpaper="__AUTO_WALLPAPER__"></script>"""
+    <link rel="stylesheet" href="/assets/vendor/aplayer-1.10.1/APlayer.min.css?__QS__">
+    <link rel="stylesheet" href="/assets/css/cd-player.css?__QS__">
+    <script src="/assets/vendor/aplayer-1.10.1/APlayer.min.js?__QS__" defer></script>
+    <script src="/assets/vendor/wave-2.0.5/wave.min.js?__QS__" defer></script>
+    <script src="/assets/js/cd-visualizer.js?__QS__" defer></script>
+    <script src="/assets/js/cd-player.js?__QS__" defer data-auto-wallpaper="__AUTO_WALLPAPER__"></script>"""
 
 TEMPLATE = """<!DOCTYPE html>
 <html lang="__LANG__" data-tooltips="__TOOLTIPS__">
@@ -192,6 +192,7 @@ TEMPLATE = """<!DOCTYPE html>
     <meta http-equiv="Pragma" content="no-cache">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Nigate(Free-NTFS-for-Mac)</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/images/icons/nigate.svg">
     <script>
       (function () {
         try {
@@ -202,12 +203,12 @@ TEMPLATE = """<!DOCTYPE html>
       })();
     </script>
     <link rel="stylesheet" href="https://hoochanlon.github.io/Free-NTFS-for-Mac/assets/css/style.css">
-    <link rel="stylesheet" href="/assets/web/css/github-alerts.css?__QS__">
-    <link rel="stylesheet" href="/assets/web/css/theme.css?__QS__">
+    <link rel="stylesheet" href="/assets/css/github-alerts.css?__QS__">
+    <link rel="stylesheet" href="/assets/css/theme.css?__QS__">
     __LAZY_HEAD__
-    <script src="/assets/web/js/i18n.js?__QS__" defer></script>
-    <script src="/assets/web/js/github-alerts.js?__QS__" defer></script>
-    <script src="/assets/web/js/theme.js?__QS__" defer></script>
+    <script src="/assets/js/i18n.js?__QS__" defer></script>
+    <script src="/assets/js/github-alerts.js?__QS__" defer></script>
+    <script src="/assets/js/theme.js?__QS__" defer></script>
     __POEM_HEAD__
     __CD_HEAD__
   </head>
@@ -341,9 +342,9 @@ def render(source: str) -> bytes:
     lazy_head = ""
     if lazy_loading:
         lazy_head = (
-            '<link rel="stylesheet" href="/assets/web/css/loader.css?'
+            '<link rel="stylesheet" href="/assets/css/loader.css?'
             + stamp.replace("|", "_")
-            + '"><script src="/assets/web/js/lazy-loader.js?'
+            + '"><script src="/assets/js/lazy-loader.js?'
             + stamp.replace("|", "_")
             + '" defer></script>'
         )

@@ -203,7 +203,7 @@ final class SkinImageStoreTests: XCTestCase {
 
     func testBundledBackgroundsAreReadableAndNotRemovable() async throws {
         let store = SkinImageStore(directory: try temporaryRoot().appending(component: "Backgrounds"))
-        let icon = try XCTUnwrap(Bundle.module.url(forResource: "cyber-eye", withExtension: "svg"))
+        let icon = try XCTUnwrap(Bundle.module.url(forResource: "cyber-eye", withExtension: "svg", subdirectory: "Icons"))
         XCTAssertFalse(try Data(contentsOf: icon).isEmpty)
         XCTAssertEqual(SkinImageStore.builtIns, ["macOS Minimal White", "iPhone 11 Green", "Windows 11"])
         for id in SkinImageStore.builtIns {
