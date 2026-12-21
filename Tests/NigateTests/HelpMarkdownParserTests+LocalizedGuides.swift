@@ -214,18 +214,24 @@ extension HelpMarkdownParserTests {
         XCTAssertNil(overlap.collapse)
     }
 
-    func testGlitchHeadingCompressesThenBreaksApartAndRecovers() {
+    func testGlitchHeadingTearsInOppositeDirectionsThenRecoilsAndRecovers() throws {
         let range = NSRange(location: 0, length: 4)
-        func scale(_ step: Int, _ column: Int) -> CGFloat {
-            HelpHeadingCollapse(range: range, step: step).heightScale(column: column)
-        }
-        XCTAssertLessThan(scale(0, 0), 1)
-        XCTAssertEqual(scale(0, 0), scale(0, 7))
-        XCTAssertLessThan(scale(3, 1), scale(3, 7))
-        XCTAssertLessThan(scale(6, 7), scale(6, 1))
-        for column in 0..<8 {
-            XCTAssertEqual(scale(10, column), 1)
-        }
+        let bounds = CGRect(x: 0, y: 0, width: 80, height: 25)
+        let start = try XCTUnwrap(HelpHeadingTear(range: range, step: 0))
+        let split = try XCTUnwrap(HelpHeadingTear(range: range, step: HelpHeadingTear.leadSteps - 1))
+        let upper = split.offset(upper: true, in: bounds)
+        let lower = split.offset(upper: false, in: bounds)
+        XCTAssertLessThan(upper.x, start.offset(upper: true, in: bounds).x)
+        XCTAssertGreaterThan(lower.x - upper.x, 8)
+        XCTAssertGreaterThan(lower.y - upper.y, 3)
+        XCTAssertEqual(upper, CGPoint(x: -lower.x, y: -lower.y))
+
+        let recoil = try XCTUnwrap(HelpHeadingTear(range: range, step: 5))
+        let rebound = recoil.offset(upper: true, in: bounds)
+        XCTAssertGreaterThan(rebound.x, 0)
+        XCTAssertLessThan(rebound.x, abs(upper.x))
+        XCTAssertLessThan(rebound.y, 0)
+        XCTAssertNil(HelpHeadingTear(range: range, step: 9))
     }
 
     @MainActor
@@ -453,11 +459,15 @@ extension HelpMarkdownParserTests {
             XCTAssertEqual(lines.count, 10, language.rawValue)
             XCTAssertFalse(lines.contains(""), language.rawValue)
             XCTAssertEqual(lines.first?.lowercased(), title.lowercased(), language.rawValue)
-            XCTAssertTrue(attribution.hasPrefix("—— \(author)"), language.rawValue)
-            XCTAssertTrue(attribution.contains(title), language.rawValue)
+            let credit = attribution.components(separatedBy: "\n")
+            XCTAssertEqual(credit.count, 2, language.rawValue)
+            XCTAssertTrue(credit.first?.hasPrefix("—— \(author)") == true, language.rawValue)
+            XCTAssertTrue(credit.first?.contains(title) == true, language.rawValue)
+            XCTAssertTrue(credit.last?.contains("2013") == true, language.rawValue)
             let index = HelpSearchIndex(blocks: [moon])
             XCTAssertEqual(index.search(title).matches.map(\.part), [.body, .item(0)], language.rawValue)
             XCTAssertEqual(index.search(author).matches.map(\.part), [.item(0)], language.rawValue)
+            XCTAssertEqual(index.search("2013").matches.map(\.part), [.item(0)], language.rawValue)
         }
     }
 
@@ -547,7 +557,7 @@ extension HelpMarkdownParserTests {
                 现在都从喉咙汹涌而出
                 在祖国的领土上铺成一首耻辱的诗
                 """, language.rawValue)
-                XCTAssertEqual(attribution, "—— 许立志 《我咽下一枚铁做的月亮》", language.rawValue)
+                XCTAssertEqual(attribution, "—— 许立志 《我咽下一枚铁做的月亮》\n写于2013年12月19日", language.rawValue)
             }
             XCTAssertFalse(alt.isEmpty, language.rawValue)
             XCTAssertTrue(endingFour.heading.title.hasSuffix(alt), language.rawValue)

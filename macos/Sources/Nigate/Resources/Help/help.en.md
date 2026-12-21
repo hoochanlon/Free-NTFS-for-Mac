@@ -631,6 +631,7 @@ By first light, the entrance to the hiring market is crowded with workers squatt
 > and spreads across the soil of my country, a poem of shame
 >
 > —— Xu Lizhi (许立志), “I Swallowed a Moon Made of Iron”
+> Written on December 19, 2013
 
 ### Image Sources and Acknowledgments
 

@@ -13,7 +13,7 @@ struct HelpMarkdownText: NSViewRepresentable {
     var isLiteral = false
     var glitchShift: CGFloat = 0
     var glitchRange: NSRange?
-    var headingCollapse: HelpHeadingCollapse?
+    var headingTear: HelpHeadingTear?
     var glitchTyping: HelpGlitchTyping?
     var foregroundColors: [NSRange: NSColor] = [:]
 
@@ -63,10 +63,10 @@ struct HelpMarkdownText: NSViewRepresentable {
         view.openAnchor = context.environment.openURL
         view.bindSelection(context.environment.helpSelectionBlock)
         if view.glitchShift != glitchShift || view.glitchRange != glitchRange
-            || view.headingCollapse != headingCollapse || view.glitchTyping != glitchTyping {
+            || view.headingTear != headingTear || view.glitchTyping != glitchTyping {
             view.glitchShift = glitchShift
             view.glitchRange = glitchRange
-            view.headingCollapse = headingCollapse
+            view.headingTear = headingTear
             view.glitchTyping = glitchTyping
             view.needsDisplay = true
         }
@@ -348,7 +348,7 @@ final class HelpLinkTextView: NigateTextView {
     var openAnchor: OpenURLAction?
     var glitchShift: CGFloat = 0
     var glitchRange: NSRange?
-    var headingCollapse: HelpHeadingCollapse?
+    var headingTear: HelpHeadingTear?
     var glitchTyping: HelpGlitchTyping?
 
     override func draw(_ dirtyRect: NSRect) {
@@ -359,12 +359,12 @@ final class HelpLinkTextView: NigateTextView {
             glitchTyping.draw(in: self, layout: layout, container: container, context: context)
             return
         }
-        if let headingCollapse, selectedRange().length == 0,
-           NSMaxRange(headingCollapse.range) <= string.utf16.count,
+        if let headingTear, selectedRange().length == 0,
+           NSMaxRange(headingTear.range) <= string.utf16.count,
            let layout = layoutManager, let container = textContainer,
            let context = NSGraphicsContext.current?.cgContext {
             layout.ensureLayout(for: container)
-            headingCollapse.draw(in: self, layout: layout, container: container, context: context)
+            headingTear.draw(in: self, layout: layout, container: container, context: context)
         } else {
             super.draw(dirtyRect)
         }

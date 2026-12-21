@@ -631,6 +631,7 @@ Kaum graut der Morgen, da hocken am Eingang des Arbeitsmarkts schon dicht an dic
 > und legt sich als Gedicht der Schande über mein Land
 >
 > —— Xu Lizhi (许立志), „Ich schluckte einen Mond aus Eisen“
+> Geschrieben am 19. Dezember 2013
 
 ### Bildquellen und Danksagung
 

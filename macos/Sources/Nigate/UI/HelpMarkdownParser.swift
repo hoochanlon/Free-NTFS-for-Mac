@@ -499,12 +499,13 @@ enum HelpMarkdownParser {
         if let monologue = parseMonologue(quoteLines) {
             return .monologue(monologue)
         }
-        if quoteLines.first?.uppercased() == "[!POEM]", quoteLines.count >= 4,
-           quoteLines[quoteLines.count - 2].isEmpty,
-           let attribution = quoteLines.last, attribution.hasPrefix("—— ") {
-            let verses = quoteLines.dropFirst().dropLast(2)
-            if verses.first?.isEmpty == false, verses.last?.isEmpty == false {
-                return .poem(text: verses.joined(separator: "\n"), attribution: attribution)
+        if quoteLines.first?.uppercased() == "[!POEM]", let separator = quoteLines.lastIndex(of: "") {
+            // 最后一个空行分隔诗句和落款；创作日期可另起一行，仍与署名一起检索。
+            let verses = quoteLines[1..<separator]
+            let credit = quoteLines[(separator + 1)...]
+            if verses.first?.isEmpty == false, verses.last?.isEmpty == false,
+               credit.count <= 2, credit.first?.hasPrefix("—— ") == true {
+                return .poem(text: verses.joined(separator: "\n"), attribution: credit.joined(separator: "\n"))
             }
         }
         if let messages = parseChat(quoteLines) {

@@ -133,20 +133,26 @@ private struct HelpGlitchPulse<Content: View>: View {
     }
 }
 
-/// 像承重结构被压垮：先整体受压，再分成四组先后断裂的竖片。只变换绘制坐标。
-struct HelpHeadingCollapse: Equatable {
+/// 手册里的 collapse 标记：沿同一条锯齿裂缝撕开字形，两半反向错位再回弹。
+struct HelpHeadingTear: Equatable {
     let range: NSRange
-    let step: Int
+    private let pull: CGFloat
 
     static let leadSteps = 3
-    private static let depths: [CGFloat] = [0.42, 0.72, 1, 0.76, 0.56, 0.94, 0.70, 0.35]
-    private static let fall: [CGFloat] = [0.4, 1, 1, 0.58, 0.18]
+    // 先绷紧、突然拉开，短暂停留后反向回弹。结束后交还给正常文本绘制。
+    private static let pulls: [CGFloat] = [0.14, 0.32, 1, 0.94, 0.78, -0.5, 0.42, 0.2, -0.1]
+    private static let seam: [CGFloat] = [0.55, 0.46, 0.52, 0.42, 0.56, 0.51, 0.59, 0.45, 0.53]
 
-    func heightScale(column: Int) -> CGFloat {
-        let pressure = min(2, step + 1, max(0, 9 - step))
-        let phase = step - 2 - column / 2
-        let drop = Self.fall.indices.contains(phase) ? Self.fall[phase] : 0
-        return 1 - CGFloat(pressure) * 0.08 - drop * Self.depths[column] * 0.48
+    init?(range: NSRange, step: Int) {
+        guard Self.pulls.indices.contains(step) else { return nil }
+        self.range = range
+        pull = Self.pulls[step]
+    }
+
+    func offset(upper: Bool, in bounds: CGRect) -> CGPoint {
+        let dx = min(bounds.height * 0.22, bounds.width * 0.2) * pull
+        let dy = bounds.height * 0.08 * abs(pull)
+        return upper ? CGPoint(x: -dx, y: -dy) : CGPoint(x: dx, y: dy)
     }
 
     @MainActor
@@ -154,7 +160,7 @@ struct HelpHeadingCollapse: Equatable {
         let origin = view.textContainerOrigin
         let target = layout.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
         let all = layout.glyphRange(for: container)
-        // 原位画出连接词和另一半标题，避免被下沉的字形覆盖或留下原字重影。
+        // 只重绘目标词的两个碎片，连接词和另一半标题保持原位。
         if target.location > all.location {
             layout.drawGlyphs(forGlyphRange: NSRange(location: all.location, length: target.location - all.location), at: origin)
         }
@@ -166,19 +172,30 @@ struct HelpHeadingCollapse: Equatable {
             let glyphs = NSIntersectionRange(lineGlyphs, target)
             guard glyphs.length > 0 else { return }
             let rect = layout.boundingRect(forGlyphRange: glyphs, in: container)
-            let floorY = origin.y + line.maxY
-            let width = rect.width / CGFloat(Self.depths.count)
-            var left = origin.x + rect.minX
-            for column in Self.depths.indices {
-                let right = origin.x + rect.minX + CGFloat(column + 1) * width
-                let strip = CGRect(x: left.rounded(.down), y: origin.y + line.minY,
-                                   width: right.rounded(.down) - left.rounded(.down), height: line.height)
-                left = right
+            let bounds = CGRect(x: origin.x + rect.minX, y: origin.y + line.minY,
+                                width: rect.width, height: line.height)
+            guard !bounds.isEmpty else { return }
+            // 锯齿随字号缩放，同一行的两半共用切口，回弹时不会换一条裂缝。
+            let segments = max(1, Int((bounds.width / (bounds.height * 0.2)).rounded()))
+            let cut = (0...segments).map { index in
+                CGPoint(x: bounds.minX + bounds.width * CGFloat(index) / CGFloat(segments),
+                        y: bounds.minY + bounds.height * Self.seam[index % Self.seam.count])
+            }
+            for upper in [true, false] {
+                let shift = offset(upper: upper, in: bounds)
+                let edge = upper ? bounds.minY : bounds.maxY
+                let tint = upper ? HelpGlitchBroadcast.cyan : HelpGlitchBroadcast.pink
                 context.saveGState()
-                context.clip(to: strip)
-                context.translateBy(x: 0, y: floorY)
-                context.scaleBy(x: 1, y: heightScale(column: column))
-                context.translateBy(x: 0, y: -floorY)
+                // 先固定词框，再让切口随字形移动，避免残影越过连接词或相邻行。
+                context.clip(to: bounds)
+                context.translateBy(x: shift.x, y: shift.y)
+                context.beginPath()
+                context.addLines(between: cut)
+                context.addLine(to: CGPoint(x: bounds.maxX, y: edge))
+                context.addLine(to: CGPoint(x: bounds.minX, y: edge))
+                context.closePath()
+                context.clip()
+                context.setShadow(offset: CGSize(width: -shift.x * 0.35, height: 0), blur: 0, color: tint.cgColor)
                 layout.drawGlyphs(forGlyphRange: glyphs, at: origin)
                 context.restoreGState()
             }
@@ -196,22 +213,34 @@ struct HelpGlitchHeading: View {
     @Environment(\.isDialogBackgroundLocked) private var locked
     @State private var hovering = false
 
+    private var headingColors: [NSRange: NSColor] {
+        let dark = colorScheme == .dark
+        let red = dark
+            ? NSColor(srgbRed: 1, green: 92 / 255, blue: 128 / 255, alpha: 1)
+            : NSColor(srgbRed: 194 / 255, green: 8 / 255, blue: 56 / 255, alpha: 1)
+        var colors = [effect.glitch: red]
+        if let range = effect.collapse {
+            colors[range] = dark
+                ? NSColor(srgbRed: 54 / 255, green: 229 / 255, blue: 245 / 255, alpha: 1)
+                : NSColor(srgbRed: 0, green: 124 / 255, blue: 145 / 255, alpha: 1)
+        }
+        return colors
+    }
+
     var body: some View {
-        let accent = colorScheme == .dark
-            ? NSColor(srgbRed: 1, green: 0.36, blue: 0.50, alpha: 1)
-            : NSColor(srgbRed: 0.76, green: 0.03, blue: 0.22, alpha: 1)
         let searching = !highlights.ranges.isEmpty
+        let colors = searching ? [:] : headingColors
         HelpGlitchPulse(
             delayMilliseconds: 0, paused: hovering || locked || searching,
-            leadSteps: effect.collapse == nil ? 0 : HelpHeadingCollapse.leadSteps
+            leadSteps: effect.collapse == nil ? 0 : HelpHeadingTear.leadSteps
         ) { shift, _, step in
-            let collapse = step.flatMap { frame in
-                effect.collapse.map { HelpHeadingCollapse(range: $0, step: frame) }
+            let tear = step.flatMap { frame in
+                effect.collapse.flatMap { HelpHeadingTear(range: $0, step: frame) }
             }
             HelpMarkdownText(
                 source: source, font: font, highlights: highlights,
-                glitchShift: shift, glitchRange: effect.glitch, headingCollapse: collapse,
-                foregroundColors: searching ? [:] : [effect.glitch: accent]
+                glitchShift: shift, glitchRange: effect.glitch, headingTear: tear,
+                foregroundColors: colors
             )
         }
         .onHover { hovering = $0 }

@@ -539,14 +539,8 @@ private struct HelpBlockView: View {
         let font = NSFont(name: fontName, size: size) ?? .systemFont(ofSize: size)
         let stanzas = HelpBlock.poemStanzas(text)
         let isMultiStanza = stanzas.count > 1
-        let lines = stanzas.flatMap { $0.text.split(separator: "\n") }
-        let longestLine = lines.reduce(CGFloat.zero) { width, line in
-            max(width, (String(line) as NSString).size(withAttributes: [.font: font]).width)
-        }
-        let creditWidth = (attribution as NSString).size(withAttributes: [.font: creditFont]).width
-        let columnWidth = max(size * 19, ceil(max(longestLine, creditWidth)) + 1)
         let rule = Rectangle().fill(Color.secondary.opacity(0.3)).frame(height: 1)
-        return VStack(spacing: 22) {
+        return VStack(alignment: .center, spacing: 22) {
             HStack(spacing: 14) {
                 rule
                 if isMultiStanza {
@@ -578,18 +572,14 @@ private struct HelpBlockView: View {
             ForEach(stanzas, id: \.part) { stanza in
                 HelpMarkdownText(
                     source: stanza.text, font: font, lineSpacing: 7,
-                    alignment: isMultiStanza ? .center : .left,
-                    highlights: highlights(stanza.part), isLiteral: true
+                    alignment: .center, highlights: highlights(stanza.part), isLiteral: true
                 )
-                .frame(maxWidth: columnWidth)
                 .id(HelpScrollTarget.fragment(block.id, stanza.part))
             }
             HelpMarkdownText(
                 source: attribution, font: creditFont, color: .secondaryLabelColor,
-                alignment: isMultiStanza ? .center : .right,
-                highlights: highlights(.item(0)), isLiteral: true
+                lineSpacing: 4, alignment: .center, highlights: highlights(.item(0)), isLiteral: true
             )
-            .frame(maxWidth: columnWidth)
             .id(HelpScrollTarget.fragment(block.id, .item(0)))
             if let note = block.poemNote {
                 VStack(spacing: 9) {

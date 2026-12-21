@@ -636,6 +636,7 @@ Apenas empieza a clarear y a la entrada del mercado de trabajo ya se amontonan, 
 > y se extiende sobre el suelo de mi patria, hecho un poema de vergüenza
 >
 > —— Xu Lizhi (许立志), «Me tragué una luna de hierro»
+> Escrito el 19 de diciembre de 2013
 
 ### Fuentes de las imágenes y agradecimientos
 

@@ -631,6 +631,7 @@ Le jour pointe à peine qu’à l’entrée du marché du travail, les journalie
 > et s’étale sur le sol de ma patrie en un poème de honte
 >
 > —— Xu Lizhi (许立志), « J’ai avalé une lune de fer »
+> Écrit le 19 décembre 2013
 
 ### Sources des images et remerciements
 

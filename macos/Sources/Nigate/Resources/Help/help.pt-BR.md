@@ -636,6 +636,7 @@ O dia mal clareou e a entrada do mercado de mão de obra já está tomada de gen
 > e se estende pelo chão da minha pátria, feito um poema de vergonha
 >
 > —— Xu Lizhi (许立志), “Engoli uma lua de ferro”
+> Escrito em 19 de dezembro de 2013
 
 ### Fontes das imagens e agradecimentos
 
