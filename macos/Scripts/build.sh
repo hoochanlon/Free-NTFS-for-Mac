@@ -147,11 +147,17 @@ copy_resources() {
   # swift run 直接读取 BuildConfig；成品只通过图标资源是否存在来控制显示。
   # 只过滤复制到成品的文件；不修改源目录或 SwiftPM 缓存。
   local excludes=(--exclude='/Contents/_CodeSignature' --exclude='BuildConfig.plist')
-  if [[ "$MADE_IN_BADGE" != china ]]; then
+  if [[ "$MADE_IN_BADGE" != china-1 ]]; then
     excludes+=(--exclude='madeinchina.svg')
   fi
-  if [[ "$MADE_IN_BADGE" != taiwan ]]; then
+  if [[ "$MADE_IN_BADGE" != china-2 ]]; then
+    excludes+=(--exclude='madeinchina-2.svg')
+  fi
+  if [[ "$MADE_IN_BADGE" != taiwan-1 ]]; then
     excludes+=(--exclude='madeintaiwan-1.svg')
+  fi
+  if [[ "$MADE_IN_BADGE" != taiwan-2 ]]; then
+    excludes+=(--exclude='madeintaiwan-2.svg')
   fi
   if [[ "$SHOW_MY_NAME_BADGE" == false ]]; then
     excludes+=(--exclude='myname.svg')
@@ -166,8 +172,10 @@ copy_resources() {
   fi
   rsync -a "${excludes[@]}" "$source/" "$target/"
 
-  validate_badge_resource "$resources/madeinchina.svg" MadeInBadge "$MADE_IN_BADGE" china
-  validate_badge_resource "$resources/madeintaiwan-1.svg" MadeInBadge "$MADE_IN_BADGE" taiwan
+  validate_badge_resource "$resources/madeinchina.svg" MadeInBadge "$MADE_IN_BADGE" china-1
+  validate_badge_resource "$resources/madeinchina-2.svg" MadeInBadge "$MADE_IN_BADGE" china-2
+  validate_badge_resource "$resources/madeintaiwan-1.svg" MadeInBadge "$MADE_IN_BADGE" taiwan-1
+  validate_badge_resource "$resources/madeintaiwan-2.svg" MadeInBadge "$MADE_IN_BADGE" taiwan-2
   validate_badge_resource "$resources/myname.svg" ShowMyNameBadge "$SHOW_MY_NAME_BADGE" true
 
   if [[ "$PACKAGE_NAME" == "Nigate-Lite" ]]; then

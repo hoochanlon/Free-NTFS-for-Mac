@@ -33,7 +33,7 @@ if [[ -z "${MADE_IN_BADGE+x}" ]]; then
   }; then
     read_build_flag ShowMadeInTaiwanBadge SHOW_MADE_IN_TAIWAN_BADGE
     if [[ "$SHOW_MADE_IN_TAIWAN_BADGE" == true ]]; then
-      MADE_IN_BADGE=taiwan
+      MADE_IN_BADGE=taiwan-1
     else
       MADE_IN_BADGE=none
     fi
@@ -42,9 +42,10 @@ if [[ -z "${MADE_IN_BADGE+x}" ]]; then
   fi
 fi
 case "$MADE_IN_BADGE" in
-  china|taiwan|none) ;;
+  china|taiwan) MADE_IN_BADGE="${MADE_IN_BADGE}-1" ;; # 兼容旧配置
+  china-1|china-2|taiwan-1|taiwan-2|none) ;;
   *)
-    printf 'MadeInBadge / MADE_IN_BADGE 只能为 china、taiwan 或 none。\n' >&2
+    printf 'MadeInBadge / MADE_IN_BADGE 只能为 china-1、china-2、taiwan-1、taiwan-2 或 none。\n' >&2
     exit 2
     ;;
 esac

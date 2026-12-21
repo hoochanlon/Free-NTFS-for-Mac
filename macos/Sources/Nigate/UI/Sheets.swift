@@ -68,21 +68,25 @@ struct AboutSheet: View {
 
     private static let madeInBadge: (light: NSImage, dark: NSImage, label: String)? = {
         let selected = buildFlags.map { flags in
-            flags["MadeInBadge"] as? String
-                ?? (flags["ShowMadeInTaiwanBadge"] as? Bool == true ? "taiwan" : "none")
+            let id = flags["MadeInBadge"] as? String
+                ?? (flags["ShowMadeInTaiwanBadge"] as? Bool == true ? "taiwan-1" : "none")
+            return id == "china" || id == "taiwan" ? "\(id)-1" : id
         }
         let variants = [
-            (id: "china", resource: "madeinchina", label: "Made in China"),
-            (id: "taiwan", resource: "madeintaiwan-1", label: "Made in Taiwan")
+            (id: "china-1", resource: "madeinchina", label: "Made in China"),
+            (id: "china-2", resource: "madeinchina-2", label: "Made in China"),
+            (id: "taiwan-1", resource: "madeintaiwan-1", label: "Made in Taiwan"),
+            (id: "taiwan-2", resource: "madeintaiwan-2", label: "Made in Taiwan")
         ]
         for variant in variants where selected == nil || selected == variant.id {
             guard let url = Bundle.module.url(forResource: variant.resource, withExtension: "svg"),
                   let data = try? Data(contentsOf: url),
                   let light = NSImage(data: data) else { continue }
 
-            // 两款徽标共用底板、外圈和文字配色；深色模式不改变旗帜主色和透明边缘。
+            // 变体 SVG 使用深色描边；深色模式统一提亮底板、外圈和文字，保留旗帜主色与透明边缘。
             let darkSVG = String(decoding: data, as: UTF8.self)
                 .replacingOccurrences(of: "#292b2d", with: "#505054")
+                .replacingOccurrences(of: "#010201", with: "#505054")
                 .replacingOccurrences(of: "#ffffff", with: "#f2f2f4")
             return (light, NSImage(data: Data(darkSVG.utf8)) ?? light, variant.label)
         }
