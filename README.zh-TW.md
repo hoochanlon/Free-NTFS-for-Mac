@@ -133,10 +133,16 @@ swift test                       # 執行測試
 
 <div align="center" markdown="1">
 
-| 透過微信聯絡作者 | 自由贊助 |
+| 透過 Telegram 聯絡作者 | 自由贊助 |
 | :---: | :---: |
-| <img src="assets/imgs/support/Wechat.png" alt="作者的微信 QR Code" width="200" height="198" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async"> | <img src="assets/imgs/support/Sponsor%20Code.png" alt="贊助 Nigate 的 QR Code" width="200" height="200" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async"> |
+| <img src="assets/imgs/support/telegram.png" alt="作者的 Telegram QR Code" width="200" height="199" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async"> | <img src="assets/imgs/support/Sponsor%20Code.png" alt="贊助 Nigate 的 QR Code" width="200" height="200" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async"> |
 
 </div>
 
 感謝所有[貢獻者](ACKNOWLEDGMENTS.md)。
+
+<p align="center">
+  <img src="./assets/imgs/svg/hwuchenglung.svg" alt="作者胡成龍的簽名" width="108" height="60" align="middle" />
+  &nbsp;&nbsp;
+  <img src="./assets/imgs/svg/madeintaiwan-2.svg" alt="台灣製造" width="112" height="63" align="middle" />
+</p>

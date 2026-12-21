@@ -601,9 +601,9 @@
   "support": {
     "title": "Unterstützung und Kontakt",
     "subtitle": "Danke, dass du dieses Projekt nutzt und unterstützt!",
-    "wechatTitle": "Kontakt per WeChat",
-    "wechatAction": "Code scannen und den Autor bei WeChat hinzufügen",
-    "wechatDetail": "Probleme melden oder Ideen teilen",
+    "telegramTitle": "Kontakt per Telegram",
+    "telegramAction": "Code scannen und dem Autor schreiben",
+    "telegramDetail": "Probleme melden oder Ideen teilen",
     "sponsorTitle": "Projekt unterstützen",
     "sponsorAction": "Code scannen und dem Autor einen Kaffee spendieren",
     "sponsorDetail": "Hilf mit, Entwicklung und Pflege zu finanzieren",

@@ -619,9 +619,9 @@ struct SupportSheet: View {
 
     private static let pin = Bundle.module.url(forResource: "pin", withExtension: "svg")
         .flatMap { NSImage(contentsOf: $0) }
-    private static let wechatIcon = AboutGlyph(image: AboutGlyph.loadSVG("wechat"), fallback: "message.fill")
+    private static let telegramIcon = AboutGlyph(image: AboutGlyph.loadSVG("telegram"), fallback: "paperplane.fill")
     private static let sponsorIcon = AboutGlyph(image: AboutGlyph.loadSVG("pay"), fallback: "cup.and.saucer.fill")
-    private static let wechatImage = loadQRCode("Wechat")
+    private static let telegramImage = loadQRCode("telegram")
     private static let sponsorImage = loadQRCode("Sponsor Code")
 
     var body: some View {
@@ -641,9 +641,9 @@ struct SupportSheet: View {
 
             HStack(alignment: .top, spacing: 28) {
                 supportColumn(
-                    title: L10n.t("support.wechatTitle"), icon: Self.wechatIcon, tint: .green,
-                    image: Self.wechatImage,
-                    action: L10n.t("support.wechatAction"), detail: L10n.t("support.wechatDetail")
+                    title: L10n.t("support.telegramTitle"), icon: Self.telegramIcon, tint: .blue,
+                    image: Self.telegramImage,
+                    action: L10n.t("support.telegramAction"), detail: L10n.t("support.telegramDetail")
                 )
                 supportColumn(
                     title: L10n.t("support.sponsorTitle"), icon: Self.sponsorIcon, tint: .orange,
@@ -664,7 +664,7 @@ struct SupportSheet: View {
         .frame(width: 476)
         .fixedSize(horizontal: false, vertical: true)
         .background { SheetDismissBackground() }
-        .overlay(alignment: .topLeading) {
+        .overlay(alignment: .topTrailing) {
             SheetCloseButton(image: Self.pin, fallback: "pin.fill", dismiss: dismiss)
                 .accessibilityLabel(L10n.t("support.ok"))
                 .padding(8)
@@ -710,7 +710,7 @@ struct SupportSheet: View {
     }
 
     private static func loadQRCode(_ name: String) -> NSImage? {
-        guard let url = Bundle.module.url(forResource: name, withExtension: "png", subdirectory: "support") else {
+        guard let url = Bundle.module.url(forResource: name, withExtension: "png") else {
             return nil
         }
         return NSImage(contentsOf: url)

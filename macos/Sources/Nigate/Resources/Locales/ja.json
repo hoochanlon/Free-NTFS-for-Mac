@@ -601,9 +601,9 @@
   "support": {
     "title": "支援と交流",
     "subtitle": "このプロジェクトをご利用・ご支援いただき、ありがとうございます！",
-    "wechatTitle": "WeChatで交流",
-    "wechatAction": "コードをスキャンして作者をWeChatの友だちに追加",
-    "wechatDetail": "不具合の報告やご提案はこちら",
+    "telegramTitle": "Telegram で交流",
+    "telegramAction": "QR コードをスキャンして作者に連絡",
+    "telegramDetail": "不具合の報告やご提案はこちら",
     "sponsorTitle": "開発を支援",
     "sponsorAction": "コードをスキャンして作者にコーヒーを1杯おごる",
     "sponsorDetail": "継続的な開発と保守に役立ちます",

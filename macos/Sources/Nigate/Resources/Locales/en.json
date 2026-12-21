@@ -601,9 +601,9 @@
   "support": {
     "title": "Support & Feedback",
     "subtitle": "Thanks for using and supporting this project!",
-    "wechatTitle": "Connect on WeChat",
-    "wechatAction": "Scan to add the author on WeChat",
-    "wechatDetail": "Report issues or share ideas",
+    "telegramTitle": "Connect on Telegram",
+    "telegramAction": "Scan to message the author",
+    "telegramDetail": "Report issues or share ideas",
     "sponsorTitle": "Support the Project",
     "sponsorAction": "Scan to buy the author a coffee",
     "sponsorDetail": "Help fund ongoing development and maintenance",

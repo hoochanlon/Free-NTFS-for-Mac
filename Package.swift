@@ -75,7 +75,7 @@ let package = Package(
                 .copy("../../../assets/imgs/svg/cyber-eye.svg"),
                 .copy("../../../assets/imgs/svg/lite.svg"),
                 .copy("../../../assets/imgs/svg/bilibili.svg"),
-                .copy("../../../assets/imgs/svg/wechat.svg"),
+                .copy("../../../assets/imgs/svg/telegram.svg"),
                 .copy("../../../assets/imgs/svg/pay.svg"),
                 .copy("../../../assets/imgs/svg/pin.svg"),
                 .copy("../../../assets/imgs/svg/paperclip.svg"),
@@ -88,7 +88,8 @@ let package = Package(
                 .copy("../../../assets/imgs/bg/os wallpapers"),
                 .copy("Resources/svg"),
                 .copy("../../../assets/imgs/flags"),
-                .copy("../../../assets/imgs/support"),
+                .copy("../../../assets/imgs/support/telegram.png"),
+                .copy("../../../assets/imgs/support/Sponsor Code.png"),
                 .copy("Resources/Locales"),
                 .copy("Resources/Help")
             ],

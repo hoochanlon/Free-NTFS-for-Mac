@@ -119,10 +119,16 @@ The Bash scripts in `ninja/` run independently of the Nigate app. See the [Ninja
 
 <div align="center" markdown="1">
 
-| Contact the author on WeChat | Support Nigate |
+| Contact the author on Telegram | Support Nigate |
 | :---: | :---: |
-| <img src="assets/imgs/support/Wechat.png" alt="WeChat QR code for the author" width="200" height="198" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async"> | <img src="assets/imgs/support/Sponsor%20Code.png" alt="QR code for donations to Nigate" width="200" height="200" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async"> |
+| <img src="assets/imgs/support/telegram.png" alt="Telegram QR code for the author" width="200" height="199" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async"> | <img src="assets/imgs/support/Sponsor%20Code.png" alt="QR code for donations to Nigate" width="200" height="200" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async"> |
 
 </div>
 
 Thanks to all our [contributors](ACKNOWLEDGMENTS.md).
+
+<p align="center">
+  <img src="./assets/imgs/svg/hwuchenglung.svg" alt="Signature of Hwu Cheng-lung" width="108" height="60" align="middle" />
+  &nbsp;&nbsp;
+  <img src="./assets/imgs/svg/madeintaiwan-2.svg" alt="Made in Taiwan" width="112" height="63" align="middle" />
+</p>

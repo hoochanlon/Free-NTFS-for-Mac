@@ -601,9 +601,9 @@
   "support": {
     "title": "후원과 소통",
     "subtitle": "이 프로젝트를 이용하고 응원해 주셔서 감사합니다!",
-    "wechatTitle": "위챗으로 소통",
-    "wechatAction": "QR 코드를 스캔해 개발자를 위챗 친구로 추가하세요",
-    "wechatDetail": "문제를 알리거나 의견을 나눠 주세요",
+    "telegramTitle": "텔레그램으로 소통",
+    "telegramAction": "QR 코드를 스캔해 개발자에게 연락하세요",
+    "telegramDetail": "문제를 알리거나 의견을 나눠 주세요",
     "sponsorTitle": "프로젝트 후원",
     "sponsorAction": "QR 코드를 스캔해 개발자에게 커피 한 잔을 선물하세요",
     "sponsorDetail": "지속적인 개발과 유지 보수에 도움이 됩니다",

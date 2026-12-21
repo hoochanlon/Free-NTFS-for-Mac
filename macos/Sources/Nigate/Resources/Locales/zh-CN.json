@@ -601,9 +601,9 @@
   "support": {
     "title": "支持与交流",
     "subtitle": "感谢你使用并支持这个项目！",
-    "wechatTitle": "微信交流",
-    "wechatAction": "扫码添加作者微信",
-    "wechatDetail": "反馈问题或交流建议",
+    "telegramTitle": "Telegram 交流",
+    "telegramAction": "扫码联系作者",
+    "telegramDetail": "反馈问题或交流建议",
     "sponsorTitle": "赞助支持",
     "sponsorAction": "扫码请作者喝杯咖啡",
     "sponsorDetail": "支持项目持续开发与维护",

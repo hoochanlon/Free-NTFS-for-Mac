@@ -119,10 +119,16 @@ swift test                       # テストを実行
 
 <div align="center" markdown="1">
 
-| WeChat で作者に連絡 | Nigate への寄付 |
+| Telegram で作者に連絡 | Nigate への寄付 |
 | :---: | :---: |
-| <img src="assets/imgs/support/Wechat.png" alt="作者の WeChat の QR コード" width="200" height="198" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async"> | <img src="assets/imgs/support/Sponsor%20Code.png" alt="Nigate への寄付用 QR コード" width="200" height="200" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async"> |
+| <img src="assets/imgs/support/telegram.png" alt="作者の Telegram 連絡用 QR コード" width="200" height="199" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async"> | <img src="assets/imgs/support/Sponsor%20Code.png" alt="Nigate への寄付用 QR コード" width="200" height="200" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async"> |
 
 </div>
 
 [ご協力いただいた皆さま](ACKNOWLEDGMENTS.md)に感謝します。
+
+<p align="center">
+  <img src="./assets/imgs/svg/hwuchenglung.svg" alt="作者・胡成龍の署名" width="108" height="60" align="middle" />
+  &nbsp;&nbsp;
+  <img src="./assets/imgs/svg/madeintaiwan-2.svg" alt="台湾製" width="112" height="63" align="middle" />
+</p>

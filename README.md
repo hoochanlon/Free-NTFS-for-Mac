@@ -133,16 +133,16 @@ swift test                       # 运行测试
 
 <div align="center" markdown="1">
 
-| 微信联系作者 | 自愿赞助 |
+| 通过 Telegram 联系作者 | 自愿赞助 |
 | :---: | :---: |
-| <img src="assets/imgs/support/Wechat.png" alt="作者微信二维码" width="200" height="198" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async"> | <img src="assets/imgs/support/Sponsor%20Code.png" alt="Nigate 赞助二维码" width="200" height="200" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async"> |
+| <img src="assets/imgs/support/telegram.png" alt="作者的 Telegram 二维码" width="200" height="199" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async"> | <img src="assets/imgs/support/Sponsor%20Code.png" alt="Nigate 赞助二维码" width="200" height="200" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async"> |
 
 </div>
 
 感谢所有[贡献者](ACKNOWLEDGMENTS.md)。
 
 <p align="center">
-  <img src="./assets/imgs/svg/huchenglong.svg" alt="作者胡成龙的签名" width="108" height="60" align="middle" />
+  <img src="./assets/imgs/svg/hwuchenglung.svg" alt="作者胡成龙的签名" width="108" height="60" align="middle" />
   &nbsp;&nbsp;
-  <img src="./assets/imgs/svg/madeinchina-1.svg" alt="中国制造" width="112" height="63" align="middle" />
+  <img src="./assets/imgs/svg/madeintaiwan-2.svg" alt="台湾制造" width="112" height="63" align="middle" />
 </p>
