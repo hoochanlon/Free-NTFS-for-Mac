@@ -1,5 +1,16 @@
 <p align="center">
-  <img src="./assets/images/icons/nigate.svg" alt="Nigate" width="150" height="150" />
+  <picture>
+    <source media="(max-width: 480px)" srcset="./assets/images/badges/hwuchenglung.svg" width="80" height="44" />
+    <img src="./assets/images/badges/hwuchenglung.svg" alt="作者胡成龍的簽名" width="112" height="62" align="middle" />
+  </picture>
+  <picture>
+    <source media="(max-width: 480px)" srcset="./assets/images/icons/nigate.svg" width="108" height="108" />
+    <img src="./assets/images/icons/nigate.svg" alt="Nigate" width="150" height="150" align="middle" />
+  </picture>
+  <picture>
+    <source media="(max-width: 480px)" srcset="./assets/images/badges/madeintaiwan-2.svg" width="80" height="45" />
+    <img src="./assets/images/badges/madeintaiwan-2.svg" alt="台灣製造" width="112" height="63" align="middle" />
+  </picture>
 </p>
 
 <h1 align="center">Nigate (Free-NTFS-for-Mac)</h1>
@@ -140,9 +151,3 @@ swift test                       # 執行測試
 </div>
 
 <p align="center">感謝所有<a href="ACKNOWLEDGMENTS.md">貢獻者</a>。</p>
-
-<p align="center">
-  <img src="./assets/images/badges/hwuchenglung.svg" alt="作者胡成龍的簽名" width="108" height="60" align="middle" />
-  &nbsp;&nbsp;
-  <img src="./assets/images/badges/madeintaiwan-2.svg" alt="台灣製造" width="112" height="63" align="middle" />
-</p>

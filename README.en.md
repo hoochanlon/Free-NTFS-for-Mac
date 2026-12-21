@@ -1,5 +1,16 @@
 <p align="center">
-  <img src="./assets/images/icons/nigate.svg" alt="Nigate" width="150" height="150" />
+  <picture>
+    <source media="(max-width: 480px)" srcset="./assets/images/badges/hwuchenglung.svg" width="80" height="44" />
+    <img src="./assets/images/badges/hwuchenglung.svg" alt="Signature of Hwu Cheng-lung" width="112" height="62" align="middle" />
+  </picture>
+  <picture>
+    <source media="(max-width: 480px)" srcset="./assets/images/icons/nigate.svg" width="108" height="108" />
+    <img src="./assets/images/icons/nigate.svg" alt="Nigate" width="150" height="150" align="middle" />
+  </picture>
+  <picture>
+    <source media="(max-width: 480px)" srcset="./assets/images/badges/madeintaiwan-2.svg" width="80" height="45" />
+    <img src="./assets/images/badges/madeintaiwan-2.svg" alt="Made in Taiwan" width="112" height="63" align="middle" />
+  </picture>
 </p>
 
 <h1 align="center">Nigate (Free-NTFS-for-Mac)</h1>
@@ -126,9 +137,3 @@ The Bash scripts in `ninja/` run independently of the Nigate app. See the [Ninja
 </div>
 
 <p align="center">Thanks to all our <a href="ACKNOWLEDGMENTS.md">contributors</a>.</p>
-
-<p align="center">
-  <img src="./assets/images/badges/hwuchenglung.svg" alt="Signature of Hwu Cheng-lung" height="103" align="middle" />
-  &nbsp;&nbsp;
-  <img src="./assets/images/badges/madeintaiwan-2.svg" alt="Made in Taiwan" height="103" align="middle" />
-</p>

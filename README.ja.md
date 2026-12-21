@@ -1,5 +1,16 @@
 <p align="center">
-  <img src="./assets/images/icons/nigate.svg" alt="Nigate" width="150" height="150" />
+  <picture>
+    <source media="(max-width: 480px)" srcset="./assets/images/badges/hwuchenglung.svg" width="80" height="44" />
+    <img src="./assets/images/badges/hwuchenglung.svg" alt="作者・胡成龍の署名" width="112" height="62" align="middle" />
+  </picture>
+  <picture>
+    <source media="(max-width: 480px)" srcset="./assets/images/icons/nigate.svg" width="108" height="108" />
+    <img src="./assets/images/icons/nigate.svg" alt="Nigate" width="150" height="150" align="middle" />
+  </picture>
+  <picture>
+    <source media="(max-width: 480px)" srcset="./assets/images/badges/madeintaiwan-2.svg" width="80" height="45" />
+    <img src="./assets/images/badges/madeintaiwan-2.svg" alt="台湾製" width="112" height="63" align="middle" />
+  </picture>
 </p>
 
 <h1 align="center">Nigate (Free-NTFS-for-Mac)</h1>
@@ -126,9 +137,3 @@ swift test                       # テストを実行
 </div>
 
 <p align="center"><a href="ACKNOWLEDGMENTS.md">ご協力いただいた皆さま</a>に感謝します。</p>
-
-<p align="center">
-  <img src="./assets/images/badges/hwuchenglung.svg" alt="作者・胡成龍の署名" height="103" align="middle" />
-  &nbsp;&nbsp;
-  <img src="./assets/images/badges/madeintaiwan-2.svg" alt="台湾製" height="103" align="middle" />
-</p>
