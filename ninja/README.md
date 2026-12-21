@@ -2,14 +2,12 @@
 
 <img src="./fkcn/beatrix.jpg" height="450" width="1080">
 
-**English** · [简体中文](README_CN.md)
-
 Ninja is a set of Bash scripts for mounting NTFS and Linux volumes on macOS. Use `nigate.sh` to watch for NTFS drives, or `kamui.sh` to work with Linux filesystems through `anylinuxfs`.
 
 ## Before you start
 
 
-<img align="right" src="./fkcn/kiddo.jpg" width="350">
+<img align="right" src="./fkcn/O-Ren Ishii.jpg" width="350">
 
 > [!WARNING]
 > Some operations require administrator privileges. Both `nigate.sh` and `kunai.sh` attempt to disable Gatekeeper, a system-wide security setting. Review the scripts before running them, especially when downloading and executing code in one command.

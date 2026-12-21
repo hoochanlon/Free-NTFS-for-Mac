@@ -114,7 +114,7 @@ swift test                       # 运行测试
 
 ## ninja 命令行脚本
 
-`ninja/` 下的 Bash 脚本可独立于 Nigate 应用运行。具体用法见 [Ninja 使用说明](ninja/README_CN.md)。
+`ninja/` 下的 Bash 脚本可独立于 Nigate 应用运行。具体用法见 [Ninja 使用说明](ninja/README.md)。
 
 | 脚本 | 用途 |
 | --- | --- |

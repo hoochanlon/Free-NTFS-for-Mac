@@ -114,7 +114,7 @@ swift test                       # 執行測試
 
 ## ninja 命令列指令稿
 
-`ninja/` 目錄下的 Bash 指令稿可以獨立執行，不需要開啟 Nigate。詳情請參閱 [Ninja 使用說明（簡體中文）](ninja/README_CN.md)。
+`ninja/` 目錄下的 Bash 指令稿可以獨立執行，不需要開啟 Nigate。詳情請參閱 [Ninja 使用說明（簡體中文）](ninja/README.md)。
 
 | 指令稿 | 用途 |
 | --- | --- |
