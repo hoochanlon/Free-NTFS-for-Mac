@@ -110,7 +110,7 @@ swift test                       # 运行测试
 
 首次运行时，脚本会在 `.cache/preview-venv` 创建虚拟环境并联网安装 `Markdown`。之后运行同一条命令即可，无需手动激活环境。
 
-用浏览器打开 `http://127.0.0.1:4173/`，可在页面顶部切换简体中文、正体中文（台湾）、英文和日文。保存 `README*.md`、`assets/css/theme.css` 或 `assets/js/theme.js` 后，页面会自动刷新。在终端按 `Ctrl+C` 停止预览。
+用浏览器打开 `http://127.0.0.1:4173/`，可在页面顶部切换简体中文、正体中文（台湾）、英文和日文。保存 `README*.md`、`assets/web/css/theme.css` 或 `assets/web/js/theme.js` 后，页面会自动刷新。在终端按 `Ctrl+C` 停止预览。
 
 ## ninja 命令行脚本
 

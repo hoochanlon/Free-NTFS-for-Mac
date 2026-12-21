@@ -110,7 +110,7 @@ swift test                       # 執行測試
 
 第一次執行時，指令稿會在 `.cache/preview-venv` 建立虛擬環境，並連上網路安裝 `Markdown` 和 `PyYAML`。之後只要執行相同的指令即可，不必手動啟用虛擬環境。
 
-用瀏覽器開啟 `http://127.0.0.1:4173/`，即可在頁面頂端切換簡體中文、正體中文（台灣）、英文和日文。儲存 `README*.md`、`assets/css/theme.css` 或 `assets/js/theme.js` 後，頁面會自動重新整理。在「終端機」按下 `Ctrl+C` 即可停止預覽。
+用瀏覽器開啟 `http://127.0.0.1:4173/`，即可在頁面頂端切換簡體中文、正體中文（台灣）、英文和日文。儲存 `README*.md`、`assets/web/css/theme.css` 或 `assets/web/js/theme.js` 後，頁面會自動重新整理。在「終端機」按下 `Ctrl+C` 即可停止預覽。
 
 ## ninja 命令列指令稿
 

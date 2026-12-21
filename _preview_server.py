@@ -20,6 +20,8 @@ from __future__ import annotations
 
 import json
 import re
+from hashlib import sha256
+from html import escape
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -29,33 +31,38 @@ from markdown.extensions.toc import slugify_unicode
 
 ROOT = Path(__file__).resolve().parent
 CONFIG = ROOT / "_config.yml"
-CD_ROOT = ROOT / "assets" / "CD"
-WALLPAPER_ROOT = ROOT / "assets" / "imgs" / "bg" / "web wallpapers"
+WEB_ROOT = ROOT / "assets" / "web"
+CD_ROOT = WEB_ROOT / "CD"
+WALLPAPER_ROOT = WEB_ROOT / "wallpapers"
+POEM_ROOT = WEB_ROOT / "poems"
 AUDIO_EXTENSIONS = {".mp3", ".m4a", ".ogg", ".wav"}
 COVER_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
 PORT = 4173
-I18N = ROOT / "assets" / "i18n.json"
+I18N = WEB_ROOT / "i18n.json"
 LANGUAGES = {values["readme"]: lang for lang, values in json.loads(I18N.read_text(encoding="utf-8")).items()}
 WATCHED = (
     CONFIG,
     I18N,
-    ROOT / "assets" / "js" / "i18n.js",
+    WEB_ROOT / "js" / "i18n.js",
     *(ROOT / source for source in LANGUAGES),
     ROOT / "_preview_server.py",
-    ROOT / "assets" / "css" / "github-alerts.css",
-    ROOT / "assets" / "css" / "theme.css",
-    ROOT / "assets" / "css" / "loader.css",
-    ROOT / "assets" / "js" / "github-alerts.js",
-    ROOT / "assets" / "js" / "theme.js",
-    ROOT / "assets" / "js" / "lazy-loader.js",
+    WEB_ROOT / "css" / "github-alerts.css",
+    WEB_ROOT / "css" / "theme.css",
+    WEB_ROOT / "css" / "loader.css",
+    WEB_ROOT / "js" / "github-alerts.js",
+    WEB_ROOT / "js" / "theme.js",
+    WEB_ROOT / "js" / "lazy-loader.js",
+    WEB_ROOT / "css" / "poem.css",
+    WEB_ROOT / "js" / "poem.js",
 )
 CD_WATCHED = (
-    ROOT / "assets" / "vendor" / "aplayer-1.10.1" / "APlayer.min.css",
-    ROOT / "assets" / "css" / "cd-player.css",
-    ROOT / "assets" / "vendor" / "aplayer-1.10.1" / "APlayer.min.js",
-    ROOT / "assets" / "vendor" / "wave-2.0.5" / "wave.min.js",
-    ROOT / "assets" / "js" / "cd-visualizer.js",
-    ROOT / "assets" / "js" / "cd-player.js",
+    WEB_ROOT / "vendor" / "aplayer-1.10.1" / "APlayer.min.css",
+    WEB_ROOT / "css" / "cd-player.css",
+    WEB_ROOT / "vendor" / "aplayer-1.10.1" / "APlayer.min.js",
+    WEB_ROOT / "vendor" / "wave-2.0.5" / "wave.min.js",
+    WEB_ROOT / "js" / "cd-visualizer.js",
+    WEB_ROOT / "js" / "cd-player.js",
+    WEB_ROOT / "js" / "download.js",
 )
 
 PAGES = {"/": "README.md", "/index.html": "README.md", "/_preview.html": "README.md"}
@@ -135,9 +142,14 @@ def site_config() -> dict:
 
 
 def watched_paths(music: bool) -> tuple[Path, ...]:
+    paths = (*WATCHED, POEM_ROOT, *poem_files())
     if not music:
-        return WATCHED
-    return (*WATCHED, *CD_WATCHED, CD_ROOT, *cd_files(), WALLPAPER_ROOT)
+        return paths
+    return (*paths, *CD_WATCHED, CD_ROOT, *cd_files(), WALLPAPER_ROOT, *wallpaper_files())
+
+
+def poem_files() -> list[Path]:
+    return sorted(path for path in POEM_ROOT.glob("*.txt") if path.is_file() and not path.name.startswith("."))
 
 
 def wallpaper_files() -> list[Path]:
@@ -157,17 +169,20 @@ ALERT_RE = re.compile(r"^>\s*\[!\w+\]")
 LIST_RE = re.compile(r"^((?:> ?)*)([ \t]*)([*+-]|\d+\.)([ \t].*)$")
 PRE_RE = re.compile(r"<pre>.*?</pre>", re.S)
 
+POEM_HEAD = """<link rel="stylesheet" href="/assets/web/css/poem.css?__QS__">
+    <script src="/assets/web/js/poem.js?__QS__" defer data-poems="__POEMS__"></script>"""
+
 CD_HEAD = """<script>
       window.NIGATE_WALLPAPERS = __WALLPAPERS__;
-      window.NIGATE_WALLPAPER_CAPTIONS = __WALLPAPER_CAPTIONS__;
+      window.NIGATE_WALLPAPER_CONFIG = __WALLPAPER_CONFIG__;
       window.NIGATE_CD_ASSETS = __CD_ASSETS__;
     </script>
-    <link rel="stylesheet" href="/assets/vendor/aplayer-1.10.1/APlayer.min.css?__QS__">
-    <link rel="stylesheet" href="/assets/css/cd-player.css?__QS__">
-    <script src="/assets/vendor/aplayer-1.10.1/APlayer.min.js?__QS__" defer></script>
-    <script src="/assets/vendor/wave-2.0.5/wave.min.js?__QS__" defer></script>
-    <script src="/assets/js/cd-visualizer.js?__QS__" defer></script>
-    <script src="/assets/js/cd-player.js?__QS__" defer data-auto-wallpaper="__AUTO_WALLPAPER__"></script>"""
+    <link rel="stylesheet" href="/assets/web/vendor/aplayer-1.10.1/APlayer.min.css?__QS__">
+    <link rel="stylesheet" href="/assets/web/css/cd-player.css?__QS__">
+    <script src="/assets/web/vendor/aplayer-1.10.1/APlayer.min.js?__QS__" defer></script>
+    <script src="/assets/web/vendor/wave-2.0.5/wave.min.js?__QS__" defer></script>
+    <script src="/assets/web/js/cd-visualizer.js?__QS__" defer></script>
+    <script src="/assets/web/js/cd-player.js?__QS__" defer data-auto-wallpaper="__AUTO_WALLPAPER__"></script>"""
 
 TEMPLATE = """<!DOCTYPE html>
 <html lang="__LANG__" data-tooltips="__TOOLTIPS__">
@@ -187,17 +202,19 @@ TEMPLATE = """<!DOCTYPE html>
       })();
     </script>
     <link rel="stylesheet" href="https://hoochanlon.github.io/Free-NTFS-for-Mac/assets/css/style.css">
-    <link rel="stylesheet" href="/assets/css/github-alerts.css?__QS__">
-    <link rel="stylesheet" href="/assets/css/theme.css?__QS__">
+    <link rel="stylesheet" href="/assets/web/css/github-alerts.css?__QS__">
+    <link rel="stylesheet" href="/assets/web/css/theme.css?__QS__">
     __LAZY_HEAD__
-    <script src="/assets/js/i18n.js?__QS__" defer></script>
-    <script src="/assets/js/github-alerts.js?__QS__" defer></script>
-    <script src="/assets/js/theme.js?__QS__" defer></script>
+    <script src="/assets/web/js/i18n.js?__QS__" defer></script>
+    <script src="/assets/web/js/github-alerts.js?__QS__" defer></script>
+    <script src="/assets/web/js/theme.js?__QS__" defer></script>
+    __POEM_HEAD__
     __CD_HEAD__
   </head>
   <body>
     <div class="container-lg px-3 my-5 markdown-body main-content">
       __CONTENT__
+      <section id="poems" aria-labelledby="poems-heading" hidden></section>
       <div class="footer border-top border-gray-light mt-5 pt-3 text-right text-gray">
         Local preview of <code>__SOURCE__</code>. Auto-reloads when Markdown changes.
       </div>
@@ -229,7 +246,8 @@ def source_stamp(music: bool) -> str:
             parts.append(f"{path.relative_to(ROOT)}:{path.stat().st_mtime_ns}")
         except OSError:
             parts.append(f"{path.relative_to(ROOT)}:missing")
-    return "|".join(parts)
+    # Keep filenames (including quotes and URL delimiters in poem titles) out of scripts and query strings.
+    return sha256("|".join(parts).encode("utf-8")).hexdigest()
 
 
 def expand_gfm_lists(text: str) -> str:
@@ -323,28 +341,33 @@ def render(source: str) -> bytes:
     lazy_head = ""
     if lazy_loading:
         lazy_head = (
-            '<link rel="stylesheet" href="/assets/css/loader.css?'
+            '<link rel="stylesheet" href="/assets/web/css/loader.css?'
             + stamp.replace("|", "_")
-            + '"><script src="/assets/js/lazy-loader.js?'
+            + '"><script src="/assets/web/js/lazy-loader.js?'
             + stamp.replace("|", "_")
             + '" defer></script>'
         )
+    poems = [path.name for path in poem_files()]
+    poem_head = ""
+    if poems:
+        poem_head = POEM_HEAD.replace("__POEMS__", escape(json.dumps(poems, ensure_ascii=False)))
     cd_head = ""
     if tracks:
         cd_json = json.dumps(tracks, ensure_ascii=False, separators=(",", ":"))
         auto_wallpaper = config.get("music_auto_wallpaper_enabled") is not False
         wallpaper_json = json.dumps([path.name for path in wallpaper_files()], ensure_ascii=False)
-        captions_json = json.dumps(config.get("wallpaper_captions", {}), ensure_ascii=False)
+        wallpaper_config = json.dumps(config.get("wallpapers", []), ensure_ascii=False)
         cd_head = (
             CD_HEAD.replace("__AUTO_WALLPAPER__", json.dumps(auto_wallpaper))
             .replace("__WALLPAPERS__", wallpaper_json.replace("<", "\\u003c"))
             .replace("__CD_ASSETS__", cd_json.replace("<", "\\u003c"))
-            .replace("__WALLPAPER_CAPTIONS__", captions_json.replace("<", "\\u003c"))
+            .replace("__WALLPAPER_CONFIG__", wallpaper_config.replace("<", "\\u003c"))
         )
     page = (
         TEMPLATE.replace("__LANG__", LANGUAGES[source])
         .replace("__TOOLTIPS__", "false" if config.get("tooltips_enabled") is False else "true")
         .replace("__LAZY_HEAD__", lazy_head)
+        .replace("__POEM_HEAD__", poem_head)
         .replace("__CD_HEAD__", cd_head)
         .replace("__CONTENT__", html)
         .replace("__SOURCE__", source)
@@ -398,7 +421,7 @@ class Handler(SimpleHTTPRequestHandler):
             return False
         path = Path(self.translate_path(self.path)).resolve()
         audio_type = self.audio_types.get(path.suffix.lower())
-        if not audio_type or not path.is_relative_to(ROOT / "assets" / "CD") or not path.is_file():
+        if not audio_type or not path.is_relative_to(CD_ROOT) or not path.is_file():
             return False
         size = path.stat().st_size
         first, last = request.groups()

@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
-    <script src="./assets/js/i18n.js" data-auto-lang defer></script>
+    <script src="./assets/web/js/i18n.js" data-auto-lang defer></script>
     <title>Nigate for macOS</title>
     <link rel="icon" href="./assets/imgs/app%20icon/nigate.png">
     <script>
@@ -18,7 +18,7 @@
             root.style.setProperty('--wallpaper', `url("${image.src}")`);
             root.dataset.wallpaper = wallpaper;
           };
-          image.src = `./assets/imgs/bg/web wallpapers/${encodeURIComponent(wallpaper)}`;
+          image.src = `./assets/web/wallpapers/${encodeURIComponent(wallpaper)}`;
         }
         const theme = localStorage.getItem('nigate-theme');
         const dark = theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
@@ -36,7 +36,7 @@
         inset: 0;
         z-index: -1;
         pointer-events: none;
-        background: var(--wallpaper, url('./assets/imgs/bg/web wallpapers/macos minimal white wallpaper.webp')) center / cover no-repeat;
+        background: var(--wallpaper, url('./assets/web/wallpapers/macos minimal white wallpaper.webp')) center / cover no-repeat;
       }
       html[data-theme='dark'][data-wallpaper='default']::before { filter: brightness(.3) saturate(.82) contrast(1.04); }
       body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: transparent; }
@@ -110,7 +110,7 @@
       </div>
     </main>
     <script type="module">
-      import { showDownload } from './assets/js/download.js';
+      import { showDownload } from './assets/web/js/download.js';
       showDownload(document.getElementById('download-page'), await window.NigateI18n);
     </script>
   </body>

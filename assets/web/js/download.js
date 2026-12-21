@@ -75,7 +75,7 @@ export function bindDownloads(t, exitImmersive) {
   const content = document.querySelector('.markdown-body');
   const buttons = content?.querySelector('.download-buttons');
   if (!buttons) return;
-  const endpoint = new URL('../../download.html', import.meta.url);
+  const endpoint = new URL('../../../download.html', import.meta.url);
   const homeTitle = document.title;
   let template, page, trigger;
   let navigation = 0;

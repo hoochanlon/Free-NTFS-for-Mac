@@ -26,6 +26,15 @@
       "enterFocus": "进入沉浸模式",
       "exitFocus": "退出沉浸模式 (Esc)"
     },
+    "poems": {
+      "heading": "现代诗",
+      "expand": "阅读全文",
+      "collapse": "收起",
+      "previous": "上一首",
+      "next": "下一首",
+      "loading": "正在加载诗歌…",
+      "retry": "加载失败，点击重试"
+    },
     "visualizer": {
       "title": "音乐可视化",
       "bars": "律动频谱",
@@ -81,6 +90,15 @@
       "followSong": "跟隨歌曲",
       "enterFocus": "進入沉浸模式",
       "exitFocus": "結束沉浸模式 (Esc)"
+    },
+    "poems": {
+      "heading": "現代詩",
+      "expand": "閱讀全文",
+      "collapse": "收合",
+      "previous": "上一首",
+      "next": "下一首",
+      "loading": "正在載入詩作…",
+      "retry": "載入失敗，點此重試"
     },
     "visualizer": {
       "title": "音樂視覺化",
@@ -138,6 +156,15 @@
       "enterFocus": "Enter immersive mode",
       "exitFocus": "Exit immersive mode (Esc)"
     },
+    "poems": {
+      "heading": "Modern Poetry",
+      "expand": "Read full poem",
+      "collapse": "Show less",
+      "previous": "Previous poem",
+      "next": "Next poem",
+      "loading": "Loading poem…",
+      "retry": "Could not load the poem. Try again"
+    },
     "visualizer": {
       "title": "Music visualizer",
       "bars": "Spectrum",
@@ -193,6 +220,15 @@
       "followSong": "曲に合わせて切り替える",
       "enterFocus": "没入モードに入る",
       "exitFocus": "没入モードを終了 (Esc)"
+    },
+    "poems": {
+      "heading": "現代詩",
+      "expand": "全文を読む",
+      "collapse": "折りたたむ",
+      "previous": "前の詩",
+      "next": "次の詩",
+      "loading": "詩を読み込んでいます…",
+      "retry": "読み込めませんでした。再試行する"
     },
     "visualizer": {
       "title": "ビジュアライザー",

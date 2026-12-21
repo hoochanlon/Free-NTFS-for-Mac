@@ -3,7 +3,7 @@
 
   if (typeof window.APlayer !== 'function') return;
 
-  // The page template discovers these entries from assets/CD at build time.
+  // The page template discovers these entries from assets/web/CD at build time.
   // An empty list is intentional: no CD directory means no player UI.
   // Build systems pass only configured tracks, already in playlist order.
   const tracks = Array.isArray(window.NIGATE_CD_ASSETS)
@@ -13,11 +13,11 @@
 
   const base = new URL('../CD/', document.currentScript.src);
   const asset = path => new URL(path, base).href;
-  const wallpaperBase = new URL('../imgs/bg/web wallpapers/', document.currentScript.src);
+  const wallpaperBase = new URL('../wallpapers/', document.currentScript.src);
   const autoWallpaper = document.currentScript.dataset.autoWallpaper !== 'false';
   const { lang, t } = await window.NigateI18n;
   const defaultWallpaper = 'macos minimal white wallpaper.webp';
-  const wallpaperCaptions = window.NIGATE_WALLPAPER_CAPTIONS || {};
+  const wallpaperConfig = new Map((window.NIGATE_WALLPAPER_CONFIG || []).map(item => [item.file, item]));
   // Use the site's file inventory rather than inferring a wallpaper from a song title.
   const wallpapers = (window.NIGATE_WALLPAPERS || []).filter(file =>
     file !== defaultWallpaper && /\.(?:jpe?g|png|webp|avif|gif)$/i.test(file)
@@ -152,7 +152,7 @@
     if (open && !picker.childElementCount) {
       if (autoWallpaper) addChoice('', t('player.followSong'));
       for (const file of [defaultWallpaper, ...wallpapers]) {
-        const caption = wallpaperCaptions[file];
+        const caption = wallpaperConfig.get(file)?.name;
         const fallback = file === defaultWallpaper ? t('player.showPage') : file;
         addChoice(file, typeof caption === 'string' && caption.trim() ? caption.trim() : fallback);
       }

@@ -1,0 +1,86 @@
+/* 页尾的诗作直接排在页面上，不另铺一层背景。 */
+#poems {
+  scroll-margin-top: 1.5rem;
+  text-align: center;
+}
+
+#poems-heading {
+  text-align: left;
+}
+
+#poems article {
+  margin: 2rem auto 0;
+  max-width: 36em;
+  font: clamp(1rem, 2vw, 1.125rem)/1.9 'Songti SC', 'Songti TC', 'Noto Serif CJK SC', serif;
+  letter-spacing: .05em;
+  overflow-wrap: anywhere;
+}
+
+#poem-title {
+  margin: 0 0 1em;
+  font-size: 1.4em;
+  letter-spacing: .12em;
+}
+
+#poem-text p {
+  margin: 0;
+  white-space: pre-wrap;
+  text-wrap: pretty;
+}
+
+#poem-text p + p {
+  margin-top: .45em;
+}
+
+#poems button {
+  min-height: 44px;
+  padding: .5rem .75rem;
+  border: none;
+  background: none;
+  color: var(--page-link);
+  font: 500 .9375rem/1.5 -apple-system, BlinkMacSystemFont, sans-serif;
+  cursor: pointer;
+}
+
+html[data-theme='dark'] #poems button {
+  color: #79b8ff;
+}
+
+#poems button:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+
+#poems .poem-toggle {
+  margin-top: .75rem;
+}
+
+#poems .poem-toggle::after {
+  content: '';
+  display: inline-block;
+  width: .45em;
+  height: .45em;
+  margin: 0 0 .2em .65em;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+
+#poems .poem-toggle[aria-expanded='true']::after {
+  margin-bottom: 0;
+  transform: rotate(225deg);
+}
+
+#poems .poem-nav:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(.25rem, 2vw, 1.5rem);
+  margin-top: .5rem;
+  font-size: .875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+#poems .poem-nav span {
+  white-space: nowrap;
+}

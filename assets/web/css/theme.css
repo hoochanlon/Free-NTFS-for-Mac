@@ -118,7 +118,7 @@ html::before {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: url('../imgs/bg/web wallpapers/macos minimal white wallpaper.webp') center / cover no-repeat;
+  background: url('../wallpapers/macos minimal white wallpaper.webp') center / cover no-repeat;
 }
 
 /* 播放器切歌时叠加新壁纸，用透明度交叉淡化，避免背景瞬间跳变。 */
@@ -300,13 +300,15 @@ html[data-wallpaper-tone='dark'] .markdown-body:is(main, .main-content) :is(pre,
   text-wrap: balance;
 }
 
-.markdown-body:is(main, .main-content) > h2 {
+.markdown-body:is(main, .main-content) > h2,
+.markdown-body #poems-heading {
   margin-top: 2rem;
   padding-bottom: 0;
   border-bottom: none;
 }
 
-.markdown-body:is(main, .main-content) > h2::after {
+.markdown-body:is(main, .main-content) > h2::after,
+.markdown-body #poems-heading::after {
   content: '';
   display: block;
   height: 3px;

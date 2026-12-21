@@ -8,19 +8,25 @@ music_enabled: true
 # 歌曲壁纸：true 默认跟随歌曲切换；false 只手动选图。手动选图后，切歌不会覆盖选择。
 music_auto_wallpaper_enabled: true
 
-# 壁纸选择器：左侧是 assets/imgs/bg/web wallpapers/ 下的文件名，右侧是显示名。
-# 新图片会自动列出。未配置或留空时显示原文件名，默认背景则沿用当前语言的名称。
-wallpaper_captions:
-  "macos minimal white wallpaper.webp": ""
-  "fuji.jpg": "富士山"
-  "sodagreen air.jpg": "空气中的视听与幻觉"
-  "taimei.jpg": "我爱台妹"
-  "Anthem of the Heart.jpg": "心欲呐喊"
-  "taichung station.jpg": "台中火车站（旧）"
+# 壁纸：file 填 assets/web/wallpapers/ 下的文件名。新图片会自动列出。
+# name 未配置或留空时显示文件名，默认背景则沿用当前语言的名称。
+wallpapers:
+  - file: "macos minimal white wallpaper.webp"
+    name: ""
+  - file: "fuji.jpg"
+    name: "富士山"
+  - file: "sodagreen air.jpg"
+    name: "空气中的视听与幻觉"
+  - file: "taimei.jpg"
+    name: "我爱台妹"
+  - file: "Anthem of the Heart.jpg"
+    name: "心欲呐喊"
+  - file: "taichung station.jpg"
+    name: "台中火车站（旧）"
 
 # 播放列表：按此处顺序播放；未列出的歌曲不显示，enabled: false 可临时隐藏。
-# path 相对于 assets/CD，播放顺序不依赖文件夹编号。
-# wallpaper 填 assets/imgs/bg/web wallpapers/ 下的图片文件名（含扩展名）。
+# path 相对于 assets/web/CD，播放顺序不依赖文件夹编号。
+# wallpaper 填 assets/web/wallpapers/ 下的图片文件名（含扩展名）。
 # 多首歌可以共用一张图；留空或文件不存在时使用网页默认背景。
 music_playlist:
   - path: "空气中的视听与幻觉/苏打绿 - 空气中的视听与幻觉.mp3"

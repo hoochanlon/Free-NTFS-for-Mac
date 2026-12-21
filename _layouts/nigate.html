@@ -35,6 +35,7 @@ layout: null
   <body>
     <main class="container-lg px-3 my-5 markdown-body">
       {{ content }}
+      <section id="poems" aria-labelledby="poems-heading" hidden></section>
       {% if site.github.private != true and site.github.license %}
         <div class="footer border-top border-gray-light mt-5 pt-3 text-right text-gray">
           This site is open source. {% github_edit_link "Improve this page" %}.
