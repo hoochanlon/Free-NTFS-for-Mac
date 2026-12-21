@@ -73,7 +73,7 @@ struct AboutSheet: View {
             return id == "china" || id == "taiwan" ? "\(id)-1" : id
         }
         let variants = [
-            (id: "china-1", resource: "madeinchina", label: "Made in China"),
+            (id: "china-1", resource: "madeinchina-1", label: "Made in China"),
             (id: "china-2", resource: "madeinchina-2", label: "Made in China"),
             (id: "taiwan-1", resource: "madeintaiwan-1", label: "Made in Taiwan"),
             (id: "taiwan-2", resource: "madeintaiwan-2", label: "Made in Taiwan")

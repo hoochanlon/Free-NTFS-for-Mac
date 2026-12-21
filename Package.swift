@@ -79,7 +79,7 @@ let package = Package(
                 .copy("../../../assets/imgs/svg/pay.svg"),
                 .copy("../../../assets/imgs/svg/pin.svg"),
                 .copy("../../../assets/imgs/svg/paperclip.svg"),
-                .copy("../../../assets/imgs/svg/madeinchina.svg"),
+                .copy("../../../assets/imgs/svg/madeinchina-1.svg"),
                 .copy("../../../assets/imgs/svg/madeinchina-2.svg"),
                 .copy("../../../assets/imgs/svg/madeintaiwan-1.svg"),
                 .copy("../../../assets/imgs/svg/madeintaiwan-2.svg"),

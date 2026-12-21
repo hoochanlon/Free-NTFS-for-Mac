@@ -148,7 +148,7 @@ copy_resources() {
   # 只过滤复制到成品的文件；不修改源目录或 SwiftPM 缓存。
   local excludes=(--exclude='/Contents/_CodeSignature' --exclude='BuildConfig.plist')
   if [[ "$MADE_IN_BADGE" != china-1 ]]; then
-    excludes+=(--exclude='madeinchina.svg')
+    excludes+=(--exclude='madeinchina-1.svg')
   fi
   if [[ "$MADE_IN_BADGE" != china-2 ]]; then
     excludes+=(--exclude='madeinchina-2.svg')
@@ -172,7 +172,7 @@ copy_resources() {
   fi
   rsync -a "${excludes[@]}" "$source/" "$target/"
 
-  validate_badge_resource "$resources/madeinchina.svg" MadeInBadge "$MADE_IN_BADGE" china-1
+  validate_badge_resource "$resources/madeinchina-1.svg" MadeInBadge "$MADE_IN_BADGE" china-1
   validate_badge_resource "$resources/madeinchina-2.svg" MadeInBadge "$MADE_IN_BADGE" china-2
   validate_badge_resource "$resources/madeintaiwan-1.svg" MadeInBadge "$MADE_IN_BADGE" taiwan-1
   validate_badge_resource "$resources/madeintaiwan-2.svg" MadeInBadge "$MADE_IN_BADGE" taiwan-2

@@ -140,3 +140,9 @@ swift test                       # 运行测试
 </div>
 
 感谢所有[贡献者](ACKNOWLEDGMENTS.md)。
+
+<p align="center">
+  <img src="./assets/imgs/svg/huchenglong.svg" alt="作者胡成龙的签名" width="108" height="60" align="middle" />
+  &nbsp;&nbsp;
+  <img src="./assets/imgs/svg/madeinchina-1.svg" alt="中国制造" width="112" height="63" align="middle" />
+</p>
