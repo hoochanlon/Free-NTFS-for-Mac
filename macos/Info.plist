@@ -33,9 +33,9 @@
     <string>APPL</string>
     <!-- 版本只改这里的两个字符串。界面、扩展和 DMG 文件名都从这里读取。 -->
     <key>CFBundleShortVersionString</key>
-    <string>5.0.5</string>
+    <string>5.5.5</string>
     <key>CFBundleVersion</key>
-    <string>5.0.5</string>
+    <string>5.5.5</string>
     <key>CFBundleURLTypes</key>
     <array>
         <dict>

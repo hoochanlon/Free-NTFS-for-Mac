@@ -7,7 +7,7 @@
   const reader = document.getElementById('poems');
   if (!home || !reader || !files.length) return;
 
-  const { t } = await window.NigateI18n;
+  const { lang, t, assets } = await window.NigateI18n;
   const toolbar = document.querySelector('.theme-toggle-wrap');
   if (!toolbar) return;
 
@@ -49,7 +49,8 @@
   let request;
   async function show(nextIndex) {
     index = (nextIndex + files.length) % files.length;
-    const file = files[index];
+    const translation = assets.poems?.[files[index]];
+    const file = translation || files[index];
     title.textContent = file.slice(0, -4);
     nav.querySelector('span').textContent = `${index + 1} / ${files.length}`;
     retry.hidden = true;
@@ -59,7 +60,8 @@
     const controller = new AbortController();
     request = controller;
     try {
-      const url = new URL('../poems/' + encodeURIComponent(file), script.src);
+      const folder = translation ? `../poems/${lang}/` : '../poems/';
+      const url = new URL(folder + encodeURIComponent(file), script.src);
       const response = await fetch(url, { signal: controller.signal });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const poem = await response.text();

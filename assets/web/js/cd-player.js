@@ -15,7 +15,7 @@
   const asset = path => new URL(path, base).href;
   const wallpaperBase = new URL('../wallpapers/', document.currentScript.src);
   const autoWallpaper = document.currentScript.dataset.autoWallpaper !== 'false';
-  const { lang, t } = await window.NigateI18n;
+  const { lang, t, assets } = await window.NigateI18n;
   const defaultWallpaper = 'macos minimal white wallpaper.webp';
   const wallpaperConfig = new Map((window.NIGATE_WALLPAPER_CONFIG || []).map(item => [item.file, item]));
   // Use the site's file inventory rather than inferring a wallpaper from a song title.
@@ -152,7 +152,7 @@
     if (open && !picker.childElementCount) {
       if (autoWallpaper) addChoice('', t('player.followSong'));
       for (const file of [defaultWallpaper, ...wallpapers]) {
-        const caption = wallpaperConfig.get(file)?.name;
+        const caption = assets.wallpapers?.[file] || wallpaperConfig.get(file)?.name;
         const fallback = file === defaultWallpaper ? t('player.showPage') : file;
         addChoice(file, typeof caption === 'string' && caption.trim() ? caption.trim() : fallback);
       }

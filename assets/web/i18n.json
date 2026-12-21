@@ -65,6 +65,17 @@
   },
   "zh-TW": {
     "readme": "README.zh-TW.md",
+    "assets": {
+      "wallpapers": {
+        "Anthem of the Heart.jpg": "心欲吶喊",
+        "sodagreen air.jpg": "空氣中的視聽與幻覺",
+        "taichung station.jpg": "臺中火車站（舊）",
+        "taimei.jpg": "我愛台妹"
+      },
+      "poems": {
+        "台中.txt": "臺中.txt"
+      }
+    },
     "theme": {
       "toLight": "切換到淺色模式",
       "toDark": "切換到深色模式"

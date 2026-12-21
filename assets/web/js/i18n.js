@@ -41,5 +41,6 @@ window.NigateI18n = (async function () {
     return messages[section]?.[name] || catalog.en?.[section]?.[name] || fallback || name;
   }
 
-  return { lang, home, t };
+  // Asset overrides are specific to this locale; unlisted files use the originals.
+  return { lang, home, t, assets: messages.assets || {} };
 })();

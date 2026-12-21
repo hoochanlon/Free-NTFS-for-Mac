@@ -142,7 +142,7 @@ def site_config() -> dict:
 
 
 def watched_paths(music: bool) -> tuple[Path, ...]:
-    paths = (*WATCHED, POEM_ROOT, *poem_files())
+    paths = (*WATCHED, POEM_ROOT, *poem_files(), *POEM_ROOT.glob("*/*.txt"))
     if not music:
         return paths
     return (*paths, *CD_WATCHED, CD_ROOT, *cd_files(), WALLPAPER_ROOT, *wallpaper_files())
