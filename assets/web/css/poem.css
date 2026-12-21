@@ -1,11 +1,28 @@
-/* 页尾的诗作直接排在页面上，不另铺一层背景。 */
+/* 阅读页和首页共用背景、主题与播放器。 */
+#nigate-home[hidden],
+#poems[hidden],
+html.is-immersive .theme-toggle-wrap > .poems-open {
+  display: none;
+}
+
 #poems {
-  scroll-margin-top: 1.5rem;
   text-align: center;
+  padding-bottom: 6rem;
+}
+
+.theme-toggle-wrap > .poems-open[aria-expanded='true'] svg {
+  color: #0969da;
+  fill: currentColor;
+  fill-opacity: .15;
+}
+
+html[data-theme='dark'] .poems-open[aria-expanded='true'] svg {
+  color: #79b8ff;
 }
 
 #poems-heading {
   text-align: left;
+  font-size: 1.5rem;
 }
 
 #poems article {
@@ -18,6 +35,8 @@
 
 #poem-title {
   margin: 0 0 1em;
+  padding: 0;
+  border: none;
   font-size: 1.4em;
   letter-spacing: .12em;
 }
@@ -49,26 +68,6 @@ html[data-theme='dark'] #poems button {
 #poems button:is(:hover, :focus-visible) {
   text-decoration: underline;
   text-underline-offset: .25em;
-}
-
-#poems .poem-toggle {
-  margin-top: .75rem;
-}
-
-#poems .poem-toggle::after {
-  content: '';
-  display: inline-block;
-  width: .45em;
-  height: .45em;
-  margin: 0 0 .2em .65em;
-  border: solid currentColor;
-  border-width: 0 1.5px 1.5px 0;
-  transform: rotate(45deg);
-}
-
-#poems .poem-toggle[aria-expanded='true']::after {
-  margin-bottom: 0;
-  transform: rotate(225deg);
 }
 
 #poems .poem-nav:not([hidden]) {

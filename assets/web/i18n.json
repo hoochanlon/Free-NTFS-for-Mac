@@ -28,8 +28,7 @@
     },
     "poems": {
       "heading": "现代诗",
-      "expand": "阅读全文",
-      "collapse": "收起",
+      "back": "返回首页",
       "previous": "上一首",
       "next": "下一首",
       "loading": "正在加载诗歌…",
@@ -93,8 +92,7 @@
     },
     "poems": {
       "heading": "現代詩",
-      "expand": "閱讀全文",
-      "collapse": "收合",
+      "back": "返回首頁",
       "previous": "上一首",
       "next": "下一首",
       "loading": "正在載入詩作…",
@@ -158,8 +156,7 @@
     },
     "poems": {
       "heading": "Modern Poetry",
-      "expand": "Read full poem",
-      "collapse": "Show less",
+      "back": "Back to homepage",
       "previous": "Previous poem",
       "next": "Next poem",
       "loading": "Loading poem…",
@@ -223,8 +220,7 @@
     },
     "poems": {
       "heading": "現代詩",
-      "expand": "全文を読む",
-      "collapse": "折りたたむ",
+      "back": "ホームに戻る",
       "previous": "前の詩",
       "next": "次の詩",
       "loading": "詩を読み込んでいます…",

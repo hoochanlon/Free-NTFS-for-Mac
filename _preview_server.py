@@ -212,13 +212,13 @@ TEMPLATE = """<!DOCTYPE html>
     __CD_HEAD__
   </head>
   <body>
-    <div class="container-lg px-3 my-5 markdown-body main-content">
+    <div id="nigate-home" class="container-lg px-3 my-5 markdown-body main-content">
       __CONTENT__
-      <section id="poems" aria-labelledby="poems-heading" hidden></section>
       <div class="footer border-top border-gray-light mt-5 pt-3 text-right text-gray">
         Local preview of <code>__SOURCE__</code>. Auto-reloads when Markdown changes.
       </div>
     </div>
+    <main id="poems" class="container-lg px-3 my-5 markdown-body" aria-labelledby="poems-heading" hidden></main>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/anchor-js/4.1.0/anchor.min.js" crossorigin="anonymous"></script>
     <script>anchors.add();</script>
     <script>
