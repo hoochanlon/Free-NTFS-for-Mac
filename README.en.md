@@ -128,7 +128,7 @@ The Bash scripts in `ninja/` run independently of the Nigate app. See the [Ninja
 Thanks to all our [contributors](ACKNOWLEDGMENTS.md).
 
 <p align="center">
-  <img src="./assets/imgs/svg/hwuchenglung.svg" alt="Signature of Hwu Cheng-lung" width="108" height="60" align="middle" />
+  <img src="./assets/imgs/svg/hwuchenglung.svg" alt="Signature of Hwu Cheng-lung" height="103" align="middle" />
   &nbsp;&nbsp;
-  <img src="./assets/imgs/svg/madeintaiwan-2.svg" alt="Made in Taiwan" width="112" height="63" align="middle" />
+  <img src="./assets/imgs/svg/madeintaiwan-2.svg" alt="Made in Taiwan" height="103" align="middle" />
 </p>

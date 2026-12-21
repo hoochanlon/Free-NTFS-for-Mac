@@ -128,7 +128,7 @@ swift test                       # テストを実行
 [ご協力いただいた皆さま](ACKNOWLEDGMENTS.md)に感謝します。
 
 <p align="center">
-  <img src="./assets/imgs/svg/hwuchenglung.svg" alt="作者・胡成龍の署名" width="108" height="60" align="middle" />
+  <img src="./assets/imgs/svg/hwuchenglung.svg" alt="作者・胡成龍の署名" height="103" align="middle" />
   &nbsp;&nbsp;
-  <img src="./assets/imgs/svg/madeintaiwan-2.svg" alt="台湾製" width="112" height="63" align="middle" />
+  <img src="./assets/imgs/svg/madeintaiwan-2.svg" alt="台湾製" height="103" align="middle" />
 </p>

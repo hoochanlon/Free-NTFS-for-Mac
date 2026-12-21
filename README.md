@@ -142,7 +142,7 @@ swift test                       # 运行测试
 感谢所有[贡献者](ACKNOWLEDGMENTS.md)。
 
 <p align="center">
-  <img src="./assets/imgs/svg/hwuchenglung.svg" alt="作者胡成龙的签名" width="108" height="60" align="middle" />
+  <img src="./assets/imgs/svg/hwuchenglung.svg" alt="作者胡成龙的签名"  height="103" align="middle" />
   &nbsp;&nbsp;
-  <img src="./assets/imgs/svg/madeintaiwan-2.svg" alt="台湾制造" width="112" height="63" align="middle" />
+  <img src="./assets/imgs/svg/madeintaiwan-2.svg" alt="台湾制造"  height="103" align="middle" />
 </p>
