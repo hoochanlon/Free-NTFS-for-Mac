@@ -139,7 +139,7 @@ swift test                       # 執行測試
 
 </div>
 
-感謝所有[貢獻者](ACKNOWLEDGMENTS.md)。
+<p align="center">感謝所有<a href="ACKNOWLEDGMENTS.md">貢獻者</a>。</p>
 
 <p align="center">
   <img src="./assets/images/badges/hwuchenglung.svg" alt="作者胡成龍的簽名" width="108" height="60" align="middle" />

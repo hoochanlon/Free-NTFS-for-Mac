@@ -125,7 +125,7 @@ swift test                       # テストを実行
 
 </div>
 
-[ご協力いただいた皆さま](ACKNOWLEDGMENTS.md)に感謝します。
+<p align="center"><a href="ACKNOWLEDGMENTS.md">ご協力いただいた皆さま</a>に感謝します。</p>
 
 <p align="center">
   <img src="./assets/images/badges/hwuchenglung.svg" alt="作者・胡成龍の署名" height="103" align="middle" />

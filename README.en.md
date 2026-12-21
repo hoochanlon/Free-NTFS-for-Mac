@@ -125,7 +125,7 @@ The Bash scripts in `ninja/` run independently of the Nigate app. See the [Ninja
 
 </div>
 
-Thanks to all our [contributors](ACKNOWLEDGMENTS.md).
+<p align="center">Thanks to all our <a href="ACKNOWLEDGMENTS.md">contributors</a>.</p>
 
 <p align="center">
   <img src="./assets/images/badges/hwuchenglung.svg" alt="Signature of Hwu Cheng-lung" height="103" align="middle" />

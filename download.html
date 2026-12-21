@@ -53,7 +53,10 @@
       #download-page a { color: var(--page-link, #0969da); text-underline-offset: .2em; }
       html[data-theme='dark'] #download-page a { color: var(--page-link, #58a6ff); }
       #download-page #file:not([hidden]) {
-        display: inline-block;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: .55rem;
         padding: .65rem 1.25rem;
         border: 1px solid #a6a6a6;
         border-radius: .75rem;
@@ -63,8 +66,12 @@
         text-decoration: none;
       }
       #download-page #file:not([hidden]):hover { background: #242424; }
+      #download-page .action-icon { width: 1.15em; height: 1.15em; flex: 0 0 auto; }
       #download-page .return-links { display: flex; justify-content: center; flex-wrap: wrap; gap: .65rem; margin-top: 1.25rem; }
       #download-page .return-links a {
+        display: inline-flex;
+        align-items: center;
+        gap: .45rem;
         padding: .45rem .85rem;
         border: 1px solid rgba(100, 110, 120, .45);
         border-radius: 999px;
@@ -101,11 +108,11 @@
         <img id="brand-icon" src="./assets/images/icons/nigate.svg" alt="Nigate app icon" width="96" height="96">
         <h1>Nigate for macOS</h1>
         <p id="message" role="status"></p>
-        <a id="file" hidden></a>
+        <a id="file" hidden><svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><span id="file-name"></span></a>
         <p><a id="release" href="https://github.com/hoochanlon/Free-NTFS-for-Mac/releases/latest">GitHub Releases</a></p>
         <nav class="return-links" aria-label="Page navigation">
-          <a id="website" href="https://hoochanlon.github.io/Free-NTFS-for-Mac/">Nigate</a>
-          <a id="project" href="https://github.com/hoochanlon/Free-NTFS-for-Mac">GitHub</a>
+          <a id="website" href="https://hoochanlon.github.io/Free-NTFS-for-Mac/"><svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg><span id="website-label">Nigate</span></a>
+          <a id="project" href="https://github.com/hoochanlon/Free-NTFS-for-Mac"><svg class="action-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.08c-3.1.67-3.76-1.32-3.76-1.32-.5-1.29-1.24-1.63-1.24-1.63-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15 1 .1.66 2.62 3.8 1.87.1-.72.39-1.22.7-1.5-2.47-.28-5.07-1.24-5.07-5.5 0-1.22.44-2.21 1.15-2.99-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.05 1.14a10.6 10.6 0 0 1 5.55 0c2.11-1.44 3.04-1.14 3.04-1.14.61 1.54.23 2.68.12 2.96.71.78 1.14 1.77 1.14 2.99 0 4.27-2.6 5.21-5.08 5.49.4.35.75 1.02.75 2.06v3.07c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/></svg><span id="project-label">GitHub</span></a>
         </nav>
       </div>
     </main>

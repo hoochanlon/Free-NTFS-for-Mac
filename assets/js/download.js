@@ -16,9 +16,9 @@ export async function showDownload(page, { home, t }, start = url => location.re
   const projectLink = page.querySelector('#project');
   message.textContent = t('download.loading', '…');
   releaseLink.textContent = t('download.release', releaseLink.textContent);
-  websiteLink.textContent = t('download.website', websiteLink.textContent);
+  page.querySelector('#website-label').textContent = t('download.website', websiteLink.textContent);
   websiteLink.href = home;
-  projectLink.textContent = t('download.project', projectLink.textContent);
+  page.querySelector('#project-label').textContent = t('download.project', projectLink.textContent);
   const nav = page.querySelector('.return-links');
   nav.setAttribute('aria-label', t('download.navigation', nav.getAttribute('aria-label')));
 
@@ -44,7 +44,7 @@ export async function showDownload(page, { home, t }, start = url => location.re
       throw new Error('Invalid download URL');
     }
     file.href = dmg.browser_download_url;
-    file.textContent = dmg.name;
+    page.querySelector('#file-name').textContent = dmg.name;
     file.hidden = false;
     message.textContent = t('download.ready', 'Download:');
     start(file.href);
