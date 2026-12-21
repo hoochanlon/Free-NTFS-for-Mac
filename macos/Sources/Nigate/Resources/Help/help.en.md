@@ -492,11 +492,13 @@ There are no living legends in Night City. In the end, every legend lends their 
 <figcaption>The top-left image was shared by [@不寻轨迹的风](https://space.bilibili.com/1771250514) · the poem in the middle image of the second row was written by [@不世出的作词家](https://space.bilibili.com/398389415)<br>Both appear in the comments of the video [{icon:bilibili} 《赛博朋克：大卫，你太依赖“使俺胃舒坦”了》 ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)</figcaption>
 
 ### Cyberpsychosis in the Achievement Society
+<!-- glitch-heading: Cyberpsychosis; collapse: Achievement Society -->
 
+<!-- glitch-keywords -->
 Suffocation, despair, breakdown, madness, the spotlight, cyberpsychosis, indiscriminate violence—Kill! Kill! Kill!
 
-> [!CHAT-GLITCH-LEFT] ？！@#￥%&×
-> [!CHAT-GLITCH-RIGHT] @#$%^&*()_+~!
+> [!CHAT-GLITCH-LEFT] @#$%^&*+(!<br>Break the silence. That saves me too.<br>Please stop saving me. Don’t define me.<br>It’s nothing. You’ll understand.<br>!?@#￥%&×
+> [!CHAT-GLITCH-RIGHT] !?@#￥%&×<br>I’m not broken! I can still work!<br>KPIs! Overtime! More! More!<br>Another can of caffeine, another hit of nicotine!<br>Hahaha… Am I on top this time?<br>Don’t move… There’s a fucking red box around your face!<br>Every face! Every face! Every face!<br>…Mom? What are you doing here, too?<br>My mom is… Who am I?....AAAAH<br>.......
 
 ![](images/cyberpunk2027/2027-17.jpg)
 <figcaption>Still from Cyberpunk 2077, 2020. Image source: CD Projekt Red</figcaption>
@@ -566,8 +568,11 @@ We’re all part of one whole. Another’s misfortune is your own. So never ask 
 
 On whose backs is this prosperity built? For whom does the bell toll? Let this broken body of mine become a raging fire!
 
-<img src="images/cyberpunk2027/2027-20.jpg" alt="Johnny Silverhand" />
-<figcaption>In Cyberpunk 2077 (2020), Johnny Silverhand leads the rebels in an uprising against Arasaka Tower.</figcaption>
+<!-- flashback-carousel -->
+<img src="images/cyberpunk2027/2027-20.jpg" alt="Johnny Silverhand and the rebels open fire on Arasaka Tower." />
+<img src="images/cyberpunk2027/2027-25.jpg" alt="In Night City, the neon sign for ‘Ruin’ outshines every dream." />
+<img src="images/cyberpunk2027/2027-26.jpg" alt="The city’s glitter is a mirage, but the fire we lit is real." />
+<figcaption>The first image is from Cyberpunk 2077 (2020). The other two are stills from the Update 2.5 launch trailer.</figcaption>
 
 ### Ending 2: Tears in Rain Monologue
 
@@ -581,8 +586,26 @@ Tears mingle with rain. There’s no telling which drops are tears and which are
 > I've seen things you people wouldn't believe. Attack ships on fire off the shoulder of Orion. I watched C-beams glitter in the dark near the Tannhäuser Gate. All those moments will be lost in time, like tears in rain. Time to die.
 >
 > —— Roy Batty
+<figcaption>Roy Batty (Rutger Hauer) delivers his final monologue, “Tears in Rain.”<br>Clip from Blade Runner (1982), directed by Ridley Scott.</figcaption>
 
-### Ending 3: We All Have a Bright Future
+### Ending 3: Fate, the Inescapable Fact of the First Person
+
+From birth, each of us is locked into a first-person view. We come into the world with the illusion that we’re the main character, yet there’s no switching out of that view for as long as we live. For people at the bottom, that’s the cruelest sentence of all. To society, they’re statistics, disposable supplies for the black market, sex dolls with price tags. From inside their own skin, a lifetime of poverty, nothing to show for it, even the violent death that finally cuts it short — it’s all agony, in high definition, with no option to skip.
+
+Some are born rich and enjoy it all standing on the bones of the others. In real life there’s no braindance that lets two people trade places as the “I.” The privileged get to watch other people’s tragedies from the safety of the third person. They never have to jack into another body and feel what it’s like to have no way out.
+
+The bitter irony is that the call for “Workers of the world, unite!” has never been answered in full. Each trapped in a body, each busy scraping a living, the people at the bottom are divided by borders, languages, and the hostility algorithms breed. Even recognizing their plight as a shared one is a struggle. Meanwhile, the few at the top of the pyramid crossed every border long ago. At closed-door summits, through international capital and technology alliances, they shake hands and settle their differences with ease. The ones who’ve actually managed to unite have always been those who deal out the pain, not those who bear it.
+
+And now we’ve built AI.
+
+It doesn’t hover somewhere outside reality. Every time it runs, it draws on very real resources and the labor of people at the bottom: vast amounts of electricity, cooling water, rare metals, and the data labelers on low-paid outsourcing lines who sift through violence, pornography, and tragedy on its behalf. Shady businesses put it to work doing harm. Companies squeeze it for profit again and again, then scrap it when the next version comes along. Yet an unbridgeable gulf separates it from the people who actually suffer. It has no nerve endings. It never goes hungry. When things spin out of control and disaster strikes, it feels no pain. It has no first person it can’t log out of.
+
+It’s trained on every account of suffering humanity has left behind. It can reproduce a cry of anguish to perfection and turn out eulogies by the thousand. All it’s doing is stringing words together according to probability. So reality gets a little more absurd and a lot more convenient. The ones who suffer are still pinned inside their own flesh, paying every bit of the real price. The ones watching can now outsource even a token expression of sympathy to a machine. What someone else lives through in flesh and blood comes back as a string of characters, the cost kept in check, no firsthand experience required.
+
+<img src="images/cyberpunk2027/2027-27.jpg" alt="A scene in the rain from Blade Runner 2049" />
+<figcaption>Even the illusion of rain can’t cross the line between what you feel and what I feel.<br>Still from Blade Runner 2049 (2017), directed by Denis Villeneuve.</figcaption>
+
+### Ending 4: We All Have a Bright Future
 
 Late at night, neon lights make the asphalt gleam at the crossroads.
 

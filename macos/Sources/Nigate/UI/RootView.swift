@@ -20,13 +20,18 @@ enum Palette {
 }
 
 private struct LinkPointerModifier: ViewModifier {
+    @Environment(\.isDialogBackgroundLocked) private var locked
+
     func body(content: Content) -> some View {
         content
             .overlay {
-                LinkCursorProbe()
-                    .allowsHitTesting(false)
+                if !locked {
+                    LinkCursorProbe()
+                        .allowsHitTesting(false)
+                }
             }
             .onHover { hovering in
+                guard !locked else { return }
                 // SwiftUI 会在同一轮把光标改回箭头/I 形，推迟一拍才能稳住手形。
                 DispatchQueue.main.async {
                     if hovering {
@@ -87,15 +92,20 @@ private final class LinkCursorView: NSView {
     }
 }
 
+extension EnvironmentValues {
+    @Entry var isDialogBackgroundLocked = false
+}
+
 extension View {
     func linkPointer() -> some View {
         modifier(LinkPointerModifier())
     }
 
-    /// 只作用于弹窗下方的页面：阻止滚轮、触控板和直接拖动滚动条。
+    /// 弹窗下方禁用滚动和点击；AppKit 的光标区域不受 SwiftUI 命中测试控制。
     func dialogBackgroundLocked(_ locked: Bool) -> some View {
         scrollDisabled(locked)
             .allowsHitTesting(!locked)
+            .transformEnvironment(\.isDialogBackgroundLocked) { $0 = $0 || locked }
     }
 }
 

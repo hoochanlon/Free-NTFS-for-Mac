@@ -39,6 +39,7 @@ struct SheetTextFieldChrome: ViewModifier {
 struct AboutSheet: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
 
     private static let fullAppIcon = loadAppIcon("nigate")
     private static let liteAppIcon = loadAppIcon("nigate-lite")
@@ -49,6 +50,17 @@ struct AboutSheet: View {
         image.size = NSSize(width: 44, height: 44)
         return image
     }
+
+    private static let madeInTaiwanBadge: NSImage? = {
+        // swift run 保留配置文件；打包后的应用以 SVG 是否存在为准。
+        if let configURL = Bundle.module.url(forResource: "BuildConfig", withExtension: "plist") {
+            guard let data = try? Data(contentsOf: configURL),
+                  let flags = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any],
+                  flags["ShowMadeInTaiwanBadge"] as? Bool == true else { return nil }
+        }
+        guard let url = Bundle.module.url(forResource: "madeintaiwan-1", withExtension: "svg") else { return nil }
+        return NSImage(contentsOf: url)
+    }()
 
     private static let authorAvatar: NSImage? = loadAuthorAvatar()
     private static let githubGlyph = AboutGlyph.loadSVG("github")
@@ -158,6 +170,23 @@ struct AboutSheet: View {
             }
             .controlSize(.large)
             .frame(maxWidth: .infinity, alignment: .center)
+            .overlay(alignment: .trailing) {
+                if let badge = Self.madeInTaiwanBadge {
+                    Image(nsImage: badge)
+                        .resizable()
+                        .renderingMode(.original)
+                        .interpolation(.high)
+                        .scaledToFit()
+                        .frame(width: 96, height: 54)
+                        .background {
+                            if colorScheme == .dark {
+                                RoundedRectangle(cornerRadius: 8).fill(.white).padding(.vertical, 3)
+                            }
+                        }
+                        .allowsHitTesting(false)
+                        .accessibilityLabel(Text(verbatim: "Made in Taiwan"))
+                }
+            }
         }
         .padding(24)
         .frame(width: 520)

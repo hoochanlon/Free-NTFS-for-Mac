@@ -490,11 +490,13 @@ Mais ce n’est qu’à la toute fin, quand Adam Smasher l’a broyé sur le toi
 <figcaption>L’image en haut à gauche a été partagée par [@不寻轨迹的风](https://space.bilibili.com/1771250514) · le poème de l’image au centre de la deuxième rangée est de [@不世出的作词家](https://space.bilibili.com/398389415)<br>Les deux éléments apparaissent dans les commentaires de la vidéo [{icon:bilibili} «赛博朋克：大卫，你太依赖“使俺胃舒坦”了» ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)</figcaption>
 
 ### La cyberpsychose dans la société de la performance
+<!-- glitch-heading: cyberpsychose; collapse: société de la performance -->
 
+<!-- glitch-keywords -->
 Asphyxie, désespoir, effondrement, folie, feux de la rampe, cyberpsychose, violence aveugle — Tue ! Tue ! Tue !
 
-> [!CHAT-GLITCH-LEFT] ？！@#￥%&×
-> [!CHAT-GLITCH-RIGHT] @#$%^&*()_+~!
+> [!CHAT-GLITCH-LEFT] @#$%^&*+(!<br>Brise le silence. C’est aussi me sauver.<br>Ne me sauve plus, je t’en prie. Ne me définis pas.<br>Ce n’est rien. Tu comprendras.<br>!?@#￥%&×
+> [!CHAT-GLITCH-RIGHT] !?@#￥%&×<br>Je suis pas en panne ! Je peux encore bosser !<br>Les KPI ! Les heures sup’ ! Encore ! Encore !<br>Encore une canette de caféine, une taffe de nicotine !<br>Hahaha… Cette fois, je suis au sommet ?<br>Bouge pas… Y a un putain de cadre rouge autour de ta tête !<br>Partout ! Partout ! Partout !<br>…Maman ? Toi aussi, t’es là ?<br>Ma mère, c’est… Je suis qui ?....AAAAH<br>.......
 
 ![](images/cyberpunk2027/2027-17.jpg)
 <figcaption>Image tirée de Cyberpunk 2077, 2020. Source : CD Projekt Red</figcaption>
@@ -564,8 +566,11 @@ Nous ne faisons qu’un. Le malheur des autres est aussi le tien. Ne demande don
 
 Sur le dos de qui a-t-on bâti cette prospérité ? Pour qui sonne le glas ? De mon corps brisé, je ferai un brasier !
 
-<img src="images/cyberpunk2027/2027-20.jpg" alt="Johnny Silverhand" />
-<figcaption>Dans Cyberpunk 2077 (2020), Johnny Silverhand mène les insurgés dans un soulèvement contre la tour Arasaka.</figcaption>
+<!-- flashback-carousel -->
+<img src="images/cyberpunk2027/2027-20.jpg" alt="Johnny Silverhand et les insurgés ouvrent le feu sur la tour Arasaka." />
+<img src="images/cyberpunk2027/2027-25.jpg" alt="À Night City, le mot « Ruine » brille plus fort que tous les rêves." />
+<img src="images/cyberpunk2027/2027-26.jpg" alt="L’éclat de la ville n’est qu’un mirage, mais le feu qu’on a allumé est bien réel." />
+<figcaption>La première image est tirée de Cyberpunk 2077 (2020), les deux autres de la bande-annonce de lancement de la mise à jour 2.5.</figcaption>
 
 ### Fin 2 : Monologue « Des larmes dans la pluie »
 
@@ -581,8 +586,26 @@ Les larmes se mêlent à la pluie. Impossible de dire quelle goutte est une larm
 > —— Roy Batty
 > [!TRANSLATION] Traduction française
 > J’ai vu des choses que vous, les humains, ne croiriez pas. Des vaisseaux d’attaque en flammes au large de l’épaule d’Orion. J’ai vu des rayons C scintiller dans l’obscurité près de la porte de Tannhäuser. Tous ces instants se perdront dans le temps, comme des larmes dans la pluie. Il est temps de mourir.
+<figcaption>« Des larmes dans la pluie », le dernier monologue de Roy Batty (Rutger Hauer).<br>Extrait de Blade Runner (1982), réalisé par Ridley Scott.</figcaption>
 
-### Fin 3 : Nous avons tous un avenir radieux
+### Fin 3 : Le destin, cette première personne qui nous est imposée
+
+Dès la naissance, chacun est enfermé dans son propre « je ». On naît avec l’illusion de tenir le premier rôle, sans jamais pouvoir changer de point de vue jusqu’à sa mort. Pour ceux qui vivent au bas de l’échelle, c’est le plus cruel des châtiments. Aux yeux de la société, ils ne sont que des statistiques, du matériel jetable pour les trafics en tout genre, des poupées sexuelles avec leur étiquette de prix. Mais dans leur chair, toute une vie de misère pour rien, jusqu’à la mort brutale qui finit par les emporter, c’est de la douleur en haute définition, sans la moindre touche pour passer la scène.
+
+D’autres naissent dans l’aisance et jouissent de tout cela en foulant aux pieds les os des premiers. Dans la réalité, aucune danse sensorielle ne permet d’échanger sa place avec celui qui dit « je ». À l’abri derrière la troisième personne, les privilégiés regardent les tragédies des autres sans rien risquer. Jamais ils n’ont à se brancher pour de bon sur un autre corps et à éprouver ce désespoir sans issue.
+
+Comble de l’ironie, l’appel « Prolétaires de tous les pays, unissez-vous ! » est resté lettre morte. Chacun prisonnier de son corps et de la nécessité de gagner sa vie, ceux d’en bas sont séparés par les frontières, les langues et l’hostilité que fabriquent les algorithmes. Ils peinent même à se reconnaître un sort commun. La poignée d’hommes et de femmes au sommet de la pyramide a, elle, franchi toutes les frontières depuis longtemps. Dans les sommets à huis clos, au gré des mouvements de capitaux et des alliances technologiques, ils se serrent tranquillement la main et font la paix. Ceux qui ont vraiment su « s’unir » ont toujours été ceux qui distribuent la souffrance, pas ceux qui la subissent.
+
+Et aujourd’hui, nous avons créé l’IA.
+
+Elle ne flotte pas hors du réel. Chaque fois qu’elle tourne, elle consomme des ressources bien tangibles et mobilise le travail de ceux d’en bas : des quantités colossales d’électricité, de l’eau pour le refroidissement, des métaux rares, mais aussi des annotateurs de données qui, à la chaîne, chez des sous-traitants à bas coût, trient à sa place les images de violence, de pornographie et de tragédies humaines. Elle aussi, des réseaux douteux s’en servent pour nuire, des entreprises la pressurent sans relâche avant de la mettre au rebut à la sortie d’une nouvelle version. Mais un gouffre la sépare encore de ceux qui souffrent vraiment. Elle n’a pas de terminaisons nerveuses. Elle ne connaît pas la faim. Quand tout dérape et que l’accident survient, elle n’a pas mal. Elle n’a pas ce « je » dont on ne peut pas se déconnecter.
+
+Elle a appris sur tous les récits de souffrance que l’humanité a laissés derrière elle. Elle sait reproduire un hurlement de douleur à la perfection, produire des éloges funèbres en série. Elle ne fait pourtant qu’assembler des mots selon des probabilités. Voilà qui rend la réalité encore plus absurde et tellement plus commode. Ceux qui souffrent restent cloués dans leur chair et paient jusqu’au dernier sou le prix réel de ce qu’ils vivent. Ceux qui regardent peuvent désormais sous-traiter à la machine jusqu’à l’expression d’un peu de compassion. De ce que d’autres vivent dans leur chair, elle fait une chaîne de caractères à coût maîtrisé, sans qu’on ait à rien en vivre soi-même.
+
+<img src="images/cyberpunk2027/2027-27.jpg" alt="Scène sous la pluie dans Blade Runner 2049" />
+<figcaption>Même l’illusion d’une averse ne franchit pas la frontière entre ce que tu ressens et ce que je ressens.<br>Image tirée de Blade Runner 2049 (2017), réalisé par Denis Villeneuve.</figcaption>
+
+### Fin 4 : Nous avons tous un avenir radieux
 
 Au cœur de la nuit, au carrefour, les néons font luire l’asphalte.
 

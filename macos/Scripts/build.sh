@@ -136,21 +136,28 @@ copy_resources() {
     resources="$target/Contents/Resources"
   fi
 
-  local help_source="$MACOS_ROOT/Sources/Nigate/Resources/Help"
-  if [[ "$PACKAGE_NAME" == "Nigate" && "$INCLUDE_CYBERPUNK_2027" == true ]]; then
-    cp -R "$source" "$target"
-    # 默认构建须保留所有语言、图片和视频，防止打包时静默缺失。
-    diff -rq -x .DS_Store "$help_source" "$resources/Help"
-    return
-  fi
-
+  # swift run 直接读取 BuildConfig；成品只通过图标资源是否存在来控制显示。
   # 只过滤复制到成品的文件；不修改源目录或 SwiftPM 缓存。
-  local excludes=(--exclude='/Help' --exclude='/Contents/Resources/Help' --exclude='/Contents/_CodeSignature')
+  local excludes=(--exclude='/Contents/_CodeSignature' --exclude='BuildConfig.plist')
+  if [[ "$SHOW_MADE_IN_TAIWAN_BADGE" == false ]]; then
+    excludes+=(--exclude='madeintaiwan-1.svg')
+  fi
+  local help_source="$MACOS_ROOT/Sources/Nigate/Resources/Help"
+  if [[ "$PACKAGE_NAME" == "Nigate-Lite" || "$INCLUDE_CYBERPUNK_2027" == false ]]; then
+    excludes+=(--exclude='/Help' --exclude='/Contents/Resources/Help')
+  fi
   if [[ "$PACKAGE_NAME" == "Nigate-Lite" ]]; then
     excludes+=(--exclude='/os wallpapers' --exclude='/Contents/Resources/os wallpapers'
                --exclude='/cyber-eye.svg' --exclude='/Contents/Resources/cyber-eye.svg')
   fi
   rsync -a "${excludes[@]}" "$source/" "$target/"
+
+  local badge="$resources/madeintaiwan-1.svg"
+  if [[ ( "$SHOW_MADE_IN_TAIWAN_BADGE" == true && ! -f "$badge" ) ||
+        ( "$SHOW_MADE_IN_TAIWAN_BADGE" == false && -e "$badge" ) ]]; then
+    printf '图标打包结果与 ShowMadeInTaiwanBadge=%s 不符：%s\n' "$SHOW_MADE_IN_TAIWAN_BADGE" "$badge" >&2
+    exit 1
+  fi
 
   if [[ "$PACKAGE_NAME" == "Nigate-Lite" ]]; then
     if [[ -e "$resources/Help" || -e "$resources/os wallpapers" ||
@@ -160,6 +167,9 @@ copy_resources() {
     fi
     # SwiftPM 资源包也使用蓝青图标，避免从 Bundle.module 取到正式版图标。
     cp "$APP/Contents/Resources/AppIcon-Lite.icns" "$resources/AppIcon.icns"
+  elif [[ "$INCLUDE_CYBERPUNK_2027" == true ]]; then
+    # 默认构建须保留所有语言、图片和视频，防止打包时静默缺失。
+    diff -rq -x .DS_Store "$help_source" "$resources/Help"
   else
     swift "$MACOS_ROOT/Scripts/package-standard-guide.swift" "$help_source" "$resources/Help"
   fi

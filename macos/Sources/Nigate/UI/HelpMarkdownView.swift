@@ -328,6 +328,112 @@ private struct HelpGridThumbnail<Content: View>: View {
     }
 }
 
+/// 只在换句、悬停和暂停状态变化时计时，不需要逐帧刷新。
+struct HelpGlitchPlayback {
+    static let interval: Duration = .milliseconds(1800)
+    static let hoverLimit: Duration = .milliseconds(600)
+    private(set) var beat = 0
+    private var remaining = interval
+    private var hoverBudget = hoverLimit
+    private var hovering = false
+    private var startedAt: ContinuousClock.Instant?
+
+    var holding: Bool { hovering && hoverBudget > .zero }
+    var deadline: ContinuousClock.Instant? {
+        startedAt.map { $0 + (holding ? hoverBudget : remaining) }
+    }
+
+    mutating func setSuspended(_ suspended: Bool, at now: ContinuousClock.Instant = .now) {
+        update(at: now)
+        startedAt = suspended ? nil : now
+    }
+
+    mutating func setHovering(_ inside: Bool, at now: ContinuousClock.Instant = .now) {
+        update(at: now)
+        hovering = inside
+    }
+
+    mutating func update(at now: ContinuousClock.Instant = .now) {
+        guard let start = startedAt else { return }
+        var elapsed = start.duration(to: now)
+        startedAt = now
+        if holding {
+            let held = min(elapsed, hoverBudget)
+            hoverBudget -= held
+            elapsed -= held
+        }
+        remaining -= elapsed
+        if remaining <= .zero { advance() }
+    }
+
+    mutating func advance() {
+        beat += 1
+        remaining = Self.interval
+        // 鼠标一直停在气泡上时，下一句不再自动暂停。
+        hoverBudget = hovering ? .zero : Self.hoverLimit
+    }
+}
+
+/// 两个气泡共用节拍，悬停只短暂留句，搜索时仍固定在命中行。
+private struct HelpChatRows<Row: View>: View {
+    let messages: [HelpChatMessage]
+    let blockID: Int
+    let searching: Bool
+    @ViewBuilder let row: (HelpChatMessage, Int, Bool) -> Row
+
+    @Environment(\.controlActiveState) private var activeState
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var playback = HelpGlitchPlayback()
+
+    var body: some View {
+        let cycles = messages.contains { $0.isGlitchBubble && $0.text.contains("\n") }
+        let suspended = searching || activeState == .inactive || reduceMotion
+        let paused = (cycles && suspended) || playback.holding
+        let rows = VStack(spacing: 8) {
+            ForEach(messages) { message in
+                let content = row(message, playback.beat, paused)
+                Group {
+                    if message.isGlitchBubble {
+                        let isRight = message.role == .glitchRight
+                        // 先限定悬停区域，再撑满行宽，避免留白也让两边停顿。
+                        content
+                            .onHover { playback.setHovering($0) }
+                            .padding(isRight ? .leading : .trailing, 40)
+                            .frame(maxWidth: .infinity, alignment: isRight ? .trailing : .leading)
+                    } else {
+                        content
+                    }
+                }
+                .id(HelpScrollTarget.fragment(blockID, .item(message.id)))
+            }
+        }
+        if !cycles {
+            rows
+        } else if reduceMotion {
+            // 关闭动效时可手动切句，避免一直停在开场乱码。
+            rows.onTapGesture { if !searching { playback.advance() } }
+        } else {
+            let deadline = playback.deadline
+            rows
+                .onChange(of: suspended, initial: true) { _, value in
+                    playback.setSuspended(value)
+                }
+                .onDisappear {
+                    playback.setSuspended(true)
+                    playback.setHovering(false)
+                }
+                .task(id: deadline) {
+                    guard let deadline else { return }
+                    do {
+                        try await ContinuousClock().sleep(until: deadline)
+                        try Task.checkCancellation()
+                        playback.update()
+                    } catch { return }
+                }
+        }
+    }
+}
+
 private struct HelpBlockView: View {
     let block: HelpBlock
     let results: HelpSearchResults
@@ -350,7 +456,9 @@ private struct HelpBlockView: View {
         case let .paragraph(value):
             let paragraph = inline(value, font: bodyFont, lineSpacing: 5)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            if block.revealOnHover {
+            if block.paragraphEffect == .glitchKeywords {
+                HelpGlitchKeywords(source: value, fontSize: bodyFont.pointSize, highlights: highlights())
+            } else if block.revealOnHover {
                 paragraph.modifier(HelpHoverReveal(isSearchTarget: activeMatch?.blockID == block.id))
             } else {
                 paragraph
@@ -374,10 +482,13 @@ private struct HelpBlockView: View {
         case let .code(language, source):
             codeBlock(language: language, source: source)
         case let .monologue(monologue):
-            HelpMonologueCard(
-                monologue: monologue, blockID: block.id, font: bodyFont,
-                originalHighlights: highlights(), attributionHighlights: highlights(.item(0))
-            )
+            VStack(spacing: 8) {
+                HelpMonologueCard(
+                    monologue: monologue, blockID: block.id, font: bodyFont,
+                    originalHighlights: highlights(), attributionHighlights: highlights(.item(0))
+                )
+                figureCaption(at: 1)
+            }
         case let .poem(text, attribution):
             poem(text, attribution: attribution)
         case let .callout(.radio, value):
@@ -393,11 +504,9 @@ private struct HelpBlockView: View {
         case let .callout(kind, value):
             callout(kind: kind, text: value)
         case let .chat(messages):
-            VStack(spacing: 8) {
-                ForEach(messages) { message in
-                    chatRow(message)
-                        .id(HelpScrollTarget.fragment(block.id, .item(message.id)))
-                }
+            HelpChatRows(messages: messages, blockID: block.id, searching: results.ranges[block.id] != nil) {
+                message, beat, paused in
+                chatRow(message, beat: beat, paused: paused)
             }
         case let .table(rows):
             table(rows)
@@ -512,7 +621,7 @@ private struct HelpBlockView: View {
         .id(HelpScrollTarget.fragment(block.id, part))
     }
 
-    private func chatRow(_ message: HelpChatMessage) -> some View {
+    private func chatRow(_ message: HelpChatMessage, beat: Int, paused: Bool) -> some View {
         let isSystem = message.role == .system
         let isRight = message.role == .right
         let text = HelpMarkdownText(
@@ -531,7 +640,10 @@ private struct HelpBlockView: View {
         }
         return Group {
             if message.role == .glitch || message.isGlitchBubble {
-                HelpGlitchMessage(message: message, fontSize: bodyFont.pointSize, highlights: text.highlights)
+                HelpGlitchMessage(
+                    message: message, fontSize: bodyFont.pointSize, highlights: text.highlights,
+                    beat: beat, paused: paused
+                )
             } else if isSystem {
                 HStack(spacing: 5) {
                     Image(systemName: "bell.fill")
@@ -566,10 +678,16 @@ private struct HelpBlockView: View {
             ofSize: bodyFont.pointSize + style.sizeIncrease,
             weight: level == 1 ? .bold : .semibold
         )
-        return inline(value, font: font, color: .labelColor)
-            .accessibilityAddTraits(.isHeader)
-            .modifier(HelpHeadingLink(anchor: anchor))
-            .padding(.top, style.spacing)
+        return Group {
+            if let effect = block.headingEffect {
+                HelpGlitchHeading(source: value, font: font, effect: effect, highlights: highlights())
+            } else {
+                inline(value, font: font, color: .labelColor)
+            }
+        }
+        .accessibilityAddTraits(.isHeader)
+        .modifier(HelpHeadingLink(anchor: anchor))
+        .padding(.top, style.spacing)
     }
 
     private func codeBlock(language: String, source: String) -> some View {

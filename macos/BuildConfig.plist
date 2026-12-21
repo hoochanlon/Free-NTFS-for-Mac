@@ -5,5 +5,8 @@
     <!-- 完整版指南末尾的「特别篇：赛博朋克 2027」：true 保留，false 排除正文及专用图片、视频。 -->
     <key>IncludeCyberpunk2027</key>
     <true/>
+    <!-- 完整版和 Lite 版的「关于」窗口：true 显示 Made in Taiwan 图标，false 隐藏且不打包该 SVG。 -->
+    <key>ShowMadeInTaiwanBadge</key>
+    <true/>
 </dict>
 </plist>

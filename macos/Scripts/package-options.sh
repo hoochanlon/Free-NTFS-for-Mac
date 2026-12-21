@@ -4,19 +4,26 @@ CONFIGURATION=release
 EDITION=full
 
 # 日常打包只需修改 macos/BuildConfig.plist；保留环境变量供单次构建覆盖。
-if [[ -z "${INCLUDE_CYBERPUNK_2027+x}" ]]; then
-  INCLUDE_CYBERPUNK_2027="$(plutil -extract IncludeCyberpunk2027 raw -expect bool -o - "$MACOS_ROOT/BuildConfig.plist")" || {
-    printf '%s\n' '请在 macos/BuildConfig.plist 中将 IncludeCyberpunk2027 设为 <true/> 或 <false/>。' >&2
-    exit 2
-  }
-fi
-case "$INCLUDE_CYBERPUNK_2027" in
-  true|false) ;;
-  *)
-    printf '%s\n' 'INCLUDE_CYBERPUNK_2027 只能为 true 或 false。' >&2
-    exit 2
-    ;;
-esac
+read_build_flag() {
+  local key="$1" variable="$2" value
+  if [[ -z "${!variable+x}" ]]; then
+    value="$(plutil -extract "$key" raw -expect bool -o - "$MACOS_ROOT/BuildConfig.plist")" || {
+      printf '请在 macos/BuildConfig.plist 中将 %s 设为 <true/> 或 <false/>。\n' "$key" >&2
+      exit 2
+    }
+    printf -v "$variable" '%s' "$value"
+  fi
+  case "${!variable}" in
+    true|false) ;;
+    *)
+      printf '%s 只能为 true 或 false。\n' "$variable" >&2
+      exit 2
+      ;;
+  esac
+}
+
+read_build_flag IncludeCyberpunk2027 INCLUDE_CYBERPUNK_2027
+read_build_flag ShowMadeInTaiwanBadge SHOW_MADE_IN_TAIWAN_BADGE
 
 case $# in
   0)

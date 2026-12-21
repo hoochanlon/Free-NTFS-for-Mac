@@ -77,6 +77,7 @@ extension HelpMarkdownParserTests {
     }
 
     private static let davidLifeGrid = [11, 12, 13, 14, 15, 16, 22, 23, 24].map { cyberpunkImage($0) }
+    private static let endingOneSlides = [20, 25, 26].map { cyberpunkImage($0) }
 
     func testImageGridRowsKeepReadingOrderAndAtMostThreeImagesPerRow() {
         XCTAssertEqual(HelpImageLayout.gridRows(for: 3), [0..<2, 2..<3])
@@ -163,6 +164,160 @@ extension HelpMarkdownParserTests {
         }
         XCTAssertNotNil(L10n.resource("Help/help.\(language.rawValue).md"), language.rawValue)
         return L10n.helpMarkdown()
+    }
+
+    func testLocalizedGuidesKeepHeadingCollapseAndGlitchSeparate() throws {
+        let previousLanguage = L10n.language
+        defer { L10n.apply(previousLanguage) }
+        for language in AppLanguage.allCases {
+            let blocks = HelpMarkdownParser.parse(try loadGuide(language))
+            let marked = blocks.filter { $0.headingEffect != nil }
+            XCTAssertEqual(marked.count, 1, language.rawValue)
+            let block = try XCTUnwrap(marked.first, language.rawValue)
+            guard case let .heading(3, title) = block.content else { return XCTFail(language.rawValue) }
+            XCTAssertEqual(blocks.dropFirst(block.id + 1).first?.paragraphEffect, .glitchKeywords, language.rawValue)
+            let text = HelpInlineText.searchableString(title) as String
+            let effect = try XCTUnwrap(block.headingEffect)
+            let collapse = try XCTUnwrap(effect.collapse, language.rawValue)
+            XCTAssertEqual(NSIntersectionRange(effect.glitch, collapse).length, 0)
+            XCTAssertLessThan(effect.glitch.length + collapse.length, text.utf16.count)
+            if language == .system || language == .zhCN {
+                XCTAssertEqual(text, "功绩社会的赛博精神病")
+                XCTAssertEqual(collapse, (text as NSString).range(of: "功绩社会"))
+                XCTAssertEqual(effect.glitch, (text as NSString).range(of: "赛博精神病"))
+            }
+            let index = HelpSearchIndex(blocks: [block])
+            XCTAssertTrue(index.search("glitch-heading").matches.isEmpty)
+            for range in [effect.glitch, collapse] {
+                let word = String(text[try XCTUnwrap(Range(range, in: text))])
+                XCTAssertEqual(index.search(word).matches, [HelpSearchMatch(blockID: block.id, part: .body, range: range)])
+            }
+            XCTAssertEqual(HelpMarkdownIndex.headings(in: [block]).first?.title, text)
+        }
+    }
+
+    func testGlitchHeadingUsesVisibleTextAndKeepsAnchorAndOutlineTitle() throws {
+        let blocks = HelpMarkdownParser.parse("""
+        ### 🚨 **故障** 标题 <!-- toc: 短标题 -->
+        <!-- glitch-heading: 故障 -->
+        ### 下一节
+        <!-- glitch-heading: 不存在 -->
+        """)
+        XCTAssertEqual(blocks.count, 2)
+        let heading = try XCTUnwrap(blocks.first)
+        XCTAssertEqual(heading.headingEffect?.glitch, ("🚨 故障 标题" as NSString).range(of: "故障"))
+        XCTAssertNil(heading.headingEffect?.collapse)
+        XCTAssertEqual(heading.outlineTitle, "短标题")
+        XCTAssertEqual(HelpHeadingAnchors(blocks: blocks)[heading.id], "#故障-标题")
+        XCTAssertNil(blocks.last?.headingEffect)
+        let overlap = try XCTUnwrap(HelpHeadingEffect(title: "功绩社会", targets: "功绩; collapse: 功绩社会"))
+        XCTAssertNil(overlap.collapse)
+    }
+
+    func testGlitchHeadingCompressesThenBreaksApartAndRecovers() {
+        let range = NSRange(location: 0, length: 4)
+        func scale(_ step: Int, _ column: Int) -> CGFloat {
+            HelpHeadingCollapse(range: range, step: step).heightScale(column: column)
+        }
+        XCTAssertLessThan(scale(0, 0), 1)
+        XCTAssertEqual(scale(0, 0), scale(0, 7))
+        XCTAssertLessThan(scale(3, 1), scale(3, 7))
+        XCTAssertLessThan(scale(6, 7), scale(6, 1))
+        for column in 0..<8 {
+            XCTAssertEqual(scale(10, column), 1)
+        }
+    }
+
+    @MainActor
+    func testLocalizedGuidesGlitchKeywordsReplayWithoutChangingText() throws {
+        let previousLanguage = L10n.language
+        defer { L10n.apply(previousLanguage) }
+        for language in AppLanguage.allCases {
+            let blocks = HelpMarkdownParser.parse(try loadGuide(language))
+            let block = try XCTUnwrap(blocks.first { $0.paragraphEffect == .glitchKeywords }, language.rawValue)
+            guard case let .paragraph(text) = block.content else { return XCTFail(language.rawValue) }
+            let index = HelpSearchIndex(blocks: [block])
+            XCTAssertTrue(index.search("glitch-keywords").matches.isEmpty)
+            XCTAssertEqual(index.search(text).matches.map(\.part), [.body], language.rawValue)
+            let base = HelpGlitchKeywords.colors(in: text, shift: 0)
+            let rewind = HelpGlitchKeywords.colors(in: text, shift: -6)
+            let forward = HelpGlitchKeywords.colors(in: text, shift: 8)
+            XCTAssertEqual(base.count, 8, language.rawValue)
+            XCTAssertTrue(base.keys.allSatisfy { Range($0, in: text) != nil })
+            XCTAssertEqual(Set(base.keys), Set(rewind.keys))
+            XCTAssertEqual(Set(base.keys), Set(forward.keys))
+            XCTAssertNotEqual(base, rewind)
+            XCTAssertNotEqual(rewind, forward)
+            XCTAssertEqual(rewind, HelpGlitchKeywords.colors(in: text, shift: -6))
+        }
+    }
+
+    func testGlitchTypingKeepsPausesWithinReadingBudget() {
+        XCTAssertTrue(HelpGlitchTyping.cadence(length: 0).isEmpty)
+        for length in [1, 8, 12, 32, 80] {
+            let steps = HelpGlitchTyping.cadence(length: length)
+            var frame = HelpGlitchTyping.Frame()
+            var time = 0
+            var pausedMidLine = false
+            for step in steps {
+                XCTAssertGreaterThan(step.untilMS, time)
+                XCTAssertGreaterThanOrEqual(step.visible, frame.offsets.count)
+                if step.visible == frame.offsets.count && step.visible < length { pausedMidLine = true }
+                frame.advance(to: step.visible)
+                time = step.untilMS
+            }
+            if length > 5 { XCTAssertTrue(pausedMidLine) }
+            XCTAssertEqual(frame.offsets.count, length)
+            XCTAssertLessThanOrEqual(time, HelpGlitchTyping.maxTypingMS)
+            let typed = Duration.milliseconds(HelpGlitchTyping.rightDelayMS + time)
+            XCTAssertGreaterThanOrEqual(HelpGlitchPlayback.interval - typed, .milliseconds(800))
+            for _ in 0..<4 { frame.advance(to: length) }
+            XCTAssertTrue(frame.offsets.allSatisfy { $0 == .zero })
+        }
+    }
+
+    func testGlitchPlaybackCompletesTenBeatsInEighteenSeconds() {
+        let start = ContinuousClock.now
+        var playback = HelpGlitchPlayback()
+        playback.setSuspended(false, at: start)
+        XCTAssertLessThan(HelpGlitchTyping.leftDelayMS, HelpGlitchTyping.rightDelayMS)
+        for beat in 1...10 {
+            let next = start + .milliseconds(1800 * beat)
+            XCTAssertEqual(playback.deadline, next)
+            playback.update(at: next)
+            XCTAssertEqual(playback.beat, beat)
+        }
+    }
+
+    func testGlitchPlaybackCapsRepeatedHoverAndContinuesUnderStationaryPointer() {
+        let start = ContinuousClock.now
+        var playback = HelpGlitchPlayback()
+        playback.setSuspended(false, at: start)
+        playback.setHovering(true, at: start + .milliseconds(1200))
+        playback.setHovering(false, at: start + .milliseconds(1400))
+        XCTAssertEqual(playback.deadline, start + .seconds(2))
+
+        playback.setHovering(true, at: start + .milliseconds(1500))
+        XCTAssertTrue(playback.holding)
+        XCTAssertEqual(playback.deadline, start + .milliseconds(1900))
+        playback.update(at: start + .milliseconds(1900))
+        XCTAssertFalse(playback.holding)
+        XCTAssertEqual(playback.deadline, start + .milliseconds(2400))
+        playback.update(at: start + .milliseconds(2400))
+        XCTAssertEqual(playback.beat, 1)
+        XCTAssertFalse(playback.holding)
+        XCTAssertEqual(playback.deadline, start + .milliseconds(4200))
+    }
+
+    func testGlitchPlaybackResumesRemainderAfterSearchOrInactivity() {
+        let start = ContinuousClock.now
+        var playback = HelpGlitchPlayback()
+        playback.setSuspended(false, at: start)
+        playback.setSuspended(true, at: start + .milliseconds(1500))
+        XCTAssertNil(playback.deadline)
+        playback.setSuspended(false, at: start + .seconds(10))
+        XCTAssertEqual(playback.beat, 0)
+        XCTAssertEqual(playback.deadline, start + .milliseconds(10300))
     }
 
     func testLocalizedGuidesHaveOneStandaloneGlitchBroadcastBeforeModernTimes() throws {
@@ -306,7 +461,7 @@ extension HelpMarkdownParserTests {
         }
     }
 
-    func testLocalizedGuidesPlaceEndingThreeImmediatelyAfterRoyBattyMonologue() throws {
+    func testLocalizedGuidesKeepRoyMonologueRainStillAndPoemInSeparateEndings() throws {
         let previousLanguage = L10n.language
         defer { L10n.apply(previousLanguage) }
 
@@ -320,12 +475,14 @@ extension HelpMarkdownParserTests {
         for language in AppLanguage.allCases {
             let blocks = HelpMarkdownParser.parse(try loadGuide(language))
             let sections = try XCTUnwrap(HelpMarkdownIndex.outline(in: blocks).last?.children, language.rawValue)
-            let second = try XCTUnwrap(sections.dropLast(2).last, language.rawValue)
-            let third = try XCTUnwrap(sections.dropLast().last, language.rawValue)
+            let endingTwo = try XCTUnwrap(sections.dropLast(3).last, language.rawValue)
+            let endingThree = try XCTUnwrap(sections.dropLast(2).last, language.rawValue)
+            let endingFour = try XCTUnwrap(sections.dropLast().last, language.rawValue)
             let credits = try XCTUnwrap(sections.last, language.rawValue)
             XCTAssertEqual(credits.heading.level, 3, language.rawValue)
-            let endingTwo = blocks[(second.id + 1)..<third.id]
-            let endingThree = blocks[(third.id + 1)..<credits.id]
+            let endingTwoBody = blocks[(endingTwo.id + 1)..<endingThree.id]
+            let endingThreeBody = blocks[(endingThree.id + 1)..<endingFour.id]
+            let endingFourBody = blocks[(endingFour.id + 1)..<credits.id]
             let creditParagraphs = blocks.dropFirst(credits.id + 1).compactMap { block -> String? in
                 guard case let .paragraph(text) = block.content else { return nil }
                 return text
@@ -337,21 +494,44 @@ extension HelpMarkdownParserTests {
                 if let url = value as? URL { links.append(url.absoluteString) }
             }
             XCTAssertTrue(links.contains("mailto:hoochanlon@outlook.com"), language.rawValue)
-            guard case let .monologue(monologue)? = endingTwo.last?.content else {
+            let videoBlock = try XCTUnwrap(endingTwoBody.last, language.rawValue)
+            guard case let .monologue(monologue) = videoBlock.content else {
                 XCTFail("Expected ending 2 to end with a monologue immediately before ending 3: \(language.rawValue)")
                 continue
             }
-            for (paragraphs, count) in [(endingTwo.dropLast(), 3), (endingThree.dropLast(2), 4)] {
+            let videoCaption = try XCTUnwrap(videoBlock.imageCaption, language.rawValue)
+            let videoLines = videoCaption.split(separator: "\n")
+            XCTAssertEqual(videoLines.count, 2, language.rawValue)
+            XCTAssertTrue(videoLines.last?.contains("1982") == true, language.rawValue)
+            let videoIndex = HelpSearchIndex(blocks: [videoBlock])
+            XCTAssertEqual(videoIndex.search("1982").matches.map(\.part), [.item(1)], language.rawValue)
+            if language == .zhCN || language == .system {
+                XCTAssertTrue(videoCaption.contains("雷德利·斯科特执导的电影《银翼杀手》"), language.rawValue)
+            }
+            guard case let .image(still, _)? = endingThreeBody.last?.content,
+                  still == Self.cyberpunkImage(27) else {
+                XCTFail("Expected ending 3 to close with the Blade Runner 2049 still: \(language.rawValue)")
+                continue
+            }
+            let caption = try XCTUnwrap(endingThreeBody.last?.imageCaption, language.rawValue)
+            let lines = caption.split(separator: "\n")
+            XCTAssertEqual(lines.count, 2, language.rawValue)
+            if language == .zhCN || language == .system {
+                XCTAssertEqual(lines.first, "一场雨的错觉，抵不过无法交换的感知边界。", language.rawValue)
+            }
+            for (paragraphs, count) in [
+                (endingTwoBody.dropLast(), 3), (endingThreeBody.dropLast(), 6), (endingFourBody.dropLast(2), 4)
+            ] {
                 XCTAssertEqual(paragraphs.count, count, language.rawValue)
                 XCTAssertTrue(paragraphs.allSatisfy { block in
                     guard case let .paragraph(text) = block.content else { return false }
                     return !text.isEmpty && !block.revealOnHover
                 }, language.rawValue)
             }
-            guard case let .image(xiangzi, alt)? = endingThree.dropLast().last?.content,
+            guard case let .image(xiangzi, alt)? = endingFourBody.dropLast().last?.content,
                   xiangzi == Self.cyberpunkImage(21),
-                  case let .poem(text, attribution)? = endingThree.last?.content else {
-                XCTFail("Expected ending 3 to close with the Xiangzi image and poem: \(language.rawValue)")
+                  case let .poem(text, attribution)? = endingFourBody.last?.content else {
+                XCTFail("Expected ending 4 to close with the Xiangzi image and poem: \(language.rawValue)")
                 continue
             }
             if language == .zhCN || language == .system {
@@ -370,7 +550,7 @@ extension HelpMarkdownParserTests {
                 XCTAssertEqual(attribution, "—— 许立志 《我咽下一枚铁做的月亮》", language.rawValue)
             }
             XCTAssertFalse(alt.isEmpty, language.rawValue)
-            XCTAssertTrue(third.heading.title.hasSuffix(alt), language.rawValue)
+            XCTAssertTrue(endingFour.heading.title.hasSuffix(alt), language.rawValue)
             XCTAssertEqual(monologue.original, original, language.rawValue)
             XCTAssertEqual(monologue.attribution, "—— Roy Batty", language.rawValue)
             XCTAssertEqual(monologue.videoName, videoName, language.rawValue)
@@ -594,10 +774,12 @@ extension HelpMarkdownParserTests {
             XCTAssertTrue(markdown.contains("ExFAT"), language.rawValue)
 
             let sections = outline[7].children.map(\.heading)
-            let expectedSectionCount = 11
+            let expectedSectionCount = 12
             XCTAssertEqual(sections.map(\.level), Array(repeating: 3, count: expectedSectionCount), language.rawValue)
             guard sections.count == expectedSectionCount else { continue }
-            XCTAssertTrue(sections[sections.count - 2].title.contains("3"), language.rawValue)
+            for (number, section) in zip(1...4, sections.dropLast().suffix(4)) {
+                XCTAssertTrue(section.title.contains(String(number)), language.rawValue)
+            }
             func sectionBody(_ index: Int) -> ArraySlice<HelpBlock> {
                 blocks[(sections[index].blockID + 1)..<sections[index + 1].blockID]
             }
@@ -626,7 +808,7 @@ extension HelpMarkdownParserTests {
                     "用「赛博义眼」换肤", "夜之城电台（ニガテ）", "武侍乐队（般若鬼面，边缘之怒）",
                     "现实中的大卫与露西", "大卫的一生", "功绩社会的赛博精神病",
                     "摩登时代与赛博朋克", "结局1：烈焰燃烧荒坂塔", "结局2：雨中泪水独白",
-                    "结局3：我们都有光明的未来", "图像来源与致谢"
+                    "结局3：宿命，第一人称的既定事实", "结局4：我们都有光明的未来", "图像来源与致谢"
                 ], language.rawValue)
                 XCTAssertTrue(introText.hasPrefix("K 刚失去虚拟伴侣 Joi。"), language.rawValue)
                 XCTAssertTrue(introText.contains("落在我脸上的雪是真的"), language.rawValue)
@@ -677,16 +859,48 @@ extension HelpMarkdownParserTests {
                 XCTFail("Expected keywords, glitch bubbles, the cyberninja image and a standalone glitch broadcast at the end of the section: \(language.rawValue)")
                 continue
             }
+            XCTAssertEqual(blocks.filter { $0.paragraphEffect == .glitchKeywords }.map(\.id),
+                           [exchange.id - 1], language.rawValue)
             if language == .zhCN || language == .system {
-                XCTAssertTrue(keywords.hasSuffix("无差别，杀杀杀！"), language.rawValue)
+                XCTAssertEqual(keywords, "窒息，绝望，崩溃，疯癫，瞩目，赛博精神病，无差别，杀杀杀！", language.rawValue)
             }
             XCTAssertEqual(bubbles.map(\.role), [.glitchLeft, .glitchRight], language.rawValue)
             XCTAssertEqual(bubbles.map(\.id), [0, 1], language.rawValue)
-            XCTAssertEqual(bubbles.map(\.text), ["？！@#￥%&×", "@#$%^&*()_+~!"], language.rawValue)
+            guard let left = bubbles.first, let right = bubbles.last else { continue }
+            let leftLines = left.text.components(separatedBy: "\n")
+            let rightLines = right.text.components(separatedBy: "\n")
+            XCTAssertEqual(leftLines.count, 5, language.rawValue)
+            let middle = Array(leftLines.dropFirst().dropLast())
+            XCTAssertTrue(middle.allSatisfy { $0.contains(where: \.isLetter) }, language.rawValue)
+            XCTAssertEqual(leftLines, ["@#$%^&*+(!"] + middle + ["!?@#￥%&×"], language.rawValue)
+            XCTAssertEqual(rightLines.count, 10, language.rawValue)
+            XCTAssertEqual(rightLines.first, "!?@#￥%&×", language.rawValue)
+            XCTAssertEqual(rightLines.last, ".......", language.rawValue)
+            XCTAssertTrue(rightLines.dropFirst().dropLast().allSatisfy { $0.contains(where: \.isLetter) }, language.rawValue)
+            if language == .zhCN || language == .system {
+                XCTAssertEqual(middle, ["别再沉默，也是在救我。", "求别再救我，请别定义我。", "那不算什么，你会明白的。"])
+                XCTAssertEqual(rightLines, [
+                    "!?@#￥%&×", "我没坏！我还能继续工作！", "KPI！加班！再来！再来！",
+                    "给我再来一罐咖啡因，一口尼古丁！", "哈哈哈……这次我在顶端了吗？",
+                    "别动……你脸上他妈的有个红框！", "全是！全是！全是！", "……妈？你怎么也在这里？",
+                    "我妈是……我是谁？....啊啊啊", "......."
+                ], language.rawValue)
+            }
             let bubbleIndex = HelpSearchIndex(blocks: [exchange])
-            for bubble in bubbles {
-                let matches = bubbleIndex.search(bubble.text).matches
-                XCTAssertEqual(matches.map(\.part), [.item(bubble.id)], language.rawValue)
+            for (bubble, lines) in [(left, leftLines), (right, rightLines)] {
+                let playback = (0..<(lines.count * 2)).map { bubble.glitchLine(at: $0, highlights: .init()).text }
+                XCTAssertEqual(playback, lines + lines, language.rawValue)
+                for line in lines {
+                    let results = bubbleIndex.search(line)
+                    let expected: [HelpTextPart] = line == "!?@#￥%&×" ? [.item(0), .item(1)] : [.item(bubble.id)]
+                    XCTAssertEqual(results.matches.map(\.part), expected, language.rawValue)
+                    let current = results.matches.first { $0.part == .item(bubble.id) }
+                    let highlights = results.highlights(blockID: exchange.id, part: .item(bubble.id), current: current)
+                    let displayed = bubble.glitchLine(at: 0, highlights: highlights)
+                    XCTAssertEqual(displayed.text, line, language.rawValue)
+                    let range = NSRange(location: 0, length: line.utf16.count)
+                    XCTAssertEqual(displayed.highlights, HelpTextHighlights(ranges: [range], current: range), language.rawValue)
+                }
             }
             let finale = sectionBody(7)
             guard finale.count == 4, case .paragraph = finale[finale.startIndex].content,
@@ -734,13 +948,19 @@ extension HelpMarkdownParserTests {
                 XCTAssertEqual(legend, "在夜之城没有活着的传奇。所有传奇的终点，名字会化作来生酒单上一杯特调，供路过的人点单、啜饮。")
                 XCTAssertTrue(david.last?.imageCaption?.contains("第二排中图") == true, language.rawValue)
             }
-            guard case let .image(johnny, alt)? = finale.last?.content, johnny == Self.cyberpunkImage(20) else {
-                XCTFail("Expected a standalone Johnny Silverhand image: \(language.rawValue)")
+            guard let ending = finale.last, case let .flashbackCarousel(endingSlides) = ending.content else {
+                XCTFail("Expected a flashback carousel at the end of ending 1: \(language.rawValue)")
                 continue
             }
-            XCTAssertFalse(alt.isEmpty, language.rawValue)
+            XCTAssertEqual(endingSlides.map(\.name), Self.endingOneSlides, language.rawValue)
+            XCTAssertTrue(endingSlides.allSatisfy { !$0.alt.isEmpty }, language.rawValue)
+            let endingCredit = try XCTUnwrap(ending.imageCaption, language.rawValue)
+            XCTAssertTrue(endingCredit.contains("2020") && endingCredit.contains("2.5"), language.rawValue)
             if language == .zhCN || language == .system {
-                XCTAssertEqual(alt, "强尼·银手")
+                let index = HelpSearchIndex(blocks: [ending])
+                for (position, query) in ["强尼·银手", "破灭", "泡影"].enumerated() {
+                    XCTAssertEqual(index.search(query).matches.map(\.part), [.item(position)], language.rawValue)
+                }
             }
             guard case let .image(skinImage, "")? = skin.last?.content, skinImage == Self.cyberpunkImage(1),
                   case let .chat(messages)? = story.first?.content,
@@ -791,7 +1011,8 @@ extension HelpMarkdownParserTests {
         let expected = [
             (Self.cyberpunkImage(17), ["2077", "CD Projekt Red"], ["2020", "CD Projekt Red"]),
             (Self.cyberpunkImage(18), ["1936"], ["1936"]),
-            (Self.cyberpunkImage(19), ["2049", "2017"], ["2017"])
+            (Self.cyberpunkImage(19), ["2049", "2017"], ["2017"]),
+            (Self.cyberpunkImage(27), ["2049", "2017"], ["2017"])
         ]
         XCTAssertEqual(AppLanguage.allCases.count, 12)
         for language in AppLanguage.allCases {
@@ -831,7 +1052,9 @@ extension HelpMarkdownParserTests {
         ].map { "images/\($0)" }
         let specialImages = (1...10).map { Self.cyberpunkImage($0) }
             + Self.davidLifeGrid
-            + (17...21).map { Self.cyberpunkImage($0) }
+            + (17...19).map { Self.cyberpunkImage($0) }
+            + Self.endingOneSlides
+            + [Self.cyberpunkImage(27), Self.cyberpunkImage(21)]
         let expected = Set(standardImages + specialImages)
 
         for language in AppLanguage.allCases {

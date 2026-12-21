@@ -495,11 +495,13 @@ En Night City no hay leyendas vivas. Al final, el nombre de cada leyenda se vuel
 <figcaption>La imagen de arriba a la izquierda fue compartida por [@不寻轨迹的风](https://space.bilibili.com/1771250514) · el poema de la imagen central de la segunda fila es de [@不世出的作词家](https://space.bilibili.com/398389415)<br>Ambos aparecen en los comentarios del video [{icon:bilibili} «赛博朋克：大卫，你太依赖“使俺胃舒坦”了» ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)</figcaption>
 
 ### La ciberpsicosis en la sociedad del rendimiento
+<!-- glitch-heading: ciberpsicosis; collapse: sociedad del rendimiento -->
 
+<!-- glitch-keywords -->
 Asfixia, desesperación, colapso, locura, los reflectores, ciberpsicosis, violencia indiscriminada. ¡Mata! ¡Mata! ¡Mata!
 
-> [!CHAT-GLITCH-LEFT] ？！@#￥%&×
-> [!CHAT-GLITCH-RIGHT] @#$%^&*()_+~!
+> [!CHAT-GLITCH-LEFT] @#$%^&*+(!<br>Rompe el silencio. Eso también me salva.<br>Por favor, deja de salvarme. No me definas.<br>No es nada. Ya lo entenderás.<br>!?@#￥%&×
+> [!CHAT-GLITCH-RIGHT] !?@#￥%&×<br>¡No estoy descompuesto! ¡Todavía puedo chambear!<br>¡KPI! ¡Horas extra! ¡Más! ¡Más!<br>¡Otra lata de cafeína, otra calada de nicotina!<br>Jajaja… ¿Ahora sí llegué a la cima?<br>No te muevas… ¡Tienes un pinche recuadro rojo en la cara!<br>¡En todas las caras! ¡En todas! ¡En todas!<br>…¿Mamá? ¿Tú también estás aquí?<br>Mi mamá es… ¿Quién soy yo?....AAAAH<br>.......
 
 ![](images/cyberpunk2027/2027-17.jpg)
 <figcaption>Imagen de Cyberpunk 2077, 2020. Fuente: CD Projekt Red</figcaption>
@@ -569,8 +571,11 @@ Todos somos uno. La desgracia de los demás también es la tuya. Por eso, no pre
 
 ¿A costa de quién se construyó esta prosperidad? ¿Por quién doblan las campanas? ¡Haré de lo que queda de mi cuerpo una hoguera!
 
-<img src="images/cyberpunk2027/2027-20.jpg" alt="Johnny Silverhand" />
-<figcaption>En Cyberpunk 2077 (2020), Johnny Silverhand lidera a los rebeldes en un levantamiento contra la Torre Arasaka.</figcaption>
+<!-- flashback-carousel -->
+<img src="images/cyberpunk2027/2027-20.jpg" alt="Johnny Silverhand y los rebeldes abren fuego contra la Torre Arasaka." />
+<img src="images/cyberpunk2027/2027-25.jpg" alt="En Night City, la palabra «ruina» brilla más que cualquier sueño." />
+<img src="images/cyberpunk2027/2027-26.jpg" alt="El brillo de la ciudad es un espejismo, pero el fuego que encendimos es real." />
+<figcaption>La primera imagen es de Cyberpunk 2077 (2020). Las otras dos son capturas del tráiler de lanzamiento de la actualización 2.5.</figcaption>
 
 ### Final 2: Monólogo «Lágrimas en la lluvia»
 
@@ -586,8 +591,26 @@ Las lágrimas se mezclan con la lluvia. Ya no se distingue qué gota es una lág
 > —— Roy Batty
 > [!TRANSLATION] Traducción al español
 > He visto cosas que ustedes, los humanos, no creerían. Naves de ataque en llamas más allá del hombro de Orión. Vi los rayos C centellear en la oscuridad cerca de la puerta de Tannhäuser. Todos esos momentos se perderán en el tiempo, como lágrimas en la lluvia. Es hora de morir.
+<figcaption>«Lágrimas en la lluvia», el último monólogo de Roy Batty (Rutger Hauer).<br>Fragmento de Blade Runner (1982), dirigida por Ridley Scott.</figcaption>
 
-### Final 3: Todos tenemos un futuro brillante
+### Final 3: El destino, el hecho de vivir siempre en primera persona
+
+Desde que nacemos, cada quien está encerrado en su propia primera persona. Venimos al mundo con la ilusión de que somos protagonistas, pero ni al borde de la muerte podemos cambiar de cámara. Para quienes están hasta abajo, esa es la condena más cruel. A ojos de la sociedad, son cifras, material desechable para los negocios clandestinos, muñecas sexuales con etiqueta de precio. Pero en carne propia, pasar la vida en la pobreza, quedarse con las manos vacías y hasta morir de forma violenta y atroz es puro dolor, en alta definición y sin botón para saltarse la escena.
+
+Hay quienes nacen ricos y disfrutan de todo esto pisando los huesos de los demás. En la vida real no existe una neurodanza que permita intercambiar el «yo» de dos personas. Al amparo de la tercera persona, los privilegiados pueden contemplar las tragedias ajenas sin correr peligro. Nunca tienen que conectarse de verdad a otro cuerpo y sentir la desesperación de no tener escapatoria.
+
+Y hay una ironía todavía más amarga: la consigna «¡Proletarios de todos los países, únanse!» nunca se ha hecho realidad del todo. Atrapados cada quien en su cuerpo y en la lucha por ganarse la vida, a los de abajo los separan las fronteras, los idiomas y la hostilidad que fabrican los algoritmos. Hasta reconocerse en la misma situación les cuesta trabajo. En cambio, los pocos que están en la punta de la pirámide hace mucho que cruzaron todas las fronteras. En cumbres a puerta cerrada, por medio del capital transnacional y de las alianzas tecnológicas, se dan la mano y hacen las paces con toda tranquilidad. Los que de veras han sabido unirse siempre han sido los que reparten el dolor, no los que lo soportan.
+
+Y ahora también hemos creado la IA.
+
+No es una criatura que flote al margen de la realidad. Cada vez que se pone en marcha, consume recursos muy concretos y depende del trabajo de los de abajo: cantidades enormes de electricidad, agua para enfriar los equipos, metales raros y personas que etiquetan datos a destajo para contratistas que pagan una miseria. Son ellas quienes filtran en su lugar la violencia, la pornografía y las tragedias. A la IA también la usan para hacer daño en negocios turbios, las empresas la exprimen una y otra vez y la desechan en cuanto sale otra versión. Pero entre ella y quienes de veras sufren sigue habiendo un abismo insalvable. No tiene terminaciones nerviosas. No siente hambre. Cuando todo se sale de control y ocurre un accidente, no le duele. Tampoco tiene esa primera persona de la que no se puede cerrar sesión.
+
+Se ha entrenado con todo lo que la humanidad ha escrito sobre su sufrimiento. Puede reproducir un alarido con precisión y fabricar discursos fúnebres en serie, pero lo único que hace es encadenar palabras según sus probabilidades. Así, la realidad se vuelve todavía más absurda y mucho más cómoda. Quienes sufren siguen atrapados en su propia carne y pagan el precio real hasta el último centavo. Quienes miran ya pueden encargarle a una máquina hasta la tarea de expresar un poco de compasión. Lo que otros viven en carne propia se procesa y se entrega como una cadena de caracteres, a un costo controlado y sin tener que pasar por nada de eso.
+
+<img src="images/cyberpunk2027/2027-27.jpg" alt="Escena bajo la lluvia en Blade Runner 2049" />
+<figcaption>Ni la ilusión de sentir la lluvia puede cruzar la frontera entre lo que tú sientes y lo que siento yo.<br>Fotograma de Blade Runner 2049 (2017), dirigida por Denis Villeneuve.</figcaption>
+
+### Final 4: Todos tenemos un futuro brillante
 
 A altas horas de la noche, las luces de neón hacen brillar el asfalto en el cruce.
 

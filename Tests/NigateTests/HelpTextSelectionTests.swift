@@ -16,6 +16,56 @@ final class HelpTextSelectionTests: XCTestCase {
         XCTAssertFalse(NigateTextView(frame: .zero).displaysLinkToolTips)
     }
 
+    private func texts(in view: NSView) -> [HelpLinkTextView] {
+        if let text = view as? HelpLinkTextView { return [text] }
+        return view.subviews.flatMap { texts(in: $0) }
+    }
+
+    func testDialogLocksGuideTextAndRestoresInteractionOnCancel() throws {
+        _ = NSApplication.shared
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 400, height: 180),
+                              styleMask: .borderless, backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        defer { window.close() }
+        let selection = HelpTextSelection()
+        var opened: URL?
+        func guide(locked: Bool) -> some View {
+            HelpMarkdownText(source: "正文[链接](#section)", font: .systemFont(ofSize: 14))
+                .environment(\.helpSelectionBlock, HelpSelectionBlock(selection: selection, id: 0))
+                .environment(\.openURL, OpenURLAction { opened = $0; return .handled })
+                .frame(width: 300, height: 40)
+                .dialogBackgroundLocked(locked)
+        }
+        let host = NSHostingView(rootView: guide(locked: false))
+        window.contentView = host
+        host.layoutSubtreeIfNeeded()
+        let text = try XCTUnwrap(texts(in: host).first)
+        let point = NSPoint(x: text.frame.midX, y: text.frame.midY)
+        XCTAssertTrue(text.bounds.contains(text.visibleRect))
+        XCTAssertTrue(text.hitTest(point) === text)
+        XCTAssertTrue(window.makeFirstResponder(text))
+        selection.begin(in: text, at: 0)
+        text.setSelectedRange(NSRange(location: 0, length: 2))
+
+        host.rootView = guide(locked: true)
+        host.layoutSubtreeIfNeeded()
+        XCTAssertTrue(texts(in: host).first === text)
+        XCTAssertFalse(text.isSelectable)
+        XCTAssertFalse(window.firstResponder === text)
+        XCTAssertEqual(text.selectedRange().length, 0)
+        XCTAssertNil(text.hitTest(point))
+        text.clicked(onLink: "#section", at: 2)
+        XCTAssertNil(opened)
+
+        host.rootView = guide(locked: false)
+        host.layoutSubtreeIfNeeded()
+        XCTAssertTrue(text.isSelectable)
+        XCTAssertTrue(text.hitTest(point) === text)
+        XCTAssertTrue(window.makeFirstResponder(text))
+        text.clicked(onLink: "#section", at: 2)
+        XCTAssertEqual(opened?.relativeString, "#section")
+    }
+
     func testDragAcrossGuideParagraphs() throws {
         let blocks = HelpMarkdownParser.parse("""
         第一段开头 `disk5`
@@ -35,10 +85,6 @@ final class HelpTextSelectionTests: XCTestCase {
         window.contentView = host
         host.layoutSubtreeIfNeeded()
 
-        func texts(in view: NSView) -> [HelpLinkTextView] {
-            if let text = view as? HelpLinkTextView { return [text] }
-            return view.subviews.flatMap { texts(in: $0) }
-        }
         let views = texts(in: host)
         let first = try XCTUnwrap(views.first { $0.string.hasPrefix("第一") })
         let middle = try XCTUnwrap(views.first { $0.string.hasPrefix("中间") })

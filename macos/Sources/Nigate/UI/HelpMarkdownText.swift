@@ -12,7 +12,10 @@ struct HelpMarkdownText: NSViewRepresentable {
     var highlights = HelpTextHighlights()
     var isLiteral = false
     var glitchShift: CGFloat = 0
+    var glitchRange: NSRange?
+    var headingCollapse: HelpHeadingCollapse?
     var glitchTyping: HelpGlitchTyping?
+    var foregroundColors: [NSRange: NSColor] = [:]
 
     func makeCoordinator() -> Coordinator {
         Coordinator()
@@ -20,6 +23,7 @@ struct HelpMarkdownText: NSViewRepresentable {
 
     final class Coordinator {
         var highlights = HelpTextHighlights()
+        var foregroundColors: [NSRange: NSColor] = [:]
         var isLiteral = false
         var source = ""
         var fontSize: CGFloat = 0
@@ -33,7 +37,8 @@ struct HelpMarkdownText: NSViewRepresentable {
         view.drawsBackground = false
         view.backgroundColor = .clear
         view.isEditable = false
-        view.isSelectable = true
+        // NSTextView 按 visibleRect 注册 I 形光标，不能让范围延伸到相邻插图和空白处。
+        view.clipsToBounds = true
         view.isRichText = true
         view.isVerticallyResizable = false
         view.isHorizontallyResizable = false
@@ -54,10 +59,14 @@ struct HelpMarkdownText: NSViewRepresentable {
     }
 
     func updateNSView(_ view: HelpLinkTextView, context: Context) {
+        view.setInteractionEnabled(!context.environment.isDialogBackgroundLocked)
         view.openAnchor = context.environment.openURL
         view.bindSelection(context.environment.helpSelectionBlock)
-        if view.glitchShift != glitchShift || view.glitchTyping != glitchTyping {
+        if view.glitchShift != glitchShift || view.glitchRange != glitchRange
+            || view.headingCollapse != headingCollapse || view.glitchTyping != glitchTyping {
             view.glitchShift = glitchShift
+            view.glitchRange = glitchRange
+            view.headingCollapse = headingCollapse
             view.glitchTyping = glitchTyping
             view.needsDisplay = true
         }
@@ -79,6 +88,15 @@ struct HelpMarkdownText: NSViewRepresentable {
             context.coordinator.alignment = alignment
             view.window?.invalidateCursorRects(for: view)
             view.invalidateIntrinsicContentSize()
+        }
+        // 分色只更换临时前景色，不反复替换正文、重排或清空选区。
+        if foregroundColors != context.coordinator.foregroundColors || (changed && !foregroundColors.isEmpty),
+           let layout = view.layoutManager, let storage = view.textStorage {
+            layout.removeTemporaryAttribute(.foregroundColor, forCharacterRange: NSRange(location: 0, length: storage.length))
+            for (range, color) in foregroundColors where NSMaxRange(range) <= storage.length {
+                layout.addTemporaryAttribute(.foregroundColor, value: color, forCharacterRange: range)
+            }
+            context.coordinator.foregroundColors = foregroundColors
         }
         guard changed || highlights != context.coordinator.highlights else { return }
         context.coordinator.highlights = highlights
@@ -234,6 +252,25 @@ final class HelpLinkTextView: NigateTextView {
     fileprivate var blockID = 0
     private var trackingSelection = false
 
+    func setInteractionEnabled(_ enabled: Bool) {
+        guard isSelectable != enabled else { return }
+        if !enabled, let window, window.firstResponder === self {
+            // 让 resignFirstResponder 结束跨段拖选，避免弹窗接管后继续扩选。
+            window.makeFirstResponder(nil)
+        }
+        isSelectable = enabled
+        window?.invalidateCursorRects(for: self)
+    }
+
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        isSelectable ? super.hitTest(point) : nil
+    }
+
+    override func cursorUpdate(with event: NSEvent) {
+        guard isSelectable else { return }
+        super.cursorUpdate(with: event)
+    }
+
     func bindSelection(_ block: HelpSelectionBlock?) {
         guard block?.selection !== selection || blockID != (block?.id ?? 0) else { return }
         selection?.views.remove(self)
@@ -256,6 +293,7 @@ final class HelpLinkTextView: NigateTextView {
     }
 
     override func mouseDown(with event: NSEvent) {
+        guard isSelectable else { return }
         guard let selection else { return super.mouseDown(with: event) }
         let point = convert(event.locationInWindow, from: nil)
         // 保留原生的 Shift 扩选、双击选词和链接点击。
@@ -272,12 +310,14 @@ final class HelpLinkTextView: NigateTextView {
     }
 
     override func mouseDragged(with event: NSEvent) {
+        guard isSelectable else { return }
         guard trackingSelection else { return super.mouseDragged(with: event) }
         autoscroll(with: event)
         selection?.extend(to: event.locationInWindow)
     }
 
     override func mouseUp(with event: NSEvent) {
+        guard isSelectable else { return }
         guard trackingSelection else { return super.mouseUp(with: event) }
         trackingSelection = false
     }
@@ -307,6 +347,8 @@ final class HelpLinkTextView: NigateTextView {
 
     var openAnchor: OpenURLAction?
     var glitchShift: CGFloat = 0
+    var glitchRange: NSRange?
+    var headingCollapse: HelpHeadingCollapse?
     var glitchTyping: HelpGlitchTyping?
 
     override func draw(_ dirtyRect: NSRect) {
@@ -317,28 +359,48 @@ final class HelpLinkTextView: NigateTextView {
             glitchTyping.draw(in: self, layout: layout, container: container, context: context)
             return
         }
-        super.draw(dirtyRect)
+        if let headingCollapse, selectedRange().length == 0,
+           NSMaxRange(headingCollapse.range) <= string.utf16.count,
+           let layout = layoutManager, let container = textContainer,
+           let context = NSGraphicsContext.current?.cgContext {
+            layout.ensureLayout(for: container)
+            headingCollapse.draw(in: self, layout: layout, container: container, context: context)
+        } else {
+            super.draw(dirtyRect)
+        }
         guard glitchShift != 0, selectedRange().length == 0,
               let layout = layoutManager, let container = textContainer,
               let context = NSGraphicsContext.current?.cgContext else { return }
 
         // 只重绘每行的两条窄带。复用排版后的字形，不改正文、换行和选区。
         let origin = textContainerOrigin
-        let shift = glitchShift
-        let range = layout.glyphRange(for: container)
-        let panel = HelpGlitchBroadcast.panel.cgColor
+        let range: NSRange
+        if let glitchRange {
+            guard glitchRange.length > 0, NSMaxRange(glitchRange) <= string.utf16.count else { return }
+            range = layout.glyphRange(forCharacterRange: glitchRange, actualCharacterRange: nil)
+        } else {
+            range = layout.glyphRange(for: container)
+        }
+        // 标题没有广播底板，保留正常字形，只在目标词的行内范围叠加残影。
+        let localized = glitchRange != nil
+        let shift = localized ? glitchShift * 0.7 : glitchShift
         let cyan = HelpGlitchBroadcast.cyan.cgColor
         let pink = HelpGlitchBroadcast.pink.cgColor
-        layout.enumerateLineFragments(forGlyphRange: range) { line, _, _, glyphs, _ in
+        layout.enumerateLineFragments(forGlyphRange: range) { line, _, _, lineGlyphs, _ in
+            let glyphs = NSIntersectionRange(lineGlyphs, range)
+            guard glyphs.length > 0 else { return }
+            let bounds = localized ? layout.boundingRect(forGlyphRange: glyphs, in: container) : line
             func slice(at fraction: CGFloat, height: CGFloat, dx: CGFloat, tint: CGColor) {
                 let y = origin.y + line.minY + (line.height * fraction).rounded()
-                let band = CGRect(x: origin.x + line.minX, y: y, width: line.width, height: height)
+                let band = CGRect(x: origin.x + bounds.minX, y: y, width: bounds.width, height: height)
                 guard band.intersects(dirtyRect) else { return }
                 context.saveGState()
                 context.clip(to: band)
-                context.setFillColor(panel)
-                context.fill(band)
-                context.setShadow(offset: CGSize(width: -dx * 0.65, height: 0), blur: 0, color: tint)
+                if !localized {
+                    context.setFillColor(HelpGlitchBroadcast.panel.cgColor)
+                    context.fill(band)
+                }
+                context.setShadow(offset: CGSize(width: -dx * (localized ? 1.6 : 0.65), height: 0), blur: 0, color: tint)
                 layout.drawGlyphs(forGlyphRange: glyphs, at: CGPoint(x: origin.x + dx, y: origin.y))
                 context.restoreGState()
             }
@@ -348,6 +410,7 @@ final class HelpLinkTextView: NigateTextView {
     }
 
     override func clicked(onLink link: Any, at charIndex: Int) {
+        guard isSelectable else { return }
         let reference = (link as? URL)?.relativeString ?? (link as? String)
         if let reference, reference.hasPrefix("#"), let url = URL(string: reference) {
             openAnchor?(url)
@@ -361,6 +424,7 @@ final class HelpLinkTextView: NigateTextView {
     }
 
     override func resetCursorRects() {
+        guard isSelectable else { return }
         super.resetCursorRects()
         guard let storage = textStorage, let layout = layoutManager, let container = textContainer else { return }
         let full = NSRange(location: 0, length: storage.length)

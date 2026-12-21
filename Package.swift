@@ -66,6 +66,7 @@ let package = Package(
                 "Nigate.entitlements"
             ],
             resources: [
+                .copy("../../BuildConfig.plist"),
                 .copy("Resources/AppIcon.icns"),
                 .copy("Resources/AppIcon-white.icns"),
                 .copy("Resources/avatar.svg"),
@@ -78,6 +79,7 @@ let package = Package(
                 .copy("../../../assets/imgs/svg/pay.svg"),
                 .copy("../../../assets/imgs/svg/pin.svg"),
                 .copy("../../../assets/imgs/svg/paperclip.svg"),
+                .copy("../../../assets/imgs/svg/madeintaiwan-1.svg"),
                 .copy("../../../assets/imgs/svg/list-check.svg"),
                 .copy("../../../assets/imgs/bg/os wallpapers"),
                 .copy("Resources/svg"),

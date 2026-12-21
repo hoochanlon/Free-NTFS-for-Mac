@@ -22,10 +22,17 @@ struct HelpBlock: Identifiable {
     let id: Int
     let content: Content
     var outlineTitle: String? = nil
+    var headingEffect: HelpHeadingEffect? = nil
     var imageCaption: String? = nil
     var radioCredit: String? = nil
     var poemNote: String? = nil
-    var revealOnHover: Bool = false
+    enum ParagraphEffect: String {
+        case revealOnHover = "<!-- reveal-on-hover -->"
+        case glitchKeywords = "<!-- glitch-keywords -->"
+    }
+
+    var paragraphEffect: ParagraphEffect? = nil
+    var revealOnHover: Bool { paragraphEffect == .revealOnHover }
 
     // 长诗按节设置滚动锚点，短诗沿用原来的正文定位。
     static func poemStanzas(_ text: String) -> [(part: HelpTextPart, text: String)] {
@@ -35,6 +42,28 @@ struct HelpBlock: Identifiable {
         return stanzas.enumerated().map { index, stanza in
             let lines = stanza.components(separatedBy: "\n").map { $0.trimmingCharacters(in: .whitespaces) }
             return (.stanza(index), lines.joined(separator: "\n"))
+        }
+    }
+}
+
+/// 标记按效果而非词序指定范围。译文里两个词的位置可以互换，连接词不参与动效。
+struct HelpHeadingEffect: Equatable {
+    let glitch: NSRange
+    let collapse: NSRange?
+
+    init?(title: String, targets: String) {
+        let text = HelpInlineText.searchableString(title)
+        let parts = targets.components(separatedBy: "; collapse:")
+        func range(of word: String) -> NSRange? {
+            let range = text.range(of: word.trimmingCharacters(in: .whitespaces))
+            return range.location != NSNotFound && range.length > 0 ? range : nil
+        }
+        guard let glitch = range(of: parts[0]) else { return nil }
+        self.glitch = glitch
+        if parts.count == 2, let other = range(of: parts[1]), NSIntersectionRange(glitch, other).length == 0 {
+            collapse = other
+        } else {
+            collapse = nil
         }
     }
 }
@@ -68,6 +97,30 @@ struct HelpChatMessage: Identifiable {
     var isGlitchBubble: Bool {
         role == .glitchLeft || role == .glitchRight
     }
+
+    func glitchLine(at beat: Int, highlights: HelpTextHighlights) -> (text: String, highlights: HelpTextHighlights) {
+        guard isGlitchBubble, text.contains("\n") else { return (text, highlights) }
+        let lines = text.split(separator: "\n", omittingEmptySubsequences: false)
+        let playing = lines[beat % lines.count]
+        guard let match = highlights.current ?? highlights.ranges.first else {
+            return (String(playing), highlights)
+        }
+
+        // 搜索索引使用整条消息的 UTF-16 坐标，TextKit 只绘制命中的那一句。
+        for line in lines {
+            let bounds = NSRange(line.startIndex..<line.endIndex, in: text)
+            guard NSLocationInRange(match.location, bounds) else { continue }
+            func localRange(_ range: NSRange) -> NSRange? {
+                let hit = NSIntersectionRange(range, bounds)
+                guard hit.length > 0 else { return nil }
+                return NSRange(location: hit.location - bounds.location, length: hit.length)
+            }
+            return (String(line), HelpTextHighlights(
+                ranges: highlights.ranges.compactMap(localRange), current: highlights.current.flatMap(localRange)
+            ))
+        }
+        return (String(playing), HelpTextHighlights())
+    }
 }
 
 struct HelpListItem: Identifiable {
@@ -99,8 +152,6 @@ enum HelpCalloutKind: String {
 typealias HelpSlide = (name: String, alt: String)
 
 enum HelpMarkdownParser {
-    private static let revealOnHoverMarker = "<!-- reveal-on-hover -->"
-
     private enum ImageGroupMarker: String {
         case carousel = "<!-- carousel -->"
         case flashbackCarousel = "<!-- flashback-carousel -->"
@@ -123,7 +174,7 @@ enum HelpMarkdownParser {
             blocks.append(HelpBlock(id: blocks.count, content: content))
         }
 
-        // 只读取紧邻图片、广播卡片或诗歌的说明，不跨空行。
+        // 只读取紧邻图片、视频、广播卡片或诗歌的说明，不跨空行。
         func takeCaption() -> String? {
             guard index < lines.count, let caption = parseCaption(in: lines[index]) else { return nil }
             index += 1
@@ -139,7 +190,7 @@ enum HelpMarkdownParser {
             let line = lines[index]
             let trimmed = line.trimmingCharacters(in: .whitespaces)
 
-            if trimmed.isEmpty || trimmed == revealOnHoverMarker {
+            if trimmed.isEmpty || HelpBlock.ParagraphEffect(rawValue: trimmed) != nil {
                 index += 1
             } else if trimmed.hasPrefix("```") {
                 let language = String(trimmed.dropFirst(3)).trimmingCharacters(in: .whitespaces)
@@ -153,16 +204,28 @@ enum HelpMarkdownParser {
                 append(.code(language: language, source: code.joined(separator: "\n")))
             } else if let heading = heading(in: trimmed) {
                 // 可选的行尾注释只供目录使用，不进入标题正文和查找索引。
+                var title = heading.text
+                var outlineTitle: String?
                 let parts = heading.text.components(separatedBy: "<!-- toc:")
                 if parts.count == 2, parts[1].hasSuffix("-->"), !parts[0].isEmpty {
-                    let title = parts[0].trimmingCharacters(in: .whitespaces)
+                    title = parts[0].trimmingCharacters(in: .whitespaces)
                     let short = parts[1].dropLast(3).trimmingCharacters(in: .whitespaces)
-                    blocks.append(HelpBlock(id: blocks.count, content: .heading(level: heading.level, text: title),
-                                            outlineTitle: short.isEmpty ? nil : short))
-                } else {
-                    append(.heading(level: heading.level, text: heading.text))
+                    outlineTitle = short.isEmpty ? nil : short
                 }
                 index += 1
+                // 紧跟标题的注释只指定动效词，使用与查找、TextKit 一致的可见文字坐标。
+                var effect: HelpHeadingEffect?
+                if index < lines.count {
+                    let marker = lines[index].trimmingCharacters(in: .whitespaces)
+                    let prefix = "<!-- glitch-heading:"
+                    if marker.hasPrefix(prefix), marker.hasSuffix("-->") {
+                        index += 1
+                        let targets = marker.dropFirst(prefix.count).dropLast(3)
+                        effect = HelpHeadingEffect(title: title, targets: String(targets))
+                    }
+                }
+                blocks.append(HelpBlock(id: blocks.count, content: .heading(level: heading.level, text: title),
+                                        outlineTitle: outlineTitle, headingEffect: effect))
             } else if isTableHeader(at: index, lines: lines) {
                 let rows = parseTable(at: &index, lines: lines)
                 append(.table(rows))
@@ -170,6 +233,8 @@ enum HelpMarkdownParser {
                 let content = parseCallout(at: &index, lines: lines)
                 if case .callout(.radio, _) = content, let credit = takeCaption() {
                     blocks.append(HelpBlock(id: blocks.count, content: content, radioCredit: credit))
+                } else if case .monologue = content {
+                    blocks.append(HelpBlock(id: blocks.count, content: content, imageCaption: takeCaption()))
                 } else if case .poem = content {
                     blocks.append(HelpBlock(id: blocks.count, content: content, poemNote: takeCaption()))
                 } else {
@@ -206,11 +271,11 @@ enum HelpMarkdownParser {
                 append(.list(items))
             } else {
                 // 只看段首的上一行，标记不跨空行或其他块生效。
-                let revealOnHover = index > 0 && lines[index - 1].trimmingCharacters(in: .whitespaces) == revealOnHoverMarker
+                let marker = index > 0 ? lines[index - 1].trimmingCharacters(in: .whitespaces) : ""
                 let paragraph = parseParagraph(at: &index, lines: lines)
                 if !paragraph.isEmpty {
                     blocks.append(HelpBlock(id: blocks.count, content: .paragraph(paragraph),
-                                            revealOnHover: revealOnHover))
+                                            paragraphEffect: HelpBlock.ParagraphEffect(rawValue: marker)))
                 }
             }
         }
@@ -249,7 +314,7 @@ enum HelpMarkdownParser {
         return trimmed.hasPrefix("```")
             || heading(in: trimmed) != nil
             || trimmed.hasPrefix(">")
-            || trimmed == revealOnHoverMarker
+            || HelpBlock.ParagraphEffect(rawValue: trimmed) != nil
             || ImageGroupMarker(rawValue: trimmed) != nil
             || parseImage(in: trimmed) != nil
             || parseListItem(lines[index]) != nil
@@ -364,7 +429,7 @@ enum HelpMarkdownParser {
                 let indentation = line.prefix(while: { $0 == " " || $0 == "\t" })
                     .reduce(into: 0) { count, character in count += character == "\t" ? 2 : 1 }
                 let continuation = line.trimmingCharacters(in: .whitespaces)
-                guard !continuation.isEmpty, continuation != revealOnHoverMarker,
+                guard !continuation.isEmpty, HelpBlock.ParagraphEffect(rawValue: continuation) == nil,
                       indentation > lastIndentation, !items.isEmpty else { break }
                 items[items.count - 1].text += " " + continuation
                 index += 1
@@ -379,7 +444,13 @@ enum HelpMarkdownParser {
         for (id, line) in lines.enumerated() {
             guard let separator = line.firstIndex(where: \.isWhitespace),
                   let role = HelpChatMessage.Role(rawValue: line[..<separator].uppercased()) else { return nil }
-            let text = line[separator...].trimmingCharacters(in: .whitespaces)
+            var text = line[separator...].trimmingCharacters(in: .whitespaces)
+            if role == .glitchLeft || role == .glitchRight {
+                // 同一气泡的每个换行是一拍，保留换行以便按原文搜索。
+                text = text.components(separatedBy: "<br>")
+                    .map { $0.trimmingCharacters(in: .whitespaces) }
+                    .filter { !$0.isEmpty }.joined(separator: "\n")
+            }
             guard !text.isEmpty else { return nil }
             messages.append(HelpChatMessage(id: id, role: role, text: text))
         }
@@ -756,7 +827,11 @@ struct HelpSearchIndex {
             case let .heading(_, text), let .paragraph(text), let .callout(_, text):
                 return [inline(text)]
             case let .monologue(monologue):
-                return literalQuote(monologue.original, attribution: monologue.attribution)
+                var fragments = literalQuote(monologue.original, attribution: monologue.attribution)
+                if let caption = block.imageCaption {
+                    fragments.append(inline(caption, part: .item(1)))
+                }
+                return fragments
             case let .poem(text, attribution):
                 var fragments = HelpBlock.poemStanzas(text).map { stanza in
                     Fragment(blockID: block.id, part: stanza.part, text: stanza.text as NSString)

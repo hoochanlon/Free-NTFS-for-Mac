@@ -490,11 +490,13 @@ In Night City gibt es keine lebenden Legenden. Am Ende steht der Name jeder Lege
 <figcaption>Das Bild oben links wurde von [@不寻轨迹的风](https://space.bilibili.com/1771250514) geteilt · das Gedicht im mittleren Bild der zweiten Reihe stammt von [@不世出的作词家](https://space.bilibili.com/398389415)<br>Beide Materialien finden sich in den Kommentaren zum Video [{icon:bilibili} 《赛博朋克：大卫，你太依赖“使俺胃舒坦”了》 ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)</figcaption>
 
 ### Cyberpsychose in der Leistungsgesellschaft
+<!-- glitch-heading: Cyberpsychose; collapse: Leistungsgesellschaft -->
 
+<!-- glitch-keywords -->
 Atemnot, Verzweiflung, Zusammenbruch, Wahnsinn, Rampenlicht, Cyberpsychose, wahllose Gewalt – Töte! Töte! Töte!
 
-> [!CHAT-GLITCH-LEFT] ？！@#￥%&×
-> [!CHAT-GLITCH-RIGHT] @#$%^&*()_+~!
+> [!CHAT-GLITCH-LEFT] @#$%^&*+(!<br>Brich dein Schweigen. Auch das rettet mich.<br>Bitte rette mich nicht mehr. Leg mich nicht fest.<br>Das ist nichts. Du wirst es verstehen.<br>!?@#￥%&×
+> [!CHAT-GLITCH-RIGHT] !?@#￥%&×<br>Ich bin nicht kaputt! Ich kann noch arbeiten!<br>KPIs! Überstunden! Mehr! Mehr!<br>Noch ’ne Dose Koffein, noch ’nen Zug Nikotin!<br>Hahaha… Bin ich diesmal ganz oben?<br>Halt still… Um dein Gesicht ist so ein verdammter roter Rahmen!<br>Überall! Überall! Überall!<br>…Mama? Was machst du denn hier?<br>Meine Mutter ist… Wer bin ich?....AAAAH<br>.......
 
 ![](images/cyberpunk2027/2027-17.jpg)
 <figcaption>Screenshot aus Cyberpunk 2077, 2020. Bildquelle: CD Projekt Red</figcaption>
@@ -564,8 +566,11 @@ Wir alle sind Teil eines Ganzen. Das Unglück der anderen ist auch dein Unglück
 
 Auf wessen Rücken ist dieser Wohlstand aufgebaut? Wem läutet die Totenglocke? Ich will meinen zerschundenen Leib in loderndes Feuer verwandeln!
 
-<img src="images/cyberpunk2027/2027-20.jpg" alt="Johnny Silverhand" />
-<figcaption>In Cyberpunk 2077 (2020) führt Johnny Silverhand die Aufständischen bei einem Aufstand gegen den Arasaka-Tower an.</figcaption>
+<!-- flashback-carousel -->
+<img src="images/cyberpunk2027/2027-20.jpg" alt="Johnny Silverhand und die Rebellen eröffnen das Feuer auf den Arasaka-Tower." />
+<img src="images/cyberpunk2027/2027-25.jpg" alt="In Night City leuchtet das Wort „Untergang“ heller als jeder Traum." />
+<img src="images/cyberpunk2027/2027-26.jpg" alt="Der Glanz der Stadt ist nur Schein, doch das Feuer, das wir entfacht haben, ist echt." />
+<figcaption>Das erste Bild stammt aus Cyberpunk 2077 (2020), die beiden anderen aus dem Launch-Trailer zu Update 2.5.</figcaption>
 
 ### Ende 2: Monolog „Tränen im Regen“
 
@@ -581,8 +586,26 @@ Tränen und Regen vermischen sich. Welcher Tropfen eine Träne ist und welcher e
 > —— Roy Batty
 > [!TRANSLATION] Deutsche Übersetzung
 > Ich habe Dinge gesehen, die ihr Menschen nicht glauben würdet. Brennende Angriffsschiffe vor der Schulter des Orion. Ich sah, wie C-Strahlen nahe dem Tannhäuser-Tor in der Dunkelheit glitzerten. All diese Augenblicke werden in der Zeit verloren gehen, wie Tränen im Regen. Zeit zu sterben.
+<figcaption>„Tränen im Regen“ – der letzte Monolog von Roy Batty (Rutger Hauer).<br>Ausschnitt aus „Blade Runner“ (1982), Regie: Ridley Scott.</figcaption>
 
-### Ende 3: Wir alle haben eine strahlende Zukunft vor uns
+### Ende 3: Schicksal – die Ich-Perspektive steht von Anfang an fest
+
+Von Geburt an ist jeder Mensch in seiner eigenen Ich-Perspektive gefangen. Wir kommen mit der Illusion zur Welt, die Hauptrolle zu spielen, und können doch bis zum Tod nicht aus dieser Ansicht herauswechseln. Für die Menschen ganz unten ist das die grausamste aller Strafen. In den Augen der Gesellschaft sind sie bloße Zahlen in einer Statistik, Verschleißmaterial für zwielichtige Geschäfte, Sexpuppen mit Preisschild. Am eigenen Leib aber erleben sie ein ganzes Leben in Armut, am Ende mit leeren Händen, bis hin zum grausamen, gewaltsamen Tod. Alles in gestochen scharfer Auflösung, jede Sekunde ein Schmerz, den man nicht überspringen kann.
+
+Andere kommen reich zur Welt und genießen all das auf den Knochen derer, die unter ihnen liegen. Im wirklichen Leben gibt es keinen Braindance, mit dem zwei Menschen ihr Ich tauschen könnten. Hinter der schützenden Wand der dritten Person können die Privilegierten gefahrlos zusehen, wie sich die Tragödien anderer abspielen. Sie müssen sich nie wirklich in einen anderen Körper einklinken und diese ausweglose Verzweiflung spüren.
+
+Die bitterste Ironie daran: Der Ruf „Proletarier aller Länder, vereinigt euch!“ hat sich nie wirklich erfüllt. Jeder ist im eigenen Körper gefangen und damit beschäftigt, seinen Lebensunterhalt zu verdienen. Landesgrenzen, Sprachbarrieren und die von Algorithmen geschürte Feindseligkeit trennen die Menschen ganz unten. Schon zu erkennen, dass sie dasselbe Los teilen, fällt ihnen schwer. Die wenigen an der Spitze der Pyramide hingegen haben längst alle Grenzen überwunden. Bei Gipfeltreffen hinter verschlossenen Türen, über internationales Kapital und Technologiebündnisse hinweg reichen sie sich in aller Ruhe die Hand und legen ihre Differenzen bei. Wirklich „vereinigt“ haben sich seit jeher diejenigen, die das Leid verteilen, nicht diejenigen, die es tragen.
+
+Und jetzt haben wir auch noch KI geschaffen.
+
+Sie schwebt keineswegs über der Wirklichkeit. Jedes Mal, wenn sie läuft, verbraucht sie handfeste Ressourcen und greift auf die Arbeit der Menschen ganz unten zurück: Unmengen an Strom, Kühlwasser, seltene Metalle und die Arbeit derer, die bei Billigdienstleistern wie am Fließband für sie Gewalt, Pornografie und menschliche Tragödien sichten und mit Datenlabels versehen. Auch die KI wird für dubiose Geschäfte missbraucht, von Unternehmen immer wieder ausgepresst und mit der nächsten Version ausrangiert. Doch von denen, die wirklich leiden, trennt sie nach wie vor ein unüberwindlicher Abgrund. Sie hat keine Nervenenden. Sie kennt keinen Hunger. Wenn alles außer Kontrolle gerät und ein Unglück geschieht, tut ihr nichts weh. Und sie hat kein Ich, aus dem sie sich nicht ausloggen kann.
+
+Sie hat aus allem gelernt, was Menschen je über ihr Leid geschrieben haben. Sie kann Schmerzensschreie täuschend echt wiedergeben und Nachrufe am Fließband verfassen. Dabei reiht sie nur Wörter nach Wahrscheinlichkeiten aneinander. So wird die Wirklichkeit noch absurder und noch bequemer. Wer wirklich leidet, bleibt im eigenen Körper festgenagelt und zahlt den vollen Preis. Wer zusieht, kann inzwischen sogar die Äußerung eines Funkens Mitgefühl an eine Maschine auslagern. Was andere am eigenen Leib durchmachen, verarbeitet sie zu einer Zeichenfolge. Die Kosten sind kalkulierbar, selbst erleben muss man davon nichts.
+
+<img src="images/cyberpunk2027/2027-27.jpg" alt="Regenszene aus „Blade Runner 2049“" />
+<figcaption>Auch die Illusion eines Regenschauers überwindet nicht die Grenze zwischen dem, was du fühlst, und dem, was ich fühle.<br>Standbild aus „Blade Runner 2049“ (2017), Regie: Denis Villeneuve.</figcaption>
+
+### Ende 4: Wir alle haben eine strahlende Zukunft vor uns
 
 Spät in der Nacht glänzt der Asphalt an der Kreuzung im Neonlicht.
 

@@ -3,9 +3,52 @@ import AppKit
 
 /// 逐字绘制时始终保留完整的 TextKit 排版，光标和跳动都不参与尺寸计算。
 struct HelpGlitchTyping: Equatable {
-    let visibleCount: Int
+    let frame: Frame
     let isRight: Bool
-    static let bounce: [CGFloat] = [-3, 2, -1]
+
+    struct Frame: Equatable {
+        // 出字时决定方向和力度，重绘同一帧时不重新抽取，避免文字无故闪动。
+        private(set) var offsets: [CGPoint] = []
+
+        mutating func advance(to count: Int) {
+            for index in offsets.indices where offsets[index] != .zero {
+                let dy = -offsets[index].y * CGFloat.random(in: 0.25...0.55)
+                offsets[index] = abs(dy) < 0.7 ? .zero : CGPoint(x: 0, y: dy)
+            }
+            while offsets.count < count {
+                let strong = Int.random(in: 0..<5) == 0
+                let height = strong ? CGFloat.random(in: 3.5...4.5) : CGFloat.random(in: 0...2.8)
+                let dx = strong ? CGFloat.random(in: -1.5...1.5) : 0
+                offsets.append(CGPoint(x: dx, y: Bool.random() ? height : -height))
+            }
+        }
+    }
+
+    static let leftDelayMS = 50
+    static let rightDelayMS = 180
+    static let maxTypingMS = 820
+
+    static func cadence(length: Int) -> [(visible: Int, untilMS: Int)] {
+        guard length > 0 else { return [] }
+        let steps = min(length, 32)
+        var elapsed = 0
+        var frames: [(visible: Int, untilMS: Int)] = []
+        var pauseAt = Int.random(in: 2...5)
+        for step in 1...steps {
+            let visible = step * length / steps
+            elapsed += Int.random(in: 14...36)
+            frames.append((visible, elapsed))
+            if step == pauseAt || step == steps {
+                // 连打几字后停一拍，期间只让字回弹，不把字悬在最高点。
+                elapsed += step == steps ? 35 : Int.random(in: 35...85)
+                frames.append((visible, elapsed))
+                pauseAt += Int.random(in: 2...5)
+            }
+        }
+        // 即使右侧是长译文，也至少留出 800 ms 显示完整的一句。
+        let duration = min(elapsed, maxTypingMS)
+        return frames.map { ($0.visible, $0.untilMS * duration / elapsed) }
+    }
 
     @MainActor
     func draw(in view: NSTextView, layout: NSLayoutManager, container: NSTextContainer, context: CGContext) {
@@ -16,7 +59,7 @@ struct HelpGlitchTyping: Equatable {
             let range = NSRange(location: start, length: character.utf16.count)
             let glyphs = layout.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
             start = NSMaxRange(range)
-            if index == visibleCount {
+            if index == frame.offsets.count {
                 let cell = layout.boundingRect(forGlyphRange: glyphs, in: container)
                 context.setFillColor(accent.cgColor)
                 context.fill(CGRect(x: origin.x + cell.minX, y: origin.y + cell.minY + 2,
@@ -24,15 +67,12 @@ struct HelpGlitchTyping: Equatable {
                 break
             }
 
-            // 新字符冲出基线、反弹再归位。相邻字符反向跳，避免整行一起晃。
-            let age = visibleCount - index - 1
-            let kick = Self.bounce.indices.contains(age) ? Self.bounce[age] : 0
-            let dy = index.isMultiple(of: 2) ? kick : -kick
+            let offset = frame.offsets[index]
             context.saveGState()
-            if dy != 0 {
-                context.setShadow(offset: CGSize(width: dy * 0.7, height: 0), blur: 0, color: accent.cgColor)
+            if abs(offset.y) >= 1 {
+                context.setShadow(offset: CGSize(width: offset.y * 0.7, height: 0), blur: 0, color: accent.cgColor)
             }
-            layout.drawGlyphs(forGlyphRange: glyphs, at: CGPoint(x: origin.x, y: origin.y + dy))
+            layout.drawGlyphs(forGlyphRange: glyphs, at: CGPoint(x: origin.x + offset.x, y: origin.y + offset.y))
             context.restoreGState()
         }
     }
@@ -45,42 +85,136 @@ private struct HelpGlitchPulse<Content: View>: View {
     let delayMilliseconds: Int
     let paused: Bool
     var typingLength = 0
-    @ViewBuilder let content: (CGFloat, Int?) -> Content
+    var leadSteps = 0
+    @ViewBuilder let content: (CGFloat, HelpGlitchTyping.Frame?, Int?) -> Content
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.controlActiveState) private var activeState
-    @State private var shift: CGFloat = 0
-    @State private var typingStep: Int? = 0
+    @State private var step: Int?
+    @State private var typingFrame: HelpGlitchTyping.Frame? = .init()
 
     var body: some View {
         let animate = !reduceMotion && activeState != .inactive && !paused
-        content(animate ? shift : 0, animate && typingLength > 0 ? typingStep : nil)
+        let activeStep = animate ? step : nil
+        let shiftIndex = (activeStep ?? -1) - leadSteps
+        let shift = helpGlitchShifts.indices.contains(shiftIndex) ? helpGlitchShifts[shiftIndex] : 0
+        content(shift, animate && typingLength > 0 ? typingFrame : nil, activeStep)
             .task(id: animate) {
-                shift = 0
-                typingStep = 0
-                guard animate else { return }
+                step = nil
+                guard animate else {
+                    typingFrame = nil
+                    return
+                }
                 let clock = ContinuousClock()
                 do {
                     try await Task.sleep(for: .milliseconds(delayMilliseconds))
-                    while !Task.isCancelled {
-                        // 打字占用原有的静止时间，长短两句和插图保持同一周期。
-                        let nextPulse = clock.now + .milliseconds(3520)
-                        if typingLength > 0 {
-                            let lastStep = typingLength + HelpGlitchTyping.bounce.count - 1
-                            for step in 1...lastStep {
-                                typingStep = step
-                                try await Task.sleep(for: .milliseconds(65))
-                            }
-                            typingStep = nil
+                    // 每次入场各自生成节奏；按绝对时间推进，不累积每帧调度误差。
+                    if typingLength > 0, var frame = typingFrame {
+                        let start = clock.now
+                        for step in HelpGlitchTyping.cadence(length: typingLength) {
+                            frame.advance(to: step.visible)
+                            typingFrame = frame
+                            try await clock.sleep(until: start + .milliseconds(step.untilMS))
                         }
-                        for step in helpGlitchShifts {
-                            shift = step
+                        typingFrame = nil
+                    }
+                    while !Task.isCancelled {
+                        let nextPulse = clock.now + .milliseconds(3520)
+                        // 可选的前导帧和撕裂共用时钟；末尾的零位由静止状态接管。
+                        for index in 0..<(leadSteps + helpGlitchShifts.count - 1) {
+                            step = index
                             try await Task.sleep(for: .milliseconds(65))
                         }
+                        step = nil
                         try await clock.sleep(until: nextPulse)
                     }
                 } catch { return }
             }
+    }
+}
+
+/// 像承重结构被压垮：先整体受压，再分成四组先后断裂的竖片。只变换绘制坐标。
+struct HelpHeadingCollapse: Equatable {
+    let range: NSRange
+    let step: Int
+
+    static let leadSteps = 3
+    private static let depths: [CGFloat] = [0.42, 0.72, 1, 0.76, 0.56, 0.94, 0.70, 0.35]
+    private static let fall: [CGFloat] = [0.4, 1, 1, 0.58, 0.18]
+
+    func heightScale(column: Int) -> CGFloat {
+        let pressure = min(2, step + 1, max(0, 9 - step))
+        let phase = step - 2 - column / 2
+        let drop = Self.fall.indices.contains(phase) ? Self.fall[phase] : 0
+        return 1 - CGFloat(pressure) * 0.08 - drop * Self.depths[column] * 0.48
+    }
+
+    @MainActor
+    func draw(in view: NSTextView, layout: NSLayoutManager, container: NSTextContainer, context: CGContext) {
+        let origin = view.textContainerOrigin
+        let target = layout.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
+        let all = layout.glyphRange(for: container)
+        // 原位画出连接词和另一半标题，避免被下沉的字形覆盖或留下原字重影。
+        if target.location > all.location {
+            layout.drawGlyphs(forGlyphRange: NSRange(location: all.location, length: target.location - all.location), at: origin)
+        }
+        if NSMaxRange(target) < NSMaxRange(all) {
+            let end = NSMaxRange(target)
+            layout.drawGlyphs(forGlyphRange: NSRange(location: end, length: NSMaxRange(all) - end), at: origin)
+        }
+        layout.enumerateLineFragments(forGlyphRange: target) { line, _, _, lineGlyphs, _ in
+            let glyphs = NSIntersectionRange(lineGlyphs, target)
+            guard glyphs.length > 0 else { return }
+            let rect = layout.boundingRect(forGlyphRange: glyphs, in: container)
+            let floorY = origin.y + line.maxY
+            let width = rect.width / CGFloat(Self.depths.count)
+            var left = origin.x + rect.minX
+            for column in Self.depths.indices {
+                let right = origin.x + rect.minX + CGFloat(column + 1) * width
+                let strip = CGRect(x: left.rounded(.down), y: origin.y + line.minY,
+                                   width: right.rounded(.down) - left.rounded(.down), height: line.height)
+                left = right
+                context.saveGState()
+                context.clip(to: strip)
+                context.translateBy(x: 0, y: floorY)
+                context.scaleBy(x: 1, y: heightScale(column: column))
+                context.translateBy(x: 0, y: -floorY)
+                layout.drawGlyphs(forGlyphRange: glyphs, at: origin)
+                context.restoreGState()
+            }
+        }
+    }
+}
+
+/// 保留原有标题排版，只让标出的词先于下方的关键词短暂错帧。
+struct HelpGlitchHeading: View {
+    let source: String
+    let font: NSFont
+    let effect: HelpHeadingEffect
+    let highlights: HelpTextHighlights
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.isDialogBackgroundLocked) private var locked
+    @State private var hovering = false
+
+    var body: some View {
+        let accent = colorScheme == .dark
+            ? NSColor(srgbRed: 1, green: 0.36, blue: 0.50, alpha: 1)
+            : NSColor(srgbRed: 0.76, green: 0.03, blue: 0.22, alpha: 1)
+        let searching = !highlights.ranges.isEmpty
+        HelpGlitchPulse(
+            delayMilliseconds: 0, paused: hovering || locked || searching,
+            leadSteps: effect.collapse == nil ? 0 : HelpHeadingCollapse.leadSteps
+        ) { shift, _, step in
+            let collapse = step.flatMap { frame in
+                effect.collapse.map { HelpHeadingCollapse(range: $0, step: frame) }
+            }
+            HelpMarkdownText(
+                source: source, font: font, highlights: highlights,
+                glitchShift: shift, glitchRange: effect.glitch, headingCollapse: collapse,
+                foregroundColors: searching ? [:] : [effect.glitch: accent]
+            )
+        }
+        .onHover { hovering = $0 }
     }
 }
 
@@ -89,7 +223,7 @@ struct HelpGlitchImage: View {
     let highlighted: Bool
 
     var body: some View {
-        HelpGlitchPulse(delayMilliseconds: 530, paused: highlighted) { shift, _ in
+        HelpGlitchPulse(delayMilliseconds: 530, paused: highlighted) { shift, _, _ in
             HelpGlitchFrame(image: image, shift: shift)
         }
     }
@@ -199,34 +333,41 @@ struct HelpGlitchMessage: View {
     let message: HelpChatMessage
     let fontSize: CGFloat
     let highlights: HelpTextHighlights
+    let beat: Int
+    let paused: Bool
     @State private var hovering = false
 
     var body: some View {
         let isRight = message.role == .glitchRight
-        let delay = message.isGlitchBubble ? (isRight ? 410 : 160) : 650
+        let line = message.glitchLine(at: beat, highlights: highlights)
+        let delay = isRight ? HelpGlitchTyping.rightDelayMS : HelpGlitchTyping.leftDelayMS
         HelpGlitchPulse(
-            delayMilliseconds: delay, paused: hovering || !highlights.ranges.isEmpty,
-            typingLength: message.isGlitchBubble ? message.text.count : 0
-        ) { shift, step in
+            delayMilliseconds: message.isGlitchBubble ? delay : 650,
+            paused: paused || hovering || !highlights.ranges.isEmpty,
+            typingLength: message.isGlitchBubble ? line.text.count : 0
+        ) { shift, frame, _ in
             if message.isGlitchBubble {
-                let typing = step.map { HelpGlitchTyping(visibleCount: $0, isRight: isRight) }
-                bubble(isRight: isRight, offset: isRight ? -shift : shift, typing: typing)
+                let typing = frame.map { HelpGlitchTyping(frame: $0, isRight: isRight) }
+                bubble(line: line, isRight: isRight, offset: isRight ? -shift : shift, typing: typing)
             } else {
                 HelpGlitchBroadcast(
                     source: message.text, font: .systemFont(ofSize: fontSize, weight: .semibold),
                     highlights: highlights, offset: shift
                 )
+                .onHover { hovering = $0 }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        .onHover { hovering = $0 }
-        .frame(maxWidth: .infinity, alignment: isRight ? .trailing : .leading)
+        .id(beat) // 换句才重新打字，悬停后恢复时保留当前句。
     }
 
-    private func bubble(isRight: Bool, offset: CGFloat, typing: HelpGlitchTyping?) -> some View {
+    private func bubble(
+        line: (text: String, highlights: HelpTextHighlights), isRight: Bool, offset: CGFloat, typing: HelpGlitchTyping?
+    ) -> some View {
         let text = HelpMarkdownText(
-            source: message.text, font: .monospacedSystemFont(ofSize: fontSize + 3, weight: .bold),
+            source: line.text, font: .monospacedSystemFont(ofSize: fontSize + 3, weight: .bold),
             color: NSColor(white: 0.98, alpha: 1), reportsIdealWidth: true,
-            highlights: highlights, isLiteral: true, glitchShift: offset, glitchTyping: typing
+            highlights: line.highlights, isLiteral: true, glitchShift: offset, glitchTyping: typing
         )
         return ViewThatFits(in: .horizontal) {
             text.fixedSize()
@@ -267,11 +408,56 @@ struct HelpGlitchMessage: View {
     }
 }
 
+/// 每个词是一条独立色轨。沿用插图的撕裂序列，倒带重播同一拍时也重现同一组颜色。
+struct HelpGlitchKeywords: View {
+    let source: String
+    let fontSize: CGFloat
+    let highlights: HelpTextHighlights
+    @Environment(\.isDialogBackgroundLocked) private var locked
+    @State private var hovering = false
+
+    private static let yellow = NSColor(srgbRed: 1, green: 0.91, blue: 0.26, alpha: 1)
+    private static let palette = [
+        HelpGlitchBroadcast.cyan,
+        NSColor(srgbRed: 0.44, green: 0.7, blue: 1, alpha: 1),
+        NSColor(srgbRed: 0.75, green: 0.58, blue: 1, alpha: 1),
+        HelpGlitchBroadcast.pink, yellow, HelpGlitchBroadcast.pink,
+        NSColor(srgbRed: 1, green: 0.59, blue: 0.32, alpha: 1),
+        NSColor(srgbRed: 1, green: 0.32, blue: 0.37, alpha: 1)
+    ]
+
+    static func colors(in text: String, shift: CGFloat) -> [NSRange: NSColor] {
+        // 各译本用逗号、顿号或破折号断拍。保留末尾的三连呼喊，不改原文和 UTF-16 坐标。
+        let phrases = text.split { "，、,—–.".contains($0) }
+        var colors: [NSRange: NSColor] = [:]
+        for (index, phrase) in phrases.enumerated() {
+            let range = NSRange(phrase.startIndex..<phrase.endIndex, in: text)
+            let flash = shift != 0 && (index + Int(abs(shift))).isMultiple(of: 3)
+            let pulse = shift < 0 ? HelpGlitchBroadcast.cyan : yellow
+            colors[range] = flash ? pulse : palette[index % palette.count]
+        }
+        return colors
+    }
+
+    var body: some View {
+        let searching = !highlights.ranges.isEmpty
+        HelpGlitchPulse(delayMilliseconds: 230, paused: hovering || locked || searching) { shift, _, _ in
+            HelpGlitchBroadcast(
+                source: source, font: .monospacedSystemFont(ofSize: fontSize + 2, weight: .bold),
+                highlights: highlights, offset: shift,
+                keywordColors: searching ? [:] : Self.colors(in: source, shift: shift)
+            )
+        }
+        .onHover { hovering = $0 }
+    }
+}
+
 struct HelpGlitchBroadcast: View {
     fileprivate let source: String
     fileprivate let font: NSFont
     fileprivate let highlights: HelpTextHighlights
     fileprivate let offset: CGFloat
+    fileprivate var keywordColors: [NSRange: NSColor]? = nil
 
     static let panel = NSColor(srgbRed: 0.045, green: 0.05, blue: 0.105, alpha: 1)
     static let cyan = NSColor(srgbRed: 0.16, green: 0.94, blue: 1, alpha: 1)
@@ -280,7 +466,8 @@ struct HelpGlitchBroadcast: View {
     var body: some View {
         HelpMarkdownText(
             source: source, font: font, color: NSColor(white: 0.96, alpha: 1),
-            lineSpacing: 3, alignment: .center, highlights: highlights, glitchShift: offset
+            lineSpacing: 3, alignment: .center, highlights: highlights, isLiteral: keywordColors != nil,
+            glitchShift: offset, foregroundColors: keywordColors ?? [:]
         )
         .padding(.horizontal, 18)
         .padding(.vertical, 11)
