@@ -580,6 +580,7 @@
     "description": "O Nigate é uma ferramenta gratuita de leitura e gravação em volumes NTFS, baseada no sistema de arquivos em espaço de usuário macFUSE e no driver ntfs-3g.",
     "softwareInfo": "Informações do software",
     "author": "Autor:",
+    "authorSignature": "Assinatura do autor",
     "version": "Versão:",
     "requirement": "Requisitos do sistema:",
     "technology": "Tecnologias:",

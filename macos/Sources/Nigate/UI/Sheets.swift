@@ -51,15 +51,42 @@ struct AboutSheet: View {
         return image
     }
 
-    private static let madeInTaiwanBadge: NSImage? = {
-        // swift run 保留配置文件；打包后的应用以 SVG 是否存在为准。
-        if let configURL = Bundle.module.url(forResource: "BuildConfig", withExtension: "plist") {
-            guard let data = try? Data(contentsOf: configURL),
-                  let flags = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any],
-                  flags["ShowMadeInTaiwanBadge"] as? Bool == true else { return nil }
-        }
-        guard let url = Bundle.module.url(forResource: "madeintaiwan-1", withExtension: "svg") else { return nil }
+    // swift run 保留配置文件；打包后的应用以各自的 SVG 是否存在为准。
+    private static let buildFlags: [String: Any]? = {
+        guard let url = Bundle.module.url(forResource: "BuildConfig", withExtension: "plist") else { return nil }
+        guard let data = try? Data(contentsOf: url),
+              let flags = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any]
+        else { return [:] }
+        return flags
+    }()
+
+    private static let myNameBadge: NSImage? = {
+        if let buildFlags, buildFlags["ShowMyNameBadge"] as? Bool != true { return nil }
+        guard let url = Bundle.module.url(forResource: "myname", withExtension: "svg") else { return nil }
         return NSImage(contentsOf: url)
+    }()
+
+    private static let madeInBadge: (light: NSImage, dark: NSImage, label: String)? = {
+        let selected = buildFlags.map { flags in
+            flags["MadeInBadge"] as? String
+                ?? (flags["ShowMadeInTaiwanBadge"] as? Bool == true ? "taiwan" : "none")
+        }
+        let variants = [
+            (id: "china", resource: "madeinchina", label: "Made in China"),
+            (id: "taiwan", resource: "madeintaiwan-1", label: "Made in Taiwan")
+        ]
+        for variant in variants where selected == nil || selected == variant.id {
+            guard let url = Bundle.module.url(forResource: variant.resource, withExtension: "svg"),
+                  let data = try? Data(contentsOf: url),
+                  let light = NSImage(data: data) else { continue }
+
+            // 两款徽标共用底板、外圈和文字配色；深色模式不改变旗帜主色和透明边缘。
+            let darkSVG = String(decoding: data, as: UTF8.self)
+                .replacingOccurrences(of: "#292b2d", with: "#505054")
+                .replacingOccurrences(of: "#ffffff", with: "#f2f2f4")
+            return (light, NSImage(data: Data(darkSVG.utf8)) ?? light, variant.label)
+        }
+        return nil
     }()
 
     private static let authorAvatar: NSImage? = loadAuthorAvatar()
@@ -108,34 +135,60 @@ struct AboutSheet: View {
                 }
             }
             Text(L10n.t("about.description"))
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(alignment: .center, spacing: 16) {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(L10n.t("about.softwareInfo")).font(.headline)
-                        authorLine
-                        Text("\(L10n.t("about.version")) \(appVersion)")
-                        Text("\(L10n.t("about.requirement")) macOS 14+")
-                    }
-                    Spacer(minLength: 8)
-                    if let authorAvatar = Self.authorAvatar {
-                        Image(nsImage: authorAvatar)
-                            .resizable()
-                            .interpolation(.high)
-                            .aspectRatio(contentMode: .fill)
-                            .frame(width: 88, height: 88)
-                            .clipShape(Circle())
-                            .overlay(Circle().stroke(Color.primary.opacity(0.08), lineWidth: 1))
-                            .rotationEffect(.degrees(avatarAngle))
-                            .contentShape(Circle())
-                            .onHover { inside in
-                                guard !reduceMotion else { return }
-                                withAnimation(.easeInOut(duration: 0.6)) {
-                                    avatarAngle = inside ? 360 : 0
-                                }
-                            }
-                            .accessibilityLabel("hoochanlon")
-                    }
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(alignment: .top, spacing: 12) {
+                    softwareInfoAndContacts
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    authorProfile
                 }
+                // 项目网址较长，单独使用整行，不受右侧签名宽度影响。
+                aboutContact(
+                    destination: URL(string: githubRepo)!,
+                    tint: Palette.github,
+                    icon: Self.githubGlyph,
+                    fallback: "chevron.left.forwardslash.chevron.right",
+                    label: L10n.t("about.projectLink"),
+                    value: githubRepo
+                )
+            }
+            .font(.body)
+            Button(L10n.t("about.checkUpdates")) {
+                Task { await model.checkUpdates() }
+            }
+            .controlSize(.large)
+            .frame(maxWidth: .infinity)
+            .overlay(alignment: .trailing) {
+                if let badge = Self.madeInBadge {
+                    Image(nsImage: colorScheme == .dark ? badge.dark : badge.light)
+                        .resizable()
+                        .renderingMode(.original)
+                        .interpolation(.high)
+                        .scaledToFit()
+                        .frame(width: 96, height: 54)
+                        .allowsHitTesting(false)
+                        .accessibilityLabel(Text(verbatim: badge.label))
+                }
+            }
+        }
+        .padding(24)
+        .frame(width: 560)
+        .background { SheetDismissBackground() }
+        .overlay(alignment: .topTrailing) {
+            SheetCloseButton(image: Self.paperclip, fallback: "paperclip", dismiss: dismiss)
+                .accessibilityLabel(L10n.t("about.ok"))
+                .padding(8)
+        }
+    }
+
+    private static let paperclip = AboutGlyph.loadSVG("paperclip")
+
+    private var softwareInfoAndContacts: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(L10n.t("about.softwareInfo")).font(.headline)
+                authorLine
+                Text("\(L10n.t("about.version")) \(appVersion)")
+                Text("\(L10n.t("about.requirement")) macOS 14+")
                 technologyLine
             }
             VStack(alignment: .leading, spacing: 10) {
@@ -155,50 +208,62 @@ struct AboutSheet: View {
                     label: L10n.t("about.email"),
                     value: authorEmail
                 )
-                aboutContact(
-                    destination: URL(string: githubRepo)!,
-                    tint: Palette.github,
-                    icon: Self.githubGlyph,
-                    fallback: "chevron.left.forwardslash.chevron.right",
-                    label: L10n.t("about.projectLink"),
-                    value: githubRepo
-                )
             }
-            .font(.body)
-            Button(L10n.t("about.checkUpdates")) {
-                Task { await model.checkUpdates() }
-            }
-            .controlSize(.large)
-            .frame(maxWidth: .infinity, alignment: .center)
-            .overlay(alignment: .trailing) {
-                if let badge = Self.madeInTaiwanBadge {
-                    Image(nsImage: badge)
-                        .resizable()
-                        .renderingMode(.original)
-                        .interpolation(.high)
-                        .scaledToFit()
-                        .frame(width: 96, height: 54)
-                        .background {
-                            if colorScheme == .dark {
-                                RoundedRectangle(cornerRadius: 8).fill(.white).padding(.vertical, 3)
-                            }
-                        }
-                        .allowsHitTesting(false)
-                        .accessibilityLabel(Text(verbatim: "Made in Taiwan"))
-                }
-            }
-        }
-        .padding(24)
-        .frame(width: 520)
-        .background { SheetDismissBackground() }
-        .overlay(alignment: .topTrailing) {
-            SheetCloseButton(image: Self.paperclip, fallback: "paperclip", dismiss: dismiss)
-                .accessibilityLabel(L10n.t("about.ok"))
-                .padding(8)
         }
     }
 
-    private static let paperclip = AboutGlyph.loadSVG("paperclip")
+    private var authorProfile: some View {
+        VStack(spacing: 8) {
+            if let authorAvatar = Self.authorAvatar {
+                Image(nsImage: authorAvatar)
+                    .resizable()
+                    .interpolation(.high)
+                    .aspectRatio(contentMode: .fill)
+                    .frame(width: 88, height: 88)
+                    .clipShape(Circle())
+                    .overlay(Circle().stroke(Color.primary.opacity(0.08), lineWidth: 1))
+                    .rotationEffect(.degrees(avatarAngle))
+                    .contentShape(Circle())
+                    .onHover { inside in
+                        guard !reduceMotion else { return }
+                        withAnimation(.easeInOut(duration: 0.6)) {
+                            avatarAngle = inside ? 360 : 0
+                        }
+                    }
+                    .accessibilityLabel("hoochanlon")
+            }
+            if let signature = Self.myNameBadge {
+                authorSignature(signature)
+            }
+        }
+    }
+
+    private func authorSignature(_ image: NSImage) -> some View {
+        let title = L10n.t("about.authorSignature")
+        let paper = RoundedRectangle(cornerRadius: 8, style: .continuous)
+        return VStack(spacing: 3) {
+            Image(nsImage: image)
+                .resizable()
+                .renderingMode(.template)
+                .interpolation(.high)
+                .scaledToFit()
+                .frame(width: 81, height: 45)
+                .foregroundStyle(.primary)
+            Divider()
+            Text(title)
+                .font(.system(size: 10, weight: .medium))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .frame(minWidth: 92)
+        }
+        .fixedSize()
+        .padding(.horizontal, 8)
+        .padding(.vertical, 4)
+        .background(paper.fill(Color.primary.opacity(0.04)))
+        .overlay(paper.strokeBorder(Color.primary.opacity(0.16), lineWidth: 1))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: "\(title) · 胡成龍"))
+    }
 
     private var authorLine: some View {
         let label = L10n.t("about.author")

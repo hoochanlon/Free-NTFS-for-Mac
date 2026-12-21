@@ -580,6 +580,7 @@
     "description": "Nigate es una herramienta gratuita de lectura y escritura en volúmenes NTFS basada en el sistema de archivos en espacio de usuario macFUSE y el controlador ntfs-3g.",
     "softwareInfo": "Información del software",
     "author": "Autor:",
+    "authorSignature": "Firma del autor",
     "version": "Versión:",
     "requirement": "Requisitos del sistema:",
     "technology": "Tecnologías:",

@@ -580,6 +580,7 @@
     "description": "Mit Nigate können Sie NTFS-Volumes kostenlos lesen und beschreiben. Die App nutzt macFUSE für Dateisysteme im Benutzerbereich und den Treiber ntfs-3g.",
     "softwareInfo": "App-Informationen",
     "author": "Autor:",
+    "authorSignature": "Unterschrift des Autors",
     "version": "Version:",
     "requirement": "Systemvoraussetzungen:",
     "technology": "Technologien:",

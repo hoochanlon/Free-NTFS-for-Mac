@@ -580,6 +580,7 @@
     "description": "Nigate는 macFUSE 사용자 공간 파일 시스템과 ntfs-3g 드라이버를 기반으로 하는 무료 NTFS 읽기 및 쓰기 도구입니다.",
     "softwareInfo": "소프트웨어 정보",
     "author": "개발자:",
+    "authorSignature": "개발자 서명",
     "version": "버전:",
     "requirement": "요구 사항:",
     "technology": "사용 기술:",

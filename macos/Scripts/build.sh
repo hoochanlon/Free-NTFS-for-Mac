@@ -127,6 +127,14 @@ if [[ -n "$SIGNING_IDENTITY" ]]; then
   SIGNING_ARGS+=(--options runtime --timestamp)
 fi
 
+validate_badge_resource() {
+  local badge="$1" key="$2" value="$3" enabled_value="$4"
+  if [[ ( "$value" == "$enabled_value" && ! -f "$badge" ) || ( "$value" != "$enabled_value" && -e "$badge" ) ]]; then
+    printf '图标打包结果与配置不符（%s=%s）：%s\n' "$key" "$value" "$badge" >&2
+    exit 1
+  fi
+}
+
 copy_resources() {
   local source="$BIN_DIR/Nigate_Nigate.bundle"
   local target="$APP/Contents/Resources/Nigate_Nigate.bundle"
@@ -139,8 +147,14 @@ copy_resources() {
   # swift run 直接读取 BuildConfig；成品只通过图标资源是否存在来控制显示。
   # 只过滤复制到成品的文件；不修改源目录或 SwiftPM 缓存。
   local excludes=(--exclude='/Contents/_CodeSignature' --exclude='BuildConfig.plist')
-  if [[ "$SHOW_MADE_IN_TAIWAN_BADGE" == false ]]; then
+  if [[ "$MADE_IN_BADGE" != china ]]; then
+    excludes+=(--exclude='madeinchina.svg')
+  fi
+  if [[ "$MADE_IN_BADGE" != taiwan ]]; then
     excludes+=(--exclude='madeintaiwan-1.svg')
+  fi
+  if [[ "$SHOW_MY_NAME_BADGE" == false ]]; then
+    excludes+=(--exclude='myname.svg')
   fi
   local help_source="$MACOS_ROOT/Sources/Nigate/Resources/Help"
   if [[ "$PACKAGE_NAME" == "Nigate-Lite" || "$INCLUDE_CYBERPUNK_2027" == false ]]; then
@@ -152,12 +166,9 @@ copy_resources() {
   fi
   rsync -a "${excludes[@]}" "$source/" "$target/"
 
-  local badge="$resources/madeintaiwan-1.svg"
-  if [[ ( "$SHOW_MADE_IN_TAIWAN_BADGE" == true && ! -f "$badge" ) ||
-        ( "$SHOW_MADE_IN_TAIWAN_BADGE" == false && -e "$badge" ) ]]; then
-    printf '图标打包结果与 ShowMadeInTaiwanBadge=%s 不符：%s\n' "$SHOW_MADE_IN_TAIWAN_BADGE" "$badge" >&2
-    exit 1
-  fi
+  validate_badge_resource "$resources/madeinchina.svg" MadeInBadge "$MADE_IN_BADGE" china
+  validate_badge_resource "$resources/madeintaiwan-1.svg" MadeInBadge "$MADE_IN_BADGE" taiwan
+  validate_badge_resource "$resources/myname.svg" ShowMyNameBadge "$SHOW_MY_NAME_BADGE" true
 
   if [[ "$PACKAGE_NAME" == "Nigate-Lite" ]]; then
     if [[ -e "$resources/Help" || -e "$resources/os wallpapers" ||

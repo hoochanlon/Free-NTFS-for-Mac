@@ -23,7 +23,31 @@ read_build_flag() {
 }
 
 read_build_flag IncludeCyberpunk2027 INCLUDE_CYBERPUNK_2027
-read_build_flag ShowMadeInTaiwanBadge SHOW_MADE_IN_TAIWAN_BADGE
+read_build_flag ShowMyNameBadge SHOW_MY_NAME_BADGE
+
+# 优先使用新选项，兼容仍用旧布尔开关的构建环境和本地配置。
+if [[ -z "${MADE_IN_BADGE+x}" ]]; then
+  if [[ -n "${SHOW_MADE_IN_TAIWAN_BADGE+x}" ]] || {
+    ! plutil -type MadeInBadge "$MACOS_ROOT/BuildConfig.plist" >/dev/null 2>&1 &&
+    plutil -type ShowMadeInTaiwanBadge "$MACOS_ROOT/BuildConfig.plist" >/dev/null 2>&1
+  }; then
+    read_build_flag ShowMadeInTaiwanBadge SHOW_MADE_IN_TAIWAN_BADGE
+    if [[ "$SHOW_MADE_IN_TAIWAN_BADGE" == true ]]; then
+      MADE_IN_BADGE=taiwan
+    else
+      MADE_IN_BADGE=none
+    fi
+  else
+    MADE_IN_BADGE="$(plutil -extract MadeInBadge raw -expect string -o - "$MACOS_ROOT/BuildConfig.plist")" || exit 2
+  fi
+fi
+case "$MADE_IN_BADGE" in
+  china|taiwan|none) ;;
+  *)
+    printf 'MadeInBadge / MADE_IN_BADGE 只能为 china、taiwan 或 none。\n' >&2
+    exit 2
+    ;;
+esac
 
 case $# in
   0)

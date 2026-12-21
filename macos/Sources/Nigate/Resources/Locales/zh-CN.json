@@ -580,6 +580,7 @@
     "description": "Nigate 是基于 macFUSE 用户态文件系统与 ntfs-3g 驱动的免费 NTFS 读写工具。",
     "softwareInfo": "软件信息",
     "author": "作者：",
+    "authorSignature": "作者签名",
     "version": "软件版本：",
     "requirement": "系统要求：",
     "technology": "基于技术：",
