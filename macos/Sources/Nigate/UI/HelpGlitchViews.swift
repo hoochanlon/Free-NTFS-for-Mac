@@ -488,7 +488,7 @@ struct HelpGlitchBroadcast: View {
     fileprivate let offset: CGFloat
     fileprivate var keywordColors: [NSRange: NSColor]? = nil
 
-    static let panel = NSColor(srgbRed: 0.045, green: 0.05, blue: 0.105, alpha: 1)
+    nonisolated static let panel = NSColor(srgbRed: 0.045, green: 0.05, blue: 0.105, alpha: 1)
     static let cyan = NSColor(srgbRed: 0.16, green: 0.94, blue: 1, alpha: 1)
     static let pink = NSColor(srgbRed: 1, green: 0.18, blue: 0.52, alpha: 1)
 
