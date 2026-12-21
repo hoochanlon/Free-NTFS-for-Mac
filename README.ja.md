@@ -7,9 +7,9 @@
 <p align="center">macOS 14 以降で NTFS ドライブを読み書きできる、無料のオープンソースアプリです。</p>
 
 <p align="center">
-  <a href="https://github.com/hoochanlon/Free-NTFS-for-Mac"><img src="https://img.shields.io/github/stars/hoochanlon/Free-NTFS-for-Mac?logo=github&style=flat-square" alt="Stars"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="MIT ライセンス"></a>
-  <a href="mailto:hoochanlon@outlook.com"><img src="https://img.shields.io/badge/Email-お問い合わせ-blue?style=flat-square&logo=gmail&logoColor=white" alt="作者にメールを送る"></a>
+  <a href="mailto:hoochanlon@outlook.com"><img src="./assets/images/badges/hwuchenglung.svg" alt="作者・胡成龍の署名（クリックして作者にメールを送る）" width="88" align="middle" /></a>
+  &emsp;
+  <img src="./assets/images/badges/madeintaiwan-2.svg" alt="台湾製" width="100" align="middle" />
 </p>
 
 <div class="language-switcher" align="center" markdown="1">
@@ -126,9 +126,3 @@ swift test                       # テストを実行
 </div>
 
 <p align="center"><a href="ACKNOWLEDGMENTS.md">ご協力いただいた皆さま</a>に感謝します。</p>
-
-<p align="center">
-  <img src="./assets/images/badges/hwuchenglung.svg" alt="作者・胡成龍の署名" width="88" align="middle" />
-  &emsp;
-  <img src="./assets/images/badges/madeintaiwan-2.svg" alt="台湾製" width="100" align="middle" />
-</p>

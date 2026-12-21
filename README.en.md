@@ -7,9 +7,9 @@
 <p align="center">A free, open-source app for reading and writing NTFS drives on macOS 14 or later.</p>
 
 <p align="center">
-  <a href="https://github.com/hoochanlon/Free-NTFS-for-Mac"><img src="https://img.shields.io/github/stars/hoochanlon/Free-NTFS-for-Mac?logo=github&style=flat-square" alt="Stars"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="MIT License"></a>
-  <a href="mailto:hoochanlon@outlook.com"><img src="https://img.shields.io/badge/Email-Contact-blue?style=flat-square&logo=gmail&logoColor=white" alt="Email the author"></a>
+  <a href="mailto:hoochanlon@outlook.com"><img src="./assets/images/badges/hwuchenglung.svg" alt="Signature of Hwu Cheng-lung (click to email the author)" width="88" align="middle" /></a>
+  &emsp;
+  <img src="./assets/images/badges/madeintaiwan-2.svg" alt="Made in Taiwan" width="100" align="middle" />
 </p>
 
 <div class="language-switcher" align="center" markdown="1">
@@ -126,9 +126,3 @@ The Bash scripts in `ninja/` run independently of the Nigate app. See the [Ninja
 </div>
 
 <p align="center">Thanks to all our <a href="ACKNOWLEDGMENTS.md">contributors</a>.</p>
-
-<p align="center">
-  <img src="./assets/images/badges/hwuchenglung.svg" alt="Signature of Hwu Cheng-lung" width="88" align="middle" />
-  &emsp;
-  <img src="./assets/images/badges/madeintaiwan-2.svg" alt="Made in Taiwan" width="100" align="middle" />
-</p>

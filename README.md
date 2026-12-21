@@ -7,9 +7,9 @@
 <p align="center">免费开源的 NTFS 读写工具，适用于 macOS 14 及以上版本。</p>
 
 <p align="center">
-  <a href="https://github.com/hoochanlon/Free-NTFS-for-Mac"><img src="https://img.shields.io/github/stars/hoochanlon/Free-NTFS-for-Mac?logo=github&style=flat-square" alt="Stars"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="MIT 许可证"></a>
-  <a href="mailto:hoochanlon@outlook.com"><img src="https://img.shields.io/badge/Email-联系我-blue?style=flat-square&logo=gmail&logoColor=white" alt="联系作者"></a>
+  <a href="mailto:hoochanlon@outlook.com"><img src="./assets/images/badges/hwuchenglung.svg" alt="作者胡成龙的签名（点击发送邮件）" width="88" align="middle" /></a>
+  &emsp;
+  <img src="./assets/images/badges/madeintaiwan-2.svg" alt="台湾制造" width="100" align="middle" />
 </p>
 
 <div class="language-switcher" align="center" markdown="1">
@@ -140,9 +140,3 @@ swift test                       # 运行测试
 </div>
 
 <p align="center">感谢所有<a href="ACKNOWLEDGMENTS.md">贡献者</a>。</p>
-
-<p align="center">
-  <img src="./assets/images/badges/hwuchenglung.svg" alt="作者胡成龙的签名" width="88" align="middle" />
-  &emsp;
-  <img src="./assets/images/badges/madeintaiwan-2.svg" alt="台湾制造" width="100" align="middle" />
-</p>
