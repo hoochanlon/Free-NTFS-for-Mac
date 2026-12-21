@@ -355,9 +355,7 @@ html[data-wallpaper-tone='dark'] .markdown-body:is(main, .main-content) :is(pre,
   white-space: nowrap;
 }
 
-.markdown-body .language-switcher img,
-.markdown-body img[alt='Nigate'],
-.markdown-body .download-buttons img {
+.markdown-body img[src$='.svg'] {
   background-color: transparent;
 }
 

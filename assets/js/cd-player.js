@@ -17,6 +17,7 @@
   const autoWallpaper = document.currentScript.dataset.autoWallpaper !== 'false';
   const { lang, t } = await window.NigateI18n;
   const defaultWallpaper = 'macos minimal white wallpaper.webp';
+  const wallpaperCaptions = window.NIGATE_WALLPAPER_CAPTIONS || {};
   // Use the site's file inventory rather than inferring a wallpaper from a song title.
   const wallpapers = (window.NIGATE_WALLPAPERS || []).filter(file =>
     file !== defaultWallpaper && /\.(?:jpe?g|png|webp|avif|gif)$/i.test(file)
@@ -150,8 +151,11 @@
   function showPicker(open) {
     if (open && !picker.childElementCount) {
       if (autoWallpaper) addChoice('', t('player.followSong'));
-      addChoice(defaultWallpaper, t('player.showPage'));
-      for (const file of wallpapers) addChoice(file, file);
+      for (const file of [defaultWallpaper, ...wallpapers]) {
+        const caption = wallpaperCaptions[file];
+        const fallback = file === defaultWallpaper ? t('player.showPage') : file;
+        addChoice(file, typeof caption === 'string' && caption.trim() ? caption.trim() : fallback);
+      }
     }
     picker.hidden = !open;
     wallpaperToggle.setAttribute('aria-expanded', String(open));

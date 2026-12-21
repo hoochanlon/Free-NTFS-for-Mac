@@ -44,6 +44,7 @@
         {%- endif -%}
       {%- endfor -%}
       window.NIGATE_WALLPAPERS = {{ wallpapers | jsonify }};
+      window.NIGATE_WALLPAPER_CAPTIONS = {{ site.wallpaper_captions | jsonify | replace: '<', '\u003c' }};
       window.NIGATE_CD_ASSETS = [
         {% for playlist_track in site.music_playlist %}
           {% if playlist_track.enabled != false and playlist_track.path %}

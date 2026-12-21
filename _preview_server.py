@@ -159,6 +159,7 @@ PRE_RE = re.compile(r"<pre>.*?</pre>", re.S)
 
 CD_HEAD = """<script>
       window.NIGATE_WALLPAPERS = __WALLPAPERS__;
+      window.NIGATE_WALLPAPER_CAPTIONS = __WALLPAPER_CAPTIONS__;
       window.NIGATE_CD_ASSETS = __CD_ASSETS__;
     </script>
     <link rel="stylesheet" href="/assets/vendor/aplayer-1.10.1/APlayer.min.css?__QS__">
@@ -333,10 +334,12 @@ def render(source: str) -> bytes:
         cd_json = json.dumps(tracks, ensure_ascii=False, separators=(",", ":"))
         auto_wallpaper = config.get("music_auto_wallpaper_enabled") is not False
         wallpaper_json = json.dumps([path.name for path in wallpaper_files()], ensure_ascii=False)
+        captions_json = json.dumps(config.get("wallpaper_captions", {}), ensure_ascii=False)
         cd_head = (
             CD_HEAD.replace("__AUTO_WALLPAPER__", json.dumps(auto_wallpaper))
             .replace("__WALLPAPERS__", wallpaper_json.replace("<", "\\u003c"))
             .replace("__CD_ASSETS__", cd_json.replace("<", "\\u003c"))
+            .replace("__WALLPAPER_CAPTIONS__", captions_json.replace("<", "\\u003c"))
         )
     page = (
         TEMPLATE.replace("__LANG__", LANGUAGES[source])
