@@ -136,10 +136,24 @@ final class AppModel: ObservableObject {
     // 手动检查的每个阶段都是独立事件，同一轮刷新中收到结果也不能覆盖开始提示。
     let updateCheckNotices = PassthroughSubject<String, Never>()
     @Published var progressHint: String?
-    // 仅供灵动岛使用；设备页、菜单栏和操作环仍然跟随实际执行状态。
-    /// 设备结果逐条发送，不经 SwiftUI 合并相邻的状态变化。
+    /// 灵动岛的设备结果逐条发送，不经 SwiftUI 合并相邻的状态变化。
     let deviceResults = PassthroughSubject<DeviceNotice.Result, Never>()
     var deviceNoticeWindow = DeviceNoticeWindow()
+
+    // 托盘面板按需创建。断开提示从事件到达时开始计时，稍后打开只显示尚未过期的消息。
+    @Published private(set) var trayDisconnects = IslandNoticeQueue()
+
+    func enqueueTrayDisconnect(_ result: DeviceNotice.Result) {
+        let wasEmpty = trayDisconnects.current == nil
+        trayDisconnects.enqueueDeviceResult(result)
+        guard wasEmpty else { return }
+        Task { [weak self] in
+            while let deadline = self?.trayDisconnects.deadline {
+                do { try await Task.sleep(until: deadline, clock: .continuous) } catch { return }
+                self?.trayDisconnects.advance()
+            }
+        }
+    }
     // 整盘消失和 diskutil 返回的先后顺序不固定，推出失败时才补发已收到的断开提示。
     struct PendingEjection {
         var disconnect: DeviceNotice.Result?

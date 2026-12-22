@@ -328,7 +328,17 @@ struct ChromeControls<Controls: View>: View {
         VStack(spacing: 4) {
             HStack(spacing: 14) { controls }
             Group {
-                if let hint = model.progressHint {
+                if let notice = model.trayDisconnects.current {
+                    HStack(spacing: 6) {
+                        Image(systemName: "externaldrive.badge.xmark")
+                            .foregroundStyle(notice.iconTint)
+                            .accessibilityHidden(true)
+                        Text(verbatim: notice.text)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                    }
+                    .font(.caption.weight(.medium))
+                } else if let hint = model.progressHint {
                     HStack(spacing: 6) {
                         ProgressView()
                             .controlSize(.small)

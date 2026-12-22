@@ -131,6 +131,11 @@ struct IslandNoticeQueue {
         var isBatch = false
         var deviceKey: DeviceNotice.Key? = nil
 
+        var iconTint: Color {
+            if case .disconnected? = deviceKey?.phase { return .indigo }
+            return .mint
+        }
+
         var minimumDuration: Duration {
             // 按实际字宽估算阅读量，中英文混排、分行的卷名都计入。进度只限制最短停留时间。
             let width = text.split(whereSeparator: \.isNewline).reduce(CGFloat.zero) {
@@ -465,7 +470,7 @@ struct RootView: View {
                 } else {
                     Image(systemName: "info.circle.fill")
                         .font(.system(size: 15))
-                        .foregroundStyle(.mint)
+                        .foregroundStyle(message.iconTint)
                         .accessibilityHidden(true)
                 }
             }

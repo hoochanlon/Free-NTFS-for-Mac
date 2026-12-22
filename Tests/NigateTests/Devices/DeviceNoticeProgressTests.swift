@@ -13,6 +13,18 @@ private func noticeDevice(_ disk: String, name: String) -> NTFSDevice {
 }
 
 final class IslandNoticeQueueTests: XCTestCase {
+    func testOnlyPhysicalDisconnectUsesIndigoIcon() {
+        let disk = noticeDevice("disk901s1", name: "Backup")
+        let eject = DeviceNotice(.eject, on: disk, devices: [disk])
+        let disconnected = eject.key(.disconnected(disk: disk.parentDisk))
+        func color(_ key: DeviceNotice.Key?) -> Color {
+            IslandNoticeQueue.Message(text: "Backup", isProgress: false, deviceKey: key).iconTint
+        }
+        XCTAssertEqual(color(disconnected), .indigo)
+        XCTAssertEqual(color(eject.key(.success(renamedTo: nil))), .mint)
+        XCTAssertEqual(color(nil), .mint)
+    }
+
     func testReadingTimeGrowsWithTextWidthAndCountsBothLines() {
         let short = IslandNoticeQueue.Message(text: "已取消「重命名」", isProgress: false)
         let title = "正在将 4 个卷从只读转为读写："
@@ -252,6 +264,15 @@ final class PhysicalRemovalNoticeTests: XCTestCase {
             model.notePhysicalRemoval(bsdName: "disk901")
             XCTAssertEqual(model.devices, [other])
             model.notePhysicalRemoval(bsdName: "disk902")
+
+            var tray = model.trayDisconnects
+            XCTAssertEqual(tray.current?.text, "设备“备份盘 (disk901s1)”已断开连接")
+            guard let first = tray.deadline else { return XCTFail("托盘提示应自动消失") }
+            tray.advance(at: first)
+            XCTAssertEqual(tray.current?.text, "设备“备份盘”已断开连接")
+            guard let second = tray.deadline else { return XCTFail("第二条提示也应有阅读时间") }
+            tray.advance(at: second)
+            XCTAssertNil(tray.current)
         }
         XCTAssertEqual(results.map(\.text), ["设备“备份盘 (disk901s1)”已断开连接", "设备“备份盘”已断开连接"])
         XCTAssertEqual(results.first?.key.phase, .disconnected(disk: "disk901"))
@@ -297,6 +318,7 @@ final class PhysicalRemovalNoticeTests: XCTestCase {
                 model.applyOptimisticDeviceState(.eject, backup)
                 if !callbackFirst { model.notePhysicalRemoval(bsdName: "disk901") }
                 XCTAssertTrue(model.devices.isEmpty)
+                XCTAssertNil(model.trayDisconnects.current)
             }
             XCTAssertTrue(results.isEmpty)
         }
@@ -326,7 +348,9 @@ final class PhysicalRemovalNoticeTests: XCTestCase {
         let results = notices(for: [backup]) { model in
             let key = model.markBusy(backup, for: .eject)
             model.notePhysicalRemoval(bsdName: "disk901")
+            XCTAssertNil(model.trayDisconnects.current)
             model.finishEjection(on: key, succeeded: false)
+            XCTAssertEqual(model.trayDisconnects.current?.text, "设备“备份盘”已断开连接")
             model.clearBusy(key)
         }
         XCTAssertEqual(results.map(\.text), ["设备“备份盘”已断开连接"])
@@ -336,10 +360,14 @@ final class PhysicalRemovalNoticeTests: XCTestCase {
         XCTAssertTrue(notices(for: [backup, other]) { model in
             model.settings.dynamicIslandHints = false
             model.notePhysicalRemoval(bsdName: "disk901")
+            XCTAssertEqual(model.trayDisconnects.current?.text, "设备“备份盘 (disk901s1)”已断开连接")
             model.settings.dynamicIslandHints = true
             model.setQuitPhase(.confirming)
             model.notePhysicalRemoval(bsdName: "disk902")
             XCTAssertTrue(model.devices.isEmpty)
+            var tray = model.trayDisconnects
+            tray.advance(at: .now + .seconds(10))
+            XCTAssertNil(tray.current)
         }.isEmpty)
     }
 

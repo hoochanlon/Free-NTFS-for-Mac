@@ -121,6 +121,28 @@ final class TrayChromeLayoutTests: XCTestCase {
     }
 
     @MainActor
+    func testTrayDisconnectKeepsStatusRowHeightWithLongVolumeName() {
+        let model = AppModel(settings: AppSettings(language: L10n.language), saveSettings: { _ in })
+        let available = TrayLayout.width - 2 * 18
+        func measure() -> CGSize {
+            let chrome = ChromeControls { Color.clear.frame(width: 22, height: 22) }.environmentObject(model)
+            return NSHostingController(rootView: chrome).sizeThatFits(in: CGSize(width: available, height: 100))
+        }
+        let original = measure()
+        let disk = NTFSDevice(
+            disk: "disk901s1", devicePath: "/dev/disk901s1", volume: "", volumeName: String(repeating: "备份", count: 60),
+            volumeUuid: nil, isReadOnly: true, options: "", isMounted: true, isUnmounted: false,
+            canFormat: false, capacity: nil
+        )
+        model.devices = [disk]
+        model.notePhysicalRemoval(bsdName: disk.parentDisk)
+        XCTAssertNotNil(model.trayDisconnects.current)
+        let showing = measure()
+        XCTAssertLessThanOrEqual(showing.width, available)
+        XCTAssertEqual(showing.height, original.height, accuracy: 0.5)
+    }
+
+    @MainActor
     func testMainTabStatusFitsBesideAllTabs() async {
         let previous = L10n.language
         defer { L10n.apply(previous) }

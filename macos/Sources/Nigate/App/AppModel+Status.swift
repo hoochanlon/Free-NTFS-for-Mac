@@ -24,8 +24,10 @@ struct DeviceNoticeWindow {
 
 extension AppModel {
     func publishDeviceResult(_ result: DeviceNotice.Result) {
-        guard settings.dynamicIslandHints, deviceNoticeWindow.admit(result.key) else { return }
-        deviceResults.send(result)
+        let showInTray = if case .disconnected = result.key.phase { true } else { false }
+        guard showInTray || settings.dynamicIslandHints, deviceNoticeWindow.admit(result.key) else { return }
+        if showInTray { enqueueTrayDisconnect(result) }
+        if settings.dynamicIslandHints { deviceResults.send(result) }
     }
 
     // 高优先级提示显示期间不覆盖为活动状态。

@@ -71,7 +71,7 @@ extension AppModel {
         let removedKnown = transitions.knownDevices.filter(gone)
         // 分区可能已全部被摘掉，仍需处理最后的整盘回调。
         let volumes = transitions.disconnectedVolumes(bsdName: bsdName, removed: removedKnown + removed)
-        if !afterEject, quitPhase == .idle, settings.dynamicIslandHints, !formatBusyDisks.contains(bsdName),
+        if !afterEject, quitPhase == .idle, !formatBusyDisks.contains(bsdName),
            let result = DeviceNotice.disconnected(volumes, in: devices) {
             if pendingEjections[bsdName] != nil {
                 pendingEjections[bsdName]?.disconnect = result
