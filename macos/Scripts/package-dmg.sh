@@ -18,26 +18,58 @@ if [[ ! -d "$ASSET_DIR" ]]; then
   exit 1
 fi
 
-if [[ -z "${DMG_BACKGROUND+x}" ]]; then
-  DMG_BACKGROUND="$(plutil -extract DMGBackground raw -expect string -o - "$MACOS_ROOT/BuildConfig.plist")" || exit 2
-fi
-case "$DMG_BACKGROUND" in
-  "心欲吶喊.jpg"|"macOS 極簡白色桌布.webp") ;;
-  *)
-    printf 'DMGBackground / DMG_BACKGROUND 只能为 心欲吶喊.jpg 或 macOS 極簡白色桌布.webp。\n' >&2
-    exit 2
-    ;;
-esac
+resolve_dmg_wallpaper() {
+  local package="$1" key variable background wallpaper
+  local white="macOS 極簡白色桌布.webp" anthem="心欲吶喊.jpg"
+  if [[ "$package" == "Nigate-Lite" ]]; then
+    key=DMGBackgroundLite
+    variable=DMG_BACKGROUND_LITE
+    background="$anthem"
+  else
+    key=DMGBackgroundFull
+    variable=DMG_BACKGROUND_FULL
+    background="$white"
+  fi
 
-# 优先用 DMG 专用壁纸；未单独放置时复用仓库里同名的原图。
-DMG_WALLPAPER="$ASSET_DIR/$DMG_BACKGROUND"
-if [[ ! -f "$DMG_WALLPAPER" ]]; then
-  DMG_WALLPAPER="$PROJECT_ROOT/assets/wallpapers/$DMG_BACKGROUND"
-fi
-if [[ ! -f "$DMG_WALLPAPER" ]]; then
-  printf '在 dmg-assets 和 assets/wallpapers 中均未找到 DMG 背景：%s\n' "$DMG_BACKGROUND" >&2
-  exit 1
-fi
+  # 环境变量优先于 plist；同一来源中，分版配置优先于旧的统一配置。
+  if [[ -n "${!variable+x}" ]]; then
+    background="${!variable}"
+  elif [[ -n "${DMG_BACKGROUND+x}" ]]; then
+    background="$DMG_BACKGROUND"
+  else
+    for key in "$key" DMGBackground; do
+      if plutil -type "$key" "$MACOS_ROOT/BuildConfig.plist" >/dev/null 2>&1; then
+        background="$(plutil -extract "$key" raw -expect string -o - "$MACOS_ROOT/BuildConfig.plist")" || return 2
+        break
+      fi
+    done
+  fi
+
+  case "$background" in
+    "$white"|"$anthem") ;;
+    *)
+      printf '%s 的 DMG 背景只能为 %s 或 %s，当前为「%s」。\n' "$package" "$white" "$anthem" "$background" >&2
+      return 2
+      ;;
+  esac
+
+  # 优先用 DMG 专用壁纸；未单独放置时复用仓库里同名的原图。
+  wallpaper="$ASSET_DIR/$background"
+  if [[ ! -f "$wallpaper" ]]; then
+    wallpaper="$PROJECT_ROOT/assets/wallpapers/$background"
+  fi
+  if [[ ! -f "$wallpaper" ]]; then
+    printf '在 dmg-assets 和 assets/wallpapers 中均未找到 %s 的 DMG 背景：%s\n' "$package" "$background" >&2
+    return 1
+  fi
+  printf '%s\n' "$wallpaper"
+}
+
+# 只校验本次要打包的版本，避免构建完成后才发现壁纸配置有误。
+DMG_WALLPAPERS=()
+for i in "${!PACKAGE_NAMES[@]}"; do
+  DMG_WALLPAPERS[$i]="$(resolve_dmg_wallpaper "${PACKAGE_NAMES[$i]}")"
+done
 
 for command in diskutil osascript swift; do
   if ! command -v "$command" >/dev/null 2>&1; then
@@ -100,7 +132,7 @@ cleanup() {
 
 # 每个镜像在独立子 Shell 内挂载和清理，失败时只清理本次工作目录。
 package_dmg() (
-  local PACKAGE_NAME="$1"
+  local PACKAGE_NAME="$1" DMG_WALLPAPER="$2"
   APP="$DIST_DIR/$PACKAGE_NAME.app"
   STAGING_ROOT="$(mktemp -d "$PROJECT_ROOT/.dmg-staging.XXXXXX")"
   STAGING_DIR="$STAGING_ROOT/$PACKAGE_NAME"
@@ -259,6 +291,6 @@ APPLESCRIPT
   echo "Built $DMG_PATH"
 )
 
-for name in "${PACKAGE_NAMES[@]}"; do
-  package_dmg "$name"
+for i in "${!PACKAGE_NAMES[@]}"; do
+  package_dmg "${PACKAGE_NAMES[$i]}" "${DMG_WALLPAPERS[$i]}"
 done

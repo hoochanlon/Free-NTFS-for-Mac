@@ -18,8 +18,12 @@
     <!-- 完整版和 Lite 版的「关于」窗口：true 显示 MIT 许可徽标，false 隐藏且不打包 mit-license.svg。 -->
     <key>ShowMITLicenseBadge</key>
     <true/>
-    <!-- 完整版和 Lite 版的 DMG 安装窗口背景：心欲吶喊.jpg 或 macOS 極簡白色桌布.webp。 -->
-    <key>DMGBackground</key>
+    <!-- DMG 安装窗口背景：完整版和 Lite 版可分别选用 macOS 極簡白色桌布.webp 或 心欲吶喊.jpg。
+         缺少某一版的配置时沿用旧键 DMGBackground；要统一设置，可只保留 DMGBackground。
+         单次打包可用 DMG_BACKGROUND_FULL / DMG_BACKGROUND_LITE 覆盖，或用 DMG_BACKGROUND 统一覆盖。 -->
+    <key>DMGBackgroundFull</key>
+    <string>macOS 極簡白色桌布.webp</string>
+    <key>DMGBackgroundLite</key>
     <string>心欲吶喊.jpg</string>
 </dict>
 </plist>
