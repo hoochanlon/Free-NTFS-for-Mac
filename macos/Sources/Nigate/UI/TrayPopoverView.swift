@@ -367,8 +367,8 @@ struct TrayPopoverView: View {
 
     private func revealMainWindow(on tab: AppTab) {
         TrayController.shared.dismiss()
-        // 先选中共享模型的当前页，重建窗口时首帧就能显示目标页。
-        model.setTab(tab)
+        // 唤出已有窗口和重建窗口都应首帧直达目标页，不播放窗口内的切页动画。
+        withTransaction(\.disablesAnimations, true) { model.setTab(tab) }
         model.revealMainWindow()
     }
 

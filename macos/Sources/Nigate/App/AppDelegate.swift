@@ -36,7 +36,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         guard let model, let tab = pendingTab else { return }
         pendingTab = nil
         TrayController.shared.dismiss()
-        model.setTab(tab)
+        withTransaction(\.disablesAnimations, true) { model.setTab(tab) }
         model.revealMainWindow()
     }
 

@@ -275,22 +275,32 @@ struct RootView: View {
         reduceMotion ? nil : PopupMotion.animation
     }
 
+    private var skinPageAnimation: Animation? {
+        guard !reduceMotion else { return nil }
+        return model.tab == .skins ? .easeOut(duration: 0.20) : .easeInOut(duration: 0.14)
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             TitleChrome()
                 .zIndex(1)
             tabBar
             Divider()
-            Group {
+            ZStack {
                 switch model.tab {
                 case .dependencies: DependenciesPane(isChecking: $dependencyCheckInProgress)
                 case .devices: DevicesPane()
                 case .help: HelpPane()
                 case .settings: SettingsPane()
-                case .skins: SkinsPane()
+                case .skins:
+                    SkinsPane()
+                        .transition(.opacity.combined(with: .offset(y: 6)))
+                        .zIndex(1)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            // 只在进出皮肤页时过渡，普通标签之间仍直接切换。
+            .animation(skinPageAnimation, value: model.tab == .skins)
             .dialogBackgroundLocked(model.hasPresentedDialog)
         }
         .id(model.languageStamp)
