@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1858" height="744" viewBox="0 0 1858 744">
-<path fill="#fefefe" d="M0 0L1858 0 1858 744 0 744 0 0Z"/>
+<ellipse fill="#fefefe" cx="381" cy="381" rx="311" ry="308"/>
+<rect fill="#fefefe" x="381" y="106" width="1406" height="570" rx="74"/>
 <g fill="#d61820">
 <path d="M381 615
   C340 578 156 453 156 338

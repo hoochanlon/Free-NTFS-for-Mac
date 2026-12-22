@@ -86,11 +86,20 @@ struct AboutSheet: View {
                   let data = try? Data(contentsOf: url),
                   let light = NSImage(data: data) else { continue }
 
-            // 变体 SVG 使用深色描边；深色模式统一提亮底板、外圈和文字，保留旗帜主色与透明边缘。
-            let darkSVG = String(decoding: data, as: UTF8.self)
-                .replacingOccurrences(of: "#292b2d", with: "#505054")
-                .replacingOccurrences(of: "#010201", with: "#505054")
-                .replacingOccurrences(of: "#ffffff", with: "#f2f2f4")
+            let svg = String(decoding: data, as: UTF8.self)
+            let darkSVG = switch variant.id {
+            case "love-1":
+                // 外圈和文字底板共用填色，提亮时同步反转镂空字的底色。
+                svg.replacingOccurrences(of: "#1f1f1f", with: "#e5e5ea")
+                    .replacingOccurrences(of: "#fefefe", with: "#1c1c1e")
+            case "love-2", "love-3":
+                // 银灰描边区分深色窗口和徽标内侧的白边。
+                svg.replacingOccurrences(of: "#10100f", with: "#929297")
+            default:
+                svg.replacingOccurrences(of: "#292b2d", with: "#505054")
+                    .replacingOccurrences(of: "#010201", with: "#505054")
+                    .replacingOccurrences(of: "#ffffff", with: "#f2f2f4")
+            }
             return (light, NSImage(data: Data(darkSVG.utf8)) ?? light, variant.label)
         }
         return nil
