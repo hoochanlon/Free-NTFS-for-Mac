@@ -24,6 +24,7 @@ read_build_flag() {
 
 read_build_flag IncludeCyberpunk2027 INCLUDE_CYBERPUNK_2027
 read_build_flag ShowMyNameBadge SHOW_MY_NAME_BADGE
+read_build_flag ShowMITLicenseBadge SHOW_MIT_LICENSE_BADGE
 
 # 优先使用新选项，兼容仍用旧布尔开关的构建环境和本地配置。
 if [[ -z "${MADE_IN_BADGE+x}" ]]; then

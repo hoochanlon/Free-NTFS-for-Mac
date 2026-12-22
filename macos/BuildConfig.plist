@@ -11,5 +11,8 @@
     <!-- 完整版和 Lite 版的「关于」窗口：true 显示作者签名，false 隐藏且不打包 hwuchenglung.svg。 -->
     <key>ShowMyNameBadge</key>
     <true/>
+    <!-- 完整版和 Lite 版的「关于」窗口：true 显示 MIT 许可徽标，false 隐藏且不打包 mit-license.svg。 -->
+    <key>ShowMITLicenseBadge</key>
+    <true/>
 </dict>
 </plist>

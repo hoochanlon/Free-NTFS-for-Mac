@@ -161,6 +161,9 @@ copy_resources() {
   if [[ "$SHOW_MY_NAME_BADGE" == true ]]; then
     filters+=(--include="$prefix/Badges/hwuchenglung.svg")
   fi
+  if [[ "$SHOW_MIT_LICENSE_BADGE" == true ]]; then
+    filters+=(--include="$prefix/Badges/mit-license.svg")
+  fi
   filters+=(--exclude="$prefix/Badges/*")
   local directory
   for directory in "$resource_dir"/*/; do
@@ -175,6 +178,7 @@ copy_resources() {
   validate_badge_resource "$badges/madeintaiwan-1.svg" MadeInBadge "$MADE_IN_BADGE" taiwan-1
   validate_badge_resource "$badges/madeintaiwan-2.svg" MadeInBadge "$MADE_IN_BADGE" taiwan-2
   validate_badge_resource "$badges/hwuchenglung.svg" ShowMyNameBadge "$SHOW_MY_NAME_BADGE" true
+  validate_badge_resource "$badges/mit-license.svg" ShowMITLicenseBadge "$SHOW_MIT_LICENSE_BADGE" true
 
   local help_source="$resource_dir/Help"
 

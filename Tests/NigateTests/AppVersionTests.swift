@@ -67,7 +67,7 @@ final class AppVersionTests: XCTestCase {
             "Icons/bilibili.svg", "Icons/cyber-eye.svg", "Icons/list-check.svg",
             "Icons/lite.svg", "Icons/paperclip.svg", "Icons/pin.svg",
             "Badges/hwuchenglung.svg", "Badges/madeinchina-1.svg", "Badges/madeinchina-2.svg",
-            "Badges/madeintaiwan-1.svg", "Badges/madeintaiwan-2.svg",
+            "Badges/madeintaiwan-1.svg", "Badges/madeintaiwan-2.svg", "Badges/mit-license.svg",
             "Support/pay.svg", "Support/telegram.svg", "Support/telegram.png", "Support/Sponsor Code.png"
         ]
         for path in images {

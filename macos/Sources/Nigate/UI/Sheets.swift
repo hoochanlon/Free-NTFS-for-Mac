@@ -156,23 +156,12 @@ struct AboutSheet: View {
                 )
             }
             .font(.body)
+            badgeRow
             Button(L10n.t("about.checkUpdates")) {
                 Task { await model.checkUpdates() }
             }
             .controlSize(.large)
             .frame(maxWidth: .infinity)
-            .overlay(alignment: .trailing) {
-                if let badge = Self.madeInBadge {
-                    Image(nsImage: colorScheme == .dark ? badge.dark : badge.light)
-                        .resizable()
-                        .renderingMode(.original)
-                        .interpolation(.high)
-                        .scaledToFit()
-                        .frame(width: 96, height: 54)
-                        .allowsHitTesting(false)
-                        .accessibilityLabel(Text(verbatim: badge.label))
-                }
-            }
         }
         .padding(24)
         .frame(width: 560)
@@ -184,7 +173,39 @@ struct AboutSheet: View {
         }
     }
 
+    private static let mitLicenseBadge: NSImage? = {
+        if let buildFlags, buildFlags["ShowMITLicenseBadge"] as? Bool != true { return nil }
+        return AboutGlyph.loadSVG("mit-license", in: "Badges")
+    }()
     private static let paperclip = AboutGlyph.loadSVG("paperclip", in: "Icons")
+
+    @ViewBuilder
+    private var badgeRow: some View {
+        if Self.madeInBadge != nil || Self.mitLicenseBadge != nil {
+            HStack(spacing: 12) {
+                if let badge = Self.madeInBadge {
+                    Image(nsImage: colorScheme == .dark ? badge.dark : badge.light)
+                        .resizable()
+                        .renderingMode(.original)
+                        .interpolation(.high)
+                        .scaledToFit()
+                        .frame(width: 108, height: 54)
+                        .accessibilityLabel(Text(verbatim: badge.label))
+                }
+                if let license = Self.mitLicenseBadge {
+                    Image(nsImage: license)
+                        .resizable()
+                        .renderingMode(.template)
+                        .interpolation(.high)
+                        .scaledToFit()
+                        .frame(width: 54, height: 54)
+                        .foregroundStyle(.primary)
+                        .accessibilityLabel(Text(verbatim: "MIT License"))
+                }
+            }
+            .frame(maxWidth: .infinity)
+        }
+    }
 
     private var softwareInfoAndContacts: some View {
         VStack(alignment: .leading, spacing: 14) {
