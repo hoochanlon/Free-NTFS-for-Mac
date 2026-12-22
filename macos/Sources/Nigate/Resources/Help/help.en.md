@@ -354,7 +354,7 @@ Click the title-bar coffee-cup icon to cycle through **Allow Sleep → Never Sle
 - **Never Sleep**: Continuously prevents idle sleep, including when the drive is idle. Use it for long-running work.
 - **Smart Prevent Sleep**: Monitors only mounted NTFS volumes. Reads and writes prevent sleep until about 20 seconds after activity stops. With no NTFS volumes mounted, this mode doesn’t keep your Mac awake.
 
-Sleep prevention stops when the app quits. By default, press and hold the shield in the main window’s title bar or the menu bar panel for 3 seconds to toggle status protection. To use a sliding gesture instead, go to Settings → Status and Hints and select Slide for Status Lock. Drag the shield right to lock or left to unlock. This helps prevent accidental changes; it does not protect disks from failure or data loss.
+Sleep prevention stops when the app quits. Status Lock uses Slide by default. In the main window’s title bar or the menu bar panel, drag the shield right to lock sleep mode or left to unlock it. To use a long press instead, choose Hold for 3 Seconds in Settings → Status and Hints. This helps prevent accidental changes; it does not protect disks from failure or data loss.
 
 ## Chapter 7. Troubleshooting
 

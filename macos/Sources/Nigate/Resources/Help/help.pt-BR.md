@@ -357,7 +357,7 @@ Clique na xícara de café na barra de título para alternar entre **Permitir re
 - **Nunca entrar em repouso**: impede o repouso por inatividade o tempo todo, mesmo quando a unidade está ociosa. Use esse modo para tarefas demoradas.
 - **Prevenção inteligente de repouso**: monitora apenas os volumes NTFS montados. O Nigate impede o repouso enquanto detecta atividade nesses volumes e volta a permiti-lo cerca de 20 segundos após o fim da atividade. Se não houver volumes NTFS montados, o Nigate não bloqueia o repouso.
 
-A prevenção de repouso termina quando você encerra o app. Por padrão, para ativar ou desativar a proteção de estado, mantenha o escudo pressionado por 3 segundos na barra de título da janela principal ou no painel da barra de menus. Se preferir, selecione a opção de deslizar em Ajustes → Status e avisos. Arraste o escudo para a direita para bloquear ou para a esquerda para desbloquear. Esse recurso ajuda a evitar alterações acidentais, mas não protege os discos contra falhas ou perda de dados.
+A prevenção de repouso termina quando você encerra o app. Por padrão, a proteção de estado usa a opção “Deslizar”. Na barra de título da janela principal ou no painel da barra de menus, arraste o escudo para a direita para bloquear o modo de repouso ou para a esquerda para desbloqueá-lo. Se preferir, selecione “Segurar por 3 s” em Ajustes → Status e avisos. Esse recurso ajuda a evitar alterações acidentais, mas não protege os discos contra falhas ou perda de dados.
 
 ## Capítulo 7. Solução de problemas
 

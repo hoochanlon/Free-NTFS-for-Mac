@@ -150,7 +150,7 @@ struct AppSettings: Codable, Sendable, Equatable {
     var preventSleep: Bool = true
     var keepAwake: Bool = false
     var restoreStatusLock: Bool = false
-    var protectInteractionMode: ProtectInteractionMode = .longPress
+    var protectInteractionMode: ProtectInteractionMode = .swipe
     var manuallyReadOnlyDevices: [String] = []
     var mountBackend: NigateMountBackend = .ntfs3gCompatibility
     var themeIsLight: Bool = true

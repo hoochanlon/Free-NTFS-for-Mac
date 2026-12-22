@@ -352,7 +352,7 @@ Klicken Sie auf das Kaffeetassen-Symbol in der Titelleiste, um zwischen **Ruhezu
 - **Nie Ruhezustand**: Verhindert den Ruhezustand dauerhaft, auch wenn das Laufwerk gerade nicht verwendet wird. Geeignet für lange Aufgaben.
 - **Intelligenter Ruhezustandsschutz**: Überwacht nur eingehängte NTFS-Volumes. Lese- und Schreibzugriffe verhindern den Ruhezustand bis etwa 20 Sekunden nach Ende der Aktivität. Ohne eingehängte NTFS-Volumes bleibt der Mac dadurch nicht wach.
 
-Beim Beenden der App wird der Ruhezustandsschutz beendet. Standardmäßig schalten Sie den Statusschutz um, indem Sie das Schildsymbol in der Titelleiste des Hauptfensters oder im Menüleistenfenster 3 Sekunden gedrückt halten. Unter „Einstellungen → Status und Hinweise“ können Sie stattdessen „Ziehen“ wählen. Ziehen Sie das Schildsymbol zum Sperren nach rechts und zum Entsperren nach links. Er verhindert versehentliche Änderungen, schützt aber nicht vor Defekten oder Datenverlust.
+Beim Beenden der App wird der Ruhezustandsschutz beendet. Standardmäßig ist für den Statusschutz „Schieben“ ausgewählt. Ziehen Sie das Schildsymbol in der Titelleiste des Hauptfensters oder im Menüleistenfenster nach rechts, um den Ruhemodus zu sperren, oder nach links, um ihn zu entsperren. Unter „Einstellungen → Status und Hinweise“ können Sie stattdessen „3 Sekunden halten“ wählen. Der Statusschutz verhindert versehentliche Änderungen, schützt aber nicht vor Defekten oder Datenverlust.
 
 ## Kapitel 7. Fehlerbehebung
 

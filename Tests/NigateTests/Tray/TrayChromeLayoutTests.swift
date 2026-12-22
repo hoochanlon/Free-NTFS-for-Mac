@@ -412,7 +412,7 @@ final class TrayChromeLayoutTests: XCTestCase {
             }
         }
 
-        model.settings.protectInteractionMode = .swipe
+        XCTAssertEqual(model.settings.protectInteractionMode, .swipe)
         try await Task.sleep(for: .milliseconds(150))
         try mouse(in: mainWindow, x: titleStart, y: title.bounds.height - 12 - icon / 2, drag: travel)
         XCTAssertTrue(model.protectLocked)

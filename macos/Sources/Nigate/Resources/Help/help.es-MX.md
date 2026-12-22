@@ -357,7 +357,7 @@ Haz clic en el ícono de la taza de café en la barra de título para alternar e
 - **Nunca entrar en reposo**: impide en todo momento que la Mac entre en reposo por inactividad, incluso cuando la unidad está inactiva. Usa este modo para tareas de larga duración.
 - **Prevención inteligente del reposo**: Nigate solo supervisa los volúmenes NTFS montados. Mientras detecta actividad en ellos, impide que la Mac entre en reposo. Unos 20 segundos después de que termina la actividad, vuelve a permitir el reposo. Si no hay volúmenes NTFS montados, no bloquea el reposo.
 
-Cuando sales de la app, Nigate deja de impedir el reposo. De forma predeterminada, para activar o desactivar la protección del estado, mantén presionado el escudo durante 3 segundos en la barra de título de la ventana principal o en el panel de la barra de menús. Si prefieres deslizar, elige esa opción en Configuración → Estado y avisos. Arrastra el escudo hacia la derecha para bloquear o hacia la izquierda para desbloquear. Esta función ayuda a evitar cambios accidentales, pero no protege contra fallas de los discos ni pérdidas de datos.
+Cuando sales de la app, Nigate deja de impedir el reposo. La protección del estado usa la opción «Deslizar» de forma predeterminada. En la barra de título de la ventana principal o en el panel de la barra de menús, arrastra el escudo hacia la derecha para bloquear el modo de reposo o hacia la izquierda para desbloquearlo. Si prefieres mantener presionado el escudo, elige «Mantener 3 s» en Configuración → Estado y avisos. Esta función ayuda a evitar cambios accidentales, pero no protege contra fallas de los discos ni pérdidas de datos.
 
 ## Capítulo 7. Solución de problemas
 

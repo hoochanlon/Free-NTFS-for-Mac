@@ -26,35 +26,47 @@ resolve_app() {
   return 1
 }
 
-echo "══════════════════════════════════════"
-echo "  Nigate · 解除「已損壞」限制"
-echo "══════════════════════════════════════"
+DISPLAY_NAME="${APP_NAME%.app}"
+EXIT_PROMPT="按 Return 鍵結束 / Press Return to exit… "
+
+echo "══════════════════════════════════════════════════════"
+echo "  ${DISPLAY_NAME} · macOS 開啟提示 / macOS launch warnings"
+echo "══════════════════════════════════════════════════════"
 echo ""
-echo "此指令稿會移除應用程式的隔離屬性（quarantine），"
-echo "用於處理未簽署的應用程式出現「已損壞」或「無法驗證開發者」的提示。"
+echo "macOS 可能會顯示「已損壞」或「無法驗證開發者」。"
+echo "macOS may report that the app is damaged or the developer cannot be verified."
+echo ""
+echo "此指令稿會清除應用程式及其內容的所有延伸屬性，包括隔離標記。"
+echo "This script clears all extended attributes from the app and its contents,"
+echo "including the quarantine flag."
+echo "這不會驗證開發者的身分，也不會修復損壞的檔案。"
+echo "This does not verify the developer or repair damaged files."
 echo ""
 
 APP_PATH="$(resolve_app || true)"
 
 if [ -z "${APP_PATH:-}" ]; then
-  echo "找不到 ${APP_NAME}。"
+  echo "找不到 ${APP_NAME}。 / Could not find ${APP_NAME}."
   echo ""
-  echo "請先選擇下列其中一種方式："
-  echo "  1. 將 Nigate.app 拖到「應用程式」後，再執行此指令稿"
-  echo "  2. 將此指令稿與 Nigate.app 放在同一個資料夾後，按兩下指令稿即可執行"
+  echo "請選擇以下任一方式，再按兩下此指令稿："
+  echo "Try either option below, then double-click this script again:"
+  echo "  1. 將 ${APP_NAME} 拖到「應用程式」資料夾。"
+  echo "     Drag ${APP_NAME} to the Applications folder."
+  echo "  2. 將此指令稿與 ${APP_NAME} 放在同一個資料夾。"
+  echo "     Put this script and ${APP_NAME} in the same folder."
   echo ""
-  read -r -p "按 Return 鍵結束..."
+  read -r -p "$EXIT_PROMPT"
   exit 1
 fi
 
-echo "目標應用程式：${APP_PATH}"
-echo "正在移除隔離屬性..."
+echo "目標應用程式 / Target app: ${APP_PATH}"
+echo "正在清除延伸屬性… / Clearing extended attributes…"
 echo ""
 
 if xattr -cr "$APP_PATH"; then
-  echo "處理完成。請重新開啟 Nigate。"
+  echo "已清除延伸屬性。 / Extended attributes cleared."
   echo ""
-  read -r -p "是否現在開啟 Nigate？[Y/n] " answer
+  read -r -p "現在開啟 ${DISPLAY_NAME}？ / Open ${DISPLAY_NAME} now? [Y/n] " answer
   case "${answer:-Y}" in
     [nN]|[nN][oO])
       ;;
@@ -63,12 +75,13 @@ if xattr -cr "$APP_PATH"; then
       ;;
   esac
 else
-  echo "處理失敗。請在「終端機」中手動執行："
+  echo "未能清除所有延伸屬性。以下是執行失敗的指令："
+  echo "Could not clear all extended attributes. The following command failed:"
   echo "  xattr -cr \"${APP_PATH}\""
   echo ""
-  read -r -p "按 Return 鍵結束..."
+  read -r -p "$EXIT_PROMPT"
   exit 1
 fi
 
 echo ""
-read -r -p "按 Return 鍵結束..."
+read -r -p "$EXIT_PROMPT"

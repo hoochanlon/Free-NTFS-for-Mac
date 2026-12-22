@@ -10,6 +10,7 @@ SIGNING_IDENTITY="${DEVELOPER_ID_APPLICATION:-}"
 NOTARY_PROFILE="${NOTARY_PROFILE:-}"
 NOTARIZE="${NOTARIZE:-0}"
 ASSET_DIR="$PROJECT_ROOT/dmg-assets"
+DMG_README="安裝前必讀（README）.md"
 DIST_DIR="$PROJECT_ROOT/dist"
 if [[ ! -d "$ASSET_DIR" ]]; then
   echo "DMG assets directory not found: $ASSET_DIR" >&2
@@ -91,7 +92,7 @@ package_dmg() (
   if [[ "$PACKAGE_NAME" == "Nigate-Lite" ]]; then
     # 只改 Lite 暂存副本，源资产和正式版保持不变。
     sed -i '' "s/Nigate\\.app/${PACKAGE_NAME}.app/g" \
-      "$STAGING_DIR/提示損壞？點我.command" "$STAGING_DIR/README.md"
+      "$STAGING_DIR/提示損壞？點我.command" "$STAGING_DIR/$DMG_README"
   fi
 
   FSKIT_EXTENSION="$STAGING_DIR/$PACKAGE_NAME.app/Contents/Extensions/NigateFSKitExtension.appex"
@@ -179,7 +180,7 @@ tell application "Finder"
   set background picture of opts to backgroundAlias
   set position of item "$PACKAGE_NAME.app" of mountAlias to {192, 188}
   set position of item "Applications" of mountAlias to {576, 188}
-  set position of item "README.md" of mountAlias to {192, 398}
+  set position of item "$DMG_README" of mountAlias to {192, 398}
   set position of item "提示損壞？點我.command" of mountAlias to {576, 398}
   close win
   delay 0.4

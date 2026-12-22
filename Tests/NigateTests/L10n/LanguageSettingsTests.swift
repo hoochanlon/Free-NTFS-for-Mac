@@ -171,11 +171,11 @@ final class LanguageSettingsTests: XCTestCase {
     func testProtectInteractionDefaultsAndPersistence() throws {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).json")
         defer { try? FileManager.default.removeItem(at: url) }
-        XCTAssertEqual(SettingsStore.load(from: url).protectInteractionMode, .longPress)
+        XCTAssertEqual(SettingsStore.load(from: url).protectInteractionMode, .swipe)
         for json in [#"{"restoreStatusLock":true}"#, #"{"restoreStatusLock":true,"protectInteractionMode":"unknown"}"#] {
             try Data(json.utf8).write(to: url)
             let settings = SettingsStore.load(from: url)
-            XCTAssertEqual(settings.protectInteractionMode, .longPress)
+            XCTAssertEqual(settings.protectInteractionMode, .swipe)
             XCTAssertTrue(settings.restoreStatusLock)
         }
         for mode in ProtectInteractionMode.allCases {
