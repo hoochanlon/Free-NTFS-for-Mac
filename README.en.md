@@ -49,6 +49,8 @@ Nigate can also mount volumes automatically, switch multiple volumes between rea
 
 <p>Press each key within 0.2 seconds of the previous one. If you pause longer, start over. Land the combo once and the T-shirt icon appears in both the title bar and the menu bar popover. It stays unlocked after you restart Nigate.</p>
 
+<p>Move reference: <a href="https://occhi-games.com/2020/01/03/1290/#%E8%8D%89%E8%96%99%E4%BA%AC">Kyo Kusanagi’s move list (in Japanese)</a></p>
+
 </details>
 
 <p align="center">
