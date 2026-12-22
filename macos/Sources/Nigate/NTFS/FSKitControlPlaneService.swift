@@ -114,30 +114,11 @@ struct PluginKitMatch: Sendable {
 
 enum PluginKitProbe {
     static func lookup(moduleIdentifier: String) async -> PluginKitMatch? {
-        await Task.detached(priority: .utility) {
-            let process = Process()
-            process.executableURL = URL(fileURLWithPath: "/usr/bin/pluginkit")
-            process.arguments = [
-                "-m",
-                "-v",
-                "-p", FSKitControlPlaneService.extensionPoint,
-                "-i", moduleIdentifier
-            ]
-            let pipe = Pipe()
-            process.standardOutput = pipe
-            process.standardError = FileHandle.nullDevice
-            do {
-                try process.run()
-            } catch {
-                return nil
-            }
-            let data = pipe.fileHandleForReading.readDataToEndOfFile()
-            process.waitUntilExit()
-            guard process.terminationStatus == 0, let text = String(data: data, encoding: .utf8) else {
-                return nil
-            }
-            return parse(text, moduleIdentifier: moduleIdentifier)
-        }.value
+        let result = await Shell.runQuiet("/usr/bin/pluginkit", [
+            "-m", "-v", "-p", FSKitControlPlaneService.extensionPoint, "-i", moduleIdentifier
+        ], timeout: 5)
+        guard result.ok else { return nil }
+        return parse(result.stdout, moduleIdentifier: moduleIdentifier)
     }
 
     static func parse(_ text: String, moduleIdentifier: String) -> PluginKitMatch? {

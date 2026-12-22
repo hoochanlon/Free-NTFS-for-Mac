@@ -23,47 +23,18 @@ enum Privilege {
         let arguments = try validatedArguments(args)
         let wrapped = try wrap(arguments, extraEnv: extraEnv)
 
-        return try await withCheckedThrowingContinuation { continuation in
-            let process = Process()
-            process.executableURL = URL(fileURLWithPath: executable)
-            process.arguments = ["-S"] + wrapped
-            process.environment = environment(for: arguments.first ?? "")
-            let out = Pipe()
-            let err = Pipe()
-            let input = Pipe()
-            process.standardOutput = out
-            process.standardError = err
-            process.standardInput = input
-
-            let box = SudoBox(continuation)
-            process.terminationHandler = { proc in
-                let stdout = String(data: out.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
-                let stderr = String(data: err.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
-                box.finish(status: proc.terminationStatus, stdout: stdout, stderr: stderr)
-            }
-
-            do {
-                try process.run()
-                try input.fileHandleForWriting.write(contentsOf: Data((password + "\n").utf8))
-                try? input.fileHandleForWriting.close()
-            } catch {
-                box.fail(error)
-                return
-            }
-
-            if timeout > 0 {
-                DispatchQueue.global().asyncAfter(deadline: .now() + timeout) {
-                    guard process.isRunning else { return }
-                    process.terminate()
-                    DispatchQueue.global().asyncAfter(deadline: .now() + 0.5) {
-                        if process.isRunning {
-                            kill(process.processIdentifier, SIGKILL)
-                        }
-                        box.timeout()
-                    }
-                }
-            }
-        }
+        let result = try await Shell.run(
+            executable, ["-S"] + wrapped, timeout: timeout,
+            env: environment(for: arguments.first ?? ""),
+            standardInput: Data((password + "\n").utf8), interruptOnCancel: false
+        )
+        guard !result.ok else { return result }
+        let combined = result.stderr + " " + result.stdout
+        if PasswordError.isIncorrect(combined) { throw AppError.incorrectPassword }
+        if FuseLibrary.isMissingLibraryError(combined) { throw AppError.macfuseMissing }
+        if NTFSMountIssue.isUnclean(combined) { throw AppError.uncleanVolume }
+        let message = result.stderr.trimmingCharacters(in: .whitespacesAndNewlines)
+        throw AppError.failed(message.isEmpty ? "退出码 \(result.status)" : message)
     }
 
     private static func validatedArguments(_ args: [String]) throws -> [String] {
@@ -101,53 +72,5 @@ enum Privilege {
             env["PATH"] = Shell.systemPath.joined(separator: ":")
         }
         return env
-    }
-}
-
-private final class SudoBox: @unchecked Sendable {
-    private var continuation: CheckedContinuation<ShellResult, Error>?
-    private let lock = NSLock()
-
-    init(_ continuation: CheckedContinuation<ShellResult, Error>) {
-        self.continuation = continuation
-    }
-
-    func finish(status: Int32, stdout: String, stderr: String) {
-        lock.lock()
-        let item = continuation
-        continuation = nil
-        lock.unlock()
-        guard let item else { return }
-        if status == 0 {
-            item.resume(returning: ShellResult(stdout: stdout, stderr: stderr, status: status))
-            return
-        }
-        let combined = (stderr + " " + stdout)
-        if PasswordError.isIncorrect(combined) {
-            item.resume(throwing: AppError.incorrectPassword)
-        } else if FuseLibrary.isMissingLibraryError(combined) {
-            item.resume(throwing: AppError.macfuseMissing)
-        } else if NTFSMountIssue.isUnclean(combined) {
-            item.resume(throwing: AppError.uncleanVolume)
-        } else {
-            let message = stderr.trimmingCharacters(in: .whitespacesAndNewlines)
-            item.resume(throwing: AppError.failed(message.isEmpty ? "退出码 \(status)" : message))
-        }
-    }
-
-    func fail(_ error: Error) {
-        lock.lock()
-        let item = continuation
-        continuation = nil
-        lock.unlock()
-        item?.resume(throwing: error)
-    }
-
-    func timeout() {
-        lock.lock()
-        let item = continuation
-        continuation = nil
-        lock.unlock()
-        item?.resume(throwing: AppError.timeout("操作超时"))
     }
 }

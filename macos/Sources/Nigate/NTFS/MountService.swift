@@ -150,7 +150,7 @@ struct MountService {
         clearMarker(device.disk)
         // 内核卸完后 Disk Arbitration 可能抢挂。短等再核对，避免 1 秒窗口里又挂上读写。
         try await Task.sleep(nanoseconds: 300_000_000)
-        if MountTable.hasReadWrite(devicePath: device.devicePath, mounts: await currentMounts()) {
+        if MountTable.hasReadWrite(devicePath: device.devicePath, mounts: try await MountTable.current()) {
             try await unmountUntilGone(
                 device,
                 password: &password,
@@ -160,7 +160,7 @@ struct MountService {
         }
         switch backend {
         case .fsKit:
-            if MountTable.isReadOnlyOnly(devicePath: device.devicePath, mounts: await currentMounts()) {
+            if MountTable.isReadOnlyOnly(devicePath: device.devicePath, mounts: try await MountTable.current()) {
                 return DeviceActionSuccess(key: "messages.restoreSuccess")
             }
             // FSKit 默认可写；还原只读必须显式 rdonly，不能走无选项 mount。
@@ -178,7 +178,7 @@ struct MountService {
         let parent = DiskSafety.parentDiskPath(device.devicePath)
         guard DiskSafety.isWholeDisk(parent) else { throw AppError.invalidPath }
         executionChanged(true)
-        let result = await Shell.runQuiet("/usr/sbin/diskutil", ["eject", parent], timeout: 12)
+        let result = try await Shell.run("/usr/sbin/diskutil", ["eject", parent], timeout: 12, interruptOnCancel: false)
         if !result.ok { throw AppError.failed("推出设备失败: \(result.text)") }
         clearMarker(device.disk)
         return DeviceActionSuccess(key: "messages.ejectSuccess")
@@ -229,7 +229,7 @@ struct MountService {
         if trimmed.isEmpty || trimmed.count > 32 || trimmed.range(of: #"[\\/:*?"<>|]"#, options: .regularExpression) != nil || trimmed.rangeOfCharacter(from: .controlCharacters) != nil {
             throw AppError.coded("RENAME_INVALID_NAME")
         }
-        let mounts = await currentMounts()
+        let mounts = try await MountTable.current()
         var renamed = device
         renamed.volumeName = trimmed
         renamed.volume = ""
@@ -315,23 +315,23 @@ struct MountService {
         do {
             _ = try await run(["diskutil", "unmountDisk", "force", parent], password: &password, refreshKey: "messages.passwordDialog.formatDevice", name: volumeName)
         } catch {
-            await bestEffortUnmountDisk(parent)
+            if Self.canRetryCommand(error) { await bestEffortUnmountDisk(parent) }
             throw AppError.coded("FORMAT_UNMOUNT_FAILED:\(error.localizedDescription)")
         }
         try await Task.sleep(nanoseconds: 500_000_000)
+        // 查询失败或目标已变化时，不能再用旧盘号执行清理命令。
         guard let dataPath = await gptDataPartition(parent) else {
-            await bestEffortUnmountDisk(parent)
             throw AppError.failed("无法确认新建的 NTFS 数据分区，已停止格式化以避免写入错误设备")
         }
+        try await assertPostEraseTarget(parent: parent, dataPath: dataPath)
         do {
-            try await assertPostEraseTarget(parent: parent, dataPath: dataPath)
             _ = try await run([mkntfs, "-Q", "-L", volumeName, dataPath], password: &password, refreshKey: "messages.passwordDialog.formatDevice", name: volumeName, timeout: 120)
         } catch {
-            await bestEffortUnmountDisk(parent)
+            if Self.canRetryCommand(error) { await bestEffortUnmountDisk(parent) }
             throw AppError.coded("FORMAT_MKNTFS_FAILED:\(error.localizedDescription)")
         }
         try await Task.sleep(nanoseconds: 500_000_000)
-        let remount = await Shell.runQuiet("/usr/sbin/diskutil", ["mountDisk", parent], timeout: 12)
+        let remount = try await Shell.run("/usr/sbin/diskutil", ["mountDisk", parent], timeout: 12, interruptOnCancel: false)
         if !remount.ok {
             await bestEffortUnmountDisk(parent)
             throw AppError.coded("FORMAT_REMOUNT_FAILED:\(remount.text)")
@@ -367,16 +367,12 @@ struct MountService {
         return next
     }
 
-    private func currentMounts() async -> [MountedVolume] {
-        MountTable.parse(await Shell.runQuiet("/sbin/mount", timeout: 3).stdout)
+    private func isPresentInMountTable(_ devicePath: String) async throws -> Bool {
+        try await MountTable.current().contains { $0.devicePath == devicePath }
     }
 
-    private func isPresentInMountTable(_ devicePath: String) async -> Bool {
-        await currentMounts().contains { $0.devicePath == devicePath }
-    }
-
-    private func isMountedReadWrite(_ devicePath: String) async -> Bool {
-        MountTable.hasReadWrite(devicePath: devicePath, mounts: await currentMounts())
+    private func isMountedReadWrite(_ devicePath: String) async throws -> Bool {
+        MountTable.hasReadWrite(devicePath: devicePath, mounts: try await MountTable.current())
     }
 
     /// 已经不在挂载表里就当卸载成功，避免同名卷误伤后把「not currently mounted」堆成错误框。
@@ -399,79 +395,56 @@ struct MountService {
         try await Self.unmountUntilGone(
             failure: failure,
             attempts: {
-                let mounts = MountTable.rows(for: device.devicePath, in: await currentMounts())
+                let mounts = MountTable.rows(for: device.devicePath, in: try await MountTable.current())
                 if mounts.isEmpty { return nil }
-                let points = mounts.map(\.mountPoint) + [device.volume]
+                let points = mounts.map(\.mountPoint)
                 probeRemovableVolumeAccess(points)
                 return VolumeUnmount.attempts(devicePath: device.devicePath, mountPoints: points)
             },
-            isPresent: { await isPresentInMountTable(device.devicePath) },
+            isPresent: { try await isPresentInMountTable(device.devicePath) },
             perform: { try await performUnmount($0, password: &password, refreshKey: refreshKey, name: device.volumeName) }
         )
     }
 
     static func unmountUntilGone(
         failure: String,
-        attempts: () async -> [VolumeUnmount.Attempt]?,
-        isPresent: () async -> Bool,
+        attempts: () async throws -> [VolumeUnmount.Attempt]?,
+        isPresent: () async throws -> Bool,
         perform: (VolumeUnmount.Attempt) async throws -> Void
     ) async throws {
         var lastError: Error?
+        var sawNotPermitted = false
         for _ in 1...4 {
-            guard let round = await attempts() else { return }
-            do {
-                try await unmountOnce(round, isPresent: isPresent, perform: perform)
-            } catch AppError.incorrectPassword {
-                throw AppError.incorrectPassword
-            } catch where !Self.isUserCancellation(error) {
-                if let app = error as? AppError, case .unmountNotPermitted = app {
-                    lastError = app
-                    break
+            try Task.checkCancellation()
+            guard let round = try await attempts() else { return }
+            guard !round.isEmpty else { throw AppError.invalidPath }
+            for attempt in round {
+                // 状态查询失败时，不能把未知当成卸载成功，也不能继续升级为强制卸载。
+                guard try await isPresent() else { return }
+                try Task.checkCancellation()
+                do {
+                    try await perform(attempt)
+                } catch AppError.incorrectPassword {
+                    throw AppError.incorrectPassword
+                } catch where Self.canRetryCommand(error) {
+                    let issue = VolumeUnmount.classify(error.localizedDescription)
+                    if issue == .alreadyUnmounted { continue }
+                    if issue == .notPermitted { sawNotPermitted = true }
+                    lastError = error
                 }
-                lastError = error
             }
-        }
-        if await !isPresent() { return }
-        if let app = lastError as? AppError, case .unmountNotPermitted = app {
-            throw app
+            guard try await isPresent() else { return }
+            if sawNotPermitted { break }
         }
         throw VolumeUnmount.finishError(
-            sawNotPermitted: VolumeUnmount.classify(lastError?.localizedDescription ?? "") == .notPermitted,
-            lastError: lastError,
-            fallback: "\(failure): 仍有挂载记录"
+            sawNotPermitted: sawNotPermitted, lastError: lastError, fallback: "\(failure): 仍有挂载记录"
         )
     }
 
-    private static func unmountOnce(
-        _ attempts: [VolumeUnmount.Attempt],
-        isPresent: () async -> Bool,
-        perform: (VolumeUnmount.Attempt) async throws -> Void
-    ) async throws {
-        guard !attempts.isEmpty else { throw AppError.invalidPath }
-        var lastError: Error?
-        var sawNotPermitted = false
-        for attempt in attempts {
-            if await !isPresent() { return }
-            do {
-                try await perform(attempt)
-            } catch AppError.incorrectPassword {
-                throw AppError.incorrectPassword
-            } catch where !Self.isUserCancellation(error) {
-                let issue = VolumeUnmount.classify(error.localizedDescription)
-                if issue == .alreadyUnmounted {
-                    if await !isPresent() { return }
-                    continue
-                }
-                if issue == .notPermitted { sawNotPermitted = true }
-                lastError = error
-            }
-        }
-        if await !isPresent() { return }
-        throw VolumeUnmount.finishError(
-            sawNotPermitted: sawNotPermitted,
-            lastError: lastError,
-            fallback: "仍有挂载记录"
-        )
+    // 超时后系统服务可能还在处理上一条请求，不能立刻换通道重发。
+    private static func canRetryCommand(_ error: Error) -> Bool {
+        if case AppError.timeout = error { return false }
+        return !isUserCancellation(error) && !(error is CancellationError)
     }
 
     private func performUnmount(
@@ -489,7 +462,7 @@ struct MountService {
             )
             return
         }
-        let result = await Shell.runQuiet(attempt.executable, attempt.arguments, timeout: 8)
+        let result = try await Shell.run(attempt.executable, attempt.arguments, timeout: 8, interruptOnCancel: false)
         if result.ok { return }
         let text = result.text
         if VolumeUnmount.classify(text) == .alreadyUnmounted { return }
@@ -509,7 +482,7 @@ struct MountService {
         refreshKey: String,
         failure: String = "卸载失败"
     ) async throws {
-        guard await isPresentInMountTable(device.devicePath) else { return }
+        guard try await isPresentInMountTable(device.devicePath) else { return }
         try await unmountUntilGone(device, password: &password, refreshKey: refreshKey, failure: failure)
     }
 
@@ -525,8 +498,8 @@ struct MountService {
         var used = Set<String>()
         var recovered = false
         for _ in 1...3 {
-            if await isMountedReadWrite(device.devicePath) { return true }
-            let mountPoint = VolumeMountPoint.allocate(for: device, mounts: await currentMounts())
+            if try await isMountedReadWrite(device.devicePath) { return true }
+            let mountPoint = VolumeMountPoint.allocate(for: device, mounts: try await MountTable.current())
             guard DiskSafety.isSafeMountPoint(mountPoint), !used.contains(mountPoint) else { break }
             used.insert(mountPoint)
             do {
@@ -544,7 +517,7 @@ struct MountService {
                 throw CancelledAfterRepair()
             } catch where !Self.isUserCancellation(error) {
                 lastError = NTFSMountIssue.mapped(error)
-                if await isMountedReadWrite(device.devicePath) { return true }
+                if try await isMountedReadWrite(device.devicePath) { return true }
                 if !recovered, NTFSMountIssue.isUnclean(error) {
                     recovered = true
                     used.removeAll()
@@ -556,7 +529,7 @@ struct MountService {
                 }
             }
         }
-        if await isMountedReadWrite(device.devicePath) { return true }
+        if try await isMountedReadWrite(device.devicePath) { return true }
         if let lastError { throw NTFSMountIssue.mapped(lastError) }
         return false
     }
@@ -599,10 +572,10 @@ struct MountService {
         password: inout String,
         refreshKey: String
     ) async throws {
-        if MountTable.isReadOnlyOnly(devicePath: device.devicePath, mounts: await currentMounts()) {
+        if MountTable.isReadOnlyOnly(devicePath: device.devicePath, mounts: try await MountTable.current()) {
             return
         }
-        if MountTable.hasReadWrite(devicePath: device.devicePath, mounts: await currentMounts()) {
+        if MountTable.hasReadWrite(devicePath: device.devicePath, mounts: try await MountTable.current()) {
             try await unmountUntilGone(
                 device,
                 password: &password,
@@ -610,7 +583,7 @@ struct MountService {
                 failure: "卸载失败，无法还原只读模式"
             )
         }
-        let mountPoint = VolumeMountPoint.allocate(for: device, mounts: await currentMounts())
+        let mountPoint = VolumeMountPoint.allocate(for: device, mounts: try await MountTable.current())
         guard DiskSafety.isSafeMountPoint(mountPoint) else { throw AppError.invalidPath }
         _ = try await run(
             ["mkdir", "-p", mountPoint],
@@ -625,7 +598,7 @@ struct MountService {
                 refreshKey: refreshKey,
                 name: device.volumeName
             )
-        } catch where !Self.isUserCancellation(error) {
+        } catch where Self.canRetryCommand(error) {
             do {
                 _ = try await run(
                     ["mount", "-t", "ntfs", "-o", "rdonly", device.devicePath, mountPoint],
@@ -633,11 +606,11 @@ struct MountService {
                     refreshKey: refreshKey,
                     name: device.volumeName
                 )
-            } catch where !Self.isUserCancellation(error) {
-                let fallback = await Shell.runQuiet(
+            } catch where Self.canRetryCommand(error) {
+                let fallback = try await Shell.run(
                     "/usr/sbin/diskutil",
                     ["mount", "readOnly", "-mountPoint", mountPoint, device.devicePath],
-                    timeout: 8
+                    timeout: 8, interruptOnCancel: false
                 )
                 guard fallback.ok else {
                     throw AppError.failed("还原只读挂载失败: \(fallback.text.isEmpty ? error.localizedDescription : fallback.text)")
@@ -650,9 +623,7 @@ struct MountService {
     /// 确认内核挂载表已带 read-only，避免“看似成功、实际仍可写”。
     /// 同一节点若还留着 ntfs-3g 读写行，第一行只读不能当作成功。
     private func assertMountedReadOnly(_ devicePath: String) async throws {
-        let mounts = await Shell.runQuiet("/sbin/mount", timeout: 3)
-        guard mounts.ok,
-              MountTable.isReadOnlyOnly(devicePath: devicePath, mounts: MountTable.parse(mounts.stdout)) else {
+        guard MountTable.isReadOnlyOnly(devicePath: devicePath, mounts: try await MountTable.current()) else {
             throw AppError.failed("系统已挂载但未进入只读模式（可能被 FSKit 以读写挂上），操作已停止")
         }
     }
@@ -743,9 +714,9 @@ struct MountService {
                 refreshKey: "messages.passwordDialog.renameDevice",
                 name: device.volumeName
             )
-        } catch AppError.cancelled {
-            // 卷标已写入；停止后续挂载，不能把整次改名报告为已取消。
-            throw AppError.coded("RENAME_REMOUNT_FAILED:\(AppError.cancelled.localizedDescription)")
+        } catch where !Self.canRetryCommand(error) {
+            // 卷标已写入，但取消或超时后不能与仍在处理的 GPT 命令抢挂载。
+            throw AppError.coded("RENAME_REMOUNT_FAILED:\(error.localizedDescription)")
         } catch {
             return
         }
@@ -788,9 +759,9 @@ struct MountService {
             } catch is CancelledAfterRepair {
                 // 外层修复/改名已负责报告部分完成，不再重试或重复包装修复警告。
                 throw AppError.cancelled
-            } catch where !Self.isUserCancellation(error) {
+            } catch where Self.canRetryCommand(error) {
                 lastError = error
-                // 内核/diskutil 在写盘工具后偶发短暂不可用，退避重试。
+                // 仅对可重试错误退避。超时后系统可能仍在完成上一次挂载。
                 if attempt < 3 {
                     try await Task.sleep(nanoseconds: UInt64(attempt) * 700_000_000)
                     try await assertDeviceNodePresent(device)
@@ -802,7 +773,9 @@ struct MountService {
 
     private func bestEffortUnmountDisk(_ parent: String) async {
         guard DiskSafety.isWholeDisk(parent) else { return }
-        _ = await Shell.runQuiet("/usr/sbin/diskutil", ["unmountDisk", "force", parent], timeout: 8)
+        _ = try? await Shell.run(
+            "/usr/sbin/diskutil", ["unmountDisk", "force", parent], timeout: 8, interruptOnCancel: false
+        )
     }
 
     private func gptDataPartition(_ parent: String) async -> String? {

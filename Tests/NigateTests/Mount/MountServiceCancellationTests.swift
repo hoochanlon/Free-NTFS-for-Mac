@@ -55,6 +55,62 @@ final class MountServiceCancellationTests: XCTestCase {
         }
     }
 
+    func testUnreadableMountTableIsNotAnUnmountedVolume() throws {
+        let root = "/dev/disk3s1s1 on / (apfs, sealed, local, read-only)\n"
+        let valid = ShellResult(stdout: root, stderr: "", status: 0)
+        XCTAssertTrue(try MountTable.snapshot(valid).isEmpty)
+        for invalid in [ShellResult(stdout: root, stderr: "failed", status: 1),
+                        ShellResult(stdout: "", stderr: "", status: 0),
+                        ShellResult(stdout: "partial", stderr: "", status: 0),
+                        ShellResult(stdout: root + "/dev/disk4s1 on /Volumes/USB (ntfs,", stderr: "", status: 0)] {
+            XCTAssertThrowsError(try MountTable.snapshot(invalid))
+        }
+    }
+
+    func testFailedStateReadAndTimeoutStopBeforeFallback() async throws {
+        for failRead in [true, false] {
+            var calls = 0
+            do {
+                try await MountService.unmountUntilGone(
+                    failure: "mock",
+                    attempts: { self.steps },
+                    isPresent: {
+                        if failRead && calls > 0 { throw AppError.failed("mount unavailable") }
+                        return true
+                    },
+                    perform: { _ in
+                        calls += 1
+                        if !failRead { throw AppError.timeout("timeout") }
+                    }
+                )
+                XCTFail("挂载状态未知不能当作已成功")
+            } catch AppError.failed(let reason) {
+                XCTAssertTrue(failRead)
+                XCTAssertEqual(reason, "mount unavailable")
+            } catch AppError.timeout {
+                XCTAssertFalse(failRead)
+            }
+            XCTAssertEqual(calls, 1)
+        }
+    }
+
+    func testTaskCancellationStopsBeforeNextUnmountChannel() async throws {
+        var calls = 0
+        do {
+            try await MountService.unmountUntilGone(
+                failure: "mock",
+                attempts: { self.steps },
+                isPresent: { true },
+                perform: { _ in
+                    calls += 1
+                    throw CancellationError()
+                }
+            )
+            XCTFail("任务取消后不能切换命令通道")
+        } catch is CancellationError { }
+        XCTAssertEqual(calls, 1)
+    }
+
     func testDisappearingMountStillEndsRetry() async throws {
         var calls = 0
         try await MountService.unmountUntilGone(

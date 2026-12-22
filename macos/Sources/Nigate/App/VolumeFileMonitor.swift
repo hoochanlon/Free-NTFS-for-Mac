@@ -94,7 +94,7 @@ final class VolumeFileMonitor: @unchecked Sendable {
     }
 
     private func makeSource(original: String, resolved: String) -> DispatchSourceFileSystemObject? {
-        let fd = resolved.withCString { Darwin.open($0, O_EVTONLY | O_DIRECTORY) }
+        let fd = resolved.withCString { Darwin.open($0, O_EVTONLY | O_DIRECTORY | O_CLOEXEC) }
         guard fd >= 0 else { return nil }
         let source = DispatchSource.makeFileSystemObjectSource(
             fileDescriptor: fd,

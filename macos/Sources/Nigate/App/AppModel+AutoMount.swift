@@ -45,7 +45,7 @@ extension AppModel {
     }
 
     private var canAutoMountNow: Bool {
-        guard quitPhase == .idle, !Task.isCancelled else { return false }
+        guard quitPhase == .idle, !Task.isCancelled, !scanQueue.lastReadFailed else { return false }
         guard !scanQueue.occupied, deviceReservations.isEmpty else {
             scanQueue.requestAutoMount()
             return false

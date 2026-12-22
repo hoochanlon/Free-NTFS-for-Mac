@@ -186,6 +186,22 @@ final class DeviceOperationCoordinationTests: XCTestCase {
         XCTAssertEqual(readbacks, [[a.parentDisk], [other.parentDisk]])
     }
 
+    func testBatchStopsUsingStaleTargetsAfterFailedReadback() async {
+        let a = device("disk901s1"), b = device("disk902s1")
+        let model = makeModel([a, b])
+        var readbacks = [Set<String>]()
+        model.scanQueue.scanner = { [weak model] _ in
+            readbacks.append(model?.busyDisks ?? [])
+            return nil
+        }
+        model.runBatch(.eject, title: "Eject", symbol: "eject")
+        await waitForRelease(model)
+        XCTAssertEqual(readbacks, [[a.parentDisk]], "回读失败时不得按旧盘号执行批量下一项")
+        XCTAssertTrue(model.scanQueue.lastReadFailed)
+        XCTAssertNotNil(model.alert)
+        XCTAssertEqual(model.devices, [a, b])
+    }
+
     func testInFlightScanRevalidatesSingleAndBatchBeforeRunning() async {
         for batch in [false, true] {
             let a = device("disk901s1"), b = device("disk902s1")
@@ -259,6 +275,48 @@ final class DeviceOperationCoordinationTests: XCTestCase {
         model.alert = nil
         await model.applyAutoMount(explicit: false)
         XCTAssertEqual(readbacks, [[a.parentDisk]], "推出失败不能立即转读写或改挂同盘分区")
+    }
+
+    func testFailedRefreshKeepsLastSnapshotWithoutAutomaticActions() async {
+        let disk = device("disk901s1")
+        let model = makeModel([disk])
+        var scans = 0
+        model.scanQueue.scanner = { _ in scans += 1; return nil }
+        await model.refreshDevices(background: false)
+        XCTAssertEqual(scans, 1)
+        XCTAssertEqual(model.devices, [disk])
+        XCTAssertFalse(model.scanQueue.occupied)
+        XCTAssertFalse(model.isScanningDevices)
+        XCTAssertTrue(model.didFinishDeviceScan)
+        XCTAssertNil(model.alert, "不能对上一次的快照自动挂载")
+        XCTAssertNotNil(model.toast)
+        model.scanQueue.scanner = { _ in [] }
+        await model.refreshDevices()
+        XCTAssertTrue(model.devices.isEmpty, "下一次可信的空列表应正常发布")
+        XCTAssertFalse(model.scanQueue.lastReadFailed)
+    }
+
+    func testQueuedActionRechecksTargetAfterScanFailure() async {
+        let disk = device("disk901s1")
+        var replacement = disk
+        replacement.volumeUuid = "new"
+        let model = makeModel([disk])
+        var scans = 0
+        model.scanQueue.scanner = { [weak model] _ in
+            scans += 1
+            if scans == 1 {
+                model?.perform(.eject, on: disk)
+                await Task.yield()
+                return nil
+            }
+            XCTAssertTrue(model?.busyDisks.isEmpty == true)
+            return [replacement]
+        }
+        await model.refreshDevices(applyAutoMount: false)
+        await waitForRelease(model)
+        XCTAssertEqual(scans, 2)
+        XCTAssertNil(model.alert)
+        XCTAssertEqual(model.devices, [replacement])
     }
 
     func testAutoMountResumesAfterDialogWithoutRepeatingFailedVolume() async {

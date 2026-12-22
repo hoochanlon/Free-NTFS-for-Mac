@@ -279,9 +279,10 @@ final class SleepGuard {
         proc.standardOutput = FileHandle.nullDevice
         proc.standardError = FileHandle.nullDevice
         proc.qualityOfService = .userInitiated
-        proc.terminationHandler = { [weak self] _ in
+        proc.terminationHandler = { [weak self] finished in
             Task { @MainActor [weak self] in
-                guard let self, !self.retired else { return }
+                // 上一轮的退出回调可能晚于重新开启，不能清掉新进程或再拉起一份。
+                guard let self, !self.retired, self.caffeinate === finished else { return }
                 self.caffeinate = nil
                 guard self.wantHold, !self.hasDisplayAssertion else { return }
                 self.startCaffeinate()

@@ -112,7 +112,7 @@ final class DependencyWatch: @unchecked Sendable {
     }
 
     private func makeSource(path: String) -> DispatchSourceFileSystemObject? {
-        let fd = path.withCString { Darwin.open($0, O_EVTONLY | O_DIRECTORY) }
+        let fd = path.withCString { Darwin.open($0, O_EVTONLY | O_DIRECTORY | O_CLOEXEC) }
         guard fd >= 0 else { return nil }
         let source = DispatchSource.makeFileSystemObjectSource(
             fileDescriptor: fd,

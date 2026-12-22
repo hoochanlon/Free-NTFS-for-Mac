@@ -33,6 +33,27 @@ struct MountedVolume: Sendable, Equatable {
 /// 行格式固定为：`<device> on <mountPoint> (<opt>, <opt>, ...)`。
 /// 解析不出设备与挂载点的对应关系时直接丢弃，不做猜测。
 enum MountTable {
+    // macOS 即使没有外接卷，完整的挂载表也应包含根文件系统。
+    // 命令失败或空输出不是「已卸载」，不能据此继续写盘或分配挂载点。
+    static func snapshot(_ result: ShellResult) throws -> [MountedVolume] {
+        let lines = result.stdout.split(whereSeparator: \.isNewline)
+        guard result.ok, lines.contains(where: { $0.contains(" on / (") && $0.hasSuffix(")") }) else {
+            throw AppError.failed("无法读取系统挂载表，操作已停止")
+        }
+        // 不能把被截断的外接卷记录静默丢掉，否则上层会误判成卸载成功。
+        return try lines.compactMap { line in
+            let row = parseLine(String(line))
+            if row == nil, line.hasPrefix("/dev/"), line.contains(" on /Volumes/") {
+                throw AppError.failed("无法读取系统挂载表，操作已停止")
+            }
+            return row
+        }
+    }
+
+    static func current() async throws -> [MountedVolume] {
+        try snapshot(await Shell.run("/sbin/mount", timeout: 3))
+    }
+
     static func parse(_ output: String) -> [MountedVolume] {
         output.split(whereSeparator: \.isNewline).compactMap { parseLine(String($0)) }
     }

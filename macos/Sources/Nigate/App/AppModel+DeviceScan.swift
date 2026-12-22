@@ -70,19 +70,22 @@ final class DeviceScanQueue {
 
     // 扫描会逐盘异步读取。期间收到的断开事件优先于这一轮的旧结果，不影响后续同号盘。
     private var removals: [UUID: Set<String>] = [:]
-    var scanner: @MainActor ([NTFSDevice]) async -> [NTFSDevice] = DeviceScanner.scan
+    fileprivate(set) var lastReadFailed = false
+    var scanner: @MainActor ([NTFSDevice]) async -> [NTFSDevice]? = DeviceScanner.scan
 
     func noteDisappearance(_ bsdName: String) {
         for id in removals.keys { removals[id]?.insert(bsdName) }
     }
 
     func read(
-        _ known: [NTFSDevice], using scan: (@MainActor ([NTFSDevice]) async -> [NTFSDevice])? = nil
-    ) async -> [NTFSDevice] {
+        _ known: [NTFSDevice], using scan: (@MainActor ([NTFSDevice]) async -> [NTFSDevice]?)? = nil
+    ) async -> [NTFSDevice]? {
         let id = UUID()
         removals[id] = []
-        let scanned = await (scan ?? scanner)(known)
-        guard let gone = removals.removeValue(forKey: id), !gone.isEmpty else { return scanned }
+        let result = await (scan ?? scanner)(known)
+        let gone = removals.removeValue(forKey: id) ?? []
+        lastReadFailed = result == nil || Task.isCancelled
+        guard let scanned = result, !Task.isCancelled else { return nil }
         return scanned.filter { !gone.contains($0.disk) && !gone.contains($0.parentDisk) }
     }
 }
@@ -174,9 +177,14 @@ extension AppModel {
         repeat {
             if DeviceScanCommit.decide(quitPhase) == .drop { return }
             scanQueue.rescanRequested = false
-            let scanned = await scanQueue.read(transitions.knownDevices + devices)
-            if Task.isCancelled {
-                scanQueue.rescanRequested = true
+            guard let scanned = await scanQueue.read(transitions.knownDevices + devices) else {
+                // 保留最近一次可信快照。首扫失败也应结束转圈，下一次刷新再尝试。
+                if !Task.isCancelled && quitPhase == .idle {
+                    published = true
+                    if !background || !didFinishDeviceScan {
+                        showToast(L10n.t("messages.refreshFailed", ["error": "mount / diskutil list"]))
+                    }
+                }
                 return
             }
             guard DeviceScanCommit.decide(quitPhase) != .drop else { return }
@@ -199,14 +207,18 @@ extension AppModel {
     func refreshDevicesAfterAction(
         _ action: DeviceAction,
         device: NTFSDevice,
-        scan: (@MainActor ([NTFSDevice]) async -> [NTFSDevice])? = nil,
+        scan: (@MainActor ([NTFSDevice]) async -> [NTFSDevice]?)? = nil,
         onReadback: () -> Void
     ) async {
         // 调用方持有扫描队列，命令期间的通知由本次回读覆盖，回读期间的新通知仍需补扫。
         scanQueue.rescanRequested = false
         beginDeviceScan(background: true)
         for attempt in 0..<10 {
-            let scanned = await scanQueue.read(transitions.knownDevices + devices, using: scan)
+            guard let scanned = await scanQueue.read(transitions.knownDevices + devices, using: scan) else {
+                // 本次回读不可用，释放操作后只补扫一次，避免十轮连续超时。
+                scanQueue.rescanRequested = true
+                break
+            }
             if DeviceScanCommit.decide(quitPhase) == .drop { break }
             // 必须对照真实扫描结果，而不是已经钉住的卡片。
             if transitions.matches(scanned, after: action, device: device) || attempt == 9 {

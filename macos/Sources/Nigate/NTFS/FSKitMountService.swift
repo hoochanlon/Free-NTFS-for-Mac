@@ -14,7 +14,7 @@ enum FSKitMountService {
         run: (_ args: [String], _ password: inout String, _ refreshKey: String, _ name: String, _ timeout: TimeInterval) async throws -> ShellResult,
         password: inout String
     ) async throws -> DeviceActionSuccess {
-        let mounts = MountTable.parse(await Shell.runQuiet("/sbin/mount", timeout: 3).stdout)
+        let mounts = try await MountTable.current()
         let mountPoint = VolumeMountPoint.allocate(for: device, mounts: mounts)
         guard DiskSafety.isSafeMountPoint(mountPoint) else { throw AppError.invalidPath }
 
@@ -30,7 +30,7 @@ enum FSKitMountService {
         if !readOnly {
             try await assertMountedReadWrite(devicePath: device.devicePath, name: device.volumeName) {
                 let result = await Shell.runQuiet("/sbin/mount", timeout: 2)
-                return result.ok ? MountTable.parse(result.stdout) : nil
+                return try? MountTable.snapshot(result)
             }
         }
         return DeviceActionSuccess(

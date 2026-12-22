@@ -96,7 +96,7 @@ extension MountService {
             throw AppError.failed("设备信息已变化或不是 NTFS 分区，操作已停止")
         }
         let mounts = await Shell.runQuiet("/sbin/mount", timeout: 3)
-        guard mounts.ok else {
+        guard (try? MountTable.snapshot(mounts)) != nil else {
             throw AppError.failed("设备信息已变化或不是 NTFS 分区，操作已停止")
         }
         // 原生 xntfs，或已确认的 macfuse/ntfs-3g 挂载事实

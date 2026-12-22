@@ -219,6 +219,11 @@ extension AppModel {
             // 等当前扫描发布后再复核目标；批量的确认范围校验和逐卷执行共用一次访问。
             await scanQueue.withAccess {
                 guard self.quitPhase == .idle, !Task.isCancelled else { return }
+                // 等待期间上一次探测失败，必须先取得可信状态，再复核预留目标。
+                if self.scanQueue.lastReadFailed {
+                    await self.scanDevicesLocked(background: false)
+                    guard !self.scanQueue.lastReadFailed else { return }
+                }
                 await work(owner)
             }
             deviceReservations.removeValue(forKey: owner)
@@ -418,7 +423,9 @@ extension AppModel {
 
     /// 等待扫描或其他任务期间可能已拔盘、换盘，或已经达到目标状态。
     private func readyDevice(_ original: NTFSDevice, for action: DeviceAction, owner: UUID?) -> NTFSDevice? {
-        guard quitPhase == .idle, !Task.isCancelled, !conflicts(action, on: original, except: owner),
+        // 首次预留之后，每一项都要重新检查。批量中途回读失败时不能沿用旧快照。
+        guard quitPhase == .idle, !Task.isCancelled, !scanQueue.lastReadFailed,
+              !conflicts(action, on: original, except: owner),
               let live = currentDevice(matching: original) else { return nil }
         switch action {
         case .mount where live.isReadWrite, .restore where !live.isReadWrite, .unmount where live.needsMount:

@@ -42,7 +42,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationWillFinishLaunching(_ notification: Notification) {
         // 第二次双击不能再留一个无窗口进程。锁失败就唤醒已有实例然后立刻结束。
-        guard InstanceLock.acquire() else {
+        let acquired: Bool
+        do {
+            acquired = try InstanceLock.acquire()
+        } catch {
+            // 不能把锁文件错误当成已独占，也不能误报成另一实例正在运行。
+            NSAlert(error: error).runModal()
+            Darwin._exit(1)
+        }
+        guard acquired else {
             let bundleID = Bundle.main.bundleIdentifier ?? "io.hoochanlon.github"
             NSRunningApplication.runningApplications(withBundleIdentifier: bundleID)
                 .first { $0.processIdentifier != ProcessInfo.processInfo.processIdentifier }?
@@ -197,19 +205,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 enum InstanceLock {
     private static var fd: Int32 = -1
 
-    static func acquire() -> Bool {
-        let root = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
-        let directory = (root ?? URL(fileURLWithPath: NSTemporaryDirectory()))
-            .appendingPathComponent("Nigate", isDirectory: true)
-        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        let path = directory.appendingPathComponent("instance.lock").path
-        let opened = open(path, O_CREAT | O_RDWR, S_IRUSR | S_IWUSR)
-        guard opened >= 0 else { return true }
-        if flock(opened, LOCK_EX | LOCK_NB) != 0 {
-            close(opened)
-            return false
-        }
+    static func acquire() throws -> Bool {
+        if fd >= 0 { return true }
+        let root = try FileManager.default.url(
+            for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true
+        )
+        let directory = root.appendingPathComponent("Nigate", isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        guard let opened = try openLock(at: directory.appendingPathComponent("instance.lock")) else { return false }
         fd = opened
         return true
+    }
+
+    /// 只有已有实例持锁才返回 nil。子进程（包括驻留的挂载服务）不继承此锁。
+    static func openLock(at url: URL) throws -> Int32? {
+        let opened = open(url.path, O_CREAT | O_RDWR | O_CLOEXEC | O_NOFOLLOW, S_IRUSR | S_IWUSR)
+        guard opened >= 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
+        while flock(opened, LOCK_EX | LOCK_NB) != 0 {
+            let code = errno
+            if code == EINTR { continue }
+            close(opened)
+            if code == EWOULDBLOCK { return nil }
+            throw POSIXError(POSIXErrorCode(rawValue: code) ?? .EIO)
+        }
+        return opened
     }
 }

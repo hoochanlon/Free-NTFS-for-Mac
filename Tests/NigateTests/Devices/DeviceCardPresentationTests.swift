@@ -233,14 +233,14 @@ final class DeviceCardPresentationTests: XCTestCase {
         XCTAssertEqual(model.cardPresentation.revision, 0)
     }
 
-    func testScanStartedBeforeUnplugCannotResurrectOldVolume() async {
+    func testScanStartedBeforeUnplugCannotResurrectOldVolume() async throws {
         let disk = volume("disk911s1"), sibling = volume("disk911s2"), other = volume("disk912s1")
         let model = makeModel([disk, sibling, other])
         let scanned = await model.scanQueue.read(model.devices) { stale in
             model.notePhysicalRemoval(bsdName: disk.parentDisk)
             return stale
         }
-        model.publishScannedDevices(scanned)
+        model.publishScannedDevices(try XCTUnwrap(scanned))
         XCTAssertEqual(model.devices, [other])
         XCTAssertNil(model.currentDevice(matching: disk))
         XCTAssertEqual(model.cardPresentation.cards.map(\.parentDisk), [other.parentDisk])
@@ -249,7 +249,7 @@ final class DeviceCardPresentationTests: XCTestCase {
         replacement.volumeUuid = "replacement"
         model.noteDiskArrival(disk.parentDisk)
         let fresh = await model.scanQueue.read(model.devices) { _ in [replacement, other] }
-        model.publishScannedDevices(fresh)
+        model.publishScannedDevices(try XCTUnwrap(fresh))
         XCTAssertNil(model.currentDevice(matching: disk))
         XCTAssertEqual(model.currentDevice(matching: replacement), replacement)
         XCTAssertEqual(model.devices, [replacement, other])

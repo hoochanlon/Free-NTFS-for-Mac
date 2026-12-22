@@ -15,13 +15,16 @@ enum DeviceScanner {
         }
         return count == header.count ? header : nil
     }
-    static func scan(knownDevices: [NTFSDevice] = []) async -> [NTFSDevice] {
+    static func scan(knownDevices: [NTFSDevice] = []) async -> [NTFSDevice]? {
         async let mountTask = Shell.runQuiet("/sbin/mount", timeout: 2)
         async let listTask = Shell.runQuiet("/usr/sbin/diskutil", ["list"], timeout: 3)
-        let mountOut = await mountTask.stdout
-        let listOut = await listTask.stdout
+        let (mount, list) = await (mountTask, listTask)
+        // 探测失败与确实没有设备是两种结果。不能据半份快照清理标记或触发自动挂载。
+        guard !Task.isCancelled, list.ok, list.stdout.contains("/dev/disk"),
+              let mounts = try? MountTable.snapshot(mount) else { return nil }
+        let mountOut = mount.stdout
+        let listOut = list.stdout
         let tags = DiskSafety.parentDiskTags(from: listOut)
-        let mounts = MountTable.parse(mountOut)
 
         var devices: [NTFSDevice] = []
         var neighbors: [DiskDataPartition] = []
