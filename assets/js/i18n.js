@@ -3,10 +3,8 @@ window.NigateI18n = (async function () {
   'use strict';
 
   const script = document.currentScript;
-  const url = new URL('../i18n.json', script.src);
+  const url = script.src ? new URL('../i18n.json', script.src) : './assets/i18n.json';
   const auto = script.hasAttribute('data-auto-lang');
-  const switcher = document.querySelector('.language-switcher');
-  const isEntry = switcher && /\/(?:index\.html|_preview\.html)?$/.test(location.pathname);
   const preferenceKey = 'nigate-language';
 
   function preferredLanguage(supported) {
@@ -28,46 +26,55 @@ window.NigateI18n = (async function () {
     return 'en';
   }
 
-  let catalog = {};
-  try {
-    const response = await fetch(url, { cache: 'no-cache', signal: AbortSignal.timeout(4000) });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const data = await response.json();
-    if (!data?.en) throw new Error('Missing English fallback');
-    catalog = data;
-  } catch (error) {
-    // Keep controls and downloads usable even if the translation file is unavailable.
-    console.warn('Cannot load Nigate translations:', error);
+  // The homepage inlines this script before stylesheets and third-party scripts.
+  // Route using its alternate links, without waiting for the catalog or the body.
+  const pages = new Map();
+  for (const link of document.querySelectorAll('link[rel="alternate"][hreflang]')) {
+    if (link.hreflang === 'x-default') continue;
+    const file = new URL(link.href).pathname.split('/').pop();
+    pages.set(link.hreflang, file);
+  }
+  const isEntry = pages.size && /\/(?:index\.html|_preview\.html)?$/.test(location.pathname);
+  const target = isEntry && pages.get(preferredLanguage([...pages.keys()]));
+  // The Traditional Chinese alternate is the entry directory itself (no filename).
+  if (target) location.replace(target + location.search + location.hash);
+
+  // Bind the switcher once the body exists, even if the catalog is still loading.
+  if (pages.size) document.addEventListener('DOMContentLoaded', () => {
+    for (const link of document.querySelectorAll('.language-switcher a[href]')) {
+      const file = link.pathname.split('/').pop().replace(/\.md$/, '.html');
+      const name = file === 'README.html' || file === 'index.html' ? '' : file;
+      const code = [...pages.keys()].find(key => pages.get(key) === name);
+      if (!code) continue;
+      link.href = name || `./?lang=${code}`;
+      link.addEventListener('click', () => {
+        try { localStorage.setItem(preferenceKey, code); } catch {}
+      });
+    }
+  });
+
+  async function loadCatalog() {
+    try {
+      const response = await fetch(url, { cache: 'no-cache', signal: AbortSignal.timeout(4000) });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const data = await response.json();
+      if (!data?.en) throw new Error('Missing English fallback');
+      return data;
+    } catch (error) {
+      // Keep controls and downloads usable even if the translation file is unavailable.
+      console.warn('Cannot load Nigate translations:', error);
+      return {};
+    }
   }
 
-  const supported = Object.keys(catalog);
-  const preferred = auto || isEntry ? preferredLanguage(supported) : null;
-  const lang = auto ? preferred : document.documentElement.lang || 'en';
+  const catalog = target ? {} : await loadCatalog();
+  const lang = auto ? preferredLanguage(Object.keys(catalog)) : document.documentElement.lang || 'en';
 
   function homeFor(code) {
     const readme = catalog[code]?.readme;
     if (!readme) return './';
     // The Traditional Chinese page doubles as the automatic entry point.
     return readme === 'README.md' ? `./?lang=${code}` : './' + readme.replace(/\.md$/, '.html');
-  }
-
-  if (isEntry && preferred !== lang && catalog[preferred]?.readme) {
-    const target = new URL(homeFor(preferred), location.href);
-    target.search = location.search;
-    target.hash = location.hash;
-    location.replace(target.href);
-  }
-
-  // Only a deliberate selection, not a shared link, changes the saved preference.
-  for (const link of switcher?.querySelectorAll('a[href]') || []) {
-    const file = link.pathname.split('/').pop().replace(/\.html$/, '.md');
-    const readme = !file || file === 'index.md' ? 'README.md' : file;
-    const code = supported.find(key => catalog[key].readme === readme);
-    if (!code) continue;
-    link.href = homeFor(code);
-    link.addEventListener('click', () => {
-      try { localStorage.setItem(preferenceKey, code); } catch {}
-    });
   }
 
   const messages = catalog[lang] || {};

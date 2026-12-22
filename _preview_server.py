@@ -40,10 +40,11 @@ COVER_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
 PORT = 4173
 I18N = WEB_ROOT / "i18n.json"
 LANGUAGES = {values["readme"]: lang for lang, values in json.loads(I18N.read_text(encoding="utf-8")).items()}
+I18N_SCRIPT = WEB_ROOT / "js" / "i18n.js"
 WATCHED = (
     CONFIG,
     I18N,
-    WEB_ROOT / "js" / "i18n.js",
+    I18N_SCRIPT,
     *(ROOT / source for source in LANGUAGES),
     ROOT / "_preview_server.py",
     WEB_ROOT / "css" / "github-alerts.css",
@@ -159,8 +160,10 @@ def wallpaper_files() -> list[Path]:
 LINK_REWRITES = [
     ('href="https://hoochanlon.github.io/Free-NTFS-for-Mac/download.html', 'href="/download.html'),
 ]
-for source in LANGUAGES:
+LANGUAGE_LINKS = []
+for source, lang in LANGUAGES.items():
     target = "/" if source == "README.md" else f"/{Path(source).with_suffix('.html')}"
+    LANGUAGE_LINKS.append(f'<link rel="alternate" hreflang="{lang}" href="{target}">')
     for quote in ('"', "'"):
         LINK_REWRITES.append((f"href={quote}{source}{quote}", f'href="{target}"'))
 
@@ -192,6 +195,8 @@ TEMPLATE = """<!DOCTYPE html>
     <meta http-equiv="Pragma" content="no-cache">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Nigate(Free-NTFS-for-Mac)</title>
+    __LANGUAGE_LINKS__
+    <script>__I18N_SCRIPT__</script>
     <link rel="icon" type="image/svg+xml" href="/assets/images/icons/nigate.svg">
     <script>
       (function () {
@@ -206,7 +211,6 @@ TEMPLATE = """<!DOCTYPE html>
     <link rel="stylesheet" href="/assets/css/github-alerts.css?__QS__">
     <link rel="stylesheet" href="/assets/css/theme.css?__QS__">
     __LAZY_HEAD__
-    <script src="/assets/js/i18n.js?__QS__" defer></script>
     <script src="/assets/js/github-alerts.js?__QS__" defer></script>
     <script src="/assets/js/theme.js?__QS__" defer></script>
     __POEM_HEAD__
@@ -366,6 +370,8 @@ def render(source: str) -> bytes:
         )
     page = (
         TEMPLATE.replace("__LANG__", LANGUAGES[source])
+        .replace("__LANGUAGE_LINKS__", "\n    ".join(LANGUAGE_LINKS))
+        .replace("__I18N_SCRIPT__", I18N_SCRIPT.read_text(encoding="utf-8"))
         .replace("__TOOLTIPS__", "false" if config.get("tooltips_enabled") is False else "true")
         .replace("__LAZY_HEAD__", lazy_head)
         .replace("__POEM_HEAD__", poem_head)

@@ -16,7 +16,9 @@
 <link rel="stylesheet" href="{{ '/assets/css/loader.css' | relative_url }}">
 <script src="{{ '/assets/js/lazy-loader.js' | relative_url }}" defer></script>
 {% endif %}
+{% unless page.layout == 'nigate' %}
 <script src="{{ '/assets/js/i18n.js' | relative_url }}" defer></script>
+{% endunless %}
 <script src="{{ '/assets/js/github-alerts.js' | relative_url }}" defer></script>
 <script src="{{ '/assets/js/theme.js' | relative_url }}" defer></script>
 {% assign poems = '' | split: '' %}
