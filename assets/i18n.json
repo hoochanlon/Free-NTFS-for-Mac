@@ -3,7 +3,7 @@
     "readme": "README.zh-CN.md",
     "visits": {
       "visitors": "独立访客",
-      "views": "浏览量",
+      "views": "访问次数",
       "preview": "本地预览不计数",
       "link": "查看官网统计",
       "unavailable": "访问统计暂时不可用"
@@ -82,7 +82,7 @@
     "readme": "README.md",
     "visits": {
       "visitors": "不重複訪客",
-      "views": "瀏覽量",
+      "views": "造訪次數",
       "preview": "本機預覽不列入統計",
       "link": "查看官網統計",
       "unavailable": "暫時無法取得瀏覽統計"
@@ -158,7 +158,7 @@
     "readme": "README.en.md",
     "visits": {
       "visitors": "Unique visitors",
-      "views": "Page views",
+      "views": "Visits",
       "preview": "Local previews are not counted",
       "link": "View live site statistics",
       "unavailable": "Visitor statistics temporarily unavailable"
@@ -229,7 +229,7 @@
     "readme": "README.ja.md",
     "visits": {
       "visitors": "ユニーク訪問者数",
-      "views": "閲覧数",
+      "views": "訪問回数",
       "preview": "ローカルプレビューは集計対象外です",
       "link": "公式サイトの統計を見る",
       "unavailable": "現在、アクセス統計を取得できません"

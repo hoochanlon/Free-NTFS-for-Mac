@@ -1,0 +1,295 @@
+import AppKit
+import XCTest
+@testable import Nigate
+
+extension HelpMarkdownParserTests {
+    func testParsesStandaloneMarkdownImagesAndIndexesAltText() {
+        let markdown = """
+        # Guide
+
+        ![Damaged app](images/1.jpg)
+
+        Continue with text.
+        """
+
+        let blocks = HelpMarkdownParser.parse(markdown)
+
+        XCTAssertEqual(blocks.count, 3)
+        guard case let .image(name, alt) = blocks[1].content else {
+            return XCTFail("Expected an image block")
+        }
+        XCTAssertEqual(name, "images/1.jpg")
+        XCTAssertEqual(alt, "Damaged app")
+        XCTAssertEqual(HelpMarkdownIndex.matchingBlockIDs(query: "damaged", in: blocks), [1])
+    }
+
+    func testParsesHTMLImagesAndLowercaseCallouts() {
+        let markdown = """
+        # Guide
+
+        <img width="auto" height="350" alt="Image" src="./7.gif" />
+
+        > [!important]
+        > Source notes
+        """
+
+        let blocks = HelpMarkdownParser.parse(markdown)
+
+        XCTAssertEqual(blocks.count, 3)
+        guard case let .image(name, alt) = blocks[1].content else {
+            return XCTFail("Expected an HTML image block")
+        }
+        XCTAssertEqual(name, "7.gif")
+        XCTAssertEqual(alt, "Image")
+
+        guard case let .callout(kind, text) = blocks[2].content else {
+            return XCTFail("Expected a lowercase important callout")
+        }
+        XCTAssertEqual(kind, .important)
+        XCTAssertEqual(text, "Source notes")
+    }
+
+    func testSymbolTokensAreRenderedOutOfSearchQueries() {
+        let blocks = HelpMarkdownParser.parse("""
+        - **Navigation**: {sf:puzzlepiece.extension} Dependencies · {sf:circle.fill:green} Green
+        """)
+        XCTAssertEqual(HelpMarkdownIndex.matchingBlockIDs(query: "Dependencies", in: blocks), [0])
+        XCTAssertTrue(HelpMarkdownIndex.matchingBlockIDs(query: "sf:", in: blocks).isEmpty)
+        XCTAssertTrue(HelpMarkdownIndex.matchingBlockIDs(query: "puzzlepiece", in: blocks).isEmpty)
+        let visible = HelpInlineText.searchableString("{sf:eye} Restore")
+        XCTAssertEqual(visible as String, "\u{FFFC} Restore")
+    }
+
+    func testInlineSymbolsSitOnTheTextCapHeight() {
+        let font = NSFont.systemFont(ofSize: 14)
+        let text = NSMutableAttributedString(string: "{sf:externaldrive} 文字")
+        HelpInlineText.embedSymbols(in: text, font: font, color: .labelColor)
+        var found = false
+        text.enumerateAttribute(.attachment, in: NSRange(location: 0, length: text.length)) { value, _, _ in
+            guard let attachment = value as? NSTextAttachment else { return }
+            found = true
+            XCTAssertLessThanOrEqual(attachment.bounds.height, font.pointSize + 0.5)
+            XCTAssertEqual(
+                attachment.bounds.origin.y,
+                (font.capHeight - attachment.bounds.height) / 2,
+                accuracy: 0.01
+            )
+        }
+        XCTAssertTrue(found)
+    }
+
+    func testBackgroundIconMatchesSearchTextAndRendersInline() throws {
+        let source = "{sf:heart.fill} 支持 · {icon:cyber-eye} 赛博义眼 · {sf:info.circle} 关于"
+        let expected = "\u{FFFC} 支持 · \u{FFFC} 赛博义眼 · \u{FFFC} 关于"
+        XCTAssertEqual(HelpInlineText.searchableString(source) as String, expected)
+        let text = NSMutableAttributedString(attributedString: HelpInlineText.parse(source))
+        let font = NSFont.systemFont(ofSize: 14)
+        HelpInlineText.embedSymbols(in: text, font: font, color: .labelColor)
+        XCTAssertEqual(text.string, expected)
+        let index = (expected as NSString).range(of: "\u{FFFC} 赛博义眼").location
+        let attachment = try XCTUnwrap(text.attribute(.attachment, at: index, effectiveRange: nil) as? NSTextAttachment)
+        XCTAssertEqual(attachment.bounds.width, font.pointSize, accuracy: 0.5)
+        XCTAssertEqual(attachment.bounds.height, font.pointSize, accuracy: 0.5)
+        let data = try XCTUnwrap(attachment.image?.tiffRepresentation)
+        let bitmap = try XCTUnwrap(NSBitmapImageRep(data: data))
+        let hasVisiblePixels = (0..<bitmap.pixelsWide).contains { x in
+            (bitmap.colorAt(x: x, y: bitmap.pixelsHigh / 2)?.alphaComponent ?? 0) > 0.5
+        }
+        XCTAssertTrue(hasVisiblePixels)
+    }
+
+    func testOnlyExplicitConsecutiveImagesFormACarousel() throws {
+        let blocks = HelpMarkdownParser.parse("""
+        Intro
+        <!-- carousel -->
+        ![RAM](images/yp-1.jpg)
+        ![NVMe SSD](images/yp-2.jpg)
+
+        ![WD](images/yp-3.jpg)
+        ![More](images/1.jpg)
+        <!-- carousel -->
+        ![Single](images/2.jpg)
+        ## End
+        """)
+        XCTAssertEqual(blocks.map(\.id), Array(0..<6))
+        guard blocks.count == 6,
+              case let .carousel(slides) = blocks[1].content,
+              case .image(_, "WD") = blocks[2].content,
+              case .image(_, "More") = blocks[3].content,
+              case .image(_, "Single") = blocks[4].content,
+              case .heading(2, "End") = blocks[5].content else {
+            return XCTFail("Only the marked pair should be grouped")
+        }
+        XCTAssertEqual(slides.map { $0.alt }, ["RAM", "NVMe SSD"])
+        let match = try XCTUnwrap(HelpSearchIndex(blocks: blocks).search("NVMe").matches.first)
+        XCTAssertEqual(match.blockID, 1)
+        XCTAssertEqual(match.part, .item(1))
+        XCTAssertEqual(match.range, NSRange(location: 0, length: 4))
+    }
+
+    func testFlashbackCarouselKeepsSpacedPathsAndSearchTargets() throws {
+        let blocks = HelpMarkdownParser.parse("""
+        Intro
+        <!-- flashback-carousel -->
+        ![Emblem](images/cyberpunk2027/2027-02.jpg)
+        <img src="images/fixtures/Night City.jpg" alt="Night City" />
+
+        <!-- flashback-carousel -->
+        ![Single](images/1.jpg)
+        """)
+        guard blocks.count == 3,
+              case let .flashbackCarousel(slides) = blocks[1].content,
+              case .image("images/1.jpg", "Single") = blocks[2].content else {
+            return XCTFail("Only the marked pair should use the flashback effect")
+        }
+        XCTAssertEqual(slides.map(\.name), ["images/cyberpunk2027/2027-02.jpg", "images/fixtures/Night City.jpg"])
+        let match = try XCTUnwrap(HelpSearchIndex(blocks: blocks).search("City").matches.first)
+        XCTAssertEqual(match.blockID, 1)
+        XCTAssertEqual(match.part, .item(1))
+        XCTAssertEqual(match.range, NSRange(location: 6, length: 4))
+    }
+
+    func testOnlyExplicitConsecutiveImagesFormAnImageRow() {
+        let blocks = HelpMarkdownParser.parse("""
+        Intro
+        <!-- image-row -->
+        ![📁 黄衣特写](images/cyberpunk2027/2027-12.gif)
+        ![黄衣骑手](images/cyberpunk2027/2027-09.jpg)
+
+        ![Tower](images/gzt-1.jpg)
+        ![Alley](images/cyberpunk2027/2027-14.jpg)
+        <!-- image-row -->
+        ![Single](images/1.jpg)
+        <!-- image-row -->
+
+        ## End
+        """)
+        XCTAssertEqual(blocks.map(\.id), Array(0..<6))
+        guard blocks.count == 6,
+              case .paragraph("Intro") = blocks[0].content,
+              case let .imageRow(slides) = blocks[1].content,
+              case .image("images/gzt-1.jpg", "Tower") = blocks[2].content,
+              case .image("images/cyberpunk2027/2027-14.jpg", "Alley") = blocks[3].content,
+              case .image("images/1.jpg", "Single") = blocks[4].content,
+              case .heading(2, "End") = blocks[5].content else {
+            return XCTFail("Only the marked pair should form a row")
+        }
+        XCTAssertEqual(slides.map { $0.name }, ["images/cyberpunk2027/2027-12.gif", "images/cyberpunk2027/2027-09.jpg"])
+        XCTAssertEqual(slides.map { $0.alt }, ["📁 黄衣特写", "黄衣骑手"])
+
+        let index = HelpSearchIndex(blocks: blocks)
+        XCTAssertEqual(index.search("黄衣").matches, [
+            HelpSearchMatch(blockID: 1, part: .item(0), range: NSRange(location: 3, length: 2)),
+            HelpSearchMatch(blockID: 1, part: .item(1), range: NSRange(location: 0, length: 2))
+        ])
+        XCTAssertEqual(index.search("Single").matches.first?.part, .body)
+        XCTAssertTrue(index.search("image-row").matches.isEmpty)
+        XCTAssertTrue(index.search("2027-12.gif").matches.isEmpty)
+    }
+
+    func testExplicitImageGridGroupsThreeImagesAndIndexesTheirAltText() {
+        let blocks = HelpMarkdownParser.parse("""
+        <!-- image-grid -->
+        ![Tower](images/gzt-1.jpg)
+        ![Alley](images/cyberpunk2027/2027-14.jpg)
+        ![Street reality](images/cyberpunk2027/2027-16.jpg)
+        """)
+        guard blocks.count == 1, case let .imageGrid(slides) = blocks[0].content else {
+            return XCTFail("The explicit image-grid marker should group all three images")
+        }
+        XCTAssertEqual(slides.map { $0.name }, [
+            "images/gzt-1.jpg", "images/cyberpunk2027/2027-14.jpg", "images/cyberpunk2027/2027-16.jpg"
+        ])
+        let index = HelpSearchIndex(blocks: blocks)
+        XCTAssertEqual(index.search("Street reality").matches, [
+            HelpSearchMatch(blockID: 0, part: .item(2), range: NSRange(location: 0, length: 14))
+        ])
+        XCTAssertTrue(index.search("image-grid").matches.isEmpty)
+    }
+
+    func testExplicitImageRowKeepsThreeSlidesAsAnImageRow() {
+        let blocks = HelpMarkdownParser.parse("""
+        <!-- image-row -->
+        ![Tower](images/gzt-1.jpg)
+        ![Alley](images/cyberpunk2027/2027-14.jpg)
+        ![Street](images/cyberpunk2027/2027-16.jpg)
+        """)
+        guard blocks.count == 1, case let .imageRow(slides) = blocks[0].content else {
+            return XCTFail("An ordinary image-row marker should remain an image row")
+        }
+        XCTAssertEqual(slides.count, 3)
+    }
+
+    func testSingleImageCaptionsStayOnMarkdownAndHTMLImageBlocks() {
+        let blocks = HelpMarkdownParser.parse("""
+        ![Radio](images/a.jpg)
+        <figcaption>Still, 2020</figcaption>
+        > [!CHAT-GLITCH] Signal
+        <img src="./images/b c.jpg" alt="Film" />
+        <figcaption>2026 · [Source](https://example.org/)</figcaption>
+        ## End
+        """)
+        XCTAssertEqual(blocks.map(\.id), [0, 1, 2, 3])
+        guard blocks.count == 4, case .image("images/a.jpg", "Radio") = blocks[0].content,
+              case let .chat(messages) = blocks[1].content, messages.map(\.role) == [.glitch],
+              case .image("images/b c.jpg", "Film") = blocks[2].content,
+              case .heading(2, "End") = blocks[3].content else {
+            return XCTFail("Captions must preserve image alt text and block order")
+        }
+        XCTAssertEqual(blocks.map(\.imageCaption), [
+            "Still, 2020", nil, "2026 · [Source](https://example.org/)", nil
+        ])
+    }
+
+    func testOnlyAdjacentCompleteSingleLineCaptionsAreConsumed() {
+        let caption = "<figcaption>Text</figcaption>"
+        for suffix in ["\n\(caption)", "\(caption) extra", "<figcaption>Text\ncontinued</figcaption>",
+                       "<figcaption> </figcaption>", "\(caption)\(caption)"] {
+            let blocks = HelpMarkdownParser.parse("![Alt](a.jpg)\n\(suffix)")
+            guard blocks.count == 2, case .image = blocks[0].content,
+                  case let .paragraph(text) = blocks[1].content else {
+                return XCTFail("Expected ordinary paragraph after image: \(suffix)")
+            }
+            XCTAssertNil(blocks[0].imageCaption)
+            XCTAssertEqual(text, suffix.split(separator: "\n").joined(separator: " "))
+        }
+        let group = HelpMarkdownParser.parse("<!-- image-row -->\n![A](a.jpg)\n![B](b.jpg)\n\(caption)")
+        guard group.count == 2, case .imageRow = group[0].content,
+              case let .paragraph(text) = group[1].content else { return XCTFail("Expected uncaptioned row") }
+        XCTAssertNil(group[0].imageCaption)
+        XCTAssertEqual(text, caption)
+    }
+
+    func testImageCaptionSearchUsesVisibleUTF16RangesSeparateFromLiteralAlt() {
+        let blocks = HelpMarkdownParser.parse("""
+        ![**图源**](images/a.jpg)
+        <figcaption>📷 [图源](https://example.org/hidden) 2026</figcaption>
+        """)
+        let index = HelpSearchIndex(blocks: blocks)
+        let results = index.search("图源")
+        XCTAssertEqual(results.matches, [
+            HelpSearchMatch(blockID: 0, part: .body, range: NSRange(location: 2, length: 2)),
+            HelpSearchMatch(blockID: 0, part: .item(0), range: NSRange(location: 3, length: 2))
+        ])
+        XCTAssertEqual(index.search("2026").matches, [
+            HelpSearchMatch(blockID: 0, part: .item(0), range: NSRange(location: 6, length: 4))
+        ])
+        XCTAssertTrue(index.search("example.org").matches.isEmpty)
+        XCTAssertTrue(index.search("figcaption").matches.isEmpty)
+        XCTAssertEqual(HelpMarkdownIndex.matchingBlockIDs(query: "图源", in: blocks), [0])
+    }
+
+    func testStandaloneHTMLImagePreservesSpacesAndOnlyIndexesAltText() {
+        let blocks = HelpMarkdownParser.parse("""
+        <img src="images/fixtures/Silverhand portrait.jpg" alt="强尼·银手" />
+        """)
+        guard blocks.count == 1, case .image("images/fixtures/Silverhand portrait.jpg", "强尼·银手") = blocks[0].content else {
+            return XCTFail("Expected a standalone image with its full path")
+        }
+        let index = HelpSearchIndex(blocks: blocks)
+        XCTAssertEqual(index.search("银手").matches, [
+            HelpSearchMatch(blockID: 0, part: .body, range: NSRange(location: 3, length: 2))
+        ])
+        XCTAssertTrue(index.search("Silverhand").matches.isEmpty)
+    }
+}

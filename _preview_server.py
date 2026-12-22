@@ -220,7 +220,10 @@ TEMPLATE = """<!DOCTYPE html>
     <div id="nigate-home" class="container-lg px-3 my-5 markdown-body main-content">
       __CONTENT__
       <div id="visit-counts" class="mt-3 text-center">
-        __VISIT_LABELS__<br>
+        <div class="visit-stats">
+          <div class="visit-stat">__VISIT_VISITORS__ <strong>—</strong></div>
+          <div class="visit-stat">__VISIT_VIEWS__ <strong>—</strong></div>
+        </div>
         <small>__VISIT_PREVIEW__ · <a href="__VISIT_URL__" target="_blank" rel="noreferrer">__VISIT_LINK__ ↗</a></small>
       </div>
       <div class="footer border-top border-gray-light mt-5 pt-3 text-right text-gray">
@@ -378,7 +381,8 @@ def render(source: str) -> bytes:
     visit_url = f"{config['url']}{config['baseurl']}/?lang={lang}#visit-counts"
     page = (
         TEMPLATE.replace("__LANG__", lang)
-        .replace("__VISIT_LABELS__", escape(f"{visits['visitors']} — · {visits['views']} —"))
+        .replace("__VISIT_VISITORS__", escape(visits["visitors"]))
+        .replace("__VISIT_VIEWS__", escape(visits["views"]))
         .replace("__VISIT_PREVIEW__", escape(visits["preview"]))
         .replace("__VISIT_LINK__", escape(visits["link"]))
         .replace("__VISIT_URL__", escape(visit_url))

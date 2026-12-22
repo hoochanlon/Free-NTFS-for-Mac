@@ -48,8 +48,7 @@ final class AppVersionTests: XCTestCase {
     }
 
     func testSourceWalkFindsAppPlistNotExtensionPlist() throws {
-        let source = repoRoot()
-            .appendingPathComponent("macos/Sources/Nigate/Domain/AppVersion.swift")
+        let source = try TestPaths.macOS.appendingPathComponent("Sources/Nigate/Domain/AppVersion.swift")
         let found = try XCTUnwrap(AppVersion.sourceInfoPlistURL(startingAt: source.path))
         XCTAssertEqual(found.standardizedFileURL, try appPlist().standardizedFileURL)
     }
@@ -105,15 +104,8 @@ final class AppVersionTests: XCTestCase {
     }
 
     private func appPlist() throws -> URL {
-        let plist = repoRoot().appendingPathComponent("macos/Info.plist")
+        let plist = try TestPaths.macOS.appendingPathComponent("Info.plist")
         XCTAssertTrue(FileManager.default.fileExists(atPath: plist.path))
         return plist
-    }
-
-    private func repoRoot() -> URL {
-        URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
     }
 }

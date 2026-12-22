@@ -3,10 +3,6 @@ import XCTest
 @testable import Nigate
 
 final class CommandLineOptionsTests: XCTestCase {
-    private static let macOS = URL(fileURLWithPath: #filePath)
-        .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-        .appendingPathComponent("macos")
-
     func testSwiftRunLiteOptionIsCaseInsensitiveAndRequiresGuideResources() {
         XCTAssertTrue(NigateLaunchOptions.includesGuide(
             arguments: ["/tmp/Nigate", "--devices"], guideResourceAvailable: true
@@ -34,7 +30,7 @@ final class CommandLineOptionsTests: XCTestCase {
             app = directory.appendingPathComponent("Nigate Test.app")
             command = directory.appendingPathComponent("nigate")
             let executable = app.appendingPathComponent("Contents/Resources/bin/nigate")
-            let source = CommandLineOptionsTests.macOS.appendingPathComponent("Scripts/nigate.sh")
+            let source = try TestPaths.macOS.appendingPathComponent("Scripts/nigate.sh")
             let script = try String(contentsOf: source, encoding: .utf8)
             // Print each argument on its own line so a broken quote is visible in the assertion.
             let stubbed = script.replacingOccurrences(of: "/usr/bin/open", with: "/usr/bin/printf '%s\\n'")
@@ -139,7 +135,7 @@ final class CommandLineOptionsTests: XCTestCase {
     }
 
     func testBundleRegistersSchemeAndOnlyExactPageURLsAreAccepted() throws {
-        let data = try Data(contentsOf: Self.macOS.appendingPathComponent("Info.plist"))
+        let data = try Data(contentsOf: TestPaths.macOS.appendingPathComponent("Info.plist"))
         let plist = try PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any]
         let types = try XCTUnwrap(plist?["CFBundleURLTypes"] as? [[String: Any]])
         XCTAssertTrue(types.contains { ($0["CFBundleURLSchemes"] as? [String])?.contains("nigate") == true })

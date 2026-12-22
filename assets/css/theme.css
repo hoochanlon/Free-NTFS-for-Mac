@@ -190,6 +190,109 @@ body,
   color: var(--page-muted);
 }
 
+/* 页脚统计：图标以 SVG 蒙版着色，文字和数字保留为可选取的正文。 */
+.visit-stats {
+  --visitors-color: #2563c9;
+  --views-color: #087f78;
+  --stat-line: rgba(36, 57, 84, .13);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  box-sizing: border-box;
+  width: fit-content;
+  min-width: min(310px, 100%);
+  max-width: 100%;
+  margin: 20px auto 0;
+  padding-block: 12px;
+  border: 1px solid var(--stat-line);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, .66);
+  box-shadow: 0 4px 16px rgba(24, 43, 72, .06);
+  color: #475569;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+html[data-theme='dark'] .visit-stats {
+  --visitors-color: #8cbcff;
+  --views-color: #64dccc;
+  --stat-line: rgba(211, 227, 255, .16);
+  background: rgba(21, 30, 45, .72);
+  color: #c0cbdb;
+}
+
+.visit-stat {
+  --stat-color: var(--visitors-color);
+  --stat-icon: url('../images/analytics/users.svg');
+  display: grid;
+  grid-template-columns: 38px minmax(0, auto);
+  place-content: center;
+  gap: 2px 11px;
+  padding-inline: 22px;
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.visit-stat + .visit-stat {
+  --stat-color: var(--views-color);
+  --stat-icon: url('../images/analytics/web-view.svg');
+  border-inline-start: 1px solid var(--stat-line);
+}
+
+.visit-stat::before,
+.visit-stat::after {
+  content: '';
+  grid-area: 1 / 1 / 3 / 2;
+  place-self: center;
+  background: var(--stat-color);
+}
+
+.visit-stat::before {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  opacity: .12;
+}
+
+.visit-stat::after {
+  width: 22px;
+  height: 22px;
+  -webkit-mask: var(--stat-icon) center / contain no-repeat;
+  mask: var(--stat-icon) center / contain no-repeat;
+}
+
+.visit-stat strong {
+  font-size: 21px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  color: var(--page-ink);
+}
+
+html[data-theme='dark'] .visit-stat strong {
+  color: #f5f8ff;
+}
+
+#visit-counts small {
+  display: block;
+  margin-top: 8px;
+}
+
+@media (max-width: 440px) {
+  .visit-stat {
+    grid-template-columns: minmax(0, 1fr);
+    text-align: center;
+    padding-inline: 8px;
+    row-gap: 5px;
+  }
+
+  .visit-stat::before,
+  .visit-stat::after {
+    grid-area: 1 / 1;
+  }
+}
+
 /* 内容容器会随壁纸配置平滑切换形态，而不是把整张壁纸盖成一层白。 */
 .markdown-body:is(main, .main-content) {
   padding: 0 16px;
