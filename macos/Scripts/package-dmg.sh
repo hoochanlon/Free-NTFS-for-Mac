@@ -43,9 +43,13 @@ VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$MACO
 # DMG 单独提交公证，两版共用一次主应用构建。
 NOTARIZE=0 "$MACOS_ROOT/Scripts/build.sh" "$CONFIGURATION" "$EDITION"
 
-# 相对旧版 1024×760 按 0.75 等比缩小，图标与坐标同步缩放。
-WINDOW_WIDTH=768
-WINDOW_HEIGHT=570
+# Finder 窗口比背景图高 60 点，给标题栏和底栏留出空间。
+WINDOW_WIDTH=608
+WINDOW_HEIGHT=460
+LEFT_COLUMN_X=112
+RIGHT_COLUMN_X=$((WINDOW_WIDTH - LEFT_COLUMN_X))
+TOP_ROW_Y=78
+BOTTOM_ROW_Y=288
 WINDOW_X=120
 WINDOW_Y=120
 
@@ -178,10 +182,10 @@ tell application "Finder"
     set arrangement to not arranged
   end tell
   set background picture of opts to backgroundAlias
-  set position of item "$PACKAGE_NAME.app" of mountAlias to {192, 188}
-  set position of item "Applications" of mountAlias to {576, 188}
-  set position of item "$DMG_README" of mountAlias to {192, 398}
-  set position of item "提示損壞？點我.command" of mountAlias to {576, 398}
+  set position of item "$PACKAGE_NAME.app" of mountAlias to {$LEFT_COLUMN_X, $TOP_ROW_Y}
+  set position of item "Applications" of mountAlias to {$RIGHT_COLUMN_X, $TOP_ROW_Y}
+  set position of item "$DMG_README" of mountAlias to {$LEFT_COLUMN_X, $BOTTOM_ROW_Y}
+  set position of item "提示損壞？點我.command" of mountAlias to {$RIGHT_COLUMN_X, $BOTTOM_ROW_Y}
   close win
   delay 0.4
   open mountAlias
