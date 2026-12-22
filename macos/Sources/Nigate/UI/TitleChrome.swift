@@ -164,7 +164,9 @@ struct LiteWordmark: View {
 private struct NigateTitle: View {
     private static let silentHoldDuration: TimeInterval = 2
     private static let holdFadeDuration: TimeInterval = 1.5
-    private static let logoRed = Color(red: 225 / 255, green: 22 / 255, blue: 22 / 255)
+    // 与 AppIcons/nigate.svg 和 nigate-lite.svg 的图标主色一致。
+    private static let fullLogoColor = Color(red: 225 / 255, green: 22 / 255, blue: 22 / 255)
+    private static let liteLogoColor = Color(red: 0, green: 154 / 255, blue: 174 / 255)
 
     @EnvironmentObject private var model: AppModel
     @GestureState private var isFadingOnHold = false
@@ -176,14 +178,15 @@ private struct NigateTitle: View {
 
     var body: some View {
         let highlighted = isFadingOnHold || model.isCheckingUpdates || highlightUntil != nil
+        let highlightColor = model.hasGuide ? Self.fullLogoColor : Self.liteLogoColor
         let highlightText = highlighted && NigateBuildConfig.highlightNigateTextOnUpdate
         HStack(spacing: 10) {
             mark
-                .foregroundStyle(highlighted ? Self.logoRed : Color.primary.opacity(0.78))
+                .foregroundStyle(highlighted ? highlightColor : Color.primary.opacity(0.78))
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(verbatim: "Nigate")
                     .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(highlightText ? Self.logoRed : Color.primary)
+                    .foregroundStyle(highlightText ? highlightColor : Color.primary)
                 if !model.hasGuide {
                     LiteWordmark()
                         .frame(width: 25, height: 13)
