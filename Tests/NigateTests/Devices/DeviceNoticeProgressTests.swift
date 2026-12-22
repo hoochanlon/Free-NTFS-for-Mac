@@ -414,7 +414,8 @@ final class DeviceNoticeProgressTests: XCTestCase {
         XCTAssertTrue(model.deviceNoticeWindow.deadlines.isEmpty)
         first(true)
         let shown = try XCTUnwrap(model.islandProgress)
-        XCTAssertEqual(shown.text, L10n.t("messages.formattingHint", ["name": "Backup (disk4s1)"]))
+        XCTAssertEqual(shown.text, L10n.t("messages.formattingIsland", ["names": "Backup (disk4s1)"]))
+        XCTAssertEqual(model.progressHint, L10n.t("messages.formattingHint", ["name": "Backup"]))
         XCTAssertEqual(shown.key, DeviceNotice(.format, on: a, devices: model.devices).key(.progress))
         first(true)
         model.publishBottomProgress()
@@ -427,7 +428,7 @@ final class DeviceNoticeProgressTests: XCTestCase {
 
         let other = model.executionProgress(.format, on: b)
         other(true)
-        XCTAssertEqual(try XCTUnwrap(model.islandProgress).text, L10n.t("messages.formattingHint", ["name": "Backup (disk5s1)"]))
+        XCTAssertEqual(try XCTUnwrap(model.islandProgress).text, L10n.t("messages.formattingIsland", ["names": "Backup (disk5s1)"]))
         other(false)
         let repeatA = model.executionProgress(.format, on: a)
         repeatA(true)

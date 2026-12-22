@@ -4,16 +4,22 @@
   // Use one page key for all translations and direct downloads. Site totals
   // would also include unrelated projects on the same github.io host.
   const url = 'https://hoochanlon.github.io/Free-NTFS-for-Mac/';
-  if (new URL('./', location.href).href !== url) return;
-  if (navigator.webdriver || /bot\b|crawler|spider|preview/i.test(navigator.userAgent)) return;
+  const live = location.href.startsWith(url);
+  const preview = ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname);
+  if (!live && !preview) return;
+  if (live && (navigator.webdriver || /bot\b|crawler|spider|preview/i.test(navigator.userAgent))) return;
 
   const { redirecting, lang, t } = await window.NigateI18n;
   if (redirecting) return;
-  if (document.hidden) {
-    await new Promise(resolve => document.addEventListener('visibilitychange', resolve, { once: true }));
-  }
+  // Keep the counter outside the views that navigation hides or replaces.
+  const counter = document.createElement('div');
+  counter.id = 'visit-counts';
+  counter.setAttribute('role', 'status');
+  const stats = document.createElement('div');
+  stats.className = 'visit-stats';
+  counter.append(stats);
+  document.body.append(counter);
 
-  const counter = document.getElementById('visit-counts');
   const key = 'nigate-visit';
   const idleLimit = 30 * 60 * 1000;
   const isReload = performance.getEntriesByType('navigation')[0]?.type === 'reload';
@@ -52,34 +58,47 @@
     const { busuanzi_page_uv: visitors, busuanzi_page_pv: views } = await response.json();
     const totals = { time: now, visitors, views };
     if (!validTotals(totals)) throw new Error('Invalid visit totals');
-    // Direct downloads share this visit even though they have no counter UI.
+    // Visits across pages and direct downloads share a single cached result.
     storage.setItem(key, JSON.stringify(totals));
     return totals;
   }
 
-  function metric(label, count) {
+  function metric(label) {
     const item = document.createElement('div');
     item.className = 'visit-stat';
     const value = document.createElement('strong');
-    value.textContent = count.toLocaleString(lang);
+    value.textContent = '—';
     item.append(label + ' ', value);
-    return item;
+    stats.append(item);
+    return value;
   }
 
+  const visitorValue = metric(t('visits.visitors', 'Unique visitors'));
+  const viewValue = metric(t('visits.views', 'Visits'));
+  if (preview) {
+    // The provider increments on every request. Never contact it in local previews.
+    const note = document.createElement('small');
+    const link = document.createElement('a');
+    link.href = `${url}?lang=${encodeURIComponent(lang)}#visit-counts`;
+    link.target = '_blank';
+    link.rel = 'noreferrer';
+    link.textContent = t('visits.link', 'View live site statistics') + ' ↗';
+    note.append(t('visits.preview', 'Local previews are not counted') + ' · ', link);
+    counter.append(note);
+    return;
+  }
+
+  if (document.hidden) {
+    await new Promise(resolve => document.addEventListener('visibilitychange', resolve, { once: true }));
+  }
   try {
     // Serialize the initial check and POST across simultaneously opened tabs.
     const { visitors, views } = navigator.locks
       ? await navigator.locks.request(key, countVisit)
       : await countVisit();
-    if (!counter) return;
-    const stats = document.createElement('div');
-    stats.className = 'visit-stats';
-    stats.append(
-      metric(t('visits.visitors', 'Unique visitors'), visitors),
-      metric(t('visits.views', 'Visits'), views),
-    );
-    counter.replaceChildren(stats);
+    visitorValue.textContent = visitors.toLocaleString(lang);
+    viewValue.textContent = views.toLocaleString(lang);
   } catch {
-    if (counter) counter.textContent = t('visits.unavailable', 'Visitor statistics temporarily unavailable');
+    stats.textContent = t('visits.unavailable', 'Visitor statistics temporarily unavailable');
   }
 })();

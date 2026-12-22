@@ -11,7 +11,7 @@ final class IslandNoticeLayoutTests: XCTestCase {
         let renderer = ImageRenderer(content: label)
         renderer.scale = 1
         let textWidth = try XCTUnwrap(renderer.cgImage).width
-        return textWidth + 2 * Int(RootView.NoticeLayout.inset + RootView.NoticeLayout.iconSpace)
+        return textWidth + Int(2 * RootView.NoticeLayout.inset + RootView.NoticeLayout.iconSpace)
     }
 
     @MainActor
@@ -40,6 +40,34 @@ final class IslandNoticeLayoutTests: XCTestCase {
             XCTAssertGreaterThan(try brightness(left + 2, 10), 0.7)
             XCTAssertGreaterThan(try brightness(left - 6, 25), 0.7)
             XCTAssertGreaterThan(try brightness(right + 6, 25), 0.7)
+        }
+    }
+
+    @MainActor
+    func testFormattingLinesCenterInSpaceBesideSpinner() async throws {
+        typealias Layout = RootView.NoticeLayout
+        let message = IslandNoticeQueue.Message(
+            text: "整盘格式化中：USB\n请勿拔出设备或中断操作", isProgress: true,
+            deviceKey: .init(action: .format, identities: ["disk4"], phase: .progress)
+        )
+        let frame = RootView.noticeFrame(message, expansion: 1, reduceMotion: true)
+            .background(Color.black)
+        let renderer = ImageRenderer(content: frame)
+        renderer.scale = 1
+        let bitmap = NSBitmapImageRep(cgImage: try XCTUnwrap(renderer.cgImage))
+
+        // 跳过加载图标，分别检查两行白色字形在剩余区域内的左右留白。
+        let mid = bitmap.pixelsHigh / 2
+        for rows in [0..<mid, mid..<bitmap.pixelsHigh] {
+            let columns = try (Int(Layout.inset + Layout.iconSpace)..<bitmap.pixelsWide).filter { x in
+                try rows.contains { y in
+                    let color = try XCTUnwrap(bitmap.colorAt(x: x, y: y)?.usingColorSpace(.sRGB))
+                    return color.brightnessComponent > 0.5
+                }
+            }
+            let left = try XCTUnwrap(columns.first) - Int(Layout.iconSpace)
+            let right = bitmap.pixelsWide - 1 - (try XCTUnwrap(columns.last))
+            XCTAssertEqual(right - left, Int(Layout.formatTrailingPadding), accuracy: 3)
         }
     }
 
@@ -79,6 +107,29 @@ final class IslandNoticeLayoutTests: XCTestCase {
 
         let english = "Remounting 4 volumes as read-write: Untitled, Untitled 1, SanDisk, toshiba"
         XCTAssertEqual(RootView.NoticeLayout.displayText(english), english.replacingOccurrences(of: ": ", with: ":\n"))
+    }
+
+    func testFormattingKeepsWarningOnItsOwnLineInEveryLanguage() throws {
+        let previous = L10n.language
+        defer { L10n.apply(previous) }
+        typealias Layout = RootView.NoticeLayout
+        for language in AppLanguage.allCases where language != .system {
+            L10n.apply(language)
+            for names in [["toshiba"], ["toshiba", "Backup"]] {
+                let kind = BottomProgress.Kind.format(names: names)
+                let text = try XCTUnwrap(BottomProgress.islandText(kind, t: L10n.t))
+                let detail = try XCTUnwrap(BottomProgress.text(kind, t: L10n.t))
+                XCTAssertTrue(detail.contains("GPT") && detail.contains("NTFS"), language.rawValue)
+                XCTAssertFalse(text.contains("GPT") || text.contains("NTFS"), language.rawValue)
+                let lines = text.components(separatedBy: "\n")
+                XCTAssertEqual(lines.count, 2, language.rawValue)
+                guard lines.count == 2 else { continue }
+                XCTAssertTrue(names.allSatisfy { lines[0].contains($0) }, language.rawValue)
+                XCTAssertFalse(lines[1].isEmpty, language.rawValue)
+                let width = Layout.width(lines[1]) * Layout.minimumScale
+                XCTAssertLessThanOrEqual(width, Layout.maxTextWidth - Layout.formatTrailingPadding, language.rawValue)
+            }
+        }
     }
 
     func testShortAndAlreadyFormattedNoticesStayIntact() {

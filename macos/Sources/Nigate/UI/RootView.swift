@@ -385,6 +385,9 @@ struct RootView: View {
         static let maxWidth: CGFloat = 640
         static let inset: CGFloat = 16
         static let iconSpace: CGFloat = 22
+        static let maxTextWidth = maxWidth - 2 * inset - iconSpace
+        static let formatTrailingPadding: CGFloat = 4
+        static let minimumScale: CGFloat = 0.9
 
         static func width(_ line: String) -> CGFloat {
             (line as NSString).size(withAttributes: [.font: font]).width
@@ -399,9 +402,8 @@ struct RootView: View {
             guard width(text) > 320 else { return text }
             let title = String(text[...colon])
             let detail = text[text.index(after: colon)...].trimmingCharacters(in: .whitespaces)
-            let available = maxWidth - 2 * (inset + iconSpace)
             // 任一段放不下一行时保留自然折行，让长提示能利用两行的全部空间。
-            guard !detail.isEmpty, width(title) <= available, width(detail) <= available else { return text }
+            guard !detail.isEmpty, width(title) <= maxTextWidth, width(detail) <= maxTextWidth else { return text }
             return title + "\n" + detail
         }
     }
@@ -425,17 +427,35 @@ struct RootView: View {
         IslandNoticePresentation(message: message, reduceMotion: reduceMotion)
     }
 
+    @ViewBuilder
+    private static func noticeLabel(_ message: IslandNoticeQueue.Message) -> some View {
+        if message.isProgress, message.deviceKey?.action == .format,
+           let split = message.text.lastIndex(of: "\n") {
+            // 长卷名可以省略，但不能挤掉第二行的安全提醒。
+            VStack(spacing: 1) {
+                Text(verbatim: String(message.text[..<split])).truncationMode(.middle)
+                Text(verbatim: String(message.text[message.text.index(after: split)...]))
+            }
+            .lineLimit(1)
+            // 两行文字靠近胶囊的圆弧，末尾略多留一点空间。
+            .padding(.trailing, NoticeLayout.formatTrailingPadding)
+            .accessibilityElement(children: .ignore)
+        } else {
+            Text(verbatim: NoticeLayout.displayText(message.text))
+                .lineLimit(2)
+        }
+    }
+
     static func noticeFrame(_ message: IslandNoticeQueue.Message, expansion: CGFloat, reduceMotion: Bool) -> some View {
-        Text(verbatim: NoticeLayout.displayText(message.text))
+        noticeLabel(message)
             .font(Font(NoticeLayout.font))
             .multilineTextAlignment(.center)
-            .lineLimit(2)
-            .minimumScaleFactor(0.9)
+            .minimumScaleFactor(NoticeLayout.minimumScale)
             .accessibilityLabel(Text(verbatim: message.text))
             .id(message)
             .transition(.opacity)
-            // 两侧等宽留白，图标不挤占文字的中心位置。
-            .padding(.horizontal, NoticeLayout.iconSpace)
+            // 只在图标侧预留空间，让图标和文字作为整体居中。
+            .padding(.leading, NoticeLayout.iconSpace)
             .overlay(alignment: .leading) {
                 if message.isProgress {
                     ProgressView()

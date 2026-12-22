@@ -1,0 +1,144 @@
+/* 首页、诗歌和下载页共用一个固定统计栏。 */
+#visit-counts {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 40;
+  width: 204px;
+  text-align: center;
+  font: 12px/14px system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+html.is-immersive #visit-counts {
+  display: none;
+}
+
+.visit-stats {
+  --visitors-color: #2563c9;
+  --views-color: #087f78;
+  --stat-line: rgba(36, 57, 84, .13);
+  display: flex;
+  justify-content: center;
+  padding: 5px 0;
+  border: 1px solid var(--stat-line);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .86);
+  box-shadow: 0 4px 16px rgba(24, 43, 72, .06);
+  color: #475569;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+html[data-theme='dark'] .visit-stats {
+  --visitors-color: #8cbcff;
+  --views-color: #64dccc;
+  --stat-line: rgba(211, 227, 255, .16);
+  background: rgba(21, 30, 45, .88);
+  color: #c0cbdb;
+}
+
+.visit-stat {
+  --stat-color: var(--visitors-color);
+  --stat-icon: url('../images/analytics/users.svg');
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: 24px minmax(0, auto);
+  place-content: center;
+  column-gap: 5px;
+  padding-inline: 5px;
+  text-align: left;
+}
+
+.visit-stat + .visit-stat {
+  --stat-color: var(--views-color);
+  --stat-icon: url('../images/analytics/web-view.svg');
+  border-inline-start: 1px solid var(--stat-line);
+}
+
+.visit-stat::before,
+.visit-stat::after {
+  content: '';
+  grid-area: 1 / 1 / 3 / 2;
+  place-self: center;
+  background: var(--stat-color);
+}
+
+.visit-stat::before {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  opacity: .12;
+}
+
+.visit-stat::after {
+  width: 16px;
+  height: 16px;
+  -webkit-mask: var(--stat-icon) center / contain no-repeat;
+  mask: var(--stat-icon) center / contain no-repeat;
+}
+
+.visit-stat strong {
+  font-size: 16px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 18px;
+  color: var(--page-ink, #24292f);
+}
+
+html[data-theme='dark'] .visit-stat strong {
+  color: #f5f8ff;
+}
+
+#visit-counts small {
+  display: block;
+  margin-top: 6px;
+  font-size: 11px;
+}
+
+#visit-counts a {
+  color: var(--page-link, #0969da);
+}
+
+/* 窄屏留出标题空间，缩小卡片而不是移到页脚。 */
+@media (max-width: 80rem) {
+  html {
+    --stats-clearance: 80px;
+    scroll-padding-top: var(--stats-clearance);
+  }
+
+  /* 只有本地预览才有附加说明，避免换行后盖住标题。 */
+  html:has(#visit-counts small) { --stats-clearance: 112px; }
+  #visit-counts small {
+    width: max-content;
+    min-width: 100%;
+    max-width: calc(100vw - 32px);
+  }
+
+  body > .markdown-body { margin-top: var(--stats-clearance) !important; }
+  body > #download-page { padding-top: var(--stats-clearance); }
+}
+
+@media (max-width: 448px) {
+  #visit-counts {
+    left: 8px;
+    width: min(174px, 100vw - 180px);
+    font-size: 11px;
+  }
+
+  /* 非默认壁纸会在右上角多显示一个沉浸模式按钮。 */
+  body:has(.wallpaper-focus:not([hidden])) #visit-counts {
+    width: min(174px, 100vw - 232px);
+  }
+
+  .visit-stat {
+    grid-template-columns: minmax(0, 1fr);
+    text-align: center;
+    padding-inline: 3px;
+  }
+
+  .visit-stat::before,
+  .visit-stat::after {
+    display: none;
+  }
+}

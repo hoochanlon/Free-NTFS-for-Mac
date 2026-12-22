@@ -43,7 +43,7 @@ enum BottomProgress {
         }
     }
 
-    /// 原始进度和灵动岛只在可见条目上有区别，优先级和单复数规则共用。
+    /// 主窗口和灵动岛共用操作分组与优先级，分别选取可见条目和提示文案。
     struct Group {
         let operation: Operation
         let items: [Item]
@@ -65,6 +65,13 @@ enum BottomProgress {
     static func kind(_ session: Session) -> Kind? {
         guard let group = groups(session).first(where: { !$0.items.isEmpty }) else { return nil }
         return group.kind(group.items.map(\.name))
+    }
+
+    /// 灵动岛仅显示操作对象和安全提醒，完整的格式与耗时说明留在主窗口。
+    static func islandText(_ kind: Kind, t: (String, [String: String]) -> String) -> String? {
+        guard case .format(let names) = kind else { return text(kind, t: t) }
+        let list = names.joined(separator: t("messages.nameListSeparator", [:]))
+        return t("messages.formattingIsland", ["names": list])
     }
 
     static func text(_ kind: Kind?, t: (String, [String: String]) -> String) -> String? {

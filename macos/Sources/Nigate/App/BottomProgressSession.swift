@@ -110,7 +110,7 @@ struct BottomProgressSession {
                     break
                 }
             }
-            guard !names.isEmpty, let text = BottomProgress.text(group.kind(names), t: t) else { continue }
+            guard !names.isEmpty, let text = BottomProgress.islandText(group.kind(names), t: t) else { continue }
             let key = DeviceNotice.Key(action: group.operation.action, identities: identities, phase: .progress)
             return DeviceNotice.Result(text: text, key: key, isBatch: false)
         }
