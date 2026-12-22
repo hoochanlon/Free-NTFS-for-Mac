@@ -11,13 +11,35 @@ NOTARY_PROFILE="${NOTARY_PROFILE:-}"
 NOTARIZE="${NOTARIZE:-0}"
 ASSET_DIR="$PROJECT_ROOT/dmg-assets"
 DMG_README="安裝前必讀（README）.md"
+DMG_COMMAND="提示損壞？點我.command"
 DIST_DIR="$PROJECT_ROOT/dist"
 if [[ ! -d "$ASSET_DIR" ]]; then
   echo "DMG assets directory not found: $ASSET_DIR" >&2
   exit 1
 fi
 
-for command in diskutil osascript sips; do
+if [[ -z "${DMG_BACKGROUND+x}" ]]; then
+  DMG_BACKGROUND="$(plutil -extract DMGBackground raw -expect string -o - "$MACOS_ROOT/BuildConfig.plist")" || exit 2
+fi
+case "$DMG_BACKGROUND" in
+  "心欲吶喊.jpg"|"macOS 極簡白色桌布.webp") ;;
+  *)
+    printf 'DMGBackground / DMG_BACKGROUND 只能为 心欲吶喊.jpg 或 macOS 極簡白色桌布.webp。\n' >&2
+    exit 2
+    ;;
+esac
+
+# 优先用 DMG 专用壁纸；未单独放置时复用仓库里同名的原图。
+DMG_WALLPAPER="$ASSET_DIR/$DMG_BACKGROUND"
+if [[ ! -f "$DMG_WALLPAPER" ]]; then
+  DMG_WALLPAPER="$PROJECT_ROOT/assets/wallpapers/$DMG_BACKGROUND"
+fi
+if [[ ! -f "$DMG_WALLPAPER" ]]; then
+  printf '在 dmg-assets 和 assets/wallpapers 中均未找到 DMG 背景：%s\n' "$DMG_BACKGROUND" >&2
+  exit 1
+fi
+
+for command in diskutil osascript swift; do
   if ! command -v "$command" >/dev/null 2>&1; then
     echo "$command is required to create a styled DMG." >&2
     exit 1
@@ -92,11 +114,12 @@ package_dmg() (
 
   mkdir -p "$STAGING_DIR/.background" "$DIST_DIR"
   cp -R "$APP" "$STAGING_DIR/$PACKAGE_NAME.app"
-  cp -R "$ASSET_DIR"/. "$STAGING_DIR/"
+  # 只复制需要在 Finder 显示的文件，原始壁纸和箭头不进入镜像。
+  cp "$ASSET_DIR/$DMG_README" "$ASSET_DIR/$DMG_COMMAND" "$STAGING_DIR/"
   if [[ "$PACKAGE_NAME" == "Nigate-Lite" ]]; then
     # 只改 Lite 暂存副本，源资产和正式版保持不变。
     sed -i '' "s/Nigate\\.app/${PACKAGE_NAME}.app/g" \
-      "$STAGING_DIR/提示損壞？點我.command" "$STAGING_DIR/$DMG_README"
+      "$STAGING_DIR/$DMG_COMMAND" "$STAGING_DIR/$DMG_README"
   fi
 
   FSKIT_EXTENSION="$STAGING_DIR/$PACKAGE_NAME.app/Contents/Extensions/NigateFSKitExtension.appex"
@@ -111,8 +134,9 @@ package_dmg() (
   fi
 
   # Finder only accepts a background picture from the mounted, writable image.
-  sips -s format png "$ASSET_DIR/dmg-background.svg" --out "$BACKGROUND_IMAGE" >/dev/null
-  rm -f "$STAGING_DIR/dmg-background.svg"
+  swift "$MACOS_ROOT/Scripts/generate-dmg-background.swift" \
+    "$DMG_WALLPAPER" "$ASSET_DIR/dmg-background.svg" "$BACKGROUND_IMAGE" \
+    "$LEFT_COLUMN_X" "$RIGHT_COLUMN_X" "$TOP_ROW_Y" "$BOTTOM_ROW_Y"
   ln -s /Applications "$STAGING_DIR/Applications"
 
   rm -f "$DMG_PATH"
@@ -185,7 +209,7 @@ tell application "Finder"
   set position of item "$PACKAGE_NAME.app" of mountAlias to {$LEFT_COLUMN_X, $TOP_ROW_Y}
   set position of item "Applications" of mountAlias to {$RIGHT_COLUMN_X, $TOP_ROW_Y}
   set position of item "$DMG_README" of mountAlias to {$LEFT_COLUMN_X, $BOTTOM_ROW_Y}
-  set position of item "提示損壞？點我.command" of mountAlias to {$RIGHT_COLUMN_X, $BOTTOM_ROW_Y}
+  set position of item "$DMG_COMMAND" of mountAlias to {$RIGHT_COLUMN_X, $BOTTOM_ROW_Y}
   close win
   delay 0.4
   open mountAlias

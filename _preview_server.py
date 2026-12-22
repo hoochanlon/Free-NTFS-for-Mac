@@ -199,7 +199,7 @@ TEMPLATE = """<!DOCTYPE html>
     <title>Nigate(Free-NTFS-for-Mac)</title>
     __LANGUAGE_LINKS__
     <script>__I18N_SCRIPT__</script>
-    <link rel="icon" type="image/svg+xml" href="/assets/images/icons/nigate.svg">
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/images/icons/favicon.svg">
     <script>
       (function () {
         try {
