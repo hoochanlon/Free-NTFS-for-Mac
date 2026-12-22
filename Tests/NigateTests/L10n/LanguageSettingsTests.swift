@@ -391,14 +391,19 @@ final class LanguageSettingsTests: XCTestCase {
             let dependencies = try XCTUnwrap(json["dependencies"] as? [String: Any], name)
             let fsKit = try XCTUnwrap(dependencies["fsKit"] as? [String: Any], name)
             let hint = try XCTUnwrap(settings["fsKitSigningUnavailable"] as? String, name)
-            let notice = try XCTUnwrap(fsKit["signingNotice"] as? String, name)
+            let discussion = try XCTUnwrap(fsKit["signingDiscussion"] as? String, "\(name) dependencies.fsKit.signingDiscussion")
             let excluded = try XCTUnwrap(fsKit["diagnosticExtensionNotBundled"] as? String, name)
             let diagnostic = try XCTUnwrap(fsKit["diagnosticModuleEntitlementMissing"] as? String, name)
             for product in ["FSKit", "ntfs-3g", "macFUSE"] {
                 XCTAssertTrue(excluded.contains(product), name)
                 XCTAssertTrue(hint.contains(product), name)
-                XCTAssertTrue(notice.contains(product), name)
             }
+            XCTAssertTrue(discussion.contains("FSKit"), name)
+            XCTAssertTrue(discussion.contains("Apple Developer Program"), name)
+            let links = try AttributedString(markdown: discussion).runs.compactMap(\.link)
+            XCTAssertTrue(links.contains {
+                $0.absoluteString == "https://github.com/HuanchuanTech/xntfs/issues/8#issuecomment-6810632539"
+            }, "\(name) FSKit signing discussion link")
             XCTAssertFalse(hint.contains(FSKitControlPlaneService.moduleEntitlement), name)
             XCTAssertTrue(diagnostic.contains(FSKitControlPlaneService.moduleEntitlement), name)
         }

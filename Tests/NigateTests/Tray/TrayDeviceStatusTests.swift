@@ -114,7 +114,8 @@ final class TrayDeviceStatusTests: XCTestCase {
         let partition = trayDevice(disk: "disk4s3", mounted: true, readOnly: false)
         let toshiba = trayDevice(disk: "disk5s2", mounted: true, readOnly: false)
         let devices = [sandisk, partition, toshiba]
-        let now = Date()
+        let start = Date(timeIntervalSince1970: 1_000)
+        var now = start
         var tracker = DiskActivityTracker()
         func activity(io: Set<String> = [], copies: Set<String> = []) -> DeviceFleetStatus.Activity {
             DeviceFleetStatus.Activity.tally(devices, ioDisks: io, copyingPaths: copies, tracker: tracker, at: now)
@@ -126,11 +127,20 @@ final class TrayDeviceStatusTests: XCTestCase {
         XCTAssertEqual(activity(io: ["disk4"], copies: [partition.volume]).text, "1 个卷正在活动中")
         XCTAssertEqual(activity(io: ["disk4"], copies: [sandisk.volume]).text, "2 个卷正在活动中")
         XCTAssertEqual(activity(io: ["disk4", "disk5"]).text, "2 个卷正在活动中")
+
+        // 错开采样，让另外两个卷的删除状态在分区写入保护期结束时仍然有效。
+        now = start.addingTimeInterval(DiskActivity.hold / 2)
         tracker.note(.deleting, for: sandisk.devicePath, at: now)
         XCTAssertEqual(activity(io: ["disk4"], copies: [sandisk.volume]).text, "1 个卷活动中 · 1 个卷删除中")
         XCTAssertEqual(activity(io: ["disk4", "disk5"]).text, "2 个卷活动中 · 1 个卷删除中")
         tracker.note(.deleting, for: toshiba.devicePath, at: now)
         XCTAssertEqual(activity(io: ["disk4", "disk5"]).text, "1 个卷活动中 · 2 个卷删除中")
+
+        // 写入期间的临时文件消失不算删除；保护期结束后需要新的删除事件。
+        tracker.note(.deleting, for: partition.devicePath, at: now)
+        XCTAssertEqual(activity(io: ["disk4", "disk5"]).text, "1 个卷活动中 · 2 个卷删除中")
+        now = start.addingTimeInterval(DiskActivity.hold)
+        XCTAssertEqual(activity(io: ["disk4", "disk5"]).text, "2 个卷正在删除数据")
         tracker.note(.deleting, for: partition.devicePath, at: now)
         XCTAssertEqual(activity(io: ["disk4", "disk5"]).text, "3 个卷正在删除数据")
         XCTAssertEqual(DeviceFleetStatus(devices: devices).tones, [.readWrite])
