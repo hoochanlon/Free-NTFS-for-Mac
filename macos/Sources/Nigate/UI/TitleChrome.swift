@@ -162,11 +162,12 @@ struct LiteWordmark: View {
 
 /// 图标与可选的「Nigate」文字共用渐变，只有图标响应长按。
 private struct NigateTitle: View {
-    private static let updateHoldDuration: TimeInterval = 2
+    private static let silentHoldDuration: TimeInterval = 2
+    private static let holdFadeDuration: TimeInterval = 1.5
     private static let logoRed = Color(red: 225 / 255, green: 22 / 255, blue: 22 / 255)
 
     @EnvironmentObject private var model: AppModel
-    @GestureState private var isPressing = false
+    @GestureState private var isFadingOnHold = false
     @State private var highlightUntil: ContinuousClock.Instant?
 
     private func checkUpdates() {
@@ -174,7 +175,7 @@ private struct NigateTitle: View {
     }
 
     var body: some View {
-        let highlighted = isPressing || model.isCheckingUpdates || highlightUntil != nil
+        let highlighted = isFadingOnHold || model.isCheckingUpdates || highlightUntil != nil
         let highlightText = highlighted && NigateBuildConfig.highlightNigateTextOnUpdate
         HStack(spacing: 10) {
             mark
@@ -193,7 +194,7 @@ private struct NigateTitle: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .animation(isPressing ? .linear(duration: Self.updateHoldDuration) : .easeOut(duration: 0.2), value: highlighted)
+        .animation(isFadingOnHold ? .linear(duration: Self.holdFadeDuration) : .easeOut(duration: 0.2), value: highlighted)
         .onReceive(model.$isCheckingUpdates) { checking in
             // 即使同一帧内收到结果，也让渐变完成，不延迟实际检查结果。
             if checking { highlightUntil = .now + .milliseconds(300) }
@@ -217,9 +218,14 @@ private struct NigateTitle: View {
                 .background(TitleBarClickThroughFix())
                 .contentShape(Rectangle())
                 .gesture(
-                    LongPressGesture(minimumDuration: Self.updateHoldDuration)
-                        .updating($isPressing) { pressing, state, _ in state = pressing }
-                        .onEnded { _ in checkUpdates() }
+                    LongPressGesture(minimumDuration: Self.silentHoldDuration)
+                        .sequenced(before: LongPressGesture(minimumDuration: Self.holdFadeDuration))
+                        .updating($isFadingOnHold) { phase, fading, _ in
+                            if case .second(true, _) = phase { fading = true }
+                        }
+                        .onEnded { phase in
+                            if case .second(true, true) = phase { checkUpdates() }
+                        }
                 )
                 .accessibilityLabel(L10n.t("about.checkUpdates"))
                 .accessibilityAddTraits(.isButton)
