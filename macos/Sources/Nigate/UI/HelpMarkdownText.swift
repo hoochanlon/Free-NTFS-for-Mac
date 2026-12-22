@@ -14,6 +14,7 @@ struct HelpMarkdownText: NSViewRepresentable {
     var glitchShift: CGFloat = 0
     var glitchRange: NSRange?
     var headingTear: HelpHeadingTear?
+    var headingHeartbeat: HelpHeadingHeartbeat?
     var glitchTyping: HelpGlitchTyping?
     var foregroundColors: [NSRange: NSColor] = [:]
 
@@ -63,10 +64,12 @@ struct HelpMarkdownText: NSViewRepresentable {
         view.openAnchor = context.environment.openURL
         view.bindSelection(context.environment.helpSelectionBlock)
         if view.glitchShift != glitchShift || view.glitchRange != glitchRange
-            || view.headingTear != headingTear || view.glitchTyping != glitchTyping {
+            || view.headingTear != headingTear || view.headingHeartbeat != headingHeartbeat
+            || view.glitchTyping != glitchTyping {
             view.glitchShift = glitchShift
             view.glitchRange = glitchRange
             view.headingTear = headingTear
+            view.headingHeartbeat = headingHeartbeat
             view.glitchTyping = glitchTyping
             view.needsDisplay = true
         }
@@ -349,6 +352,7 @@ final class HelpLinkTextView: NigateTextView {
     var glitchShift: CGFloat = 0
     var glitchRange: NSRange?
     var headingTear: HelpHeadingTear?
+    var headingHeartbeat: HelpHeadingHeartbeat?
     var glitchTyping: HelpGlitchTyping?
 
     override func draw(_ dirtyRect: NSRect) {
@@ -359,12 +363,36 @@ final class HelpLinkTextView: NigateTextView {
             glitchTyping.draw(in: self, layout: layout, container: container, context: context)
             return
         }
-        if let headingTear, selectedRange().length == 0,
-           NSMaxRange(headingTear.range) <= string.utf16.count,
+        if headingTear != nil || headingHeartbeat != nil, selectedRange().length == 0,
            let layout = layoutManager, let container = textContainer,
            let context = NSGraphicsContext.current?.cgContext {
             layout.ensureLayout(for: container)
-            headingTear.draw(in: self, layout: layout, container: container, context: context)
+            let origin = textContainerOrigin
+            let all = layout.glyphRange(for: container)
+            func glyphs(for range: NSRange) -> NSRange? {
+                guard NSMaxRange(range) <= string.utf16.count else { return nil }
+                return layout.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
+            }
+            let tear = headingTear.flatMap { glyphs(for: $0.range) }
+            let heartbeat = headingHeartbeat.flatMap { glyphs(for: $0.range) }
+            // 先按译文中的实际位置跳过两个动效词，其他字形只绘制一次。
+            let targets = [tear, heartbeat].compactMap { $0 }.sorted { $0.location < $1.location }
+            var cursor = all.location
+            for target in targets {
+                if target.location > cursor {
+                    layout.drawGlyphs(forGlyphRange: NSRange(location: cursor, length: target.location - cursor), at: origin)
+                }
+                cursor = max(cursor, NSMaxRange(target))
+            }
+            if cursor < NSMaxRange(all) {
+                layout.drawGlyphs(forGlyphRange: NSRange(location: cursor, length: NSMaxRange(all) - cursor), at: origin)
+            }
+            if let tear {
+                headingTear?.draw(target: tear, origin: origin, layout: layout, container: container, context: context)
+            }
+            if let heartbeat {
+                headingHeartbeat?.draw(target: heartbeat, origin: origin, layout: layout, container: container, context: context)
+            }
         } else {
             super.draw(dirtyRect)
         }

@@ -29,6 +29,10 @@ enum SettingsStore {
         if let value = raw[AppSettings.CodingKeys.restoreStatusLock.rawValue] as? Bool {
             settings.restoreStatusLock = value
         }
+        if let value = raw[AppSettings.CodingKeys.protectInteractionMode.rawValue] as? String,
+           let mode = ProtectInteractionMode(rawValue: value) {
+            settings.protectInteractionMode = mode
+        }
         if let value = raw["manuallyReadOnlyDevices"] as? [String] {
             settings.manuallyReadOnlyDevices = value
         }

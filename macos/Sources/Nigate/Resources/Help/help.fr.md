@@ -210,7 +210,7 @@ La barre de titre, la barre des menus et les fiches de volume partagent les mêm
 **Barre de titre**
 
 - {sf:cup.and.saucer.fill} Modes de gestion de la veille
-- {sf:lock.shield} Protection de l’état (maintenir 3 secondes)
+- {sf:lock.shield} Protection de l’état (appui long ou glissement)
 - {sf:power} Quitter　·　{sf:heart.fill} Soutien
 - {icon:cyber-eye} Œil cybernétique　·　{sf:info.circle} À propos
 - {sf:sun.max.fill} Apparence claire　·　{sf:moon.fill} Apparence sombre
@@ -318,7 +318,7 @@ Dans **Opérations et sécurité → Mode de veille**, choisissez **Autoriser la
 
 Le **Verrouillage du mode actuel** empêche de changer de mode dans les réglages, la barre de titre et la barre des menus. Par défaut, il reste actif jusqu’à la fermeture de Nigate. Pour verrouiller le mode chaque fois que vous ouvrez Nigate, activez **Rétablir le verrouillage à chaque lancement** juste en dessous.
 
-Si vous désactivez uniquement cette option, le mode reste verrouillé pour la session en cours. Si vous désactivez le **Verrouillage du mode actuel** ou maintenez le bouclier de la barre de titre ou de la barre des menus enfoncé pendant 3 secondes pour déverrouiller le mode, le rétablissement automatique est également désactivé.
+Si vous désactivez uniquement cette option, le mode reste verrouillé pour la session en cours. Si vous désactivez le **Verrouillage du mode actuel** ou déverrouillez le mode à l’aide du bouclier dans la barre de titre de la fenêtre principale ou dans le panneau de la barre des menus, le rétablissement automatique est également désactivé.
 
 Le **Moteur de montage** par défaut est `ntfs-3g` (compatibilité) avec macFUSE. Dans la version actuelle, FSKit est grisé et ne peut pas être sélectionné. Pour le choisir, il faut une version signée avec le droit requis et une extension prête à l’emploi (chapitre 2).
 
@@ -352,7 +352,7 @@ Cliquez sur la tasse de café dans la barre de titre pour faire défiler les mod
 - **Ne jamais mettre en veille** : Nigate empêche en permanence la mise en veille automatique du Mac pour cause d’inactivité, même lorsque le disque est inactif. Utilisez ce mode pour les tâches de longue durée.
 - **Gestion intelligente de la veille** : Nigate surveille uniquement les volumes NTFS montés. Les lectures et écritures empêchent la mise en veille jusqu’à environ 20 secondes après la fin de l’activité. Sans volume NTFS monté, ce mode ne maintient pas le Mac éveillé.
 
-Lorsque vous quittez l’app, Nigate cesse d’empêcher la mise en veille. Pour activer ou désactiver la protection de l’état, maintenez le bouton en forme de bouclier de la barre de titre enfoncé pendant 3 secondes. Cette protection permet d’éviter les modifications accidentelles, mais ne protège pas les disques contre les pannes ou la perte de données.
+Lorsque vous quittez l’app, Nigate cesse d’empêcher la mise en veille. Par défaut, pour activer ou désactiver la protection de l’état, maintenez le bouclier enfoncé pendant 3 secondes dans la barre de titre de la fenêtre principale ou dans le panneau de la barre des menus. Si vous préférez le glissement, sélectionnez-le dans Réglages → État et indications. Faites alors glisser le bouclier vers la droite pour verrouiller le mode ou vers la gauche pour le déverrouiller. Cette protection permet d’éviter les modifications accidentelles, mais ne protège pas les disques contre les pannes ou la perte de données.
 
 ## Chapitre 7. Dépannage
 
@@ -490,7 +490,7 @@ Mais ce n’est qu’à la toute fin, quand Adam Smasher l’a broyé sur le toi
 <figcaption>L’image en haut à gauche a été partagée par [@不寻轨迹的风](https://space.bilibili.com/1771250514) · le poème de l’image au centre de la deuxième rangée est de [@不世出的作词家](https://space.bilibili.com/398389415)<br>Les deux éléments apparaissent dans les commentaires de la vidéo [{icon:bilibili} «赛博朋克：大卫，你太依赖“使俺胃舒坦”了» ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)</figcaption>
 
 ### La cyberpsychose dans la société de la performance
-<!-- glitch-heading: cyberpsychose; collapse: société de la performance -->
+<!-- glitch-heading: cyberpsychose; collapse: société de la performance; heartbeat: dans -->
 
 <!-- glitch-keywords -->
 Asphyxie, désespoir, effondrement, folie, feux de la rampe, cyberpsychose, violence aveugle — Tue ! Tue ! Tue !

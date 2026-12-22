@@ -323,6 +323,7 @@ struct SettingsPane: View {
                     Text(L10n.t("settings.dynamicStatusIndicator"))
                     Text(L10n.t("settings.dynamicStatusIndicatorDesc"))
                 }
+                protectInteractionRow
             }
             .listRowBackground(rowBackground)
             Section(L10n.t("settings.operationsAndSafety")) {
@@ -385,6 +386,28 @@ struct SettingsPane: View {
         .scrollContentBackground(model.activeSkinID != nil ? .hidden : .automatic)
         .contentMargins(.bottom, 40, for: .scrollContent)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }
+
+    private var protectInteractionRow: some View {
+        let title = L10n.t("settings.protectGesture")
+        let swipe = model.settings.protectInteractionMode == .swipe
+        return LabeledContent {
+            Picker(title, selection: bind(\.protectInteractionMode)) {
+                Text(L10n.t("settings.protectLongPress")).tag(ProtectInteractionMode.longPress)
+                Text(L10n.t("settings.protectSwipe")).tag(ProtectInteractionMode.swipe)
+            }
+            .labelsHidden()
+            .pickerStyle(.segmented)
+            .fixedSize()
+        } label: {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                Text(L10n.t(swipe ? "settings.protectSwipeDesc" : "settings.protectLongPressDesc"))
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
     }
 
     private var sleepModeRow: some View {

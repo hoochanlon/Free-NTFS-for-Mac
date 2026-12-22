@@ -355,7 +355,7 @@ struct TrayPopoverView: View {
                 ChromeSkinsButton {
                     revealMainWindow(on: .skins)
                 }
-                .disabled(model.protectLocked || model.quitPhase != .idle || model.hasPresentedDialog)
+                .disabled(model.quitPhase != .idle || model.hasPresentedDialog)
             }
             ChromeThemeButton()
         }

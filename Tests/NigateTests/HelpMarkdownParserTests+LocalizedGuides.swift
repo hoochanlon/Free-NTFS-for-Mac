@@ -166,6 +166,7 @@ extension HelpMarkdownParserTests {
         return L10n.helpMarkdown()
     }
 
+    @MainActor
     func testLocalizedGuidesKeepHeadingCollapseAndGlitchSeparate() throws {
         let previousLanguage = L10n.language
         defer { L10n.apply(previousLanguage) }
@@ -175,7 +176,8 @@ extension HelpMarkdownParserTests {
             XCTAssertEqual(marked.count, 1, language.rawValue)
             let block = try XCTUnwrap(marked.first, language.rawValue)
             guard case let .heading(3, title) = block.content else { return XCTFail(language.rawValue) }
-            XCTAssertEqual(blocks.dropFirst(block.id + 1).first?.paragraphEffect, .glitchKeywords, language.rawValue)
+            let broadcast = try XCTUnwrap(blocks.dropFirst(block.id + 1).first, language.rawValue)
+            XCTAssertEqual(broadcast.paragraphEffect, .glitchKeywords, language.rawValue)
             let text = HelpInlineText.searchableString(title) as String
             let effect = try XCTUnwrap(block.headingEffect)
             let collapse = try XCTUnwrap(effect.collapse, language.rawValue)
@@ -185,6 +187,36 @@ extension HelpMarkdownParserTests {
                 XCTAssertEqual(text, "功绩社会的赛博精神病")
                 XCTAssertEqual(collapse, (text as NSString).range(of: "功绩社会"))
                 XCTAssertEqual(effect.glitch, (text as NSString).range(of: "赛博精神病"))
+            }
+            let expectedHeartbeat: String = switch language {
+            case .system, .zhCN, .zhTW: "的"
+            case .ja: "の"
+            case .ko: "의"
+            case .en, .de: "in"
+            case .ru: "в"
+            case .uk: "у"
+            case .esMX: "en"
+            case .ptBR: "na"
+            case .fr: "dans"
+            }
+            let heartbeat = try XCTUnwrap(effect.heartbeat, language.rawValue)
+            XCTAssertEqual((text as NSString).substring(with: heartbeat), expectedHeartbeat, language.rawValue)
+            let ordered = [effect.glitch, collapse].sorted { $0.location < $1.location }
+            XCTAssertLessThanOrEqual(NSMaxRange(ordered[0]), heartbeat.location, language.rawValue)
+            XCTAssertLessThanOrEqual(NSMaxRange(heartbeat), ordered[1].location, language.rawValue)
+
+            guard case let .paragraph(keywords) = broadcast.content else { return XCTFail(language.rawValue) }
+            let word = (text as NSString).substring(with: effect.glitch)
+            let keywordColors = HelpGlitchKeywords.colors(in: keywords, shift: 0)
+            let keyword = try XCTUnwrap(keywordColors.first { range, _ in
+                let phrase = (keywords as NSString).substring(with: range).trimmingCharacters(in: .whitespaces)
+                return phrase.caseInsensitiveCompare(word) == .orderedSame
+            }, language.rawValue)
+            XCTAssertEqual(keyword.value, HelpGlitchBroadcast.pink, language.rawValue)
+            for scheme in [ColorScheme.light, .dark] {
+                let colors = HelpGlitchHeading.colors(for: effect, scheme: scheme)
+                XCTAssertEqual(colors[effect.glitch], keyword.value, language.rawValue)
+                XCTAssertNotEqual(colors[heartbeat], keyword.value, language.rawValue)
             }
             let index = HelpSearchIndex(blocks: [block])
             XCTAssertTrue(index.search("glitch-heading").matches.isEmpty)
@@ -212,6 +244,24 @@ extension HelpMarkdownParserTests {
         XCTAssertNil(blocks.last?.headingEffect)
         let overlap = try XCTUnwrap(HelpHeadingEffect(title: "功绩社会", targets: "功绩; collapse: 功绩社会"))
         XCTAssertNil(overlap.collapse)
+        let heartbeat = try XCTUnwrap(HelpHeadingEffect(
+            title: "功绩社会的赛博精神病",
+            targets: "赛博精神病; collapse: 功绩社会; heartbeat: 的"
+        ))
+        XCTAssertEqual(heartbeat.heartbeat, ("功绩社会的赛博精神病" as NSString).range(of: "的"))
+        let overlappingHeartbeat = try XCTUnwrap(HelpHeadingEffect(
+            title: "功绩社会的赛博精神病",
+            targets: "赛博精神病; heartbeat: 赛博精神病"
+        ))
+        XCTAssertNil(overlappingHeartbeat.heartbeat)
+    }
+
+    func testHeadingHeartbeatSkipsMatchingLettersInsideKeywords() throws {
+        for title in ["Burning in the City", "City in the Burning"] {
+            let effect = try XCTUnwrap(HelpHeadingEffect(title: title, targets: "Burning; collapse: City; heartbeat: in"))
+            let connector = (title as NSString).range(of: " in ")
+            XCTAssertEqual(effect.heartbeat, NSRange(location: connector.location + 1, length: 2), title)
+        }
     }
 
     func testGlitchHeadingTearsInOppositeDirectionsThenRecoilsAndRecovers() throws {

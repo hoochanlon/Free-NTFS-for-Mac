@@ -210,7 +210,7 @@ Titelleiste, Menüleiste und Volume-Karten nutzen dieselben Symbole und Farben.
 **Titelleiste**
 
 - {sf:cup.and.saucer.fill} Ruhezustandsschutz wechseln
-- {sf:lock.shield} Statusschutz umschalten (3 Sekunden gedrückt halten)
+- {sf:lock.shield} Statusschutz umschalten (gedrückt halten oder ziehen)
 - {sf:power} Beenden　·　{sf:heart.fill} Unterstützung
 - {icon:cyber-eye} Cyberauge　·　{sf:info.circle} Über die App
 - {sf:sun.max.fill} Helles Erscheinungsbild　·　{sf:moon.fill} Dunkles Erscheinungsbild
@@ -318,7 +318,7 @@ Wählen Sie unter **Aktionen und Sicherheit → Ruhemodus** zwischen **Ruhezusta
 
 Der **Statusschutz** verhindert Änderungen am Ruhemodus in den Einstellungen sowie in der Titel- und Menüleiste. Standardmäßig gilt der Schutz bis zum Beenden von Nigate. Für eine automatische Sperre bei jedem Start aktivieren Sie darunter **Statusschutz bei jedem Start wiederherstellen**.
 
-Wenn Sie nur diese Option deaktivieren, bleibt die aktuelle Sperre bestehen. Wenn Sie den **Statusschutz** ausschalten oder das Schildsymbol in der Titel- oder Menüleiste zum Entsperren 3 Sekunden gedrückt halten, wird auch die automatische Wiederherstellung deaktiviert.
+Wenn Sie nur diese Option deaktivieren, bleibt die aktuelle Sperre bestehen. Wenn Sie den **Statusschutz** ausschalten oder die Sperre über das Schildsymbol in der Titelleiste des Hauptfensters oder im Menüleistenfenster aufheben, wird auch die automatische Wiederherstellung deaktiviert.
 
 Als **Methode zum Aktivieren von Volumes** ist `ntfs-3g` (Kompatibilität) mit macFUSE voreingestellt. In der aktuellen Version ist FSKit ausgegraut und nicht auswählbar. Nur in Versionen mit der nötigen Signaturberechtigung können Sie FSKit auswählen, sobald die Erweiterung bereit ist (Kapitel 2).
 
@@ -352,7 +352,7 @@ Klicken Sie auf das Kaffeetassen-Symbol in der Titelleiste, um zwischen **Ruhezu
 - **Nie Ruhezustand**: Verhindert den Ruhezustand dauerhaft, auch wenn das Laufwerk gerade nicht verwendet wird. Geeignet für lange Aufgaben.
 - **Intelligenter Ruhezustandsschutz**: Überwacht nur eingehängte NTFS-Volumes. Lese- und Schreibzugriffe verhindern den Ruhezustand bis etwa 20 Sekunden nach Ende der Aktivität. Ohne eingehängte NTFS-Volumes bleibt der Mac dadurch nicht wach.
 
-Beim Beenden der App wird der Ruhezustandsschutz beendet. Halten Sie das Schildsymbol in der Titelleiste 3 Sekunden gedrückt, um den Statusschutz ein- oder auszuschalten. Er verhindert versehentliche Änderungen, schützt aber nicht vor Defekten oder Datenverlust.
+Beim Beenden der App wird der Ruhezustandsschutz beendet. Standardmäßig schalten Sie den Statusschutz um, indem Sie das Schildsymbol in der Titelleiste des Hauptfensters oder im Menüleistenfenster 3 Sekunden gedrückt halten. Unter „Einstellungen → Status und Hinweise“ können Sie stattdessen „Ziehen“ wählen. Ziehen Sie das Schildsymbol zum Sperren nach rechts und zum Entsperren nach links. Er verhindert versehentliche Änderungen, schützt aber nicht vor Defekten oder Datenverlust.
 
 ## Kapitel 7. Fehlerbehebung
 
@@ -490,7 +490,7 @@ In Night City gibt es keine lebenden Legenden. Am Ende steht der Name jeder Lege
 <figcaption>Das Bild oben links wurde von [@不寻轨迹的风](https://space.bilibili.com/1771250514) geteilt · das Gedicht im mittleren Bild der zweiten Reihe stammt von [@不世出的作词家](https://space.bilibili.com/398389415)<br>Beide Materialien finden sich in den Kommentaren zum Video [{icon:bilibili} 《赛博朋克：大卫，你太依赖“使俺胃舒坦”了》 ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)</figcaption>
 
 ### Cyberpsychose in der Leistungsgesellschaft
-<!-- glitch-heading: Cyberpsychose; collapse: Leistungsgesellschaft -->
+<!-- glitch-heading: Cyberpsychose; collapse: Leistungsgesellschaft; heartbeat: in -->
 
 <!-- glitch-keywords -->
 Atemnot, Verzweiflung, Zusammenbruch, Wahnsinn, Rampenlicht, Cyberpsychose, wahllose Gewalt – Töte! Töte! Töte!

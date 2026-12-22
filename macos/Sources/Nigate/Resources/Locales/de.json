@@ -333,7 +333,7 @@
         },
         "protect": {
           "name": "Statusschutz",
-          "description": "Halten Sie die Taste 3 Sekunden gedrückt, um den Statusschutz ein- oder auszuschalten. Bei aktivem Schutz pulsiert das Symbol grün. Die Taste für den Ruhezustand ist dann gesperrt, damit Sie den Modus nicht versehentlich ändern."
+          "description": "Halten Sie das Schild standardmäßig 3 Sekunden gedrückt, um den Statusschutz umzuschalten. Mit „Schieben“ ziehen Sie es zum Sperren nach rechts und zum Entsperren nach links. Bei grünem Schild lässt sich der Ruhemodus nicht ändern."
         },
         "about": {
           "name": "Info-Symbol",
@@ -415,6 +415,11 @@
     "confirmEjectDesc": "Fragt beim Klick auf „Auswerfen“ nach. Ist diese Option deaktiviert, wird der gesamte Datenträger mit allen Volumes sofort ausgeworfen.",
     "general": "Allgemein",
     "statusAndHints": "Status und Hinweise",
+    "protectGesture": "Geste für den Statusschutz",
+    "protectLongPress": "3 Sekunden halten",
+    "protectSwipe": "Schieben",
+    "protectLongPressDesc": "Halten Sie das Schild in der Titelleiste oder im Menüleistenfenster 3 Sekunden gedrückt, um den Ruhemodus zu sperren oder zu entsperren.",
+    "protectSwipeDesc": "Ziehen Sie das Schild in der Titelleiste oder im Menüleistenfenster zum Sperren nach rechts und zum Entsperren nach links.",
     "operationsAndSafety": "Aktionen und Sicherheit",
     "currentPassword": "Aktuelles Passwort",
     "commandLineTool": {

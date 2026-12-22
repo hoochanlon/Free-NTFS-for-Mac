@@ -347,6 +347,75 @@ final class TrayChromeLayoutTests: XCTestCase {
     }
 
     @MainActor
+    func testProtectSlideLocksInTitleAndUnlocksInTray() async throws {
+        let previous = L10n.language
+        defer { L10n.apply(previous) }
+        let model = AppModel(settings: AppSettings(), hasGuide: true) { _ in }
+        let title = NSHostingView(rootView: TitleChrome().environmentObject(model))
+        let tray = NSHostingView(rootView: TrayPopoverRoot(model: model, metrics: TrayMetrics()) { _ in })
+        func host(_ view: NSView, width: CGFloat) -> NSWindow {
+            let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: width, height: view.fittingSize.height),
+                                  styleMask: .borderless, backing: .buffered, defer: false)
+            window.isReleasedWhenClosed = false
+            window.contentView = view
+            window.alphaValue = 0
+            window.orderFront(nil)
+            return window
+        }
+        let mainWindow = host(title, width: WindowLayout.width)
+        let trayWindow = host(tray, width: TrayLayout.width)
+        defer { mainWindow.close(); trayWindow.close() }
+
+        // 标题栏图标靠右，托盘图标居中。两处的盾牌均在第二位。
+        let spacing: CGFloat = 14, icon: CGFloat = 22
+        let step = icon + spacing
+        let travel = ProtectSlide.travel
+        let titleStart = title.bounds.width - 18 - 5 * step - icon / 2 - travel
+        let trayRowWidth = 6 * step - spacing + travel
+        let trayStart = (tray.bounds.width - trayRowWidth) / 2 + step + icon / 2 + travel
+        func mouse(in window: NSWindow, x: CGFloat, y: CGFloat, drag dx: CGFloat = 0) throws {
+            window.contentView?.layoutSubtreeIfNeeded()
+            var events: [(NSEvent.EventType, CGFloat)] = [(.leftMouseDown, x)]
+            if dx != 0 {
+                events.append((.leftMouseDragged, x + dx / 2))
+                events.append((.leftMouseDragged, x + dx))
+            }
+            events.append((.leftMouseUp, x + dx))
+            for (type, x) in events {
+                window.sendEvent(try XCTUnwrap(NSEvent.mouseEvent(
+                    with: type, location: NSPoint(x: x, y: y), modifierFlags: [],
+                    timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+                    context: nil, eventNumber: 1, clickCount: 1, pressure: 1
+                )))
+            }
+        }
+
+        model.settings.protectInteractionMode = .swipe
+        try await Task.sleep(for: .milliseconds(150))
+        try mouse(in: mainWindow, x: titleStart, y: title.bounds.height - 12 - icon / 2, drag: travel)
+        XCTAssertTrue(model.protectLocked)
+        model.restoreStatusLock = true
+        model.settings.protectInteractionMode = .longPress
+        XCTAssertTrue(model.protectLocked)
+        model.settings.protectInteractionMode = .swipe
+        try await Task.sleep(for: .milliseconds(250))
+
+        // 状态保护只锁定休眠模式，不应禁用托盘的赛博义眼。
+        let trayY = tray.bounds.height - 10 - icon / 2
+        let sleepMode = model.sleepMode
+        try mouse(in: trayWindow, x: trayStart - travel - step, y: trayY)
+        XCTAssertEqual(model.sleepMode, sleepMode)
+        try mouse(in: trayWindow, x: trayStart + 3 * step, y: trayY)
+        XCTAssertEqual(model.tab, .skins)
+        XCTAssertTrue(model.protectLocked)
+        XCTAssertTrue(model.restoreStatusLock)
+
+        try mouse(in: trayWindow, x: trayStart, y: trayY, drag: -travel)
+        XCTAssertFalse(model.protectLocked)
+        XCTAssertFalse(model.restoreStatusLock)
+    }
+
+    @MainActor
     func testMouseDragReordersMainAndTrayInBothDirections() async throws {
         let previous = L10n.language
         defer { L10n.apply(previous) }

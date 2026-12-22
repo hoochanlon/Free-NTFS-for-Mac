@@ -333,7 +333,7 @@
         },
         "protect": {
           "name": "Status Lock Icon",
-          "description": "Hold for 3 seconds to lock or unlock the sleep setting. When locked, the lock icon pulses green and the sleep button is disabled to prevent accidental changes."
+          "description": "By default, hold the shield for 3 seconds to toggle Status Lock. With Slide selected, drag right to lock or left to unlock. A green shield means sleep mode can’t be changed."
         },
         "about": {
           "name": "About Icon",
@@ -415,6 +415,11 @@
     "confirmEjectDesc": "Asks for confirmation when you click “Eject”. If turned off, the entire disk and all its volumes are ejected immediately.",
     "general": "General",
     "statusAndHints": "Status and Hints",
+    "protectGesture": "Status Lock Gesture",
+    "protectLongPress": "Hold for 3 Seconds",
+    "protectSwipe": "Slide",
+    "protectLongPressDesc": "Hold the shield in the title bar or menu bar panel for 3 seconds to lock or unlock sleep mode.",
+    "protectSwipeDesc": "Drag the shield in the title bar or menu bar panel to the right to lock or to the left to unlock.",
     "operationsAndSafety": "Operations & Safety",
     "currentPassword": "Current Password",
     "commandLineTool": {

@@ -46,24 +46,39 @@ struct HelpBlock: Identifiable {
     }
 }
 
-/// 标记按效果而非词序指定范围。译文里两个词的位置可以互换，连接词不参与动效。
+/// 各译文按语义标记动效词，撕裂词和故障词的顺序可以互换，连接词可单独指定心跳。
 struct HelpHeadingEffect: Equatable {
     let glitch: NSRange
     let collapse: NSRange?
+    let heartbeat: NSRange?
 
     init?(title: String, targets: String) {
         let text = HelpInlineText.searchableString(title)
-        let parts = targets.components(separatedBy: "; collapse:")
-        func range(of word: String) -> NSRange? {
-            let range = text.range(of: word.trimmingCharacters(in: .whitespaces))
-            return range.location != NSNotFound && range.length > 0 ? range : nil
+        let parts = targets.components(separatedBy: ";").map { $0.trimmingCharacters(in: .whitespaces) }
+        func value(after label: String) -> String? {
+            guard let part = parts.dropFirst().first(where: { $0.hasPrefix(label) }) else { return nil }
+            return part.dropFirst(label.count).trimmingCharacters(in: .whitespaces)
+        }
+        func range(of word: String, within bounds: NSRange? = nil) -> NSRange? {
+            guard !word.isEmpty else { return nil }
+            let range = text.range(of: word, options: [], range: bounds ?? NSRange(location: 0, length: text.length))
+            return range.location == NSNotFound ? nil : range
         }
         guard let glitch = range(of: parts[0]) else { return nil }
         self.glitch = glitch
-        if parts.count == 2, let other = range(of: parts[1]), NSIntersectionRange(glitch, other).length == 0 {
-            collapse = other
+
+        let other = value(after: "collapse:").flatMap { range(of: $0) }
+        collapse = other.flatMap { NSIntersectionRange(glitch, $0).length == 0 ? $0 : nil }
+
+        // 短介词也可能出现在关键词内部；只在两词之间查找，不假定译文词序。
+        let connector = value(after: "heartbeat:")
+        if let collapse {
+            let (first, last) = glitch.location < collapse.location ? (glitch, collapse) : (collapse, glitch)
+            let gap = NSRange(location: NSMaxRange(first), length: last.location - NSMaxRange(first))
+            heartbeat = connector.flatMap { range(of: $0, within: gap) }
         } else {
-            collapse = nil
+            let candidate = connector.flatMap { range(of: $0) }
+            heartbeat = candidate.flatMap { NSIntersectionRange(glitch, $0).length == 0 ? $0 : nil }
         }
     }
 }

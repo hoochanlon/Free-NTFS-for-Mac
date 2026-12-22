@@ -210,7 +210,7 @@ A barra de título, a barra de menus e os cartões de volume usam os mesmos íco
 **Barra de título**
 
 - {sf:cup.and.saucer.fill} Modos de prevenção de repouso
-- {sf:lock.shield} Proteção de estado (pressione e segure por 3 segundos)
+- {sf:lock.shield} Proteção de estado (pressione e segure ou deslize)
 - {sf:power} Encerrar　·　{sf:heart.fill} Apoio
 - {icon:cyber-eye} Olho cibernético　·　{sf:info.circle} Sobre
 - {sf:sun.max.fill} Aparência clara　·　{sf:moon.fill} Aparência escura
@@ -323,7 +323,7 @@ Em **Operações e segurança → Modo de repouso**, escolha **Permitir repouso*
 
 A **Proteção de estado** impede que você altere o modo de repouso nos ajustes, na barra de título e na barra de menus. Por padrão, a proteção dura até você encerrar o Nigate. Para ativá-la sempre que abrir o app, ative **Restaurar a proteção ao abrir o Nigate** logo abaixo.
 
-Se você desativar apenas essa opção, a proteção continuará ativa na sessão atual. Se desativar a **Proteção de estado** ou mantiver o escudo da barra de título ou de menus pressionado por 3 segundos para desbloquear o modo, a restauração automática também será desativada.
+Se você desativar apenas essa opção, a proteção continuará ativa na sessão atual. Se desativar a **Proteção de estado** ou desbloquear o modo pelo escudo na barra de título da janela principal ou no painel da barra de menus, a restauração automática também será desativada.
 
 O **Método de montagem** padrão é o `ntfs-3g` (compatibilidade) com o macFUSE. Na versão atual, o FSKit aparece em cinza e não pode ser selecionado. Você só pode escolhê-lo se a assinatura do app incluir a permissão do FSKit e a extensão estiver pronta (capítulo 2).
 
@@ -357,7 +357,7 @@ Clique na xícara de café na barra de título para alternar entre **Permitir re
 - **Nunca entrar em repouso**: impede o repouso por inatividade o tempo todo, mesmo quando a unidade está ociosa. Use esse modo para tarefas demoradas.
 - **Prevenção inteligente de repouso**: monitora apenas os volumes NTFS montados. O Nigate impede o repouso enquanto detecta atividade nesses volumes e volta a permiti-lo cerca de 20 segundos após o fim da atividade. Se não houver volumes NTFS montados, o Nigate não bloqueia o repouso.
 
-A prevenção de repouso termina quando você encerra o app. Para ativar ou desativar a proteção de estado, mantenha o escudo da barra de título pressionado por 3 segundos. Esse recurso ajuda a evitar alterações acidentais, mas não protege os discos contra falhas ou perda de dados.
+A prevenção de repouso termina quando você encerra o app. Por padrão, para ativar ou desativar a proteção de estado, mantenha o escudo pressionado por 3 segundos na barra de título da janela principal ou no painel da barra de menus. Se preferir, selecione a opção de deslizar em Ajustes → Status e avisos. Arraste o escudo para a direita para bloquear ou para a esquerda para desbloquear. Esse recurso ajuda a evitar alterações acidentais, mas não protege os discos contra falhas ou perda de dados.
 
 ## Capítulo 7. Solução de problemas
 
@@ -495,7 +495,7 @@ Em Night City, não há lendas vivas. No fim, o nome de cada lenda vira um drinq
 <figcaption>A imagem no canto superior esquerdo foi compartilhada por [@不寻轨迹的风](https://space.bilibili.com/1771250514) · o poema na imagem central da segunda fileira foi escrito por [@不世出的作词家](https://space.bilibili.com/398389415)<br>Ambos aparecem nos comentários do vídeo [{icon:bilibili} 《赛博朋克：大卫，你太依赖“使俺胃舒坦”了》 ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)</figcaption>
 
 ### A ciberpsicose na sociedade do desempenho
-<!-- glitch-heading: ciberpsicose; collapse: sociedade do desempenho -->
+<!-- glitch-heading: ciberpsicose; collapse: sociedade do desempenho; heartbeat: na -->
 
 <!-- glitch-keywords -->
 Asfixia, desespero, colapso, loucura, holofotes, ciberpsicose, violência indiscriminada — Mata! Mata! Mata!

@@ -156,18 +156,13 @@ struct HelpHeadingTear: Equatable {
     }
 
     @MainActor
-    func draw(in view: NSTextView, layout: NSLayoutManager, container: NSTextContainer, context: CGContext) {
-        let origin = view.textContainerOrigin
-        let target = layout.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
-        let all = layout.glyphRange(for: container)
-        // 只重绘目标词的两个碎片，连接词和另一半标题保持原位。
-        if target.location > all.location {
-            layout.drawGlyphs(forGlyphRange: NSRange(location: all.location, length: target.location - all.location), at: origin)
-        }
-        if NSMaxRange(target) < NSMaxRange(all) {
-            let end = NSMaxRange(target)
-            layout.drawGlyphs(forGlyphRange: NSRange(location: end, length: NSMaxRange(all) - end), at: origin)
-        }
+    func draw(
+        target: NSRange,
+        origin: CGPoint,
+        layout: NSLayoutManager,
+        container: NSTextContainer,
+        context: CGContext
+    ) {
         layout.enumerateLineFragments(forGlyphRange: target) { line, _, _, lineGlyphs, _ in
             let glyphs = NSIntersectionRange(lineGlyphs, target)
             guard glyphs.length > 0 else { return }
@@ -203,6 +198,56 @@ struct HelpHeadingTear: Equatable {
     }
 }
 
+/// 指定标题字符的心跳：只重绘该字，缩放和血色霓虹同时脉冲，不改变标题排版尺寸。
+struct HelpHeadingHeartbeat: Equatable {
+    let range: NSRange
+    let color: NSColor
+    private let scale: CGFloat
+    private let glow: CGFloat
+
+    private static let scales: [CGFloat] = [1.01, 1.04, 1.13, 1.08, 1.03, 1.0, 1.01, 1.0]
+    private static let glows: [CGFloat] = [0.8, 1.6, 4.2, 3.2, 1.8, 0.7, 0.4, 0.2]
+
+    init?(range: NSRange, step: Int, color: NSColor) {
+        guard Self.scales.indices.contains(step) else { return nil }
+        self.range = range
+        self.color = color
+        scale = Self.scales[step]
+        glow = Self.glows[step]
+    }
+
+    static func == (lhs: HelpHeadingHeartbeat, rhs: HelpHeadingHeartbeat) -> Bool {
+        lhs.range == rhs.range && lhs.scale == rhs.scale && lhs.glow == rhs.glow && lhs.color.isEqual(rhs.color)
+    }
+
+    @MainActor
+    func draw(
+        target: NSRange,
+        origin: CGPoint,
+        layout: NSLayoutManager,
+        container: NSTextContainer,
+        context: CGContext
+    ) {
+        layout.enumerateLineFragments(forGlyphRange: target) { _, _, _, lineGlyphs, _ in
+            let glyphs = NSIntersectionRange(lineGlyphs, target)
+            guard glyphs.length > 0 else { return }
+            let rect = layout.boundingRect(forGlyphRange: glyphs, in: container)
+            guard !rect.isEmpty else { return }
+            let center = CGPoint(x: origin.x + rect.midX, y: origin.y + rect.midY)
+            context.saveGState()
+            context.translateBy(x: center.x, y: center.y)
+            context.scaleBy(x: scale, y: scale)
+            context.translateBy(x: -center.x, y: -center.y)
+            context.setShadow(
+                offset: .zero, blur: glow,
+                color: color.withAlphaComponent(0.42 + glow / 14).cgColor
+            )
+            layout.drawGlyphs(forGlyphRange: glyphs, at: origin)
+            context.restoreGState()
+        }
+    }
+}
+
 /// 保留原有标题排版，只让标出的词先于下方的关键词短暂错帧。
 struct HelpGlitchHeading: View {
     let source: String
@@ -213,23 +258,25 @@ struct HelpGlitchHeading: View {
     @Environment(\.isDialogBackgroundLocked) private var locked
     @State private var hovering = false
 
-    private var headingColors: [NSRange: NSColor] {
-        let dark = colorScheme == .dark
-        let red = dark
-            ? NSColor(srgbRed: 1, green: 92 / 255, blue: 128 / 255, alpha: 1)
-            : NSColor(srgbRed: 194 / 255, green: 8 / 255, blue: 56 / 255, alpha: 1)
-        var colors = [effect.glitch: red]
+    static func colors(for effect: HelpHeadingEffect, scheme: ColorScheme) -> [NSRange: NSColor] {
+        let dark = scheme == .dark
+        var colors = [effect.glitch: HelpGlitchBroadcast.pink]
         if let range = effect.collapse {
             colors[range] = dark
                 ? NSColor(srgbRed: 54 / 255, green: 229 / 255, blue: 245 / 255, alpha: 1)
                 : NSColor(srgbRed: 0, green: 124 / 255, blue: 145 / 255, alpha: 1)
+        }
+        if let range = effect.heartbeat {
+            colors[range] = dark
+                ? NSColor(srgbRed: 1, green: 48 / 255, blue: 86 / 255, alpha: 1)
+                : NSColor(srgbRed: 184 / 255, green: 12 / 255, blue: 52 / 255, alpha: 1)
         }
         return colors
     }
 
     var body: some View {
         let searching = !highlights.ranges.isEmpty
-        let colors = searching ? [:] : headingColors
+        let colors = searching ? [:] : Self.colors(for: effect, scheme: colorScheme)
         HelpGlitchPulse(
             delayMilliseconds: 0, paused: hovering || locked || searching,
             leadSteps: effect.collapse == nil ? 0 : HelpHeadingTear.leadSteps
@@ -237,10 +284,15 @@ struct HelpGlitchHeading: View {
             let tear = step.flatMap { frame in
                 effect.collapse.flatMap { HelpHeadingTear(range: $0, step: frame) }
             }
+            let heartbeat = step.flatMap { frame -> HelpHeadingHeartbeat? in
+                guard let range = effect.heartbeat, let color = colors[range] else { return nil }
+                let heartbeatStep = effect.collapse == nil ? frame : frame - HelpHeadingTear.leadSteps
+                return HelpHeadingHeartbeat(range: range, step: heartbeatStep, color: color)
+            }
             HelpMarkdownText(
                 source: source, font: font, highlights: highlights,
                 glitchShift: shift, glitchRange: effect.glitch, headingTear: tear,
-                foregroundColors: colors
+                headingHeartbeat: heartbeat, foregroundColors: colors
             )
         }
         .onHover { hovering = $0 }

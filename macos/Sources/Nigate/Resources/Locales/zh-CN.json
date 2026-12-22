@@ -333,7 +333,7 @@
         },
         "protect": {
           "name": "状态保护图标",
-          "description": "长按3秒可切换保护状态。保护后，防止休眠图标将被锁定，防止误操作。图标保护后显示为绿色并带有脉冲动画。"
+          "description": "默认长按盾牌 3 秒切换状态保护。选择滑动方式后，右滑锁定，左滑解锁。锁定时盾牌变绿，无法更改休眠模式。"
         },
         "about": {
           "name": "关于图标",
@@ -415,6 +415,11 @@
     "confirmEjectDesc": "点击“推出”时先询问。关闭后会直接推出整块磁盘及其所有卷。",
     "general": "常规",
     "statusAndHints": "状态与提示",
+    "protectGesture": "状态保护操作方式",
+    "protectLongPress": "长按 3 秒",
+    "protectSwipe": "滑动",
+    "protectLongPressDesc": "长按标题栏或菜单栏面板中的盾牌 3 秒，即可锁定或解锁休眠模式。",
+    "protectSwipeDesc": "拖动标题栏或菜单栏面板中的盾牌，向右滑动锁定，向左滑动解锁。",
     "operationsAndSafety": "操作与安全",
     "currentPassword": "当前密码",
     "commandLineTool": {

@@ -198,20 +198,81 @@ struct NigateMark: View {
     }()
 }
 
-/// 标题栏 / 托盘共用。长按 3 秒切换，避免误触。
+/// 标题栏和托盘共用同一套手势与保护状态。
 struct ChromeProtectButton: View {
     @EnvironmentObject private var model: AppModel
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @GestureState private var dragPosition: CGFloat?
 
     var body: some View {
-        Image(systemName: model.protectLocked ? "lock.shield.fill" : "lock.shield")
-            .foregroundStyle(model.protectLocked ? Palette.success : Color.primary.opacity(0.7))
+        let locked = model.protectLocked
+        Group {
+            switch model.settings.protectInteractionMode {
+            case .longPress:
+                shield(locked: locked)
+                    .gesture(LongPressGesture(minimumDuration: 3).onEnded { _ in model.toggleProtect() })
+            case .swipe:
+                slider(locked: locked)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(L10n.t("app.protect"))
+        .accessibilityValue(L10n.t(locked ? "app.protectLocked" : "app.protectUnlocked"))
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { model.toggleProtect() }
+    }
+
+    private func shield(locked: Bool) -> some View {
+        Image(systemName: locked ? "lock.shield.fill" : "lock.shield")
+            .foregroundStyle(locked ? Palette.success : Color.primary.opacity(0.7))
             .frame(width: 22, height: 22)
             .contentShape(Rectangle())
-            // longPress 不要直接挂在裸 Image 上扩散手势；限制在固定 hit box 内。
-            .gesture(
-                LongPressGesture(minimumDuration: 3)
-                    .onEnded { _ in model.toggleProtect() }
-            )
+    }
+
+    private func slider(locked: Bool) -> some View {
+        let x = dragPosition ?? (locked ? ProtectSlide.travel : 0)
+        let progress = x / ProtectSlide.travel
+        let drag = DragGesture(minimumDistance: 2, coordinateSpace: .global)
+            .updating($dragPosition) { value, position, _ in
+                position = ProtectSlide(locked: locked, translation: value.translation).position
+            }
+            .onEnded { value in
+                guard model.settings.protectInteractionMode == .swipe, model.protectLocked == locked,
+                      ProtectSlide(locked: locked, translation: value.translation).isComplete else { return }
+                model.toggleProtect()
+            }
+
+        return ZStack(alignment: .leading) {
+            Capsule().fill(Color.primary.opacity(0.08))
+            Capsule().fill(Palette.success.opacity(0.20 * Double(progress)))
+            Image(systemName: locked ? "chevron.left.2" : "chevron.right.2")
+                .font(.system(size: 9, weight: .semibold))
+                .foregroundStyle(.secondary)
+                .opacity(Double(locked ? progress : 1 - progress))
+                .frame(width: 22)
+                .offset(x: locked ? 0 : ProtectSlide.travel)
+            // 仅盾牌可以起拖；使用固定坐标系，避免滑块自身位移影响拖动距离。
+            shield(locked: locked)
+                .background(Circle().fill(.regularMaterial).padding(1))
+                .gesture(drag)
+                .offset(x: x)
+                .animation(reduceMotion || dragPosition != nil ? nil : .easeOut(duration: 0.16), value: x)
+        }
+        .frame(width: 22 + ProtectSlide.travel, height: 22)
+    }
+}
+
+struct ProtectSlide {
+    static let travel: CGFloat = 34
+    let position: CGFloat
+    let isComplete: Bool
+
+    init(locked: Bool, translation: CGSize) {
+        // 以松手时的实际位移为准，反向、纵向拖动或拖回起点都不切换状态。
+        let distance = locked ? -translation.width : translation.width
+        let offset = abs(translation.height) <= 16 ? min(Self.travel, max(0, distance)) : 0
+        position = locked ? Self.travel - offset : offset
+        isComplete = offset >= Self.travel - 4
     }
 }
 

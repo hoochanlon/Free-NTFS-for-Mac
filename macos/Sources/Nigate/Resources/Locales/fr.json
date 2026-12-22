@@ -333,7 +333,7 @@
         },
         "protect": {
           "name": "Icône de verrouillage du mode actuel",
-          "description": "Maintenez le bouton enfoncé 3 secondes pour verrouiller ou déverrouiller le mode actuel. Une fois le mode verrouillé, le bouton de maintien en éveil est bloqué pour éviter tout changement accidentel. L’icône de verrouillage devient verte et pulse doucement."
+          "description": "Par défaut, maintenez le bouclier enfoncé 3 secondes pour verrouiller ou déverrouiller le mode de veille. Avec « Faire glisser », faites-le glisser vers la droite pour verrouiller ou vers la gauche pour déverrouiller. Si le bouclier est vert, le mode de veille ne peut pas être modifié."
         },
         "about": {
           "name": "Icône À propos",
@@ -415,6 +415,11 @@
     "confirmEjectDesc": "Demande confirmation lorsque vous cliquez sur « Éjecter ». Si cette option est désactivée, le disque entier et tous ses volumes sont immédiatement éjectés.",
     "general": "Général",
     "statusAndHints": "État et indications",
+    "protectGesture": "Geste de verrouillage",
+    "protectLongPress": "Maintenir 3 s",
+    "protectSwipe": "Faire glisser",
+    "protectLongPressDesc": "Maintenez le bouclier de la barre de titre ou du panneau de la barre des menus enfoncé pendant 3 secondes pour verrouiller ou déverrouiller le mode de veille.",
+    "protectSwipeDesc": "Dans la barre de titre ou le panneau de la barre des menus, faites glisser le bouclier vers la droite pour verrouiller ou vers la gauche pour déverrouiller.",
     "operationsAndSafety": "Opérations et sécurité",
     "currentPassword": "Mot de passe actuel",
     "commandLineTool": {

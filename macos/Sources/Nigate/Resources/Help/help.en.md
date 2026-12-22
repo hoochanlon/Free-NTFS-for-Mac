@@ -213,7 +213,7 @@ The title bar, menu bar, and volume cards share the same icons and colors.
 **Title bar**
 
 - {sf:cup.and.saucer.fill} Cycle sleep-prevention modes
-- {sf:lock.shield} Toggle status protection (press and hold for 3 seconds)
+- {sf:lock.shield} Toggle status protection (press and hold or slide)
 - {sf:power} Quit　·　{sf:heart.fill} Support
 - {icon:cyber-eye} Cyber Eye　·　{sf:info.circle} About
 - {sf:sun.max.fill} Light appearance　·　{sf:moon.fill} Dark appearance
@@ -320,7 +320,7 @@ Under **Operations & Safety → Sleep Mode**, choose **Allow Sleep**, **Smart Sl
 
 **Status Lock** prevents changes to the sleep mode in Settings, the title bar, and the menu bar. By default, the lock lasts until you quit Nigate. To lock the mode every time you open Nigate, turn on **Restore Status Lock at Launch** below it.
 
-Turning off just that option leaves the current lock in place. Turning off **Status Lock** or holding the shield in the title bar or menu bar for 3 seconds to unlock also turns off automatic locking at launch.
+Turning off just that option leaves the current lock in place. Turning off **Status Lock** or unlocking with the shield in the main window’s title bar or the menu bar panel also turns off automatic locking at launch.
 
 **Mount Backend** defaults to `ntfs-3g` (Compatibility). **FSKit (Native)** is grayed out in the current release. You can switch to FSKit manually only on macOS 15.4 or later, once the build has the required signing entitlement and the extension is ready.
 
@@ -354,7 +354,7 @@ Click the title-bar coffee-cup icon to cycle through **Allow Sleep → Never Sle
 - **Never Sleep**: Continuously prevents idle sleep, including when the drive is idle. Use it for long-running work.
 - **Smart Prevent Sleep**: Monitors only mounted NTFS volumes. Reads and writes prevent sleep until about 20 seconds after activity stops. With no NTFS volumes mounted, this mode doesn’t keep your Mac awake.
 
-Sleep prevention stops when the app quits. Long-press the title-bar shield for 3 seconds to enable or remove status protection. This helps prevent accidental changes; it does not protect disks from failure or data loss.
+Sleep prevention stops when the app quits. By default, press and hold the shield in the main window’s title bar or the menu bar panel for 3 seconds to toggle status protection. To use a sliding gesture instead, go to Settings → Status and Hints and select Slide for Status Lock. Drag the shield right to lock or left to unlock. This helps prevent accidental changes; it does not protect disks from failure or data loss.
 
 ## Chapter 7. Troubleshooting
 
@@ -492,7 +492,7 @@ There are no living legends in Night City. In the end, every legend lends their 
 <figcaption>The top-left image was shared by [@不寻轨迹的风](https://space.bilibili.com/1771250514) · the poem in the middle image of the second row was written by [@不世出的作词家](https://space.bilibili.com/398389415)<br>Both appear in the comments of the video [{icon:bilibili} 《赛博朋克：大卫，你太依赖“使俺胃舒坦”了》 ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)</figcaption>
 
 ### Cyberpsychosis in the Achievement Society
-<!-- glitch-heading: Cyberpsychosis; collapse: Achievement Society -->
+<!-- glitch-heading: Cyberpsychosis; collapse: Achievement Society; heartbeat: in -->
 
 <!-- glitch-keywords -->
 Suffocation, despair, breakdown, madness, the spotlight, cyberpsychosis, indiscriminate violence—Kill! Kill! Kill!

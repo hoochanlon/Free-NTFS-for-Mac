@@ -333,7 +333,7 @@
         },
         "protect": {
           "name": "Ícone de proteção de estado",
-          "description": "Mantenha pressionado por 3 segundos para ativar ou desativar a proteção. Quando ativada, a proteção bloqueia o ícone de prevenção de repouso para evitar cliques acidentais. O ícone de proteção fica verde e pulsa."
+          "description": "Por padrão, mantenha o escudo pressionado por 3 segundos para ativar ou desativar a proteção. Se escolher Deslizar, arraste para a direita para bloquear ou para a esquerda para desbloquear. Quando o escudo está verde, não é possível alterar o modo de repouso."
         },
         "about": {
           "name": "Ícone Sobre",
@@ -415,6 +415,11 @@
     "confirmEjectDesc": "Pede confirmação ao clicar em “Ejetar”. Se esta opção estiver desativada, o disco inteiro e todos os seus volumes serão ejetados imediatamente.",
     "general": "Geral",
     "statusAndHints": "Status e avisos",
+    "protectGesture": "Gesto de proteção de estado",
+    "protectLongPress": "Segurar por 3 s",
+    "protectSwipe": "Deslizar",
+    "protectLongPressDesc": "Mantenha o escudo na barra de título ou no painel da barra de menus pressionado por 3 segundos para bloquear ou desbloquear o modo de repouso.",
+    "protectSwipeDesc": "Na barra de título ou no painel da barra de menus, arraste o escudo para a direita para bloquear ou para a esquerda para desbloquear.",
     "operationsAndSafety": "Operações e segurança",
     "currentPassword": "Senha atual",
     "commandLineTool": {

@@ -333,7 +333,7 @@
         },
         "protect": {
           "name": "狀態保護圖示",
-          "description": "按住 3 秒可啟用或解除狀態保護。啟用後會鎖定防止睡眠圖示，以免誤觸。狀態保護圖示會變成綠色，並顯示脈動動畫。"
+          "description": "預設按住盾牌 3 秒即可切換狀態保護。選擇滑動方式後，向右滑動鎖定，向左滑動解鎖。鎖定時盾牌會變綠，無法更改睡眠模式。"
         },
         "about": {
           "name": "關於圖示",
@@ -415,6 +415,11 @@
     "confirmEjectDesc": "按一下「退出」時先詢問。關閉後會直接退出整顆磁碟及其所有卷宗。",
     "general": "一般",
     "statusAndHints": "狀態與提示",
+    "protectGesture": "狀態保護操作方式",
+    "protectLongPress": "按住 3 秒",
+    "protectSwipe": "滑動",
+    "protectLongPressDesc": "按住標題列或選單列面板中的盾牌 3 秒，即可鎖定或解鎖睡眠模式。",
+    "protectSwipeDesc": "拖曳標題列或選單列面板中的盾牌，向右滑動鎖定，向左滑動解鎖。",
     "operationsAndSafety": "操作與安全",
     "currentPassword": "目前的密碼",
     "commandLineTool": {

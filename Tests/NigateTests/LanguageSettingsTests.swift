@@ -168,6 +168,45 @@ final class LanguageSettingsTests: XCTestCase {
         }
     }
 
+    func testProtectInteractionDefaultsAndPersistence() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: url) }
+        XCTAssertEqual(SettingsStore.load(from: url).protectInteractionMode, .longPress)
+        for json in [#"{"restoreStatusLock":true}"#, #"{"restoreStatusLock":true,"protectInteractionMode":"unknown"}"#] {
+            try Data(json.utf8).write(to: url)
+            let settings = SettingsStore.load(from: url)
+            XCTAssertEqual(settings.protectInteractionMode, .longPress)
+            XCTAssertTrue(settings.restoreStatusLock)
+        }
+        for mode in ProtectInteractionMode.allCases {
+            var settings = AppSettings()
+            settings.protectInteractionMode = mode
+            SettingsStore.save(settings, to: url)
+            let saved = SettingsStore.load(from: url)
+            XCTAssertEqual(saved.protectInteractionMode, mode)
+            XCTAssertFalse(saved.restoreStatusLock)
+        }
+    }
+
+    func testProtectSlideRequiresDeliberateMovementInTheCorrectDirection() {
+        for locked in [false, true] {
+            let direction: CGFloat = locked ? -1 : 1
+            func slide(_ dx: CGFloat, _ dy: CGFloat = 0) -> ProtectSlide {
+                ProtectSlide(locked: locked, translation: CGSize(width: dx * direction, height: dy))
+            }
+            let start: CGFloat = locked ? ProtectSlide.travel : 0
+            XCTAssertFalse(slide(0).isComplete)
+            XCTAssertFalse(slide(-50).isComplete)
+            XCTAssertEqual(slide(-50).position, start)
+            XCTAssertFalse(slide(ProtectSlide.travel / 2).isComplete)
+            XCTAssertEqual(slide(ProtectSlide.travel / 2).position, ProtectSlide.travel / 2)
+            XCTAssertFalse(slide(ProtectSlide.travel, 40).isComplete)
+            XCTAssertTrue(slide(ProtectSlide.travel, -4).isComplete)
+            XCTAssertTrue(slide(60).isComplete)
+            XCTAssertEqual(slide(60).position, ProtectSlide.travel - start)
+        }
+    }
+
     @MainActor
     func testStatusLockRestoresOnlyWhenRequestedAndClearsOnUnlock() throws {
         let previous = L10n.language

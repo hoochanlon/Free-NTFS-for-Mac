@@ -15,6 +15,11 @@ enum SleepMode: String, Sendable {
     case off, always, smart
 }
 
+enum ProtectInteractionMode: String, Codable, Sendable, CaseIterable {
+    case longPress
+    case swipe
+}
+
 struct Capacity: Sendable, Equatable {
     var total: Int64
     var used: Int64
@@ -145,6 +150,7 @@ struct AppSettings: Codable, Sendable, Equatable {
     var preventSleep: Bool = true
     var keepAwake: Bool = false
     var restoreStatusLock: Bool = false
+    var protectInteractionMode: ProtectInteractionMode = .longPress
     var manuallyReadOnlyDevices: [String] = []
     var mountBackend: NigateMountBackend = .ntfs3gCompatibility
     var themeIsLight: Bool = true
@@ -165,6 +171,7 @@ struct AppSettings: Codable, Sendable, Equatable {
 
     enum CodingKeys: String, CodingKey {
         case savePassword, startupTab, language, autoStart, preventSleep, keepAwake, restoreStatusLock
+        case protectInteractionMode
         case manuallyReadOnlyDevices, mountBackend, themeIsLight, confirmBatchActions, confirmEject
         // 沿用旧版配置键，让新旧版本都能读取用户的选择。
         case trayActivityPulse = "trayTransferPulse"
