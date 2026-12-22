@@ -45,11 +45,12 @@
 
 <p>Lite では初期状態でスキン変更アイコンが隠れています。メインウインドウの「NTFS デバイス」に「NTFS デバイスが検出されませんでした」と表示されたら、次のどちらかのキーで<strong>下・前・下・前・パンチ</strong>を素早く入力してください。</p>
 
-<p><kbd>↓</kbd> <kbd>→</kbd> <kbd>↓</kbd> <kbd>→</kbd> <kbd>A</kbd> または <kbd>S</kbd> <kbd>D</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>J</kbd></p>
+<p>
+<kbd>↓</kbd> <kbd>→</kbd> <kbd>↓</kbd> <kbd>→</kbd> <kbd>A</kbd> または <kbd>S</kbd> <kbd>D</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>J</kbd> 参考：<a href="https://occhi-games.com/2020/01/03/1290/#%E8%8D%89%E8%96%99%E4%BA%AC">草薙京のコマンド表</a>
+</p>
 
 <p>次のキーは 0.2 秒以内に押してください。間が空いたら最初からやり直しましょう。技が決まると、タイトルバーとメニューバーのポップオーバーに T シャツのアイコンが現れます。一度解放すれば、再起動後も表示されます。</p>
 
-<p>参考：<a href="https://occhi-games.com/2020/01/03/1290/#%E8%8D%89%E8%96%99%E4%BA%AC">草薙京のコマンド表</a></p>
 
 </details>
 
