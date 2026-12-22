@@ -482,6 +482,10 @@ html[data-theme='dark'] .markdown-body img {
   background: transparent;
 }
 
+html[data-theme='dark'] .markdown-body img[src$='/hwuchenglung.svg'] {
+  filter: invert(1);
+}
+
 html[data-theme='dark'] .footer,
 html[data-theme='dark'] .text-gray {
   color: #8b949e !important;
