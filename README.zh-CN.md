@@ -40,6 +40,17 @@
 
 Nigate 也支持自动挂载、批量切换读写模式，并可在传输文件时防止 Mac 休眠。应用界面和[完整版内置指南](macos/Sources/Nigate/Resources/Help/help.zh-CN.md)支持简体中文、[正体中文](macos/Sources/Nigate/Resources/Help/help.zh-TW.md)等 11 种语言，默认跟随系统，可在「设置 → 语言」中切换。
 
+<details>
+<summary><strong>Lite 换肤彩蛋：最终决战奥义·无式</strong></summary>
+
+<p>Lite 默认隐藏换肤图标。在主窗口的「NTFS 卷」页看到「未检测到 NTFS 卷」时，选一组按键，快速搓出一招<strong>下前下前拳</strong>：</p>
+
+<p><kbd>↓</kbd> <kbd>→</kbd> <kbd>↓</kbd> <kbd>→</kbd> <kbd>A</kbd> 或 <kbd>S</kbd> <kbd>D</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>J</kbd></p>
+
+<p>相邻两键的间隔不能超过 0.2 秒，超时就从头再来。出招成功后，标题栏和托盘面板会同时出现 T 恤图标。一次解锁，重启后也会保留。</p>
+
+</details>
+
 <p align="center">
   <img width="720" height="487" alt="demo" src="./assets/images/demo.gif" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async" /><br />
   <em>演示图使用旧版界面，按钮名称和位置以当前版本为准。</em>

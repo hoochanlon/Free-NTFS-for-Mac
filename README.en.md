@@ -40,6 +40,17 @@
 
 Nigate can also mount volumes automatically, switch multiple volumes between read-only and read-write modes, and keep your Mac awake during transfers. The interface and the [built-in guide](macos/Sources/Nigate/Resources/Help/help.en.md) in Nigate Full support 11 languages. Nigate uses your system language by default. To change it, go to **Settings → Language**.
 
+<details>
+<summary><strong>Lite skins Easter egg — Final Showdown Secret Art: Mu Shiki</strong></summary>
+
+<p>Lite hides the skins icon by default. Open <strong>NTFS Devices</strong> in the main window. When you see “No NTFS devices detected”, pull off a <strong>down, forward, down, forward, punch</strong> combo with either sequence:</p>
+
+<p><kbd>↓</kbd> <kbd>→</kbd> <kbd>↓</kbd> <kbd>→</kbd> <kbd>A</kbd> or <kbd>S</kbd> <kbd>D</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>J</kbd></p>
+
+<p>Press each key within 0.2 seconds of the previous one. If you pause longer, start over. Land the combo once and the T-shirt icon appears in both the title bar and the menu bar popover. It stays unlocked after you restart Nigate.</p>
+
+</details>
+
 <p align="center">
   <img width="720" height="487" alt="demo" src="./assets/images/demo.gif" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async" /><br />
   <em>The demo shows an earlier version. Button labels and locations may differ.</em>

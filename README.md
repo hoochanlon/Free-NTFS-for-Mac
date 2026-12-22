@@ -40,6 +40,17 @@
 
 Nigate 也能自動掛載磁碟、一次切換多個卷宗的讀寫模式，並在傳輸檔案時防止 Mac 進入睡眠。應用程式介面和[完整版內建指南](macos/Sources/Nigate/Resources/Help/help.zh-TW.md)支援正體中文等 11 種語言。預設會跟隨系統語言，也可以在「設定 → 語言」中切換。
 
+<details>
+<summary><strong>Lite 換膚彩蛋：最終決戰奧義·無式</strong></summary>
+
+<p>Lite 預設會隱藏換膚圖示。在主視窗的「NTFS 卷宗」頁面看到「未偵測到 NTFS 卷宗」時，選一組按鍵，快速使出一招<strong>下前下前拳</strong>：</p>
+
+<p><kbd>↓</kbd> <kbd>→</kbd> <kbd>↓</kbd> <kbd>→</kbd> <kbd>A</kbd> 或 <kbd>S</kbd> <kbd>D</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>J</kbd></p>
+
+<p>相鄰兩次按鍵的間隔不能超過 0.2 秒，超時就從頭再來。出招成功後，標題列和選單列的彈出面板會同時出現 T 恤圖示。只需解鎖一次，重新啟動後仍會保留。</p>
+
+</details>
+
 <p align="center">
   <img width="720" height="487" alt="demo" src="./assets/images/demo.gif" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async" /><br />
   <em>示範動畫使用舊版介面，按鈕名稱與位置請以目前版本為準。</em>

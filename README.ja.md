@@ -28,7 +28,7 @@
     <a href="https://hoochanlon.github.io/Free-NTFS-for-Mac/download.html?lang=ja"><img src="./assets/images/downloads/download-macos.svg" alt="Nigate Full 通常版をダウンロード（macOS 用 DMG）" width="164" height="56" /></a>
     <a href="https://hoochanlon.github.io/Free-NTFS-for-Mac/download.html?lang=ja&amp;edition=lite"><img src="./assets/images/downloads/download-macos-lite.svg" alt="Nigate Lite 軽量版をダウンロード（macOS 用 DMG）" width="164" height="56" /></a>
   </span><br />
-  <span class="download-note">通常版（Full）と軽量版（Lite）の NTFS 読み書き機能は共通です。内蔵ガイドと「サイバー義眼」によるスキン変更機能は通常版でのみ利用できます。</span><br />
+  <span class="download-note">通常版（Full）と軽量版（Lite）はどちらも NTFS の読み書きとスキン変更に対応しています。内蔵ガイドは通常版のみです。</span><br />
   <a href="https://github.com/hoochanlon/Free-NTFS-for-Mac/releases/latest">リリースノート</a> &nbsp;·&nbsp; <a href="https://github.com/hoochanlon/Free-NTFS-for-Mac/releases">過去のバージョン</a>
 </p>
 
@@ -39,6 +39,17 @@
 3. NTFS ドライブを接続します。「NTFS デバイス」で対象のボリュームの「読み書き」をクリックし、求められたら管理者として認証します。マウントが完了すると、Finder からファイルを書き込めます。
 
 自動マウントや複数のボリュームの読み取り専用・読み書きの一括切り替えに対応し、ファイル転送中は Mac のスリープを防ぐこともできます。画面と[通常版の内蔵ガイド](macos/Sources/Nigate/Resources/Help/help.ja.md)は 11 言語に対応しています。初期設定ではシステムの言語を使用します。「設定 → 言語」で変更できます。
+
+<details>
+<summary><strong>Lite の隠しスキンコマンド：最終決戦奥義・無式</strong></summary>
+
+<p>Lite では初期状態でスキン変更アイコンが隠れています。メインウインドウの「NTFS デバイス」に「NTFS デバイスが検出されませんでした」と表示されたら、次のどちらかのキーで<strong>下・前・下・前・パンチ</strong>を素早く入力してください。</p>
+
+<p><kbd>↓</kbd> <kbd>→</kbd> <kbd>↓</kbd> <kbd>→</kbd> <kbd>A</kbd> または <kbd>S</kbd> <kbd>D</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>J</kbd></p>
+
+<p>次のキーは 0.2 秒以内に押してください。間が空いたら最初からやり直しましょう。技が決まると、タイトルバーとメニューバーのポップオーバーに T シャツのアイコンが現れます。一度解放すれば、再起動後も表示されます。</p>
+
+</details>
 
 <p align="center">
   <img width="720" height="487" alt="demo" src="./assets/images/demo.gif" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async" /><br />
@@ -98,7 +109,7 @@ swift test                       # テストを実行
 
 `--fresh` を使う前に ⌘Q で Nigate を完全に終了してください。起動ごとに一時的な設定とカスタム背景を使用し、通常終了時に削除します。普段の設定やログイン項目は変更せず、NTFS ボリュームを自動で読み書き可能にしません。手動のディスク操作は実際のデバイスに反映されます。
 
-`build.sh` と `package-dmg.sh` は既定で通常版をビルドします。`lite` を指定すると軽量版のみ、`all` を指定すると両方をビルドします。通常版には全言語のガイドとすべての画像・動画が含まれ、「サイバー義眼」でスキンを変更できます。軽量版にはガイドもスキン変更機能も含まれず、ガイドへのメニューやタブも表示されません。出力先は `dist/Nigate-Lite.app` と `dist/Nigate-Lite-<バージョン>.dmg` です。
+`build.sh` と `package-dmg.sh` は既定で通常版をビルドします。`lite` を指定すると軽量版のみ、`all` を指定すると両方をビルドします。通常版には全言語のガイドが含まれ、「サイバー義眼」でスキンを変更できます。軽量版にはガイドはありませんが、隠しコマンドで解放した T シャツのアイコンからスキンを変更できます。軽量版の出力先は `dist/Nigate-Lite.app` と `dist/Nigate-Lite-<バージョン>.dmg` です。
 
 通常版の DMG には `Nigate.app`、軽量版の DMG には `Nigate-Lite.app` が含まれます。入れ替えても設定は引き継がれます。いずれか一方をインストールしてください。標準ではアドホック署名を使用し、公証には提出しません。
 
