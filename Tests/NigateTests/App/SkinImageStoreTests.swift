@@ -255,7 +255,12 @@ final class SkinImageStoreTests: XCTestCase {
         }
         for move in [arrows, letters] {
             XCTAssertEqual(play(move), [.matching, .matching, .matching, .matching, .unlocked])
-            XCTAssertFalse(play(move, interval: 0.6).contains(.unlocked))
+            XCTAssertEqual(play(move, interval: 0.2).last, .unlocked)
+            XCTAssertFalse(play(move, interval: 0.21).contains(.unlocked))
+            var combo = LiteSkinCombo()
+            for (key, time) in zip(move, [0.0, 0.1, 0.31, 0.41, 0.51]) {
+                XCTAssertNotEqual(combo.press(key, at: time), .unlocked)
+            }
             XCTAssertFalse(play(Array(move.prefix(3)) + [53] + move.suffix(2)).contains(.unlocked))
             XCTAssertEqual(play(Array(move.prefix(2)) + move).last, .unlocked)
         }

@@ -96,6 +96,7 @@ struct LiteSkinCombo {
         case down = 125, right = 124, a = 0, s = 1, d = 2, j = 38
     }
     private static let moves: [[Key]] = [[.down, .right, .down, .right, .a], [.s, .d, .s, .d, .j]]
+    private static let maxPressInterval: TimeInterval = 0.2
     private var prefix: [Key] = []
     private var lastPress: TimeInterval = 0
 
@@ -106,7 +107,7 @@ struct LiteSkinCombo {
             prefix.removeAll()
             return .ignored
         }
-        if !(0...0.5).contains(time - lastPress) { prefix.removeAll() }
+        if time < lastPress || time > lastPress + Self.maxPressInterval { prefix.removeAll() }
         lastPress = time
         prefix.append(key)
         // 输错时保留仍能作为开头的后缀，例如 SDSDSD 后仍能接 J。
