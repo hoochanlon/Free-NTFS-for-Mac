@@ -89,6 +89,7 @@
     "missingDeps": "누락된 종속 항목 있음",
     "checkFailed": "확인 실패",
     "scanningDevices": "기기 검색 중…",
+    "formatting": "디스크 포맷 중…",
     "waitingDevices": "기기 연결 대기 중",
     "devicesReadOnly": "읽기 전용: {count}",
     "devicesReady": "준비 완료: {count}",

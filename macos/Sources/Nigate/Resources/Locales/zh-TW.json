@@ -89,6 +89,7 @@
     "missingDeps": "缺少相依項目",
     "checkFailed": "檢查失敗",
     "scanningDevices": "正在偵測 NTFS 卷宗",
+    "formatting": "正在格式化磁碟",
     "waitingDevices": "等待接上含有 NTFS 卷宗的裝置",
     "devicesReadOnly": "{count} 個卷宗為唯讀",
     "devicesReady": "{count} 個卷宗已就緒",

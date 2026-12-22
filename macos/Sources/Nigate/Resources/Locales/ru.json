@@ -89,6 +89,7 @@
     "missingDeps": "Не все компоненты установлены",
     "checkFailed": "Ошибка проверки",
     "scanningDevices": "Поиск устройств",
+    "formatting": "Форматирование диска",
     "waitingDevices": "Ожидание подключения устройств",
     "devicesReadOnly": "Только чтение: {count}",
     "devicesReady": "Готовых устройств: {count}",

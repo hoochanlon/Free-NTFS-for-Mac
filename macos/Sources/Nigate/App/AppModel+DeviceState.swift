@@ -116,9 +116,9 @@ extension AppModel {
             notePhysicalRemoval(bsdName: device.parentDisk, afterEject: true)
             return
         case .format:
-            transitions.dropPins(onParent: device.parentDisk)
-            devices.removeAll(where: match)
-            transitions.forget(device.devicePath)
+            // 整盘已经重建，不能将旧分区或同盘其他卷的身份回填到新卷。
+            transitions.forgetFormattedDisk(device.parentDisk)
+            devices.removeAll { $0.parentDisk == device.parentDisk }
         case .rename:
             let trimmed = renamedTo?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             guard !trimmed.isEmpty, trimmed != device.volumeName,

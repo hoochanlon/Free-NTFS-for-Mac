@@ -418,6 +418,8 @@ struct TrayPopoverView: View {
     private var emptyState: some View {
         VStack(spacing: 8) {
             switch model.deviceListAppearance {
+            case .formatting:
+                FormattingProgressView(hint: model.progressHint)
             case .scanning, .cards:
                 ProgressView()
                     .controlSize(.regular)

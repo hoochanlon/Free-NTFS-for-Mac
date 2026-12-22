@@ -89,6 +89,7 @@
     "missingDeps": "Dépendances manquantes",
     "checkFailed": "Échec de la vérification",
     "scanningDevices": "Détection des périphériques",
+    "formatting": "Formatage du disque",
     "waitingDevices": "En attente de périphériques",
     "devicesReadOnly": "Périphériques en lecture seule : {count}",
     "devicesReady": "Périphériques prêts : {count}",

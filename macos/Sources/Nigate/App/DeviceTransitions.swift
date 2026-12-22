@@ -61,6 +61,12 @@ final class DeviceTransitions {
         known.removeValue(forKey: path)
     }
 
+    func forgetFormattedDisk(_ parent: String) {
+        dropPins(onParent: parent)
+        known = known.filter { $0.value.parentDisk != parent }
+        missing = missing.filter { $0.value.device.parentDisk != parent }
+    }
+
     func merge(_ scanned: [NTFSDevice], held: [NTFSDevice]) -> [NTFSDevice] {
         DeviceListPin.merge(scanned: scanned, held: held, pins: Array(pins.values))
     }
@@ -108,8 +114,12 @@ final class DeviceTransitions {
 
     /// 同一设备路径可能已被另一分区复用，卷标和 UUID 必须与本次操作对应。
     func matches(_ scanned: [NTFSDevice], after action: DeviceAction, device: NTFSDevice) -> Bool {
+        if action == .format {
+            // GPT 重建后数据分区可能改号，也可能复用原路径。空扫描不能表示新卷已挂载。
+            return scanned.contains { $0.parentDisk == device.parentDisk && !$0.needsMount }
+        }
         let found = scanned.first { $0.devicePath == device.devicePath }
-        if action == .eject || action == .format { return found == nil }
+        if action == .eject { return found == nil }
         guard let found, found.disk == device.disk else { return false }
         if let uuid = device.volumeUuid, !uuid.isEmpty,
            let foundUUID = found.volumeUuid, foundUUID != uuid { return false }

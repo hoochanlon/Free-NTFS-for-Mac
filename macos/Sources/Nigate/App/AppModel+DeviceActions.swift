@@ -282,11 +282,6 @@ extension AppModel {
         transitions.pin(device, for: action)
         defer { transitions.scheduleRelease(device.devicePath) }
 
-        func finishOperation(succeeded: Bool = false) {
-            if action == .eject { finishEjection(on: device.parentDisk, succeeded: succeeded) }
-            clearBusy(busyKey)
-            if owner == nil || remaining.isEmpty { endInteractiveAction(owner: ringOwner) }
-        }
         let progress = deviceExecutionChanged(action, on: device, remaining: remaining)
         let service = MountService(
             backend: settings.mountBackend,
@@ -302,16 +297,24 @@ extension AppModel {
             return try await self.askPassword(key, params, for: action, owner: ringOwner)
         }
         let notice = DeviceNotice(action, on: device, devices: devices)
-        do {
-            let result = try await execute(action, on: device, extra: extra, service: service)
-            if batch == nil {
+        func finishOperation(_ result: DeviceActionSuccess? = nil) {
+            service.executionChanged(false)
+            if let result, batch == nil {
                 publishDeviceResult(notice.success(result, on: device, renamedTo: action == .rename ? extra : nil))
             }
-            // 实际操作完成就解锁，不必等挂载表回读。
-            finishOperation(succeeded: true)
+            if action == .eject { finishEjection(on: device.parentDisk, succeeded: result != nil) }
+            clearBusy(busyKey)
+            if owner == nil || remaining.isEmpty { endInteractiveAction(owner: ringOwner) }
+        }
+        do {
+            let result = try await execute(action, on: device, extra: extra, service: service)
+            // 格式化会重建分区，读回新卷前保持整盘占用和进度。其他操作仍立即解锁。
+            if action != .format { finishOperation(result) }
             applyOptimisticDeviceState(action, device, renamedTo: action == .rename ? extra : nil)
             let skipAuto = action == .restore || action == .repair
-            await refreshDevicesAfterAction(action, device: device, applyAutoMount: !skipAuto)
+            await refreshDevicesAfterAction(action, device: device, applyAutoMount: !skipAuto) {
+                if action == .format { finishOperation(result) }
+            }
             return .succeeded
         } catch AppError.cancelled {
             finishOperation()
@@ -354,8 +357,6 @@ extension AppModel {
     private func execute(
         _ action: DeviceAction, on device: NTFSDevice, extra: String?, service: MountService
     ) async throws -> DeviceActionSuccess {
-        // 成功、失败和取消均在刷新设备前结束本次执行；尚未开始则不发布。
-        defer { service.executionChanged(false) }
         switch action {
         case .mount:
             AutoMount.clearManualReadOnly(device, settings: &settings)

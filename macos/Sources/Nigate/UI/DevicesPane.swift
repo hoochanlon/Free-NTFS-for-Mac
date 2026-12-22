@@ -13,6 +13,9 @@ struct DevicesPane: View {
                 VStack(spacing: 8) {
                     Spacer()
                     switch model.deviceListAppearance {
+                    case .formatting:
+                        FormattingProgressView(hint: model.progressHint)
+                            .padding(.horizontal, 24)
                     case .scanning, .cards:
                         ProgressView()
                             .controlSize(.regular)
@@ -54,6 +57,24 @@ struct DevicesPane: View {
             }
         }
         .padding(18)
+    }
+}
+
+struct FormattingProgressView: View {
+    let hint: String?
+
+    var body: some View {
+        VStack(spacing: 8) {
+            ProgressView()
+                .controlSize(.regular)
+                .padding(.bottom, 4)
+            Text(L10n.t("status.formatting")).font(.headline)
+            if let hint {
+                Text(hint)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+            }
+        }
     }
 }
 

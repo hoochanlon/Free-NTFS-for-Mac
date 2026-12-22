@@ -89,6 +89,7 @@
     "missingDeps": "Fehlende Abhängigkeiten",
     "checkFailed": "Prüfung fehlgeschlagen",
     "scanningDevices": "Geräte werden gesucht",
+    "formatting": "Datenträger wird formatiert",
     "waitingDevices": "Warten auf Geräte",
     "devicesReadOnly": "Schreibgeschützte Geräte: {count}",
     "devicesReady": "Bereite Geräte: {count}",

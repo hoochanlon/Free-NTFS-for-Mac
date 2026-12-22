@@ -1083,6 +1083,152 @@ final class DeviceNoticeProgressTests: XCTestCase {
 
 @MainActor
 final class FormatConfirmProgressTests: XCTestCase {
+    private func scanModel() -> AppModel {
+        var settings = AppSettings(language: .zhCN)
+        settings.preventSleep = false
+        let model = AppModel(settings: settings, saveSettings: { _ in })
+        model.dependencies = DependencyStatus(macfuse: true, ntfs3g: true, macosVersion: true, isProbed: true)
+        model.beginDeviceScan()
+        model.endDeviceScan(published: true)
+        return model
+    }
+
+    func testOnlyVolumeKeepsFormattingThroughDisappearanceAndReadback() async {
+        let language = L10n.language
+        defer { L10n.apply(language) }
+        let model = scanModel()
+        let old = noticeDevice("disk901s1", name: "toshiba")
+        let new = noticeDevice("disk901s2", name: "toshiba")
+        model.devices = [old]
+        model.rememberNTFSDevices([old])
+        let key = model.markBusy(old, for: .format)
+        let progress = model.deviceExecutionChanged(.format, on: old)
+        progress(true)
+        model.beginDeviceScan()
+        model.notePhysicalRemoval(bsdName: old.disk)
+        XCTAssertTrue(model.devices.isEmpty)
+        XCTAssertTrue(model.deviceCards.isEmpty)
+        XCTAssertTrue(model.isDeviceBusy(old))
+        XCTAssertEqual(model.deviceListAppearance, .formatting)
+        XCTAssertEqual(model.statusText, "正在格式化磁盘")
+        XCTAssertTrue(model.progressHint?.contains("toshiba") == true)
+        XCTAssertTrue(model.mergedDeviceScan([old]).isEmpty)
+        XCTAssertTrue(model.mergedDeviceScan([new]).isEmpty)
+        model.endDeviceScan(published: true)
+        model.applyOptimisticDeviceState(.format, old)
+        XCTAssertEqual(model.deviceListAppearance, .formatting)
+
+        var scans = 0
+        var finished = false
+        await model.refreshDevicesAfterAction(.format, device: old, applyAutoMount: false, scan: { known in
+            XCTAssertTrue(known.isEmpty)
+            XCTAssertTrue(model.isScanningDevices)
+            XCTAssertEqual(model.deviceListAppearance, .formatting)
+            XCTAssertEqual(model.statusText, "正在格式化磁盘")
+            XCTAssertFalse(finished)
+            scans += 1
+            return scans == 1 ? [] : [new]
+        }) {
+            XCTAssertEqual(model.devices, [new])
+            XCTAssertFalse(model.isScanningDevices)
+            progress(false)
+            model.clearBusy(key)
+            finished = true
+        }
+        XCTAssertTrue(finished)
+        XCTAssertEqual(scans, 2)
+        XCTAssertNil(model.progressHint)
+        XCTAssertFalse(model.isDeviceBusy(new))
+        XCTAssertEqual(model.deviceListAppearance, .cards)
+        XCTAssertNotEqual(model.statusText, "正在格式化磁盘")
+    }
+
+    func testFormatDoesNotMaskOtherDisksOrRetainOldPartitions() {
+        let language = L10n.language
+        defer { L10n.apply(language) }
+        let model = scanModel()
+        let target = noticeDevice("disk901s1", name: "Data")
+        let sibling = noticeDevice("disk901s2", name: "Backup")
+        let other = noticeDevice("disk902s1", name: "Other")
+        model.devices = [target, sibling, other]
+        model.rememberNTFSDevices(model.devices)
+        model.beginProgress(.format, for: [target])
+        XCTAssertEqual(model.mergedDeviceScan(model.devices), [other])
+        model.applyOptimisticDeviceState(.format, target)
+        XCTAssertEqual(model.devices, [other])
+        XCTAssertEqual(model.transitions.knownDevices, [other])
+        XCTAssertEqual(model.deviceListAppearance, .cards)
+        model.beginProgress(.format, for: [other])
+        model.devices = model.mergedDeviceScan([target, other])
+        XCTAssertEqual(model.deviceListAppearance, .formatting)
+        XCTAssertEqual(model.mergedDeviceScan([target, other], readingBackFormat: target.parentDisk), [target])
+        model.endProgress(.format, for: target)
+        XCTAssertEqual(model.deviceListAppearance, .formatting)
+        model.endProgress(.format, for: other)
+        XCTAssertEqual(model.deviceListAppearance, .empty)
+    }
+
+    func testFormatReadbackWaitsForMountOnTargetDiskEvenIfPathIsReused() {
+        let transitions = DeviceTransitions()
+        let old = noticeDevice("disk901s2", name: "toshiba")
+        var new = old
+        new.partitionUuid = "new-partition"
+        let other = noticeDevice("disk902s2", name: "toshiba")
+        XCTAssertFalse(transitions.matches([other], after: .format, device: old))
+        new.isUnmounted = true
+        XCTAssertFalse(transitions.matches([new], after: .format, device: old))
+        new.isUnmounted = false
+        XCTAssertTrue(transitions.matches([new], after: .format, device: old))
+        XCTAssertTrue(transitions.matches([], after: .eject, device: old))
+    }
+
+    func testFormatReadbackExhaustionLeavesNormalEmptyState() async {
+        let language = L10n.language
+        defer { L10n.apply(language) }
+        let model = scanModel()
+        let target = sampleFormatDevice()
+        let progress = model.deviceExecutionChanged(.format, on: target)
+        progress(true)
+        var completions = 0
+        await model.refreshDevicesAfterAction(.format, device: target, applyAutoMount: false, scan: { _ in
+            XCTAssertEqual(model.deviceListAppearance, .formatting)
+            return []
+        }) {
+            completions += 1
+            progress(false)
+        }
+        XCTAssertEqual(completions, 1)
+        XCTAssertFalse(model.isScanningDevices)
+        XCTAssertEqual(model.deviceListAppearance, .empty)
+        XCTAssertEqual(model.statusText, L10n.t("status.waitingDevices"))
+        XCTAssertTrue(model.operationRing.actions.isEmpty)
+    }
+
+    func testFormatWaitAndFailureDoNotLeaveStaleStatus() {
+        let language = L10n.language
+        defer { L10n.apply(language) }
+        let model = scanModel()
+        model.settings.dynamicIslandHints = false
+        let target = sampleFormatDevice()
+        let key = model.markBusy(target, for: .format)
+        let progress = model.deviceExecutionChanged(.format, on: target)
+        model.beginDeviceScan()
+        model.updateStatus()
+        XCTAssertEqual(model.deviceListAppearance, .scanning)
+        progress(true)
+        XCTAssertEqual(model.deviceListAppearance, .formatting)
+        XCTAssertEqual(model.statusText, "正在格式化磁盘")
+        progress(false)
+        XCTAssertEqual(model.deviceListAppearance, .scanning)
+        XCTAssertEqual(model.statusText, L10n.t("status.scanningDevices"))
+        progress(true)
+        model.endDeviceScan(published: true)
+        progress(false)
+        model.clearBusy(key)
+        XCTAssertEqual(model.deviceListAppearance, .empty)
+        XCTAssertEqual(model.statusText, L10n.t("status.waitingDevices"))
+    }
+
     func testCancellingFormatConfirmationNeverStartsProgress() {
         let model = AppModel()
         var ran = false

@@ -19,6 +19,7 @@ enum DeviceScanCommit: Equatable {
 
 enum DeviceListAppearance: Equatable {
     case cards
+    case formatting
     case scanning
     case empty
 
@@ -27,9 +28,12 @@ enum DeviceListAppearance: Equatable {
         isScanning: Bool,
         didFinish: Bool,
         rescanPending: Bool,
-        quitPhase: AppQuitPhase
+        quitPhase: AppQuitPhase,
+        progress: BottomProgress.Kind? = nil
     ) -> DeviceListAppearance {
         if deviceCount > 0 { return .cards }
+        // 重建分区时，旧卷消失和后台扫描都不代表格式化已结束。
+        if case .format = progress { return .formatting }
         if isScanning || !didFinish || rescanPending { return .scanning }
         if quitPhase == .confirming { return .scanning }
         return .empty
@@ -50,7 +54,8 @@ extension AppModel {
             isScanning: isScanningDevices,
             didFinish: didFinishDeviceScan,
             rescanPending: scanQueue.rescanRequested,
-            quitPhase: quitPhase
+            quitPhase: quitPhase,
+            progress: bottomProgress.publishedKind
         )
     }
 
@@ -92,6 +97,14 @@ extension AppModel {
         }
     }
 
+    // 普通扫描可能读到旧分区或刚写完、尚未挂载的新分区。只有该盘自己的
+    // 格式化回读可以重新发布它，其他磁盘仍照常更新。
+    func mergedDeviceScan(_ scanned: [NTFSDevice], readingBackFormat parent: String? = nil) -> [NTFSDevice] {
+        let merged = transitions.merge(scanned, held: devices)
+        guard case .format = bottomProgress.publishedKind else { return merged }
+        return merged.filter { $0.parentDisk == parent || !bottomProgress.isFormatting(parentDisk: $0.parentDisk) }
+    }
+
     private func scanDevicesLocked() async {
         beginDeviceScan()
         var published = false
@@ -111,7 +124,7 @@ extension AppModel {
                 return
             }
             guard DeviceScanCommit.decide(quitPhase) != .drop else { return }
-            devices = transitions.merge(scanned, held: devices)
+            devices = mergedDeviceScan(scanned)
             rememberNTFSDevices(devices)
             autoMount.prune(devices: devices)
             published = true
@@ -131,7 +144,9 @@ extension AppModel {
     func refreshDevicesAfterAction(
         _ action: DeviceAction,
         device: NTFSDevice,
-        applyAutoMount shouldAutoMount: Bool
+        applyAutoMount shouldAutoMount: Bool,
+        scan: ([NTFSDevice]) async -> [NTFSDevice] = DeviceScanner.scan,
+        onReadback: () -> Void
     ) async {
         // 合并期间 DiskMonitor 触发的刷新，避免旧结果盖住乐观态。最多等现有扫描约 2 秒。
         var waited = 0
@@ -142,11 +157,11 @@ extension AppModel {
         }
         beginDeviceScan()
         for attempt in 0..<10 {
-            let scanned = await DeviceScanner.scan(knownDevices: transitions.knownDevices + devices)
+            let scanned = await scan(transitions.knownDevices + devices)
             if DeviceScanCommit.decide(quitPhase) == .drop { break }
             // 必须对照真实扫描结果，而不是已经钉住的卡片。
             if transitions.matches(scanned, after: action, device: device) || attempt == 9 {
-                let merged = transitions.merge(scanned, held: devices)
+                let merged = mergedDeviceScan(scanned, readingBackFormat: action == .format ? device.parentDisk : nil)
                 devices = merged
                 rememberNTFSDevices(merged)
                 updateStatus()
@@ -167,6 +182,8 @@ extension AppModel {
         let pendingRescan = scanQueue.rescanRequested
         scanQueue.rescanRequested = false
         endDeviceScan()
+        // 即使回读重试用尽或正在退出，也要在补扫和自动挂载前结束本次操作。
+        onReadback()
         switch DeviceScanCommit.decide(quitPhase) {
         case .drop:
             return

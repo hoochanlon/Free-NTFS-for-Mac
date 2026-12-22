@@ -89,6 +89,7 @@
     "missingDeps": "Missing dependencies",
     "checkFailed": "Check failed",
     "scanningDevices": "Scanning for devices…",
+    "formatting": "Formatting disk…",
     "waitingDevices": "Waiting for devices",
     "devicesReadOnly": "Read-only: {count}",
     "devicesReady": "Ready: {count}",

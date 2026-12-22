@@ -89,6 +89,7 @@
     "missingDeps": "依存関係が不足",
     "checkFailed": "確認に失敗",
     "scanningDevices": "デバイスを検出中",
+    "formatting": "ディスクをフォーマット中",
     "waitingDevices": "デバイスの接続待ち",
     "devicesReadOnly": "読み取り専用：{count}台",
     "devicesReady": "準備完了：{count}台",

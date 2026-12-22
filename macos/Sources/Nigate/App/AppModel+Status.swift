@@ -45,6 +45,8 @@ extension AppModel {
             return
         }
         switch deviceListAppearance {
+        case .formatting:
+            statusText = L10n.t("status.formatting")
         case .scanning:
             statusText = L10n.t("status.scanningDevices")
         case .empty:
@@ -119,9 +121,11 @@ extension AppModel {
     }
 
     func publishBottomProgress() {
+        let previousAppearance = deviceListAppearance
         progressHint = bottomProgress.text(devices: devices) { key, params in
             L10n.t(key, params)
         }
+        if deviceListAppearance != previousAppearance { updateStatus() }
         updateOperationRing()
     }
 }

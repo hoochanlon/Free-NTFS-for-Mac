@@ -89,6 +89,7 @@
     "missingDeps": "缺少依赖",
     "checkFailed": "检查失败",
     "scanningDevices": "正在检测 NTFS 卷",
+    "formatting": "正在格式化磁盘",
     "waitingDevices": "等待连接 NTFS 卷",
     "devicesReadOnly": "{count} 个卷只读",
     "devicesReady": "{count} 个卷就绪",

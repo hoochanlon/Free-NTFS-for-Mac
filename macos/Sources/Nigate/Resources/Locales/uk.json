@@ -89,6 +89,7 @@
     "missingDeps": "Бракує залежностей",
     "checkFailed": "Не вдалося виконати перевірку",
     "scanningDevices": "Пошук пристроїв",
+    "formatting": "Форматування диска",
     "waitingDevices": "Очікування на пристрої",
     "devicesReadOnly": "Лише для читання: {count}",
     "devicesReady": "Готових пристроїв: {count}",

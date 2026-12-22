@@ -89,6 +89,7 @@
     "missingDeps": "Faltan dependencias",
     "checkFailed": "Falló la verificación",
     "scanningDevices": "Detectando dispositivos",
+    "formatting": "Formateando disco",
     "waitingDevices": "Esperando dispositivos",
     "devicesReadOnly": "Dispositivos de solo lectura: {count}",
     "devicesReady": "Dispositivos listos: {count}",
