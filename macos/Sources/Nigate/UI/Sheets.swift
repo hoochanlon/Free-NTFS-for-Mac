@@ -93,14 +93,15 @@ struct AboutSheet: View {
         return nil
     }()
 
-    private static let authorAvatar: NSImage? = loadAuthorAvatar()
+    private static let authorAvatar = loadAuthorAvatar("avatar")
+    private static let easterEggAvatar = loadAuthorAvatar("hoochanlon")
     private static let githubGlyph = AboutGlyph.loadSVG("github")
     private static let blogGlyph = AboutGlyph.loadSVG("blog")
     private static let mailGlyph = AboutGlyph.loadSVG("email")
     private static let technologies = "SwiftUI · DiskArbitration · macFUSE · ntfs-3g"
 
-    private static func loadAuthorAvatar() -> NSImage? {
-        guard let url = Bundle.module.url(forResource: "avatar", withExtension: "svg", subdirectory: "About") else { return nil }
+    private static func loadAuthorAvatar(_ name: String) -> NSImage? {
+        guard let url = Bundle.module.url(forResource: name, withExtension: "svg", subdirectory: "About") else { return nil }
         let pixelSize = 176
         let options: [CFString: Any] = [
             kCGImageSourceShouldCache: true,
@@ -116,7 +117,7 @@ struct AboutSheet: View {
     }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var avatarAngle = 0.0
+    @State private var isAvatarHovered = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -237,25 +238,36 @@ struct AboutSheet: View {
         }
     }
 
+    private func avatarImage(_ image: NSImage) -> some View {
+        Image(nsImage: image)
+            .resizable()
+            .interpolation(.high)
+            .aspectRatio(contentMode: .fill)
+            .frame(width: 88, height: 88)
+    }
+
     private var authorProfile: some View {
         VStack(spacing: 8) {
             if let authorAvatar = Self.authorAvatar {
-                Image(nsImage: authorAvatar)
-                    .resizable()
-                    .interpolation(.high)
-                    .aspectRatio(contentMode: .fill)
-                    .frame(width: 88, height: 88)
-                    .clipShape(Circle())
-                    .overlay(Circle().stroke(Color.primary.opacity(0.08), lineWidth: 1))
-                    .rotationEffect(.degrees(avatarAngle))
-                    .contentShape(Circle())
-                    .onHover { inside in
-                        guard !reduceMotion else { return }
-                        withAnimation(.easeInOut(duration: 0.6)) {
-                            avatarAngle = inside ? 360 : 0
-                        }
+                let alternate = reduceMotion ? nil : Self.easterEggAvatar
+                let showAlternate = isAvatarHovered && alternate != nil
+                ZStack {
+                    avatarImage(authorAvatar).opacity(showAlternate ? 0 : 1)
+                    if let alternate {
+                        avatarImage(alternate)
+                            .opacity(showAlternate ? 1 : 0)
+                            .blendMode(.plusLighter)
                     }
-                    .accessibilityLabel("hoochanlon")
+                }
+                .compositingGroup()
+                .rotationEffect(.degrees(showAlternate ? 360 : 0))
+                .animation(reduceMotion ? nil : .easeInOut(duration: 0.6), value: isAvatarHovered)
+                .clipShape(Circle())
+                .overlay(Circle().stroke(Color.primary.opacity(0.08), lineWidth: 1))
+                .contentShape(Circle())
+                .onHover { isAvatarHovered = $0 }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("hoochanlon")
             }
             if let signature = Self.myNameBadge {
                 authorSignature(signature)

@@ -48,6 +48,14 @@
       ...(track.cover ? { cover: asset(track.cover) } : {}),
     })),
   });
+  // APlayer 1.10.1 discards an LRC response if we switched away, but caches
+  // its placeholder. `listswitch` runs before the incoming track's cache lookup.
+  player.on('listswitch', ({ index }) => {
+    const cached = player.lrc.parsed[index];
+    if (cached?.[0]?.[0] === '00:00' && cached[0][1] === 'Loading') {
+      player.lrc.parsed[index] = undefined;
+    }
+  });
   document.body.classList.add('has-cd-player');
 
   function songWallpaper() {

@@ -1,5 +1,13 @@
 # 致谢
 
+## 海海人生
+
+致国立台中教育大学那位素未谋面的朋友：
+
+你在[课程网页](https://itechdct.ntcu.edu.tw/ntcudct_courses/DigitalCommunication/resource/03_class//00_audio/mp3/9403_mp3/18%E7%86%94%E9%87%A7%E6%95%B4%E7%90%86MP3.htm)上留下了三首歌，第一首就是 `海海人生.mp3`。如今，《海海人生》台语歌曲也在本站的 CD 播放器里响起。
+
+那一页上没有你的名字。希望有一天，这声「谢谢」也能传到你耳边。
+
 ## 特别感谢
 
 - [@zhengxs2018](https://github.com/zhengxs2018) - 参与依赖脚本检查测试，以及付费软件支援

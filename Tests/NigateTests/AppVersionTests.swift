@@ -63,7 +63,8 @@ final class AppVersionTests: XCTestCase {
         let images = [
             "AppIcons/AppIcon.icns", "AppIcons/AppIcon-white.icns",
             "AppIcons/nigate.svg", "AppIcons/nigate-lite.svg",
-            "About/avatar.svg", "About/blog.svg", "About/email.svg", "About/github.svg",
+            "About/avatar.svg", "About/hoochanlon.svg",
+            "About/blog.svg", "About/email.svg", "About/github.svg",
             "Icons/bilibili.svg", "Icons/cyber-eye.svg", "Icons/list-check.svg",
             "Icons/lite.svg", "Icons/paperclip.svg", "Icons/pin.svg",
             "Badges/hwuchenglung.svg", "Badges/madeinchina-1.svg", "Badges/madeinchina-2.svg",
