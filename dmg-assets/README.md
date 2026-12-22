@@ -9,7 +9,7 @@
 
 ##### 方法一（推荐）
 
-1. 双击本 DMG 中的 `提示损坏？点我.command`。
+1. 双击本 DMG 中的 `提示損壞？點我.command`。
 2. 安装后也可与 `Nigate.app` 放在同一目录后运行。
 3. 完成后重新打开 Nigate。
 
@@ -54,7 +54,7 @@ https://github.com/hoochanlon/Free-NTFS-for-Mac
 
 ##### Method 1 (recommended)
 
-1. Double-click `提示损坏？点我.command` in this DMG.
+1. Double-click `提示損壞？點我.command` in this DMG.
 2. After install, you can also run it next to `Nigate.app`.
 3. Then open Nigate again.
 

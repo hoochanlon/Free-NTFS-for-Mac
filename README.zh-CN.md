@@ -11,7 +11,7 @@
   &emsp;
   <a href="mailto:hoochanlon@outlook.com"><img src="./assets/images/badges/hwuchenglung.svg" alt="作者胡成龙的签名（点击发送邮件）" width="88" align="middle" /></a>
   &emsp;
-  <img src="./assets/images/badges/madeintaiwan-2.svg" alt="台湾制造" width="100" align="middle" />
+  <img src="./assets/images/badges/madewithlove-2.svg" alt="用爱制作" width="100" align="middle" />
 </p>
 
 <div class="language-switcher" align="center" markdown="1">

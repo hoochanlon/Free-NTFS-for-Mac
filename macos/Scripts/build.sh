@@ -155,9 +155,11 @@ copy_resources() {
     filters+=(--exclude="$prefix/Wallpapers" --exclude="$prefix/Icons/cyber-eye.svg")
   fi
   # swift run 直接读取 BuildConfig；成品只通过图标资源是否存在来控制显示。
-  if [[ "$MADE_IN_BADGE" != none ]]; then
-    filters+=(--include="$prefix/Badges/madein$MADE_IN_BADGE.svg")
-  fi
+  case "$MADE_IN_BADGE" in
+    none) ;;
+    love-*) filters+=(--include="$prefix/Badges/madewith$MADE_IN_BADGE.svg") ;;
+    *) filters+=(--include="$prefix/Badges/madein$MADE_IN_BADGE.svg") ;;
+  esac
   if [[ "$SHOW_MY_NAME_BADGE" == true ]]; then
     filters+=(--include="$prefix/Badges/hwuchenglung.svg")
   fi
@@ -177,6 +179,9 @@ copy_resources() {
   validate_badge_resource "$badges/madeinchina-2.svg" MadeInBadge "$MADE_IN_BADGE" china-2
   validate_badge_resource "$badges/madeintaiwan-1.svg" MadeInBadge "$MADE_IN_BADGE" taiwan-1
   validate_badge_resource "$badges/madeintaiwan-2.svg" MadeInBadge "$MADE_IN_BADGE" taiwan-2
+  validate_badge_resource "$badges/madewithlove-1.svg" MadeInBadge "$MADE_IN_BADGE" love-1
+  validate_badge_resource "$badges/madewithlove-2.svg" MadeInBadge "$MADE_IN_BADGE" love-2
+  validate_badge_resource "$badges/madewithlove-3.svg" MadeInBadge "$MADE_IN_BADGE" love-3
   validate_badge_resource "$badges/hwuchenglung.svg" ShowMyNameBadge "$SHOW_MY_NAME_BADGE" true
   validate_badge_resource "$badges/mit-license.svg" ShowMITLicenseBadge "$SHOW_MIT_LICENSE_BADGE" true
 

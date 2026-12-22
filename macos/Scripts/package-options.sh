@@ -44,9 +44,9 @@ if [[ -z "${MADE_IN_BADGE+x}" ]]; then
 fi
 case "$MADE_IN_BADGE" in
   china|taiwan) MADE_IN_BADGE="${MADE_IN_BADGE}-1" ;; # 兼容旧配置
-  china-1|china-2|taiwan-1|taiwan-2|none) ;;
+  china-1|china-2|taiwan-1|taiwan-2|love-1|love-2|love-3|none) ;;
   *)
-    printf 'MadeInBadge / MADE_IN_BADGE 只能为 china-1、china-2、taiwan-1、taiwan-2 或 none。\n' >&2
+    printf 'MadeInBadge / MADE_IN_BADGE 只能为 china-1、china-2、taiwan-1、taiwan-2、love-1、love-2、love-3 或 none。\n' >&2
     exit 2
     ;;
 esac

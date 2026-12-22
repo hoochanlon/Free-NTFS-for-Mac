@@ -91,7 +91,7 @@ package_dmg() (
   if [[ "$PACKAGE_NAME" == "Nigate-Lite" ]]; then
     # 只改 Lite 暂存副本，源资产和正式版保持不变。
     sed -i '' "s/Nigate\\.app/${PACKAGE_NAME}.app/g" \
-      "$STAGING_DIR/提示损坏？点我.command" "$STAGING_DIR/README.md"
+      "$STAGING_DIR/提示損壞？點我.command" "$STAGING_DIR/README.md"
   fi
 
   FSKIT_EXTENSION="$STAGING_DIR/$PACKAGE_NAME.app/Contents/Extensions/NigateFSKitExtension.appex"
@@ -180,7 +180,7 @@ tell application "Finder"
   set position of item "$PACKAGE_NAME.app" of mountAlias to {192, 188}
   set position of item "Applications" of mountAlias to {576, 188}
   set position of item "README.md" of mountAlias to {192, 398}
-  set position of item "提示损坏？点我.command" of mountAlias to {576, 398}
+  set position of item "提示損壞？點我.command" of mountAlias to {576, 398}
   close win
   delay 0.4
   open mountAlias
