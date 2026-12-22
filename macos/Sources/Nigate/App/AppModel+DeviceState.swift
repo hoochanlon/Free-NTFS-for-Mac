@@ -104,9 +104,8 @@ extension AppModel {
             transitions.dropPin(item.devicePath)
             if pendingEjections[item.parentDisk] == nil {
                 bottomProgress.removeDisappearedDevice(id: item.devicePath)
-                if !formatBusyDisks.contains(item.parentDisk) { clearBusy(item.parentDisk) }
             }
-            clearBusy(item.devicePath)
+            // 回调可能先于命令返回。占用只能由登记它的任务在回读后释放。
         }
         if DiskSafety.isWholeDisk("/dev/\(bsdName)") {
             transitions.dropPins(onParent: bsdName)
@@ -124,9 +123,33 @@ extension AppModel {
         busyDisks.contains(device.devicePath) || busyDisks.contains(device.parentDisk)
     }
 
+    /// 整盘和分区互斥；不占用整盘的操作仍允许不同分区独立执行。
+    func conflicts(_ action: DeviceAction, on device: NTFSDevice, except owner: UUID? = nil) -> Bool {
+        func overlaps(_ keys: Set<String>) -> Bool {
+            if keys.contains(device.parentDisk) || keys.contains(device.devicePath) { return true }
+            return action.affectsWholeDisk && keys.contains { key in
+                DiskSafety.parentDiskId(key) == device.parentDisk
+            }
+        }
+        return overlaps(busyDisks) || deviceReservations.contains { id, keys in
+            id != owner && overlaps(keys)
+        }
+    }
+
+    var acceptsDeviceInput: Bool { quitPhase == .idle && !hasPresentedDialog }
+
+    func canStart(_ action: DeviceAction, on device: NTFSDevice) -> Bool {
+        acceptsDeviceInput && !conflicts(action, on: device)
+    }
+
+    func canStartBatch(_ action: DeviceAction) -> Bool {
+        guard acceptsDeviceInput, let batch = DeviceBatch(action, devices: devices) else { return false }
+        return !batch.targets.contains { conflicts(action, on: $0) }
+    }
+
     /// 格式化和推出占用整盘，其余操作只占用单个分区。
     func markBusy(_ device: NTFSDevice, for action: DeviceAction) -> String {
-        let key = action == .format || action == .eject ? device.parentDisk : device.devicePath
+        let key = action.busyKey(for: device)
         if action == .format {
             formatBusyDisks.insert(key)
             cardPresentation.cancelArrival(key)

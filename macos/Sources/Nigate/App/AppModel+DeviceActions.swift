@@ -199,30 +199,41 @@ extension WindowConfirm {
 
 extension AppModel {
     func perform(_ action: DeviceAction, on device: NTFSDevice, extra: String? = nil, confirmed: Bool = false) {
-        startDeviceAction(action, confirmed: confirmed) { owner in
-            await self.run(action, device, extra: extra, owner: owner)
+        guard currentDevice(matching: device) != nil else { return }
+        startDeviceAction(action, confirmed: confirmed, targets: [device]) { owner in
+            await self.runLocked(action, device, extra: extra, owner: owner)
         }
     }
 
     // 在启动异步校验前接管弹窗的操作环。校验未通过、目标消失等早退路径也要释放。
     func startDeviceAction(
-        _ action: DeviceAction, confirmed: Bool, work: @escaping @MainActor (UUID) async -> Void
+        _ action: DeviceAction, confirmed: Bool, targets: [NTFSDevice],
+        work: @escaping @MainActor (UUID) async -> Void
     ) {
+        guard acceptsDeviceInput, !targets.isEmpty,
+              !targets.contains(where: { conflicts(action, on: $0) }) else { return }
         let owner = UUID()
+        deviceReservations[owner] = Set(targets.map(action.busyKey))
         if confirmed { beginInteractiveAction(action, owner: owner) }
         Task {
-            defer { endInteractiveAction(owner: owner) }
-            await work(owner)
+            // 等当前扫描发布后再复核目标；批量的确认范围校验和逐卷执行共用一次访问。
+            await scanQueue.withAccess {
+                guard self.quitPhase == .idle, !Task.isCancelled else { return }
+                await work(owner)
+            }
+            deviceReservations.removeValue(forKey: owner)
+            endInteractiveAction(owner: owner)
+            // 整批释放后再处理插盘请求，不能在两个卷之间插入自动挂载或等待其密码。
+            await resumeDeviceRefresh(applyAutoMount: false)
         }
     }
 
     func runBatch(_ action: DeviceAction, title: String, symbol: String) {
-        guard windowConfirm == nil, passwordSheet == nil,
-              let batch = DeviceBatch(action, devices: devices) else { return }
+        guard canStartBatch(action), let batch = DeviceBatch(action, devices: devices) else { return }
         let needsConfirmation = batch.requiresConfirmation(enabled: settings.confirmBatchActions)
         let start: @MainActor () -> Void = { [weak self] in
             guard let self else { return }
-            self.startDeviceAction(action, confirmed: needsConfirmation) { owner in
+            self.startDeviceAction(action, confirmed: needsConfirmation, targets: batch.targets) { owner in
                 await self.executeBatch(batch, title: title, owner: owner)
             }
         }
@@ -254,7 +265,7 @@ extension AppModel {
         var succeeded = 0
         var cancelled = 0
         for index in targets.indices {
-            let outcome = await run(
+            let outcome = await runLocked(
                 batch.action, targets[index], remaining: targets[(index + 1)...], owner: owner, batch: notice
             )
             switch outcome {
@@ -273,17 +284,29 @@ extension AppModel {
 
     enum DeviceActionOutcome { case succeeded, cancelled, failed, skipped }
 
+    // 自动挂载只占用当前卷，卷间优先让已预留的手动任务接手。
+    func runAutomaticMount(_ device: NTFSDevice, remaining: ArraySlice<NTFSDevice>) async {
+        await scanQueue.withAccess {
+            await self.runLocked(.mount, device, remaining: remaining, owner: nil)
+        }
+        await resumeDeviceRefresh(applyAutoMount: false)
+    }
+
     @discardableResult
-    func run(
-        _ action: DeviceAction, _ device: NTFSDevice, extra: String? = nil,
-        remaining: ArraySlice<NTFSDevice> = [], owner: UUID? = nil, batch: BatchNotice? = nil
+    private func runLocked(
+        _ action: DeviceAction, _ original: NTFSDevice, extra: String? = nil,
+        remaining: ArraySlice<NTFSDevice> = [], owner: UUID?, batch: BatchNotice? = nil
     ) async -> DeviceActionOutcome {
-        guard let device = await readyDevice(device, for: action) else { return .skipped }
-        // 自动挂载逐卷调用 run；用户确认的批量操作则跨卷共用一个标识。
+        guard let device = readyDevice(original, for: action, owner: owner) else { return .skipped }
         let ringOwner = owner ?? UUID()
+        if owner != nil { autoMount.recordManualAction(action, on: device, devices: devices) }
         let busyKey = markBusy(device, for: action)
         transitions.pin(device, for: action)
-        defer { transitions.scheduleRelease(device.devicePath) }
+        defer {
+            transitions.scheduleRelease(device.devicePath)
+            // 乐观更新和回读完成前不能重开文件监听，也不能让另一入口抢先操作。
+            clearBusy(busyKey)
+        }
 
         let progress = deviceExecutionChanged(action, on: device, remaining: remaining)
         let service = MountService(
@@ -308,31 +331,31 @@ extension AppModel {
             if action == .eject {
                 finishEjection(on: device.parentDisk, succeeded: result != nil, batch: batch?.id)
             }
-            clearBusy(busyKey)
             if owner == nil || remaining.isEmpty { endInteractiveAction(owner: ringOwner) }
         }
         do {
             let result = try await execute(action, on: device, extra: extra, service: service)
-            // 格式化会重建分区，读回新卷前保持整盘占用和进度。其他操作仍立即解锁。
+            // 格式化需保持进度到新卷回读完成，其他操作先发布结果，但不提前解锁。
             if action != .format { finishOperation(result) }
             applyOptimisticDeviceState(action, device, renamedTo: action == .rename ? extra : nil)
-            let skipAuto = action == .restore || action == .repair
-            await refreshDevicesAfterAction(action, device: device, applyAutoMount: !skipAuto) {
+            await refreshDevicesAfterAction(action, device: device) {
                 if action == .format { finishOperation(result) }
             }
+            if action != .restore && action != .repair { scanQueue.requestAutoMount() }
             return .succeeded
         } catch AppError.cancelled {
             finishOperation()
             transitions.dropPin(device.devicePath)
             if batch == nil { showCancelledAction(notice) }
-            await refreshDevices(applyAutoMount: false)
+            await scanDevicesLocked(background: true)
             return .cancelled
         } catch {
             finishOperation()
             transitions.dropPin(device.devicePath)
             alert = AppAlert(title: L10n.t("dialog.error"), message: deviceErrorMessage(error), kind: .error)
-            // 单个分区失败后仍允许同盘其他分区继续自动转读写。
-            await refreshDevices(applyAutoMount: action == .mount)
+            // 推出失败时分区可能已卸载，按真实状态回读后再恢复文件监听。
+            await scanDevicesLocked(background: true)
+            if action == .mount { scanQueue.requestAutoMount() }
             return .failed
         }
     }
@@ -393,35 +416,20 @@ extension AppModel {
         return live
     }
 
-    /// 批量还原、卸载和推出需要等前一个动作结束，再按最新的设备状态决定是否继续。
-    private func readyDevice(_ original: NTFSDevice, for action: DeviceAction) async -> NTFSDevice? {
-        if isDeviceBusy(original) {
-            switch action {
-            case .restore, .unmount, .eject:
-                guard await waitUntilFree(original) else { return nil }
-            default:
-                return nil
-            }
-        }
-        guard let live = currentDevice(matching: original) else { return nil }
-        // 自动挂载或前一个操作可能已经使该分区进入目标状态。
+    /// 等待扫描或其他任务期间可能已拔盘、换盘，或已经达到目标状态。
+    private func readyDevice(_ original: NTFSDevice, for action: DeviceAction, owner: UUID?) -> NTFSDevice? {
+        guard quitPhase == .idle, !Task.isCancelled, !conflicts(action, on: original, except: owner),
+              let live = currentDevice(matching: original) else { return nil }
         switch action {
         case .mount where live.isReadWrite, .restore where !live.isReadWrite, .unmount where live.needsMount:
             return nil
         case .mount, .restore, .unmount, .eject:
             return live
-        default:
-            return original
+        case .repair, .rename, .format:
+            guard !live.needsMount, live.isReadOnly == original.isReadOnly,
+                  live.volumeName == original.volumeName, action != .format || live.canFormat else { return nil }
+            return live
         }
-    }
-
-    private func waitUntilFree(_ device: NTFSDevice, tries: Int = 200) async -> Bool {
-        var waited = 0
-        while isDeviceBusy(device), waited < tries {
-            try? await Task.sleep(nanoseconds: 150_000_000)
-            waited += 1
-        }
-        return !isDeviceBusy(device)
     }
 
     private func deviceErrorMessage(_ error: Error) -> String {

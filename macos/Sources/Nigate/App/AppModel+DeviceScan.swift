@@ -48,19 +48,40 @@ final class DeviceScanQueue {
     /// 合并插盘事件时，不能被当前扫描的 applyAutoMount: false 吃掉。
     fileprivate var rescanWantsAutoMount = false
 
+    // 全盘扫描会打开分区、查询挂载点。扫描、命令及其回读串行；自动挂载在释放后再调度。
+    private(set) var occupied = false
+    private var waiters: [CheckedContinuation<Void, Never>] = []
+    fileprivate var hasWaitingAction: Bool { !waiters.isEmpty }
+
+    func requestAutoMount() { rescanWantsAutoMount = true }
+
+    func withAccess(_ work: @MainActor () async -> Void) async {
+        if occupied {
+            await withCheckedContinuation { waiters.append($0) }
+        } else {
+            occupied = true
+        }
+        defer {
+            if waiters.isEmpty { occupied = false }
+            else { waiters.removeFirst().resume() }
+        }
+        await work()
+    }
+
     // 扫描会逐盘异步读取。期间收到的断开事件优先于这一轮的旧结果，不影响后续同号盘。
     private var removals: [UUID: Set<String>] = [:]
+    var scanner: @MainActor ([NTFSDevice]) async -> [NTFSDevice] = DeviceScanner.scan
 
     func noteDisappearance(_ bsdName: String) {
         for id in removals.keys { removals[id]?.insert(bsdName) }
     }
 
     func read(
-        _ known: [NTFSDevice], using scan: ([NTFSDevice]) async -> [NTFSDevice] = DeviceScanner.scan
+        _ known: [NTFSDevice], using scan: (@MainActor ([NTFSDevice]) async -> [NTFSDevice])? = nil
     ) async -> [NTFSDevice] {
         let id = UUID()
         removals[id] = []
-        let scanned = await scan(known)
+        let scanned = await (scan ?? scanner)(known)
         guard let gone = removals.removeValue(forKey: id), !gone.isEmpty else { return scanned }
         return scanned.filter { !gone.contains($0.disk) && !gone.contains($0.parentDisk) }
     }
@@ -89,12 +110,23 @@ extension AppModel {
 
     func refreshDevices(applyAutoMount: Bool = true, background: Bool = true) async {
         guard DeviceScanCommit.decide(quitPhase).allowsScan else { return }
-        if isScanningDevices {
+        if isScanningDevices || scanQueue.occupied || !deviceReservations.isEmpty {
             scanQueue.rescanRequested = true
             if applyAutoMount { scanQueue.rescanWantsAutoMount = true }
             return
         }
-        await scanDevicesLocked(background: background)
+        await scanQueue.withAccess {
+            await self.scanDevicesLocked(background: background)
+        }
+        await resumeDeviceRefresh(applyAutoMount: applyAutoMount)
+    }
+
+    /// 扫描与命令都可能收到合并请求。若已有下一项接手，交给最后释放的任务处理。
+    func resumeDeviceRefresh(applyAutoMount: Bool) async {
+        if scanQueue.occupied || !deviceReservations.isEmpty {
+            if applyAutoMount { scanQueue.rescanWantsAutoMount = true }
+            return
+        }
         switch DeviceScanCommit.decide(quitPhase) {
         case .drop:
             return
@@ -105,6 +137,10 @@ extension AppModel {
             return
         case .publish:
             break
+        }
+        if scanQueue.rescanRequested, !Task.isCancelled {
+            await refreshDevices(applyAutoMount: applyAutoMount)
+            return
         }
         // 自动挂载可能再次触发扫描，必须在扫描锁外执行。
         let wantsAuto = AutoMount.shouldApply(
@@ -125,7 +161,7 @@ extension AppModel {
         return merged.filter { $0.parentDisk == parent || !bottomProgress.isFormatting(parentDisk: $0.parentDisk) }
     }
 
-    private func scanDevicesLocked(background: Bool) async {
+    func scanDevicesLocked(background: Bool) async {
         beginDeviceScan(background: background)
         var published = false
         updateStatus()
@@ -156,24 +192,18 @@ extension AppModel {
             } else {
                 scanQueue.rescanRequested = true
             }
-        } while scanQueue.rescanRequested && DeviceScanCommit.decide(quitPhase) == .publish
+        } while scanQueue.rescanRequested && !scanQueue.hasWaitingAction && DeviceScanCommit.decide(quitPhase) == .publish
     }
 
     /// 挂载表偶发滞后，短重试直到状态与操作预期一致，再交给常规刷新。
     func refreshDevicesAfterAction(
         _ action: DeviceAction,
         device: NTFSDevice,
-        applyAutoMount shouldAutoMount: Bool,
-        scan: ([NTFSDevice]) async -> [NTFSDevice] = DeviceScanner.scan,
+        scan: (@MainActor ([NTFSDevice]) async -> [NTFSDevice])? = nil,
         onReadback: () -> Void
     ) async {
-        // 合并期间 DiskMonitor 触发的刷新，避免旧结果盖住乐观态。最多等现有扫描约 2 秒。
-        var waited = 0
-        while isScanningDevices, waited < 40 {
-            scanQueue.rescanRequested = true
-            try? await Task.sleep(nanoseconds: 50_000_000)
-            waited += 1
-        }
+        // 调用方持有扫描队列，命令期间的通知由本次回读覆盖，回读期间的新通知仍需补扫。
+        scanQueue.rescanRequested = false
         beginDeviceScan(background: true)
         for attempt in 0..<10 {
             let scanned = await scanQueue.read(transitions.knownDevices + devices, using: scan)
@@ -197,26 +227,8 @@ extension AppModel {
             try? await Task.sleep(nanoseconds: 150_000_000)
         }
 
-        let pendingRescan = scanQueue.rescanRequested
-        scanQueue.rescanRequested = false
         endDeviceScan()
         // 即使回读重试用尽或正在退出，也要在补扫和自动挂载前结束本次操作。
         onReadback()
-        switch DeviceScanCommit.decide(quitPhase) {
-        case .drop:
-            return
-        case .publishWithoutSideEffects:
-            scanQueue.rescanRequested = true
-            return
-        case .publish:
-            break
-        }
-
-        // 释放扫描锁后再补扫，避免嵌套挂载死锁或漏掉同盘后到的分区。
-        if pendingRescan {
-            await refreshDevices(applyAutoMount: shouldAutoMount)
-        } else if shouldAutoMount {
-            await applyAutoMount(explicit: false)
-        }
     }
 }

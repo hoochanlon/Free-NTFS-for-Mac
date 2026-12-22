@@ -568,7 +568,6 @@ struct DeviceCard: View {
             .frame(maxWidth: .infinity, alignment: .leading)
 
             actionRow()
-                .disabled(model.isDeviceBusy(device))
         }
         .padding(14)
         .accessibilityElement(children: .contain)
@@ -594,7 +593,7 @@ struct DeviceCard: View {
 
     private func openVolumeInFinder() {
         guard let device = model.currentDevice(matching: device), device.isMounted,
-              !device.isUnmounted,
+              !device.isUnmounted, model.canStart(.mount, on: device),
               DiskSafety.isSafeMountPoint(device.volume) else { return }
         let url = URL(fileURLWithPath: device.volume, isDirectory: true)
         guard FileManager.default.fileExists(atPath: url.path) else { return }
@@ -625,6 +624,8 @@ struct DeviceCard: View {
         DeviceActionRows(tray: density == .tray) {
             if device.needsMount {
                 action(.mount, "externaldrive")
+                // 卷已卸载不代表整盘已经推出。允许只重试该盘，不必重新挂载或全推出。
+                action(.eject, "externaldrive.badge.xmark")
             } else {
                 if device.isReadOnly {
                     action(.mount, "pencil")
@@ -647,7 +648,7 @@ struct DeviceCard: View {
 
     private func action(_ operation: DeviceAction, _ icon: String) -> some View {
         Button { [model, device] in
-            guard model.currentDevice(matching: device) != nil else { return }
+            guard model.canStart(operation, on: device), model.currentDevice(matching: device) != nil else { return }
             switch operation {
             case .mount, .restore, .unmount:
                 model.perform(operation, on: device)
@@ -665,5 +666,6 @@ struct DeviceCard: View {
             Label(operation.localizedTitle(for: device), systemImage: icon)
         }
         .modifier(DeviceActionChrome(tray: density == .tray))
+        .disabled(!model.canStart(operation, on: device))
     }
 }

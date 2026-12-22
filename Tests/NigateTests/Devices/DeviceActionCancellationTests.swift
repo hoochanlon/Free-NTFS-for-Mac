@@ -465,7 +465,7 @@ final class DeviceActionCancellationTests: XCTestCase {
             let presented = expectation(description: "等待输入 \(action)")
             let cancelled = expectation(description: "取消 \(action)")
             let start: @MainActor () -> Void = {
-                model.startDeviceAction(action, confirmed: action == .format) { owner in
+                model.startDeviceAction(action, confirmed: action == .format, targets: [target]) { owner in
                     do {
                         _ = try await model.requestPassword(for: action, owner: owner) {
                             presented.fulfill()
@@ -499,6 +499,8 @@ final class DeviceActionCancellationTests: XCTestCase {
             model.cancelPassword(for: sheet.id)
             await fulfillment(of: [cancelled], timeout: 2)
             XCTAssertNil(model.passwordSheet)
+            XCTAssertTrue(model.deviceReservations.isEmpty)
+            XCTAssertTrue(model.canStart(.eject, on: target))
             XCTAssertTrue(model.operationRing.actions.isEmpty)
             XCTAssertNil(model.progressHint)
             previousID = sheet.id

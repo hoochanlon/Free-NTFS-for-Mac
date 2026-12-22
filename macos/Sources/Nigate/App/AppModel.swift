@@ -97,19 +97,35 @@ final class AppModel: ObservableObject {
         }
     }
     @Published var busyDisks: Set<String> = []
-    @Published var passwordSheet: PasswordSheetState?
+    // 两个界面共用。点击时同步预留整批目标，实际执行和进度仍逐卷记录。
+    @Published var deviceReservations: [UUID: Set<String>] = [:]
+    @Published var passwordSheet: PasswordSheetState? {
+        didSet { if passwordSheet == nil { resumeAutoMountAfterDialog() } }
+    }
     var hasRememberedPassword: Bool { AdminPassword.hasRememberedPassword }
     @Published private(set) var passwordValidationInProgress = false
-    @Published var alert: AppAlert?
-    @Published var aboutOpen = false
-    @Published var supportOpen = false
+    @Published var alert: AppAlert? {
+        didSet { if alert == nil { resumeAutoMountAfterDialog() } }
+    }
+    @Published var aboutOpen = false {
+        didSet { if !aboutOpen { resumeAutoMountAfterDialog() } }
+    }
+    @Published var supportOpen = false {
+        didSet { if !supportOpen { resumeAutoMountAfterDialog() } }
+    }
     @Published var quitConfirmOpen = false
     /// 操作确认和退出确认使用主窗口内的自绘遮罩。
     @Published var windowConfirm: WindowConfirm? {
-        didSet { updateOperationRing() }
+        didSet {
+            updateOperationRing()
+            if windowConfirm == nil { resumeAutoMountAfterDialog() }
+        }
     }
     @Published var renameDevice: NTFSDevice? {
-        didSet { updateOperationRing() }
+        didSet {
+            updateOperationRing()
+            if renameDevice == nil { resumeAutoMountAfterDialog() }
+        }
     }
 
     var hasPresentedDialog: Bool {

@@ -200,6 +200,12 @@ struct AppSettings: Codable, Sendable, Equatable {
 
 enum DeviceAction: String, Sendable {
     case mount, unmount, restore, repair, rename, format, eject
+
+    var affectsWholeDisk: Bool { self == .eject || self == .format }
+
+    func busyKey(for device: NTFSDevice) -> String {
+        affectsWholeDisk ? device.parentDisk : device.devicePath
+    }
 }
 
 /// 弹窗展示的范围和确认后允许执行的范围必须一致。

@@ -180,7 +180,8 @@ struct DeviceBatchActions: View {
                 .frame(minWidth: compact ? 22 : nil)
         }
         .accessibilityLabel(refresh)
-        .disabled(model.isScanningDevices)
+        .disabled(model.isScanningDevices || !model.acceptsDeviceInput || !model.busyDisks.isEmpty
+                  || !model.deviceReservations.isEmpty)
         if TrayBatchAvailability.canMountUnmounted(model.devices) {
             confirmedBatch(.mount, "externaldrive", "devices.mountAllDevices")
         }
@@ -202,6 +203,7 @@ struct DeviceBatchActions: View {
         PaneActionButton(key: key, systemImage: icon) {
             model.runBatch(action, title: L10n.t(key), symbol: icon)
         }
+        .disabled(!model.canStartBatch(action))
     }
 }
 
@@ -436,8 +438,8 @@ struct RenameSheet: View {
                 Button(L10n.t("dialog.cancel")) { model.cancelRename() }
                     .keyboardShortcut(.cancelAction)
                 Button(L10n.t("dialog.confirm")) {
-                    model.perform(.rename, on: device, extra: name, confirmed: true)
                     model.renameDevice = nil
+                    model.perform(.rename, on: device, extra: name, confirmed: true)
                 }
                 .keyboardShortcut(.defaultAction)
                 .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)

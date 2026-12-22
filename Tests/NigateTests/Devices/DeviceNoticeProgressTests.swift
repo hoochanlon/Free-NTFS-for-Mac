@@ -590,7 +590,7 @@ final class FormatConfirmProgressTests: XCTestCase {
 
         var scans = 0
         var finished = false
-        await model.refreshDevicesAfterAction(.format, device: old, applyAutoMount: false, scan: { known in
+        await model.refreshDevicesAfterAction(.format, device: old, scan: { known in
             XCTAssertTrue(known.isEmpty)
             XCTAssertTrue(model.isScanningDevices)
             XCTAssertEqual(model.deviceListAppearance, .formatting)
@@ -660,7 +660,7 @@ final class FormatConfirmProgressTests: XCTestCase {
         let progress = model.deviceExecutionChanged(.format, on: target)
         progress(true)
         var completions = 0
-        await model.refreshDevicesAfterAction(.format, device: target, applyAutoMount: false, scan: { _ in
+        await model.refreshDevicesAfterAction(.format, device: target, scan: { _ in
             XCTAssertEqual(model.deviceListAppearance, .formatting)
             return []
         }) {

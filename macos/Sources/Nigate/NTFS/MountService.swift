@@ -174,8 +174,11 @@ struct MountService {
 
     func eject(_ device: NTFSDevice) async throws -> DeviceActionSuccess {
         try await assertNTFSPartition(device, forEject: true)
+        // diskutil 会先卸载分区再推出介质。校验仍针对选中的 NTFS 卷，推出明确指向其整盘。
+        let parent = DiskSafety.parentDiskPath(device.devicePath)
+        guard DiskSafety.isWholeDisk(parent) else { throw AppError.invalidPath }
         executionChanged(true)
-        let result = await Shell.runQuiet("/usr/sbin/diskutil", ["eject", device.devicePath], timeout: 12)
+        let result = await Shell.runQuiet("/usr/sbin/diskutil", ["eject", parent], timeout: 12)
         if !result.ok { throw AppError.failed("推出设备失败: \(result.text)") }
         clearMarker(device.disk)
         return DeviceActionSuccess(key: "messages.ejectSuccess")

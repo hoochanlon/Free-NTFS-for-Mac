@@ -8,10 +8,25 @@ final class AutoMountSession {
     fileprivate var inProgress = Set<String>()
     fileprivate var running = false
     fileprivate var queued = false
+    var deferredForDialog = false
     fileprivate var queuedExplicit = false
 
     func prune(devices: [NTFSDevice]) {
         attempted = AutoMount.pruningStale(attempted, devices: devices)
+    }
+
+    // 手动操作优先。卸载、推出失败或取消授权都不能被排队中的自动挂载立即反转。
+    func recordManualAction(_ action: DeviceAction, on device: NTFSDevice, devices: [NTFSDevice]) {
+        switch action {
+        case .eject:
+            for volume in devices where volume.parentDisk == device.parentDisk {
+                attempted.formUnion(AutoMount.recordKeys(volume))
+            }
+        case .mount, .unmount:
+            attempted.formUnion(AutoMount.recordKeys(device))
+        default:
+            break
+        }
     }
 
     func deferMounting(_ device: NTFSDevice) {
@@ -22,8 +37,28 @@ final class AutoMountSession {
 }
 
 extension AppModel {
+    // 关闭确认框的同一轮事件里可能马上启动手动操作。等预留完成，再决定能否自动挂载。
+    func resumeAutoMountAfterDialog() {
+        guard autoMount.deferredForDialog else { return }
+        autoMount.deferredForDialog = false
+        Task { await resumeDeviceRefresh(applyAutoMount: true) }
+    }
+
+    private var canAutoMountNow: Bool {
+        guard quitPhase == .idle, !Task.isCancelled else { return false }
+        guard !scanQueue.occupied, deviceReservations.isEmpty else {
+            scanQueue.requestAutoMount()
+            return false
+        }
+        guard !hasPresentedDialog else {
+            autoMount.deferredForDialog = true
+            return false
+        }
+        return true
+    }
+
     func applyAutoMount(explicit: Bool) async {
-        guard quitPhase == .idle else { return }
+        guard canAutoMountNow else { return }
         // 外层正在串行挂 [A,B] 时，A 成功后的刷新不能再次执行 B。
         switch AutoMount.admit(running: autoMount.running) {
         case .queue:
@@ -61,7 +96,7 @@ extension AppModel {
                 )
             }
             let pending = targets.filter { device in
-                if isDeviceBusy(device) || transitions.isPinned(device.devicePath) { return false }
+                if conflicts(.mount, on: device) || transitions.isPinned(device.devicePath) { return false }
                 if !explicitPass && keysFor(device).contains(where: {
                     autoMount.attempted.contains($0) || autoMount.inProgress.contains($0)
                 }) {
@@ -70,21 +105,20 @@ extension AppModel {
                 return true
             }
             for index in pending.indices {
-                var device = pending[index]
-                if let live = devices.first(where: { $0.devicePath == device.devicePath || $0.disk == device.disk }) {
-                    device = live
-                }
-                // 等待前一卷期间，当前卷可能已开始修复或被固定只读，不能再按旧队列转读写。
-                guard !isDeviceBusy(device), !transitions.isPinned(device.devicePath),
-                      !AutoMount.isManuallyReadOnly(device, settings: settings) else { continue }
+                guard canAutoMountNow else { return }
+                // 复核排队前的身份和当前挂载状态。不能把旧任务转给复用盘号的新卷，
+                // 也不能把刚被用户卸载或预留给批量操作的卷自动挂回来。
+                guard let device = currentDevice(matching: pending[index]),
+                      !conflicts(.mount, on: device), !transitions.isPinned(device.devicePath),
+                      !AutoMount.isManuallyReadOnly(device, settings: settings),
+                      !device.needsMount || AutoMount.isNameCollisionLeftover(device, among: devices) else { continue }
                 let keys = keysFor(device)
                 autoMount.attempted.formUnion(keys)
                 // 队列等待期间已变成读写，不能再卸再挂。
                 if device.isReadWrite { continue }
                 autoMount.inProgress.formUnion(keys)
                 defer { autoMount.inProgress.subtract(keys) }
-                guard quitPhase == .idle else { return }
-                await run(.mount, device, remaining: pending[(index + 1)...])
+                await runAutomaticMount(device, remaining: pending[(index + 1)...])
             }
         } while AutoMount.shouldContinue(queued: autoMount.queued) && quitPhase == .idle
     }

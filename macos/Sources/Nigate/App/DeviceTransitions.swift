@@ -183,8 +183,8 @@ final class DeviceTransitions {
             // GPT 重建后数据分区可能改号，也可能复用原路径。空扫描不能表示新卷已挂载。
             return scanned.contains { $0.parentDisk == device.parentDisk && !$0.needsMount }
         }
+        if action == .eject { return !scanned.contains { $0.parentDisk == device.parentDisk } }
         let found = scanned.first { $0.devicePath == device.devicePath }
-        if action == .eject { return found == nil }
         guard let found, found.disk == device.disk else { return false }
         if let uuid = device.volumeUuid, !uuid.isEmpty,
            let foundUUID = found.volumeUuid, foundUUID != uuid { return false }

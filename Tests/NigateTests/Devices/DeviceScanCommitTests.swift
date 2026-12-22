@@ -1,3 +1,4 @@
+import Combine
 import XCTest
 @testable import Nigate
 
@@ -67,5 +68,217 @@ final class DeviceScanCommitTests: XCTestCase {
             ),
             .cards
         )
+    }
+}
+
+@MainActor
+final class DeviceOperationCoordinationTests: XCTestCase {
+    // 假节点必定在服务的路径校验处失败，测试不调用真实 diskutil 或授权窗口。
+    private func device(_ disk: String, mounted: Bool = true) -> NTFSDevice {
+        NTFSDevice(
+            disk: disk, devicePath: "/mock/\(disk)", volume: "", volumeName: disk, volumeUuid: "id-\(disk)",
+            isReadOnly: true, options: "", isMounted: mounted, isUnmounted: !mounted, canFormat: true, capacity: nil
+        )
+    }
+
+    private func makeModel(_ devices: [NTFSDevice]) -> AppModel {
+        var settings = AppSettings(language: L10n.language)
+        settings.confirmBatchActions = false
+        settings.applySleepMode(.off)
+        let model = AppModel(settings: settings, saveSettings: { _ in })
+        model.devices = devices
+        model.scanQueue.scanner = { _ in
+            XCTFail("不应启动扫描")
+            return []
+        }
+        return model
+    }
+
+    private func waitForRelease(_ model: AppModel) async {
+        let released = expectation(description: "释放全部预留")
+        let subscription = model.$deviceReservations.first(where: { $0.isEmpty }).sink { _ in released.fulfill() }
+        defer { subscription.cancel() }
+        await fulfillment(of: [released], timeout: 2)
+        XCTAssertTrue(model.busyDisks.isEmpty)
+        XCTAssertTrue(model.pendingEjections.isEmpty)
+        XCTAssertTrue(model.operationRing.actions.isEmpty)
+        XCTAssertFalse(model.scanQueue.occupied)
+    }
+
+    func testWholeDiskAndPartitionExcludeEachOtherInBothDirections() {
+        var a = device("disk901s1"), b = device("disk901s2")
+        // 仅检查预留范围，不执行命令。使用真实节点格式检查分区到整盘的映射。
+        a.devicePath = "/dev/\(a.disk)"
+        b.devicePath = "/dev/\(b.disk)"
+        let other = device("disk9010s1")
+        let model = makeModel([a, b, other])
+        for single in [DeviceAction.mount, .restore, .unmount, .repair, .rename] {
+            let key = model.markBusy(a, for: single)
+            XCTAssertFalse(model.canStart(.eject, on: b))
+            XCTAssertFalse(model.canStart(.format, on: b))
+            XCTAssertFalse(model.canStartBatch(.eject))
+            XCTAssertTrue(model.canStart(single, on: b))
+            XCTAssertTrue(model.canStart(.eject, on: other))
+            model.clearBusy(key)
+        }
+        for whole in [DeviceAction.eject, .format] {
+            let key = model.markBusy(b, for: whole)
+            for action in [DeviceAction.mount, .restore, .unmount, .repair, .rename, .format, .eject] {
+                XCTAssertFalse(model.canStart(action, on: a))
+                XCTAssertTrue(model.canStart(action, on: other))
+            }
+            model.notePhysicalRemoval(bsdName: a.parentDisk)
+            XCTAssertTrue(model.isDeviceBusy(b), "消失回调不能提前解锁")
+            if whole == .eject { model.finishEjection(on: key, succeeded: true) }
+            model.clearBusy(key)
+            model.devices = [a, b, other]
+        }
+        XCTAssertFalse(model.transitions.matches([b, other], after: .eject, device: a))
+        XCTAssertTrue(model.transitions.matches([other], after: .eject, device: a))
+    }
+
+    func testTwoEntrypointsShareReservationAndCanRetryAfterFailedEject() async {
+        let a = device("disk901s1"), sibling = device("disk901s2")
+        let unmounted = device(a.disk, mounted: false)
+        let model = makeModel([a, sibling])
+        var readbacks = 0
+        model.scanQueue.scanner = { [weak model] _ in
+            readbacks += 1
+            XCTAssertEqual(model?.busyDisks, [a.parentDisk])
+            XCTAssertTrue(model?.scanQueue.occupied == true)
+            return [unmounted, sibling]
+        }
+        model.perform(.eject, on: a, confirmed: true)
+        // 不让出主线程，模拟另一入口在 SwiftUI 更新禁用状态前再次提交。
+        model.perform(.eject, on: sibling)
+        model.perform(.mount, on: a)
+        model.runBatch(.eject, title: "Eject", symbol: "eject")
+        XCTAssertEqual(model.deviceReservations.count, 1)
+        XCTAssertFalse(model.canStart(.unmount, on: sibling))
+        await waitForRelease(model)
+        XCTAssertEqual(readbacks, 1)
+        XCTAssertNotNil(model.alert)
+        XCTAssertEqual(model.devices.first, unmounted)
+        model.alert = nil
+        XCTAssertTrue(model.canStart(.eject, on: unmounted))
+        model.perform(.eject, on: unmounted)
+        await waitForRelease(model)
+        XCTAssertEqual(readbacks, 2)
+    }
+
+    func testBatchReservesAllTargetsAndEjectsOncePerParent() async {
+        let a = device("disk901s1"), sibling = device("disk901s2"), other = device("disk902s1")
+        let disks = [a, sibling, other]
+        let model = makeModel(disks)
+        var readbacks = [Set<String>]()
+        model.scanQueue.scanner = { [weak model] _ in
+            readbacks.append(model?.busyDisks ?? [])
+            XCTAssertEqual(model?.deviceReservations.values.first, [a.parentDisk, other.parentDisk])
+            return disks
+        }
+        model.runBatch(.eject, title: "Eject", symbol: "eject")
+        model.runBatch(.unmount, title: "Unmount", symbol: "eject")
+        model.perform(.mount, on: other)
+        XCTAssertFalse(model.canStartBatch(.eject))
+        XCTAssertFalse(model.canStart(.mount, on: other))
+        XCTAssertEqual(model.deviceReservations.count, 1)
+        await waitForRelease(model)
+        XCTAssertEqual(readbacks, [[a.parentDisk], [other.parentDisk]])
+    }
+
+    func testInFlightScanRevalidatesSingleAndBatchBeforeRunning() async {
+        for batch in [false, true] {
+            let a = device("disk901s1"), b = device("disk902s1")
+            var replacement = a
+            replacement.volumeUuid = "new"
+            let model = makeModel([a, b])
+            var scans = 0
+            model.scanQueue.scanner = { [weak model] _ in
+                guard let model else { return [] }
+                scans += 1
+                guard scans == 1 else { XCTFail("旧确认不应触发命令回读"); return [] }
+                if batch {
+                    model.runBatch(.eject, title: "Eject", symbol: "eject")
+                } else {
+                    model.perform(.eject, on: a, confirmed: true)
+                }
+                await Task.yield()
+                XCTAssertFalse(model.deviceReservations.isEmpty)
+                XCTAssertTrue(model.busyDisks.isEmpty)
+                return [replacement, b]
+            }
+            await model.refreshDevices(applyAutoMount: false)
+            await waitForRelease(model)
+            XCTAssertEqual(scans, 1)
+            XCTAssertEqual(model.alert?.kind, batch ? .warning : nil)
+            model.alert = nil
+            model.perform(.eject, on: a)
+            XCTAssertTrue(model.deviceReservations.isEmpty)
+        }
+    }
+
+    func testMonitorAndManualRefreshCoalesceUntilActionReleases() async {
+        let a = device("disk901s1", mounted: false)
+        let model = makeModel([a])
+        let scanned = expectation(description: "释放后只补扫一次")
+        var scans = 0
+        model.scanQueue.scanner = { [weak model] _ in
+            XCTAssertTrue(model?.deviceReservations.isEmpty == true)
+            scans += 1
+            scanned.fulfill()
+            return [a]
+        }
+        model.startDeviceAction(.eject, confirmed: false, targets: [a]) { _ in
+            await model.refreshDevices()
+            await model.refreshDevices(applyAutoMount: false, background: false)
+            XCTAssertEqual(scans, 0)
+        }
+        await fulfillment(of: [scanned], timeout: 2)
+        XCTAssertEqual(scans, 1)
+        XCTAssertFalse(model.isScanningDevices)
+        XCTAssertFalse(model.scanQueue.occupied)
+    }
+
+    func testConfirmEjectTakesPriorityOverDeferredAutoMountOfSiblings() async {
+        let a = device("disk901s1"), b = device("disk901s2")
+        let model = makeModel([a, b])
+        var readbacks = [Set<String>]()
+        model.scanQueue.scanner = { [weak model] _ in
+            readbacks.append(model?.busyDisks ?? [])
+            return [a, b]
+        }
+        model.windowConfirm = WindowConfirm(deviceAction: .eject, on: a, devices: model.devices) { [weak model] in
+            model?.perform(.eject, on: a, confirmed: true)
+        }
+        await model.applyAutoMount(explicit: false)
+        XCTAssertTrue(readbacks.isEmpty)
+        XCTAssertTrue(model.autoMount.deferredForDialog)
+        model.acceptWindowConfirm()
+        await waitForRelease(model)
+        XCTAssertNotNil(model.alert)
+        model.alert = nil
+        await model.applyAutoMount(explicit: false)
+        XCTAssertEqual(readbacks, [[a.parentDisk]], "推出失败不能立即转读写或改挂同盘分区")
+    }
+
+    func testAutoMountResumesAfterDialogWithoutRepeatingFailedVolume() async {
+        let a = device("disk901s1"), b = device("disk902s1")
+        let model = makeModel([a, b])
+        let resumed = expectation(description: "关闭第一卷的错误框后恢复第二卷")
+        var readbacks = [Set<String>]()
+        model.scanQueue.scanner = { [weak model] _ in
+            guard let model else { return [] }
+            readbacks.append(model.busyDisks)
+            if readbacks.count == 2 { resumed.fulfill() }
+            return [a, b]
+        }
+        await model.applyAutoMount(explicit: false)
+        XCTAssertEqual(readbacks, [[a.devicePath]])
+        XCTAssertNotNil(model.alert)
+        model.alert = nil
+        await fulfillment(of: [resumed], timeout: 2)
+        XCTAssertEqual(readbacks, [[a.devicePath], [b.devicePath]])
+        XCTAssertTrue(model.busyDisks.isEmpty)
+        XCTAssertFalse(model.scanQueue.occupied)
     }
 }

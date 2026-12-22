@@ -30,8 +30,7 @@ final class DiskMonitor: @unchecked Sendable {
             guard let ctx else { return }
             let monitor = Unmanaged<DiskMonitor>.fromOpaque(ctx).takeUnretainedValue()
             if let bsd = DiskMonitor.bsdName(of: disk), DiskSafety.isWholeDisk("/dev/\(bsd)") {
-                let callback = monitor.onAppeared
-                DispatchQueue.main.async { callback?(bsd) }
+                DispatchQueue.main.async { [weak monitor] in monitor?.onAppeared?(bsd) }
             }
             monitor.emitChange()
         }, ctx)
@@ -98,18 +97,17 @@ final class DiskMonitor: @unchecked Sendable {
     }
 
     private func emitDisappeared(_ bsdName: String) {
-        let callback = onDisappeared
-        DispatchQueue.main.async {
-            callback?(bsdName)
-        }
+        DispatchQueue.main.async { [weak self] in self?.onDisappeared?(bsdName) }
     }
 
+    // DA 和 NSWorkspace 从不同队列通知，debounce 只在主队列上读写。
     private func emitChange() {
-        debounce?.cancel()
-        let work = DispatchWorkItem { [weak self] in
-            self?.onChange?()
+        DispatchQueue.main.async { [weak self] in
+            guard let self, self.onChange != nil else { return }
+            self.debounce?.cancel()
+            let work = DispatchWorkItem { [weak self] in self?.onChange?() }
+            self.debounce = work
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.12, execute: work)
         }
-        debounce = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.12, execute: work)
     }
 }

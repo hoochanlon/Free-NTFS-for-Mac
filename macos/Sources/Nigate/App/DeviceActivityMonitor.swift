@@ -11,7 +11,7 @@ private struct CapacityProbe: Sendable {
 final class DeviceActivityMonitor {
     private weak var model: AppModel?
     private var capacityTimer: Timer?
-    private var capacityRefreshInFlight = false
+    private var capacityRefresh: Task<Void, Never>?
     private var capacityActivitySampler = CapacityActivitySampler()
     private var activityTracker = DiskActivityTracker()
     private var activityExpiryTimer: Timer?
@@ -44,7 +44,7 @@ final class DeviceActivityMonitor {
     func stop() {
         capacityTimer?.invalidate()
         capacityTimer = nil
-        capacityRefreshInFlight = false
+        capacityRefresh?.cancel()
         activityExpiryTimer?.invalidate()
         activityExpiryTimer = nil
         volumeCopies.watch([])
@@ -54,6 +54,7 @@ final class DeviceActivityMonitor {
     func syncMountedVolumes() {
         guard let model else { return }
         let busy = Set(model.devices.filter(model.isDeviceBusy).map(\.devicePath))
+        if !busy.isEmpty || model.isScanningDevices { capacityRefresh?.cancel() }
         capacityActivitySampler.forget(busy)
         capacityActivitySampler.keepDevices(Set(model.devices.map(\.devicePath)))
         let mounted = model.devices.filter { $0.isMounted && !$0.isUnmounted && !model.isDeviceBusy($0) }
@@ -80,7 +81,7 @@ final class DeviceActivityMonitor {
     }
 
     private func refreshLiveCapacity() {
-        guard let model, model.quitPhase == .idle, !capacityRefreshInFlight, !model.isScanningDevices else { return }
+        guard let model, model.quitPhase == .idle, capacityRefresh == nil, !model.isScanningDevices else { return }
         let probes = model.devices.compactMap { device -> CapacityProbe? in
             guard device.isMounted, !device.isUnmounted, !device.volume.isEmpty,
                   !model.isDeviceBusy(device),
@@ -88,11 +89,12 @@ final class DeviceActivityMonitor {
             return CapacityProbe(devicePath: device.devicePath, volume: device.volume, previous: device.capacity)
         }
         guard !probes.isEmpty else { return }
-        capacityRefreshInFlight = true
-        // FUSE 卡住时 statfs 可能长时间不返回，不能占用主线程阻塞退出。
-        Task.detached { [weak self] in
+        // 已发出的 statfs 可能长时间阻塞，不能在主线程等待。操作开始时取消整轮，
+        // 既不再访问后续卷，也不让旧结果写回重新挂载或复用盘号的新卷。
+        capacityRefresh = Task.detached { [weak self] in
             var samples: [String: Capacity] = [:]
             for probe in probes {
+                if Task.isCancelled { break }
                 if let capacity = VolumeStat.capacity(
                     volume: probe.volume,
                     devicePath: probe.devicePath,
@@ -106,8 +108,8 @@ final class DeviceActivityMonitor {
     }
 
     private func applyLiveCapacity(_ samples: [String: Capacity]) {
-        capacityRefreshInFlight = false
-        guard let model, model.quitPhase == .idle else { return }
+        capacityRefresh = nil
+        guard !Task.isCancelled, let model, model.quitPhase == .idle else { return }
         // 扫描窗口里的 statfs / diskutil 会碰到每块盘，不能记成用户活动。
         if model.isScanningDevices { return }
         let live = model.devices.filter { $0.isMounted && !$0.isUnmounted && !model.isDeviceBusy($0) }
