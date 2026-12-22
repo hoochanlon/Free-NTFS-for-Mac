@@ -49,6 +49,8 @@
   let request;
   async function show(nextIndex) {
     index = (nextIndex + files.length) % files.length;
+    // Match the same scene across translations using the original filename.
+    reader.dataset.poem = files[index];
     const translation = assets.poems?.[files[index]];
     const file = translation || files[index];
     title.textContent = file.slice(0, -4);

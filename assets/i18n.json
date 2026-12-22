@@ -2,6 +2,7 @@
   "zh-CN": {
     "readme": "README.zh-CN.md",
     "visits": {
+      "label": "访问统计",
       "visitors": "独立访客",
       "views": "访问次数",
       "preview": "本地预览不计数",
@@ -81,6 +82,7 @@
   "zh-TW": {
     "readme": "README.md",
     "visits": {
+      "label": "造訪統計",
       "visitors": "不重複訪客",
       "views": "造訪次數",
       "preview": "本機預覽不列入統計",
@@ -157,6 +159,7 @@
   "en": {
     "readme": "README.en.md",
     "visits": {
+      "label": "Visitor statistics",
       "visitors": "Unique visitors",
       "views": "Visits",
       "preview": "Local previews are not counted",
@@ -228,6 +231,7 @@
   "ja": {
     "readme": "README.ja.md",
     "visits": {
+      "label": "アクセス統計",
       "visitors": "ユニーク訪問者数",
       "views": "訪問回数",
       "preview": "ローカルプレビューは集計対象外です",

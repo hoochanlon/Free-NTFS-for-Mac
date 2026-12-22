@@ -1,3 +1,6 @@
+/* 霞鹜文楷：仅加载正文用到的常规字重分片。 */
+@import url('https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-regular.css');
+
 /* 夜间模式：页面色板 + 右上角开关。
    图标动画来自 theme-toggles 4.10.1 Around（MIT）
    https://github.com/AlfieJones/theme-toggles */
@@ -269,26 +272,26 @@ html[data-wallpaper-tone='dark'] .markdown-body:is(main, .main-content) :is(pre,
 }
 
 /* 产品页由 Jekyll 输出为 main，本地预览使用 .main-content。 */
+.markdown-body:is(main, .main-content) {
+  font-family: 'LXGW WenKai', '霞鹜文楷', 'Kaiti SC', 'Kaiti TC', KaiTi, serif;
+  word-break: normal;
+}
+
 .markdown-body:is(main, .main-content):lang(zh) {
   max-width: 50rem;
   --body-leading: 1.8;
-  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
   line-break: strict;
-  word-break: normal;
 }
 
 .markdown-body:is(main, .main-content):lang(en) {
   max-width: 44rem;
   --body-leading: 1.7;
-  word-break: normal;
 }
 
 .markdown-body:is(main, .main-content):lang(ja) {
   max-width: 46rem;
   --body-leading: 1.9;
-  font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Yu Gothic Medium', 'Yu Gothic', Meiryo, sans-serif;
   line-break: strict;
-  word-break: normal;
 }
 
 .markdown-body:is(main, .main-content) :is(p, li, td) {

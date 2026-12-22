@@ -14,10 +14,38 @@
   // Keep the counter outside the views that navigation hides or replaces.
   const counter = document.createElement('div');
   counter.id = 'visit-counts';
-  counter.setAttribute('role', 'status');
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'visit-toggle';
+  toggle.setAttribute('aria-label', t('visits.label', 'Visitor statistics'));
+  toggle.innerHTML = `<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"
+    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+    <path d="M3 3v16a2 2 0 0 0 2 2h16M8 16v-5m5 5V4m5 12V8"/>
+  </svg>`;
+  const panel = document.createElement('div');
+  panel.id = 'visit-panel';
+  toggle.setAttribute('aria-controls', panel.id);
   const stats = document.createElement('div');
   stats.className = 'visit-stats';
-  counter.append(stats);
+  stats.setAttribute('role', 'status');
+  panel.append(stats);
+  counter.append(toggle, panel);
+
+  function setExpanded(expanded) {
+    panel.hidden = !expanded;
+    toggle.setAttribute('aria-expanded', String(expanded));
+  }
+
+  setExpanded(location.hash === '#visit-counts');
+  toggle.addEventListener('click', () => setExpanded(panel.hidden));
+  document.addEventListener('click', event => {
+    if (!panel.hidden && !counter.contains(event.target)) setExpanded(false);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || panel.hidden) return;
+    setExpanded(false);
+    toggle.focus();
+  });
   document.body.append(counter);
 
   const key = 'nigate-visit';
@@ -84,7 +112,7 @@
     link.rel = 'noreferrer';
     link.textContent = t('visits.link', 'View live site statistics') + ' ↗';
     note.append(t('visits.preview', 'Local previews are not counted') + ' · ', link);
-    counter.append(note);
+    panel.append(note);
     return;
   }
 

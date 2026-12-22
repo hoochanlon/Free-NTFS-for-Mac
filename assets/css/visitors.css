@@ -4,7 +4,6 @@
   top: 16px;
   left: 16px;
   z-index: 40;
-  width: 204px;
   text-align: center;
   font: 12px/14px system-ui, sans-serif;
   overflow-wrap: anywhere;
@@ -14,12 +13,46 @@ html.is-immersive #visit-counts {
   display: none;
 }
 
-.visit-stats {
+.visit-toggle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  cursor: pointer;
+  border: 1px solid #d0d7de;
+  border-radius: 50%;
+  color: #24292f;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, .12);
+}
+
+html[data-theme='dark'] .visit-toggle {
+  color: #e6edf3;
+  background: #21262d;
+  border-color: #30363d;
+  box-shadow: 0 8px 24px rgba(1, 4, 9, .45);
+}
+
+.visit-toggle:hover svg,
+.visit-toggle[aria-expanded='true'] svg {
+  color: var(--page-link, #0969da);
+}
+
+.visit-toggle:focus-visible {
+  outline: 2px solid var(--page-link, #0969da);
+  outline-offset: 2px;
+}
+
+#visit-panel {
+  position: absolute;
+  top: 0;
+  left: calc(100% + 8px);
+  box-sizing: border-box;
+  width: min(220px, 100vw - 32px);
   --visitors-color: #2563c9;
   --views-color: #087f78;
   --stat-line: rgba(36, 57, 84, .13);
-  display: flex;
-  justify-content: center;
   padding: 5px 0;
   border: 1px solid var(--stat-line);
   border-radius: 14px;
@@ -30,7 +63,12 @@ html.is-immersive #visit-counts {
   backdrop-filter: blur(14px);
 }
 
-html[data-theme='dark'] .visit-stats {
+.visit-stats {
+  display: flex;
+  justify-content: center;
+}
+
+html[data-theme='dark'] #visit-panel {
   --visitors-color: #8cbcff;
   --views-color: #64dccc;
   --stat-line: rgba(211, 227, 255, .16);
@@ -100,45 +138,21 @@ html[data-theme='dark'] .visit-stat strong {
   color: var(--page-link, #0969da);
 }
 
-/* 窄屏留出标题空间，缩小卡片而不是移到页脚。 */
+/* 窄屏为顶部按钮留出空间，展开面板不改变正文位置。 */
 @media (max-width: 80rem) {
   html {
     --stats-clearance: 80px;
     scroll-padding-top: var(--stats-clearance);
   }
 
-  /* 只有本地预览才有附加说明，避免换行后盖住标题。 */
-  html:has(#visit-counts small) { --stats-clearance: 112px; }
-  #visit-counts small {
-    width: max-content;
-    min-width: 100%;
-    max-width: calc(100vw - 32px);
-  }
-
   body > .markdown-body { margin-top: var(--stats-clearance) !important; }
   body > #download-page { padding-top: var(--stats-clearance); }
 }
 
-@media (max-width: 448px) {
-  #visit-counts {
-    left: 8px;
-    width: min(174px, 100vw - 180px);
-    font-size: 11px;
-  }
-
-  /* 非默认壁纸会在右上角多显示一个沉浸模式按钮。 */
-  body:has(.wallpaper-focus:not([hidden])) #visit-counts {
-    width: min(174px, 100vw - 232px);
-  }
-
-  .visit-stat {
-    grid-template-columns: minmax(0, 1fr);
-    text-align: center;
-    padding-inline: 3px;
-  }
-
-  .visit-stat::before,
-  .visit-stat::after {
-    display: none;
+/* 右侧工具栏最多有四个按钮，空间不足时向下展开。 */
+@media (max-width: 512px) {
+  #visit-panel {
+    top: calc(100% + 8px);
+    left: 0;
   }
 }
