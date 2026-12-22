@@ -38,7 +38,7 @@ case "$USE_RESTRICTED_ENTITLEMENTS" in
       printf 'FSKit extension project not found: %s\n' "$EXTENSION_PROJECT" >&2
       exit 1
     fi
-    XCODE_BUILD_ROOT="$PROJECT_ROOT/.build/xcode-${CONFIGURATION}-fskit"
+    XCODE_BUILD_ROOT="$PROJECT_ROOT/.build/xcode-release-fskit"
     XCODE_SIGNING_SETTINGS=(
       CODE_SIGN_IDENTITY="$SIGNING_IDENTITY"
       DEVELOPMENT_TEAM="$DEVELOPMENT_TEAM"
@@ -60,8 +60,8 @@ case "$USE_RESTRICTED_ENTITLEMENTS" in
 esac
 
 # SwiftPM 只负责主应用；FSKit 必须由 ExtensionKit target 生成真实 .appex。
-swift build -c "$CONFIGURATION" --product nigate
-BIN_DIR="$(swift build --show-bin-path -c "$CONFIGURATION")"
+swift build -c release --product nigate
+BIN_DIR="$(swift build --show-bin-path -c release)"
 APP_BINARY="$BIN_DIR/nigate"
 
 APP_SOURCE_PLIST="$MACOS_ROOT/Info.plist"
@@ -73,12 +73,11 @@ if [[ -z "$MARKETING_VERSION" || -z "$CURRENT_PROJECT_VERSION" || "$MARKETING_VE
 fi
 
 if [[ "$USE_RESTRICTED_ENTITLEMENTS" == "1" ]]; then
-  XCODE_CONFIGURATION="$(tr '[:lower:]' '[:upper:]' <<< "${CONFIGURATION:0:1}")${CONFIGURATION:1}"
-  XCODE_PRODUCT_DIR="$XCODE_BUILD_ROOT/Build/Products/$XCODE_CONFIGURATION"
+  XCODE_PRODUCT_DIR="$XCODE_BUILD_ROOT/Build/Products/Release"
   xcodebuild \
     -project "$EXTENSION_PROJECT" \
     -target NigateFSKitExtension \
-    -configuration "$XCODE_CONFIGURATION" \
+    -configuration Release \
     -sdk macosx \
     OBJROOT="$XCODE_BUILD_ROOT/Build/Intermediates" \
     SYMROOT="$XCODE_BUILD_ROOT/Build/Products" \
@@ -151,8 +150,11 @@ copy_resources() {
   if [[ "$PACKAGE_NAME" == "Nigate-Lite" || "$INCLUDE_CYBERPUNK_2027" == false ]]; then
     filters+=(--exclude="$prefix/Help")
   fi
+  # 完整版也可用 --lite 启动；Lite 不携带义眼、视频及其封面。
   if [[ "$PACKAGE_NAME" == "Nigate-Lite" ]]; then
-    filters+=(--exclude="$prefix/Wallpapers" --exclude="$prefix/Icons/cyber-eye.svg")
+    filters+=(--exclude="$prefix/Icons/cyber-eye.svg"
+              --exclude="$prefix/Wallpapers/iPhone11 green colour wallpaper.mp4"
+              --exclude="$prefix/Wallpapers/iPhone 11 Green.preview.jpg")
   fi
   # swift run 直接读取 BuildConfig；成品只通过图标资源是否存在来控制显示。
   case "$MADE_IN_BADGE" in
@@ -187,19 +189,25 @@ copy_resources() {
 
   local help_source="$resource_dir/Help"
 
+  local wallpapers="$resources/Wallpapers"
   if [[ -e "$resources/BuildConfig.plist" || ! -f "$resources/Locales/zh-CN.json" ||
-        ! -f "$resources/Flags/earth.svg" || ! -f "$resources/Icons/lite.svg" ]]; then
+        ! -f "$resources/Flags/earth.svg" || ! -f "$resources/Icons/lite.svg" ||
+        ! -f "$resources/Icons/skin.svg" || ! -f "$wallpapers/Anthem of the Heart.jpg" ||
+        ! -f "$wallpapers/Anthem of the Heart.preview.jpg" ||
+        ! -f "$wallpapers/macos minimal white wallpaper.jpg" || ! -f "$wallpapers/windows11 wallpaper.webp" ]]; then
     echo "Unexpected shared resources in $target" >&2
     exit 1
   fi
+  local video="$wallpapers/iPhone11 green colour wallpaper.mp4"
+  local poster="$wallpapers/iPhone 11 Green.preview.jpg"
   if [[ "$PACKAGE_NAME" == "Nigate-Lite" ]]; then
-    if [[ -e "$resources/Help" || -e "$resources/Wallpapers" || -e "$resources/Icons/cyber-eye.svg" ]]; then
+    if [[ -e "$resources/Help" || -e "$video" || -e "$poster" || -e "$resources/Icons/cyber-eye.svg" ]]; then
       echo "Unexpected Lite resources in $target" >&2
       exit 1
     fi
     # SwiftPM 资源包也使用蓝青图标，避免从 Bundle.module 取到正式版图标。
     cp "$APP/Contents/Resources/AppIcon-Lite.icns" "$resources/AppIcons/AppIcon.icns"
-  elif [[ ! -f "$resources/Icons/cyber-eye.svg" || ! -d "$resources/Wallpapers" ]]; then
+  elif [[ ! -f "$resources/Icons/cyber-eye.svg" || ! -f "$video" || ! -f "$poster" ]]; then
     echo "Missing Full resources in $target" >&2
     exit 1
   elif [[ "$INCLUDE_CYBERPUNK_2027" == true ]]; then

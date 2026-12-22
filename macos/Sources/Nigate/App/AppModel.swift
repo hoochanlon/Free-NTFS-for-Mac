@@ -79,9 +79,24 @@ final class AppModel: ObservableObject {
     @Published var dependencies = DependencyStatus()
     @Published private(set) var isCheckingDependencies = false
     let hasGuide: Bool
-    // Lite（含 --lite 启动）不提供指南和换肤。只过滤显示，不改写两版共用的皮肤偏好。
-    var hasSkins: Bool { hasGuide }
-    var activeSkinID: String? { hasSkins ? settings.skinID : nil }
+    // Lite 只隐藏换肤入口，不改变两版共用的背景选择。
+    var hasSkins: Bool { hasGuide || settings.liteSkinsUnlocked }
+    var canUnlockLiteSkins: Bool {
+        !hasSkins && tab == .devices && quitPhase == .idle && !hasPresentedDialog &&
+            deviceListAppearance == .empty && cardPresentation.cards.isEmpty && progressHint == nil
+    }
+
+    func unlockLiteSkins() {
+        guard canUnlockLiteSkins else { return }
+        settings.liteSkinsUnlocked = true
+        persist()
+    }
+
+    // 两版共用同一个设置 ID，只在展示和加载时选择对应版本的素材。
+    func skinArtworkID(for id: String) -> String {
+        SkinImageStore.artworkID(for: id, lite: !hasGuide)
+    }
+    var activeSkinID: String? { settings.skinID.map(skinArtworkID(for:)) }
     var appDisplayName: String { hasGuide ? "Nigate" : "Nigate Lite" }
     @Published private(set) var tab: AppTab = .dependencies
 
@@ -322,6 +337,8 @@ final class AppModel: ObservableObject {
         dependencyWatch.stop()
         sleepGuard.stop()
         TrayController.shared.tearDown()
+        // quitImmediately 使用 _exit，不能依赖 applicationWillTerminate 或析构清理。
+        NigateProfile.current.discardIfTemporary()
     }
 
     // MARK: - 依赖探测

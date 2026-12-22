@@ -63,7 +63,7 @@ fi
 
 VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$MACOS_ROOT/Info.plist")"
 # DMG 单独提交公证，两版共用一次主应用构建。
-NOTARIZE=0 "$MACOS_ROOT/Scripts/build.sh" "$CONFIGURATION" "$EDITION"
+NOTARIZE=0 "$MACOS_ROOT/Scripts/build.sh" "$@"
 
 # Finder 窗口比背景图高 60 点，给标题栏和底栏留出空间。
 WINDOW_WIDTH=608

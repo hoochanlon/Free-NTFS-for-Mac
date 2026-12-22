@@ -38,31 +38,28 @@ final class LanguageSettingsTests: XCTestCase {
     }
 
     @MainActor
-    func testLiteDisablesSkinsWithoutOverwritingFullSkinPreferences() {
+    func testLiteAndFullShareCustomSkinPreferences() {
         let previous = L10n.language
         defer { L10n.apply(previous) }
-        let skinID = "custom:night.png"
-        let order = [skinID, "custom:dawn.png"]
+        let skinID = UUID().uuidString
+        let order = [skinID, "\(UUID().uuidString).mp4"]
         var saved = AppSettings()
         saved.skinID = skinID
         saved.customSkinOrder = order
 
         let lite = AppModel(settings: saved, hasGuide: false) { saved = $0 }
+        XCTAssertEqual(lite.activeSkinID, skinID)
         XCTAssertFalse(lite.hasSkins)
-        XCTAssertNil(lite.activeSkinID)
-        lite.setTab(.devices)
         lite.setTab(.skins)
-        XCTAssertEqual(lite.tab, .devices)
+        XCTAssertEqual(lite.tab, .dependencies)
 
-        lite.settings.confirmEject = false
+        lite.settings.skinID = order[1]
         lite.persist()
-        XCTAssertFalse(saved.confirmEject)
-        XCTAssertEqual(saved.skinID, skinID)
+        XCTAssertEqual(saved.skinID, order[1])
         XCTAssertEqual(saved.customSkinOrder, order)
 
         let full = AppModel(settings: saved, hasGuide: true) { _ in }
-        XCTAssertTrue(full.hasSkins)
-        XCTAssertEqual(full.activeSkinID, skinID)
+        XCTAssertEqual(full.activeSkinID, order[1])
         full.setTab(.skins)
         XCTAssertEqual(full.tab, .skins)
     }

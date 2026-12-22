@@ -18,6 +18,19 @@ final class CommandLineOptionsTests: XCTestCase {
         ))
     }
 
+    func testSwiftRunFreshIsIndependentOfEdition() {
+        for (args, full) in [(["nigate", "--fresh"], true),
+                             (["nigate", "--lite", "--fresh"], false),
+                             (["nigate", "--FRESH", "--lite"], false)] {
+            XCTAssertTrue(NigateLaunchOptions.usesFreshProfile(arguments: args))
+            XCTAssertEqual(NigateLaunchOptions.includesGuide(arguments: args, guideResourceAvailable: true), full)
+            XCTAssertFalse(NigateLaunchOptions.includesGuide(arguments: args, guideResourceAvailable: false))
+        }
+        for args in [["nigate"], ["nigate", "--lite"], ["--fresh"], ["nigate", "--fresh=false"]] {
+            XCTAssertFalse(NigateLaunchOptions.usesFreshProfile(arguments: args))
+        }
+    }
+
     // Exercise the installed layout and the symlink, without launching an app on the test Mac.
     private struct Launcher {
         let directory: URL

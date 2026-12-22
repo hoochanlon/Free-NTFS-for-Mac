@@ -77,11 +77,95 @@ struct DevicesPane: View {
                     Image(systemName: "externaldrive.badge.questionmark").font(.system(size: 42)).foregroundStyle(.secondary)
                     Text(L10n.t("devices.emptyState")).font(.headline)
                     Text(L10n.t("devices.emptyHint")).foregroundStyle(.secondary)
+                        .background {
+                            if model.canUnlockLiteSkins {
+                                LiteSkinKeys(model: model).allowsHitTesting(false)
+                            }
+                        }
                 }
             }
             Spacer()
         }
         .frame(maxWidth: .infinity)
+    }
+}
+
+// 只跟踪两条连招的有效前缀。使用 macOS 虚拟键码，中文输入法下也能直接按键。
+struct LiteSkinCombo {
+    private enum Key: UInt16 {
+        case down = 125, right = 124, a = 0, s = 1, d = 2, j = 38
+    }
+    private static let moves: [[Key]] = [[.down, .right, .down, .right, .a], [.s, .d, .s, .d, .j]]
+    private var prefix: [Key] = []
+    private var lastPress: TimeInterval = 0
+
+    enum Result { case ignored, matching, unlocked }
+
+    mutating func press(_ code: UInt16, at time: TimeInterval) -> Result {
+        guard let key = Key(rawValue: code) else {
+            prefix.removeAll()
+            return .ignored
+        }
+        if !(0...0.5).contains(time - lastPress) { prefix.removeAll() }
+        lastPress = time
+        prefix.append(key)
+        // 输错时保留仍能作为开头的后缀，例如 SDSDSD 后仍能接 J。
+        while !prefix.isEmpty {
+            if Self.moves.contains(prefix) {
+                prefix.removeAll()
+                return .unlocked
+            }
+            if Self.moves.contains(where: { $0.starts(with: prefix) }) { return .matching }
+            prefix.removeFirst()
+        }
+        return .ignored
+    }
+}
+
+/// 只随主窗口的空卷提示挂载，不要求用户先点击提示或切换键盘焦点。
+private struct LiteSkinKeys: NSViewRepresentable {
+    let model: AppModel
+
+    final class Anchor: NSView {
+        var monitor: Any?
+        var combo = LiteSkinCombo()
+
+        @objc func lostFocus(_ notification: Notification) {
+            combo = LiteSkinCombo()
+        }
+    }
+
+    func makeNSView(context: Context) -> Anchor {
+        let anchor = Anchor()
+        NotificationCenter.default.addObserver(
+            anchor, selector: #selector(Anchor.lostFocus(_:)), name: NSWindow.didResignKeyNotification, object: nil
+        )
+        anchor.monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak anchor, weak model] event in
+            guard let anchor, let model else { return event }
+            guard let window = anchor.window, event.window === window, window.isKeyWindow,
+                  window.attachedSheet == nil, !(window.firstResponder is NSText),
+                  model.canUnlockLiteSkins,
+                  event.modifierFlags.isDisjoint(with: [.command, .option, .control]) else {
+                anchor.combo = LiteSkinCombo()
+                return event
+            }
+            guard !event.isARepeat else { return event }
+            switch anchor.combo.press(event.keyCode, at: event.timestamp) {
+            case .ignored: return event
+            case .matching: return nil
+            case .unlocked:
+                model.unlockLiteSkins()
+                return nil
+            }
+        }
+        return anchor
+    }
+
+    func updateNSView(_ nsView: Anchor, context: Context) {}
+
+    static func dismantleNSView(_ nsView: Anchor, coordinator: ()) {
+        if let monitor = nsView.monitor { NSEvent.removeMonitor(monitor) }
+        NotificationCenter.default.removeObserver(nsView, name: NSWindow.didResignKeyNotification, object: nil)
     }
 }
 

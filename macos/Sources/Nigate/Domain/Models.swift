@@ -164,6 +164,7 @@ struct AppSettings: Codable, Sendable, Equatable {
     var trayListHeight: Double? = nil
     /// 只记手动调整过的显示顺序；旧配置和首次启动沿用扫描顺序。
     var deviceCardOrder: [String]? = nil
+    var liteSkinsUnlocked = false
     /// nil 表示使用原皮肤。
     var skinID: String? = nil
     /// 自定义图片与视频共用同一顺序；nil 表示沿用文件列表顺序。
@@ -176,7 +177,7 @@ struct AppSettings: Codable, Sendable, Equatable {
         // 沿用旧版配置键，让新旧版本都能读取用户的选择。
         case trayActivityPulse = "trayTransferPulse"
         case trayOperationRing, dynamicIslandHints, dynamicIslandCancellationHints
-        case trayListHeight, deviceCardOrder, skinID, customSkinOrder
+        case trayListHeight, deviceCardOrder, liteSkinsUnlocked, skinID, customSkinOrder
     }
 
     func orderedCustomSkinIDs(_ ids: [String]) -> [String] {

@@ -292,7 +292,7 @@ struct SkinsPane: View {
                 Text(L10n.t("skin.builtIn")).font(.headline)
                 LazyVGrid(columns: columns, spacing: 16) {
                     ForEach(SkinImageStore.builtIns, id: \.self) { id in
-                        tile(id, name: id)
+                        tile(id)
                     }
                 }
                 .disabled(selection != nil)
@@ -372,7 +372,7 @@ struct SkinsPane: View {
     private func customTile(_ id: String) -> some View {
         if let selected = selection {
             // 多选时移除会接管鼠标事件的拖放层，整张卡片都用于勾选。
-            tile(id, name: nil)
+            tile(id)
                 .overlay(alignment: .topTrailing) {
                     Image(systemName: selected.contains(id) ? "checkmark.circle.fill" : "circle")
                         .font(.title2).foregroundStyle(.white)
@@ -383,7 +383,7 @@ struct SkinsPane: View {
                         .accessibilityHidden(true)
                 }
         } else {
-            tile(id, name: nil)
+            tile(id)
                 .opacity(drag.source == id ? 0.5 : 1)
                 .overlay {
                     if drag.target == id {
@@ -510,9 +510,11 @@ struct SkinsPane: View {
         }
     }
 
-    private func tile(_ id: String, name: String?) -> some View {
+    private func tile(_ id: String) -> some View {
         let selected = selection?.contains(id) ?? (model.settings.skinID == id)
-        let isVideo = SkinImageStore.isVideo(id)
+        let artworkID = model.skinArtworkID(for: id)
+        let name = SkinImageStore.builtIns.contains(id) ? artworkID : nil
+        let isVideo = SkinImageStore.isVideo(artworkID)
         return Button {
             if selection == nil {
                 select(id)
@@ -520,7 +522,7 @@ struct SkinsPane: View {
                 selection?.formSymmetricDifference([id])
             }
         } label: {
-            SkinPreview(id: id, store: store, previewID: $previewID)
+            SkinPreview(id: artworkID, store: store, previewID: $previewID)
                 .overlay(alignment: .bottom) {
                     HStack {
                         if isVideo, name != nil || selection != nil {

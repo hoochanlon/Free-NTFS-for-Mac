@@ -104,6 +104,8 @@ extension AppModel {
     }
 
     private func applyLoginItem() {
+        // 临时配置的默认关闭和测试中的切换都不能修改系统登录项。
+        guard !NigateProfile.current.isFresh else { return }
         if #available(macOS 13.0, *) {
             do {
                 if settings.autoStart {

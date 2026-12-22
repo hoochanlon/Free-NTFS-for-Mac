@@ -28,7 +28,7 @@
     <a href="https://hoochanlon.github.io/Free-NTFS-for-Mac/download.html?lang=en"><img src="./assets/images/downloads/download-macos.svg" alt="Download Nigate Full (macOS DMG)" width="164" height="56" /></a>
     <a href="https://hoochanlon.github.io/Free-NTFS-for-Mac/download.html?lang=en&amp;edition=lite"><img src="./assets/images/downloads/download-macos-lite.svg" alt="Download Nigate Lite (macOS DMG)" width="164" height="56" /></a>
   </span><br />
-  <span class="download-note">Full and Lite offer the same NTFS read/write. Only Full includes the built-in guide and the Cyber Eye skin switcher.</span><br />
+  <span class="download-note">Full and Lite both support NTFS read/write and custom skins. Only Full includes the built-in guide.</span><br />
   <a href="https://github.com/hoochanlon/Free-NTFS-for-Mac/releases/latest">Release notes</a> &nbsp;·&nbsp; <a href="https://github.com/hoochanlon/Free-NTFS-for-Mac/releases">All releases</a>
 </p>
 
@@ -86,17 +86,19 @@ Run these commands from the repository root with the Swift 6 toolchain. Packagin
 
 ```sh
 swift run nigate                 # Run the Full app
-swift run nigate --lite          # Run Lite without the guide or the Cyber Eye skin switcher
+swift run nigate --lite          # Run Lite with skins but without the guide
+swift run nigate --fresh         # Run Full with a fresh temporary profile
+swift run nigate --lite --fresh  # Run Lite with a fresh temporary profile
 swift test                       # Run tests
 ./macos/Scripts/build.sh         # Build dist/Nigate.app
 ./macos/Scripts/package-dmg.sh   # Build the app and create dist/Nigate-<version>.dmg
 ./macos/Scripts/package-dmg.sh lite   # Lite only
 ./macos/Scripts/package-dmg.sh all    # Full and Lite
-./macos/Scripts/package-dmg.sh release lite   # Legacy form: Lite only
-./macos/Scripts/package-dmg.sh release both   # Legacy form: Full and Lite
 ```
 
-Both `build.sh` and `package-dmg.sh` accept `lite` or `all` directly (`all` builds both Full and Lite), and default to `release full`. The original `[release|debug] [full|lite|both]` argument form remains supported. Full includes the Cyber Eye skin switcher and the guide in all languages, with all images and videos. Lite omits the guide, its menu entries, and the skin switcher. Its outputs are `dist/Nigate-Lite.app` and `dist/Nigate-Lite-<version>.dmg`.
+Quit Nigate completely (⌘Q) before using `--fresh`. Each run uses its own temporary settings and custom backgrounds, removed on normal exit without affecting your regular profile. This mode leaves login items alone and skips automatic read-write mounting. Manual disk operations still affect real devices.
+
+Both `build.sh` and `package-dmg.sh` build the Full edition by default. Use `lite` for Lite only or `all` for both editions. Full includes the guide in all languages and uses the Cyber Eye icon for skins. Lite omits the guide and uses a T-shirt icon that glows steadily while the skin picker is open. The second built-in background is the “iPhone 11 Green” video in Full and the “Anthem of the Heart” still image in Lite. Lite outputs are `dist/Nigate-Lite.app` and `dist/Nigate-Lite-<version>.dmg`.
 
 The Full DMG contains `Nigate.app`, and the Lite DMG contains `Nigate-Lite.app`. Both editions share the same settings. Install one edition at a time. By default, the packaging scripts use ad hoc signing and skip notarization.
 

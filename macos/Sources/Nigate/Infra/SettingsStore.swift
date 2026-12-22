@@ -1,16 +1,32 @@
 import Foundation
 import NigateFSKitCore
 
-enum SettingsStore {
-    private static var url: URL {
-        let root = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
-            ?? URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Library/Application Support")
-        let dir = root.appendingPathComponent("Nigate", isDirectory: true)
-        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        return dir.appendingPathComponent("settings.json")
+/// 同一进程的设置和背景共用一个目录。即使上次强制退出未能清理，也不复用临时配置。
+struct NigateProfile: Sendable {
+    static let current = NigateProfile(arguments: CommandLine.arguments)
+
+    let isFresh: Bool
+    private let directory: URL
+
+    init(arguments: [String], applicationSupport: URL = .applicationSupportDirectory,
+         temporaryDirectory: URL = FileManager.default.temporaryDirectory) {
+        isFresh = NigateLaunchOptions.usesFreshProfile(arguments: arguments)
+        directory = isFresh
+            ? temporaryDirectory.appending(component: "Nigate-fresh-\(UUID().uuidString)", directoryHint: .isDirectory)
+            : applicationSupport.appending(component: "Nigate", directoryHint: .isDirectory)
     }
 
-    static func load(from url: URL = SettingsStore.url) -> AppSettings {
+    var settingsURL: URL { directory.appending(component: "settings.json") }
+    var backgroundsDirectory: URL { directory.appending(component: "Backgrounds", directoryHint: .isDirectory) }
+
+    func discardIfTemporary() {
+        guard isFresh else { return }
+        try? FileManager.default.removeItem(at: directory)
+    }
+}
+
+enum SettingsStore {
+    static func load(from url: URL = NigateProfile.current.settingsURL) -> AppSettings {
         var settings = AppSettings()
         guard let data = try? Data(contentsOf: url),
               let raw = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
@@ -42,6 +58,7 @@ enum SettingsStore {
             settings.mountBackend = NigateMountBackend(rawValue: value) ?? .ntfs3gCompatibility
         }
         if let value = raw["themeIsLight"] as? Bool { settings.themeIsLight = value }
+        settings.liteSkinsUnlocked = raw[AppSettings.CodingKeys.liteSkinsUnlocked.rawValue] as? Bool ?? false
         if let id = raw[AppSettings.CodingKeys.skinID.rawValue] as? String {
             settings.skinID = SkinImageStore.migratedSkinID(id)
         }
@@ -68,10 +85,11 @@ enum SettingsStore {
         return settings
     }
 
-    static func save(_ settings: AppSettings, to url: URL = SettingsStore.url) {
+    static func save(_ settings: AppSettings, to url: URL = NigateProfile.current.settingsURL) {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         guard let data = try? encoder.encode(settings) else { return }
+        try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         try? data.write(to: url, options: .atomic)
     }
 }

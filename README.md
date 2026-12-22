@@ -28,7 +28,7 @@
     <a href="https://hoochanlon.github.io/Free-NTFS-for-Mac/download.html?lang=zh-TW"><img src="./assets/images/downloads/download-macos.svg" alt="下載 Nigate Full 完整版（macOS DMG）" width="164" height="56" /></a>
     <a href="https://hoochanlon.github.io/Free-NTFS-for-Mac/download.html?lang=zh-TW&amp;edition=lite"><img src="./assets/images/downloads/download-macos-lite.svg" alt="下載 Nigate Lite 精簡版（macOS DMG）" width="164" height="56" /></a>
   </span><br />
-  <span class="download-note">Full 完整版與 Lite 精簡版的 NTFS 讀寫功能相同。只有完整版提供內建指南手冊和「賽博義眼」換膚功能。</span><br />
+  <span class="download-note">Full 完整版與 Lite 精簡版都支援 NTFS 讀寫和換膚。只有完整版提供內建指南手冊。</span><br />
   <a href="https://github.com/hoochanlon/Free-NTFS-for-Mac/releases/latest">更新說明</a> &nbsp;·&nbsp; <a href="https://github.com/hoochanlon/Free-NTFS-for-Mac/releases">歷代版本</a>
 </p>
 
@@ -86,21 +86,23 @@ Windows 的休眠或快速啟動功能可能讓 NTFS 卷宗無法寫入。請先
 
 ```sh
 swift run nigate                 # 執行主程式（完整版）
-swift run nigate --lite          # 執行 Lite 版（不含指南和換膚功能）
+swift run nigate --lite          # 執行 Lite 版（支援換膚，不含指南）
+swift run nigate --fresh         # 以全新設定啟動完整版
+swift run nigate --lite --fresh  # 以全新設定啟動 Lite 版
 swift test                       # 執行測試
 ./macos/Scripts/build.sh         # 產生 dist/Nigate.app
 ./macos/Scripts/package-dmg.sh   # 建置應用程式並產生 dist/Nigate-<版本>.dmg
 ./macos/Scripts/package-dmg.sh lite   # 只產生精簡版
 ./macos/Scripts/package-dmg.sh all    # 同時產生完整版和精簡版
-./macos/Scripts/package-dmg.sh release lite   # 舊版語法：只產生精簡版
-./macos/Scripts/package-dmg.sh release both   # 舊版語法：同時產生兩個版本
 ```
 
-`build.sh` 和 `package-dmg.sh` 可直接指定 `lite` 或 `all`（同時建置兩個版本），預設建置 `release full`。原有的 `[release|debug] [full|lite|both]` 參數格式仍可使用。
+使用 `--fresh` 前請先按 ⌘Q 完全結束 Nigate。每次啟動都使用獨立的暫存設定和自訂背景庫，正常結束時清除，不影響原本的設定。此模式不修改系統登入項目，也不自動將 NTFS 卷宗改為可讀寫；手動操作仍會影響實際磁碟。
 
-完整版保留所有語言的指南手冊和「賽博義眼」換膚功能。精簡版封裝時不包含指南、內建桌布和換膚圖示，輸出檔案為 `dist/Nigate-Lite.app` 和 `dist/Nigate-Lite-<版本>.dmg`。
+`build.sh` 和 `package-dmg.sh` 預設建置完整版。使用 `lite` 只建置精簡版，使用 `all` 同時建置兩個版本。
 
-完整版 DMG 中的應用程式為 `Nigate.app`，精簡版則為 `Nigate-Lite.app`。兩個版本共用設定，精簡版不會套用或清除完整版儲存的外觀偏好設定。封裝指令稿預設使用臨時簽章，不會送交 Apple 公證。
+完整版保留所有語言的指南手冊和「賽博義眼」換膚圖示。精簡版不含指南，換膚時 T 恤圖示會持續亮起，不會閃爍。精簡版的輸出檔案為 `dist/Nigate-Lite.app` 和 `dist/Nigate-Lite-<版本>.dmg`。
+
+完整版 DMG 中的應用程式為 `Nigate.app`，精簡版則為 `Nigate-Lite.app`。兩個版本共用設定。選取第二張內建桌布時，完整版會播放「iPhone 11 Green」，精簡版則顯示「Anthem of the Heart」靜態圖片。封裝指令稿預設使用臨時簽章，不會送交 Apple 公證。
 
 ## 在本機預覽網頁
 

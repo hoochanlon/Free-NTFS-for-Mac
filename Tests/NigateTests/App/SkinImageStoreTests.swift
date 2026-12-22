@@ -186,6 +186,83 @@ final class SkinImageStoreTests: XCTestCase {
         } catch {}
     }
 
+    @MainActor
+    func testFreshProfilesIsolateSettingsUnlockAndCustomBackgrounds() async throws {
+        let previous = L10n.language
+        defer { L10n.apply(previous) }
+        let root = try temporaryRoot()
+        func profile(_ flags: String...) -> NigateProfile {
+            NigateProfile(arguments: ["nigate"] + flags, applicationSupport: root, temporaryDirectory: root)
+        }
+        let regular = profile()
+        XCTAssertEqual(regular.settingsURL.path, root.appending(path: "Nigate/settings.json").path)
+        XCTAssertEqual(regular.backgroundsDirectory.path, root.appending(path: "Nigate/Backgrounds").path)
+        let originals = SkinImageStore(directory: regular.backgroundsDirectory)
+        let source = try orientedJPEG(in: root)
+        let id = try await originals.importImage(from: source)
+        var saved = AppSettings()
+        saved.liteSkinsUnlocked = true
+        saved.skinID = id
+        saved.startupTab = .devices
+        saved.themeIsLight = false
+        saved.restoreStatusLock = true
+        saved.manuallyReadOnlyDevices = ["disk901s1"]
+        SettingsStore.save(saved, to: regular.settingsURL)
+
+        let lite = profile("--lite", "--fresh")
+        let model = AppModel(settings: SettingsStore.load(from: lite.settingsURL), hasGuide: false) {
+            SettingsStore.save($0, to: lite.settingsURL)
+        }
+        XCTAssertEqual(model.settings, AppSettings())
+        XCTAssertFalse(model.hasSkins)
+        let imports = SkinImageStore(directory: lite.backgroundsDirectory)
+        let initialIDs = try await imports.customIDs()
+        XCTAssertTrue(initialIDs.isEmpty)
+        model.setTab(.devices)
+        model.beginDeviceScan()
+        model.endDeviceScan(published: true)
+        model.unlockLiteSkins()
+        let imported = try await imports.importImage(from: source)
+        model.settings.skinID = imported
+        model.settings.confirmEject = false
+        model.persist()
+        XCTAssertTrue(model.hasSkins)
+        XCTAssertEqual(SettingsStore.load(from: lite.settingsURL), model.settings)
+
+        // 即使上一次没有正常退出，也不复用任何临时数据。
+        for next in [profile("--fresh"), profile("--fresh", "--lite")] {
+            XCTAssertNotEqual(next.settingsURL, lite.settingsURL)
+            XCTAssertEqual(SettingsStore.load(from: next.settingsURL), AppSettings())
+            let ids = try await SkinImageStore(directory: next.backgroundsDirectory).customIDs()
+            XCTAssertTrue(ids.isEmpty)
+            next.discardIfTemporary()
+        }
+        lite.discardIfTemporary()
+        XCTAssertFalse(FileManager.default.fileExists(atPath: lite.settingsURL.deletingLastPathComponent().path))
+        regular.discardIfTemporary()
+        XCTAssertEqual(SettingsStore.load(from: profile("--lite").settingsURL), saved)
+        let remaining = try await originals.customIDs()
+        XCTAssertEqual(remaining, [id])
+        XCTAssertTrue(FileManager.default.fileExists(atPath: source.path))
+    }
+
+    func testLiteSkinComboNeedsOneContinuousMove() {
+        let arrows: [UInt16] = [125, 124, 125, 124, 0]
+        let letters: [UInt16] = [1, 2, 1, 2, 38]
+        func play(_ codes: [UInt16], interval: TimeInterval = 0.12) -> [LiteSkinCombo.Result] {
+            var combo = LiteSkinCombo()
+            return codes.enumerated().map { combo.press($0.element, at: Double($0.offset) * interval) }
+        }
+        for move in [arrows, letters] {
+            XCTAssertEqual(play(move), [.matching, .matching, .matching, .matching, .unlocked])
+            XCTAssertFalse(play(move, interval: 0.6).contains(.unlocked))
+            XCTAssertFalse(play(Array(move.prefix(3)) + [53] + move.suffix(2)).contains(.unlocked))
+            XCTAssertEqual(play(Array(move.prefix(2)) + move).last, .unlocked)
+        }
+        XCTAssertFalse(play([125, 124, 125, 124, 38]).contains(.unlocked))
+        XCTAssertFalse(play([1, 2, 1, 2, 0]).contains(.unlocked))
+    }
+
     func testReplacedBuiltInSkinsMigrateByPosition() throws {
         let url = try temporaryRoot().appending(component: "settings.json")
         var settings = AppSettings()
@@ -201,6 +278,42 @@ final class SkinImageStoreTests: XCTestCase {
         }
     }
 
+    @MainActor
+    func testLiteSkinUnlockRequiresEmptyDevicesAndSurvivesRestart() throws {
+        let previous = L10n.language
+        defer { L10n.apply(previous) }
+        let url = try temporaryRoot().appending(component: "settings.json")
+        try Data(#"{"skinID":"Windows 11"}"#.utf8).write(to: url)
+        let lite = AppModel(settings: SettingsStore.load(from: url), hasGuide: false) {
+            SettingsStore.save($0, to: url)
+        }
+        XCTAssertFalse(lite.hasSkins)
+        lite.setTab(.devices)
+        lite.beginDeviceScan()
+        XCTAssertFalse(lite.canUnlockLiteSkins)
+        lite.endDeviceScan(published: true)
+        lite.setTab(.settings)
+        lite.unlockLiteSkins()
+        XCTAssertFalse(lite.hasSkins)
+        lite.setTab(.devices)
+        lite.aboutOpen = true
+        XCTAssertFalse(lite.canUnlockLiteSkins)
+        lite.aboutOpen = false
+        lite.progressHint = "Busy"
+        XCTAssertFalse(lite.canUnlockLiteSkins)
+        lite.progressHint = nil
+        XCTAssertTrue(lite.canUnlockLiteSkins)
+        lite.unlockLiteSkins()
+        XCTAssertTrue(lite.hasSkins)
+        XCTAssertFalse(lite.canUnlockLiteSkins)
+        XCTAssertEqual(lite.tab, .devices)
+
+        let reopened = AppModel(settings: SettingsStore.load(from: url), hasGuide: false) { _ in }
+        XCTAssertEqual(reopened.activeSkinID, "Windows 11")
+        reopened.setTab(.skins)
+        XCTAssertEqual(reopened.tab, .skins)
+    }
+
     func testBuiltInPreviewsAreAvailableSynchronously() throws {
         for id in SkinImageStore.builtIns {
             let poster = try XCTUnwrap(SkinImageStore.builtInPreviews[id], id)
@@ -208,6 +321,33 @@ final class SkinImageStoreTests: XCTestCase {
             XCTAssertEqual(poster.height, 360, id)
             XCTAssertTrue(SkinImageStore.builtInPreviews[id] === poster, id)
         }
+    }
+
+    @MainActor
+    func testLiteUsesStaticArtworkForTheSharedVideoSlot() async throws {
+        let previous = L10n.language
+        defer { L10n.apply(previous) }
+        var settings = AppSettings()
+        settings.skinID = "iPhone 11 Green"
+        let lite = AppModel(settings: settings, hasGuide: false) { _ in }
+        let ids = SkinImageStore.builtIns.map(lite.skinArtworkID(for:))
+        XCTAssertEqual(ids, ["macOS Minimal White", "Anthem of the Heart", "Windows 11"])
+        let id = try XCTUnwrap(lite.activeSkinID)
+        XCTAssertEqual(id, ids[1])
+        XCTAssertFalse(SkinImageStore.isVideo(id))
+        let icon = try XCTUnwrap(Bundle.module.url(forResource: "skin", withExtension: "svg", subdirectory: "Icons"))
+        XCTAssertNotNil(NSImage(contentsOf: icon))
+        let poster = try XCTUnwrap(SkinImageStore.builtInPreviews[id])
+        XCTAssertEqual(poster.width, 640)
+        XCTAssertEqual(poster.height, 360)
+        let store = SkinImageStore(directory: try temporaryRoot().appending(component: "Backgrounds"))
+        let image = await store.image(for: id, maxPixelSize: 96)
+        XCTAssertNotNil(image)
+        let videoURL = await store.videoURL(for: id)
+        XCTAssertNil(videoURL)
+
+        let full = AppModel(settings: lite.settings, hasGuide: true) { _ in }
+        XCTAssertEqual(full.activeSkinID, "iPhone 11 Green")
     }
 
     func testBundledBackgroundsAreReadableAndNotRemovable() async throws {

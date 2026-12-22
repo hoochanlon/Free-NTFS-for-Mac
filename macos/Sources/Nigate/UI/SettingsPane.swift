@@ -154,7 +154,7 @@ final class CommandLineToolUI: ObservableObject {
 
     func checkFirstLaunch(model: AppModel) {
         // 主窗口可以重建；跨启动的一次性判断由 CommandLineTool 负责。
-        guard !didCheckFirstLaunch, model.quitPhase == .idle else { return }
+        guard !NigateProfile.current.isFresh, !didCheckFirstLaunch, model.quitPhase == .idle else { return }
         didCheckFirstLaunch = true
         switch CommandLineTool().installOnFirstLaunch() {
         case .skipped:

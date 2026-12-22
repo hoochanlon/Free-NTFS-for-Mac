@@ -86,17 +86,19 @@ Swift 6 ツールチェーンを使い、リポジトリのルートで実行し
 
 ```sh
 swift run nigate                 # 通常版アプリを実行
-swift run nigate --lite          # ガイドと「サイバー義眼」のスキン変更機能がない軽量版を実行
+swift run nigate --lite          # ガイドを含まない軽量版を実行
+swift run nigate --fresh         # 初期設定で通常版を実行
+swift run nigate --lite --fresh  # 初期設定で軽量版を実行
 swift test                       # テストを実行
 ./macos/Scripts/build.sh         # dist/Nigate.app を作成
 ./macos/Scripts/package-dmg.sh   # アプリをビルドして dist/Nigate-<バージョン>.dmg を作成
 ./macos/Scripts/package-dmg.sh lite   # 軽量版のみ
 ./macos/Scripts/package-dmg.sh all    # 通常版と軽量版を同時に作成
-./macos/Scripts/package-dmg.sh release lite   # 従来の書き方：軽量版のみ
-./macos/Scripts/package-dmg.sh release both   # 従来の書き方：両方を作成
 ```
 
-`build.sh` と `package-dmg.sh` はどちらも `lite` または `all`（通常版と軽量版の両方）を直接指定できます。既定値は `release full` で、従来の `[release|debug] [full|lite|both]` 形式も使えます。通常版には全言語のガイドとすべての画像・動画が含まれ、「サイバー義眼」でスキンを変更できます。軽量版にはガイドもスキン変更機能も含まれず、ガイドへのメニューやタブも表示されません。出力先は `dist/Nigate-Lite.app` と `dist/Nigate-Lite-<バージョン>.dmg` です。
+`--fresh` を使う前に ⌘Q で Nigate を完全に終了してください。起動ごとに一時的な設定とカスタム背景を使用し、通常終了時に削除します。普段の設定やログイン項目は変更せず、NTFS ボリュームを自動で読み書き可能にしません。手動のディスク操作は実際のデバイスに反映されます。
+
+`build.sh` と `package-dmg.sh` は既定で通常版をビルドします。`lite` を指定すると軽量版のみ、`all` を指定すると両方をビルドします。通常版には全言語のガイドとすべての画像・動画が含まれ、「サイバー義眼」でスキンを変更できます。軽量版にはガイドもスキン変更機能も含まれず、ガイドへのメニューやタブも表示されません。出力先は `dist/Nigate-Lite.app` と `dist/Nigate-Lite-<バージョン>.dmg` です。
 
 通常版の DMG には `Nigate.app`、軽量版の DMG には `Nigate-Lite.app` が含まれます。入れ替えても設定は引き継がれます。いずれか一方をインストールしてください。標準ではアドホック署名を使用し、公証には提出しません。
 

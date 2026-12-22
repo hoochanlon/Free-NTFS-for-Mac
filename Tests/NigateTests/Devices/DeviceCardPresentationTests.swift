@@ -28,6 +28,17 @@ final class DeviceCardPresentationTests: XCTestCase {
         return model
     }
 
+    func testLiteSkinUnlockIsUnavailableWithVolumes() {
+        let model = AppModel(settings: AppSettings(language: L10n.language), hasGuide: false) { _ in }
+        model.setTab(.devices)
+        model.beginDeviceScan()
+        model.publishScannedDevices([volume("disk911s1")])
+        model.endDeviceScan(published: true)
+        XCTAssertEqual(model.deviceListAppearance, .cards)
+        model.unlockLiteSkins()
+        XCTAssertFalse(model.hasSkins)
+    }
+
     func testFirstAndLastDiskCrossfadeWithoutBackgroundScanningPage() {
         let disk = volume("disk911s1")
         let model = makeModel()

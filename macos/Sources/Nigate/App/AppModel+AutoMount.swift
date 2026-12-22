@@ -58,7 +58,8 @@ extension AppModel {
     }
 
     func applyAutoMount(explicit: Bool) async {
-        guard canAutoMountNow else { return }
+        // 临时配置不读取日常的手动只读记录，不能据此自动把真盘转为读写。
+        guard !NigateProfile.current.isFresh, canAutoMountNow else { return }
         // 外层正在串行挂 [A,B] 时，A 成功后的刷新不能再次执行 B。
         switch AutoMount.admit(running: autoMount.running) {
         case .queue:

@@ -51,6 +51,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             Darwin._exit(1)
         }
         guard acquired else {
+            // 临时配置也共用设备操作锁，不能把已运行的日常实例当作全新实例唤醒。
+            if NigateProfile.current.isFresh {
+                let message = "Nigate is already running. Quit it completely (⌘Q) before using --fresh.\n"
+                FileHandle.standardError.write(Data(message.utf8))
+                Darwin._exit(1)
+            }
             let bundleID = Bundle.main.bundleIdentifier ?? "io.hoochanlon.github"
             NSRunningApplication.runningApplications(withBundleIdentifier: bundleID)
                 .first { $0.processIdentifier != ProcessInfo.processInfo.processIdentifier }?

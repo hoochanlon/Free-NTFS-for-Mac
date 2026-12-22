@@ -13,15 +13,23 @@ actor SkinImageStore {
         let replaces: [String]
     }
 
-    private static let catalog = [
+    private static let green = BuiltIn(id: "iPhone 11 Green", file: "iPhone11 green colour wallpaper.mp4", replaces: ["Rebecca", "Edge Runner"])
+    private static let anthem = BuiltIn(id: "Anthem of the Heart", file: "Anthem of the Heart.jpg", replaces: [])
+    private static let slots = [
         BuiltIn(id: "macOS Minimal White", file: "macos minimal white wallpaper.jpg", replaces: ["Edge Delivery"]),
-        BuiltIn(id: "iPhone 11 Green", file: "iPhone11 green colour wallpaper.mp4", replaces: ["Rebecca", "Edge Runner"]),
+        green,
         BuiltIn(id: "Windows 11", file: "windows11 wallpaper.webp", replaces: ["Night City"])
     ]
-    static let builtIns = catalog.map(\.id)
+    static let builtIns = slots.map(\.id)
+    private static let catalog = slots + [anthem]
+
+    static func artworkID(for id: String, lite: Bool) -> String {
+        lite && id == green.id ? anthem.id : id
+    }
 
     // 首次显示皮肤页时只解码一次随包的 640 × 360 封面，不在主线程读取原图或抽取视频帧。
-    static let builtInPreviews: [String: CGImage] = builtIns.reduce(into: [:]) { previews, id in
+    static let builtInPreviews: [String: CGImage] = catalog.reduce(into: [:]) { previews, item in
+        let id = item.id
         guard let url = Bundle.module.url(forResource: "\(id).preview", withExtension: "jpg", subdirectory: "Wallpapers") else { return }
         previews[id] = thumbnail(at: url, maxPixelSize: 640)
     }
@@ -45,7 +53,7 @@ actor SkinImageStore {
     private static let videoExtensions: Set<String> = ["mp4", "mov", "m4v"]
     private let directory: URL
 
-    init(directory: URL = URL.applicationSupportDirectory.appending(path: "Nigate/Backgrounds")) {
+    init(directory: URL = NigateProfile.current.backgroundsDirectory) {
         self.directory = directory
     }
 
@@ -200,7 +208,7 @@ actor SkinImageStore {
 
     func image(for id: String, maxPixelSize: Int, isPreview: Bool = false) async -> CGImage? {
         guard !Task.isCancelled, maxPixelSize > 0 else { return nil }
-        let isBuiltIn = Self.builtIns.contains(id)
+        let isBuiltIn = Self.catalog.contains { $0.id == id }
         guard let url = mediaURL(for: id), !Task.isCancelled else { return nil }
 
         let image: CGImage?

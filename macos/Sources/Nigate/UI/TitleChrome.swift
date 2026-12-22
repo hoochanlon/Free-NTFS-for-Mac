@@ -57,21 +57,39 @@ struct TitleChrome: View {
 
 struct ChromeSkinsButton: View {
     @EnvironmentObject private var model: AppModel
+    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let action: () -> Void
 
-    private static let eye: Image = {
-        guard let url = Bundle.module.url(forResource: "cyber-eye", withExtension: "svg", subdirectory: "Icons"),
-              let image = NSImage(contentsOf: url) else { return Image(systemName: "eye") }
+    private static let eye = template("cyber-eye", fallback: "eye")
+    private static let shirt = template("skin", fallback: "tshirt")
+
+    private static func template(_ name: String, fallback: String) -> Image {
+        guard let url = Bundle.module.url(forResource: name, withExtension: "svg", subdirectory: "Icons"),
+              let image = NSImage(contentsOf: url) else { return Image(systemName: fallback) }
         image.isTemplate = true
         return Image(nsImage: image).renderingMode(.template)
-    }()
-
-    private var icon: some View {
-        Self.eye.resizable().scaledToFit().frame(width: 17, height: 17)
     }
 
-    private func neonEye(lit: Bool) -> some View {
+    private var icon: some View {
+        (model.hasGuide ? Self.eye : Self.shirt).resizable().scaledToFit().frame(width: 17, height: 17)
+    }
+
+    private var shirtGradient: LinearGradient {
+        let dark = colorScheme == .dark
+        let mint = dark ? Color(red: 0.31, green: 0.96, blue: 0.76) : Color(red: 0, green: 0.63, blue: 0.46)
+        let lake = dark ? Color(red: 0.12, green: 0.72, blue: 1) : Color(red: 0, green: 0.50, blue: 0.88)
+        let indigo = dark ? Color(red: 0.47, green: 0.49, blue: 1) : Color(red: 0.24, green: 0.22, blue: 0.75)
+        // 在 17 pt 的图标内保留三段色块，仅在交界处做窄过渡。
+        return LinearGradient(stops: [
+            .init(color: mint, location: 0.34),
+            .init(color: lake, location: 0.39),
+            .init(color: lake, location: 0.58),
+            .init(color: indigo, location: 0.63)
+        ], startPoint: UnitPoint(x: 0.3, y: 0), endPoint: UnitPoint(x: 0.7, y: 1))
+    }
+
+    private func neonIcon(lit: Bool) -> some View {
         let cyan = Color(red: 0, green: 0.94, blue: 1)
         let pink = Color(red: 1, green: 0.08, blue: 0.76)
         return icon
@@ -92,13 +110,15 @@ struct ChromeSkinsButton: View {
             Group {
                 if !active {
                     icon.foregroundStyle(Color.primary.opacity(0.7))
+                } else if !model.hasGuide {
+                    icon.foregroundStyle(shirtGradient)
                 } else if reduceMotion {
-                    neonEye(lit: true)
+                    neonIcon(lit: true)
                 } else {
                     // 模拟交换机端口收发：两次短闪、稍停、一次长闪，直接切换亮度。
                     TimelineView(.periodic(from: .now, by: 0.1)) { context in
                         let tick = Int(context.date.timeIntervalSinceReferenceDate * 10) % 12
-                        neonEye(lit: tick == 0 || tick == 2 || tick == 7 || tick == 8)
+                        neonIcon(lit: tick == 0 || tick == 2 || tick == 7 || tick == 8)
                     }
                 }
             }

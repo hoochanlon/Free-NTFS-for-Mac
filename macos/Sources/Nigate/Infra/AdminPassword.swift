@@ -62,6 +62,7 @@ enum LoginKeychainResidue {
     private static let service = appId
 
     static func delete() {
+        guard !NigateProfile.current.isFresh else { return }
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,

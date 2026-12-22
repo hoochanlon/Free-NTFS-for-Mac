@@ -1,12 +1,18 @@
 import SwiftUI
 import AppKit
 
-/// `swift run` 会把产品后的参数传给应用；指定 `--lite` 或缺少 Help 资源时，Lite 不提供指南和换肤。
+/// `--lite` 选择版本，`--fresh` 选择本次启动的临时配置，两者可以任意组合。
 enum NigateLaunchOptions {
+    private static func hasFlag(_ flag: String, in arguments: [String]) -> Bool {
+        arguments.dropFirst().contains { $0.caseInsensitiveCompare(flag) == .orderedSame }
+    }
+
     static func includesGuide(arguments: [String], guideResourceAvailable: Bool) -> Bool {
-        guideResourceAvailable && !arguments.dropFirst().contains {
-            $0.caseInsensitiveCompare("--lite") == .orderedSame
-        }
+        guideResourceAvailable && !hasFlag("--lite", in: arguments)
+    }
+
+    static func usesFreshProfile(arguments: [String]) -> Bool {
+        hasFlag("--fresh", in: arguments)
     }
 }
 
