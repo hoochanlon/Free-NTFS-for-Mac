@@ -97,7 +97,7 @@ final class TrayController: NSObject {
                 }
             }
         metrics.preferredListHeight = model.settings.trayListHeight.map { CGFloat($0) }
-        metrics.prepareForShow(deviceCount: model.deviceCards.count)
+        metrics.prepareForShow(deviceCount: model.cardPresentation.cards.count)
         reload()
     }
 
@@ -145,7 +145,21 @@ final class TrayController: NSObject {
     // 卡片数量已变，但旧列表的实测高度还在。这里只更新拖动热区，窗口大小等新布局回传。
     func updateResizeAvailability() {
         guard let model else { return }
-        resizeStrip?.isEnabled = TrayListResize.canResize(deviceCount: model.deviceCards.count)
+        resizeStrip?.isEnabled = TrayListResize.canResize(deviceCount: model.cardPresentation.cards.count)
+    }
+
+    // 只混合宿主的前后两帧。SwiftUI 仍按最终内容测量高度，不插值卡片位置或面板 frame。
+    private static let cardFadeKey = "tray.deviceCards"
+
+    func fadeDeviceChange(in model: AppModel) {
+        guard self.model === model, isVisible, !resizing,
+              !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion,
+              let layer = hostingView?.layer else { return }
+        let fade = CATransition()
+        fade.type = .fade
+        fade.duration = 0.12
+        fade.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+        layer.add(fade, forKey: Self.cardFadeKey)
     }
 
     func prepareForAction() {}
@@ -196,7 +210,7 @@ final class TrayController: NSObject {
         pendingPanelDismissal = nil
         lastSize = hostingView.prepareForTrayDisplay()
         resizeStrip?.isEnabled = TrayListResize.canResize(
-            deviceCount: model.deviceCards.count,
+            deviceCount: model.cardPresentation.cards.count,
             contentHeight: metrics.contentHeight
         )
         applyFrame(lastSize)
@@ -208,6 +222,7 @@ final class TrayController: NSObject {
     }
 
     private func hidePanel() {
+        hostingView?.layer?.removeAnimation(forKey: Self.cardFadeKey)
         pendingSize = nil
         if resizing {
             NSCursor.pop()
@@ -367,7 +382,7 @@ final class TrayController: NSObject {
         let desiredPanel = resizeTop - desiredBottom
         let nextList = TrayListResize.clamp(
             desiredPanel - resizeChrome,
-            deviceCount: model.deviceCards.count,
+            deviceCount: model.cardPresentation.cards.count,
             contentHeight: metrics.contentHeight
         )
         let nextPanel = resizeChrome + nextList

@@ -35,6 +35,14 @@ enum DeviceFleetStatus: Equatable {
         case volume(NTFSDevice)
         case disk(DiskGroup)
 
+        // 顶层每块物理盘只有一张卡。后到的分区可能把单卷变成卷组，不能当作重新插盘。
+        var parentDisk: String {
+            switch self {
+            case .volume(let device): device.parentDisk
+            case .disk(let group): group.disk
+            }
+        }
+
         var id: String {
             switch self {
             case .volume(let device): device.devicePath

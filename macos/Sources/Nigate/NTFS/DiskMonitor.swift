@@ -7,24 +7,33 @@ final class DiskMonitor: @unchecked Sendable {
     private let sessionQueue = DispatchQueue(label: "io.hoochanlon.github.disk-monitor")
     private var session: DASession?
     private var onChange: (@Sendable () -> Void)?
+    private var onAppeared: (@Sendable (_ bsdName: String) -> Void)?
     /// 物理消失：立刻回调 BSD 名，不等 debounce。猛拔时挂载表还在，全量扫描会拖几秒。
     private var onDisappeared: (@Sendable (_ bsdName: String) -> Void)?
     private var workspaceObservers: [NSObjectProtocol] = []
     private var debounce: DispatchWorkItem?
 
     func start(
+        onAppeared: (@Sendable (_ bsdName: String) -> Void)? = nil,
         onDisappeared: (@Sendable (_ bsdName: String) -> Void)? = nil,
         _ onChange: @escaping @Sendable () -> Void
     ) {
         stop()
         self.onChange = onChange
+        self.onAppeared = onAppeared
         self.onDisappeared = onDisappeared
         let session = DASessionCreate(kCFAllocatorDefault)
         self.session = session
         guard let session else { return }
         let ctx = Unmanaged.passUnretained(self).toOpaque()
-        DARegisterDiskAppearedCallback(session, nil, { _, ctx in
-            DiskMonitor.ping(ctx)
+        DARegisterDiskAppearedCallback(session, nil, { disk, ctx in
+            guard let ctx else { return }
+            let monitor = Unmanaged<DiskMonitor>.fromOpaque(ctx).takeUnretainedValue()
+            if let bsd = DiskMonitor.bsdName(of: disk), DiskSafety.isWholeDisk("/dev/\(bsd)") {
+                let callback = monitor.onAppeared
+                DispatchQueue.main.async { callback?(bsd) }
+            }
+            monitor.emitChange()
         }, ctx)
         DARegisterDiskDisappearedCallback(session, nil, { disk, ctx in
             DiskMonitor.pingDisappeared(disk, ctx)
@@ -52,6 +61,7 @@ final class DiskMonitor: @unchecked Sendable {
         debounce?.cancel()
         debounce = nil
         onChange = nil
+        onAppeared = nil
         onDisappeared = nil
         if let session {
             DASessionSetDispatchQueue(session, nil)

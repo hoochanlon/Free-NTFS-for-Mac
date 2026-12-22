@@ -119,12 +119,14 @@ struct BottomProgressSession {
 
     private(set) var publishedKind: BottomProgress.Kind?
 
-    mutating func text(devices: [NTFSDevice], t: (String, [String: String]) -> String) -> String? {
+    mutating func text(
+        devices: [NTFSDevice], pendingEjections: Set<String> = [], t: (String, [String: String]) -> String
+    ) -> String? {
         session = BottomProgress.droppingFinishedRemounts(session, devices: devices)
         session = BottomProgress.droppingFinishedRestores(session, devices: devices)
         session = BottomProgress.droppingFinishedMounts(session, devices: devices)
         session = BottomProgress.droppingFinishedUnmounts(session, devices: devices)
-        session = BottomProgress.droppingFinishedEjects(session, devices: devices)
+        session = BottomProgress.droppingFinishedEjects(session, devices: devices, pendingDisks: pendingEjections)
         publishedKind = BottomProgress.kind(session)
         return BottomProgress.text(publishedKind, t: t)
     }

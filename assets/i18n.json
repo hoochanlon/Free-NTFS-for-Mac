@@ -1,6 +1,13 @@
 {
   "zh-CN": {
     "readme": "README.zh-CN.md",
+    "visits": {
+      "visitors": "独立访客",
+      "views": "浏览量",
+      "preview": "本地预览不计数",
+      "link": "查看官网统计",
+      "unavailable": "访问统计暂时不可用"
+    },
     "assets": {
       "wallpapers": {
         "心欲吶喊.jpg": "心欲呐喊",
@@ -73,6 +80,13 @@
   },
   "zh-TW": {
     "readme": "README.md",
+    "visits": {
+      "visitors": "不重複訪客",
+      "views": "瀏覽量",
+      "preview": "本機預覽不列入統計",
+      "link": "查看官網統計",
+      "unavailable": "暫時無法取得瀏覽統計"
+    },
     "assets": {
       "poems": {
         "台中.txt": "臺中.txt"
@@ -142,6 +156,13 @@
   },
   "en": {
     "readme": "README.en.md",
+    "visits": {
+      "visitors": "Unique visitors",
+      "views": "Page views",
+      "preview": "Local previews are not counted",
+      "link": "View live site statistics",
+      "unavailable": "Visitor statistics temporarily unavailable"
+    },
     "theme": {
       "toLight": "Switch to light mode",
       "toDark": "Switch to dark mode"
@@ -206,6 +227,13 @@
   },
   "ja": {
     "readme": "README.ja.md",
+    "visits": {
+      "visitors": "ユニーク訪問者数",
+      "views": "閲覧数",
+      "preview": "ローカルプレビューは集計対象外です",
+      "link": "公式サイトの統計を見る",
+      "unavailable": "現在、アクセス統計を取得できません"
+    },
     "theme": {
       "toLight": "ライトモードに切り替え",
       "toDark": "ダークモードに切り替え"

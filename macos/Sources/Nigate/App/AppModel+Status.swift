@@ -122,7 +122,7 @@ extension AppModel {
 
     func publishBottomProgress() {
         let previousAppearance = deviceListAppearance
-        progressHint = bottomProgress.text(devices: devices) { key, params in
+        progressHint = bottomProgress.text(devices: devices, pendingEjections: Set(pendingEjections.keys)) { key, params in
             L10n.t(key, params)
         }
         if deviceListAppearance != previousAppearance { updateStatus() }

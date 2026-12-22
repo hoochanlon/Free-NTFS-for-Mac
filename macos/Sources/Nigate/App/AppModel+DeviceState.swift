@@ -5,9 +5,65 @@ extension AppModel {
         transitions.remember(devices)
     }
 
+    // DA 注册时会枚举已经连接的盘。首扫结束前只建立基线，重挂载也不借用插盘动画。
+    func noteDiskArrival(_ parent: String) {
+        guard DiskSafety.isWholeDisk("/dev/\(parent)"), didFinishDeviceScan, quitPhase == .idle,
+              !formatBusyDisks.contains(parent), !bottomProgress.isFormatting(parentDisk: parent) else { return }
+        if cardPresentation.holds[parent] != nil {
+            releaseCards([parent], motion: nil)
+        }
+        cardPresentation.arrived(parent)
+    }
+
+    // 分区先消失时仅短暂保留不可交互的外观。若没有整盘回调，按普通分区变更静默更新。
+    private func holdDisappearingCard(_ parent: String, confirmed: Bool = false) {
+        guard didFinishDeviceScan, quitPhase == .idle, !formatBusyDisks.contains(parent),
+              !bottomProgress.isFormatting(parentDisk: parent), cardPresentation.holds[parent] == nil,
+              cardPresentation.cards.contains(where: { $0.parentDisk == parent }) else { return }
+        if pendingEjections[parent] != nil {
+            cardPresentation.hold(parent, until: .ejecting)
+            return
+        }
+        if confirmed {
+            cardPresentation.hold(parent, until: .confirmed)
+            return
+        }
+        let token = UUID()
+        cardPresentation.hold(parent, until: .awaitingDisk(token))
+        Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(150))
+            guard let self, self.cardPresentation.holds[parent] == .awaitingDisk(token) else { return }
+            self.releaseCards([parent], motion: nil)
+        }
+    }
+
+    // 扫描与整盘回调也可能乱序到达。卡片延迟不影响下游拿到的真实扫描结果。
+    func publishScannedDevices(_ scanned: [NTFSDevice]) {
+        let parents = Set(scanned.map(\.parentDisk))
+        for card in deviceCards where !parents.contains(card.parentDisk) {
+            holdDisappearingCard(card.parentDisk)
+        }
+        devices = scanned
+        rememberNTFSDevices(scanned)
+    }
+
+    private func releaseCards(_ parents: Set<String>, motion: DeviceCardPresentation.Motion?) {
+        guard !parents.isDisjoint(with: cardPresentation.holds.keys) else { return }
+        objectWillChange.send()
+        cardPresentation.release(parents)
+        updateCardPresentation(removal: quitPhase == .idle ? motion : nil)
+        TrayController.shared.updateResizeAvailability()
+    }
+
+    func finishEjectBatch(_ owner: UUID) {
+        let parents = cardPresentation.holds.compactMap { $0.value == .batch(owner) ? $0.key : nil }
+        releaseCards(Set(parents), motion: .eject)
+    }
+
     /// 物理拔出时不等挂载表回读。残留的 FUSE 标记可能让全量扫描等到超时。
     func notePhysicalRemoval(bsdName: String, afterEject: Bool = false) {
         guard quitPhase != .exiting else { return }
+        scanQueue.noteDisappearance(bsdName)
         let gone: (NTFSDevice) -> Bool = {
             DiskSafety.isRemovedByDisappearance(deviceDisk: $0.disk, disappearedBSDName: bsdName)
         }
@@ -23,6 +79,22 @@ extension AppModel {
                 publishDeviceResult(result)
             }
         }
+        let parent = DiskSafety.parentDiskId(bsdName)
+        let whole = DiskSafety.isWholeDisk("/dev/\(bsdName)")
+        if whole {
+            cardPresentation.cancelArrival(parent)
+            if !afterEject { pendingEjections[parent]?.didDisconnect = true }
+        }
+        if !removed.isEmpty { holdDisappearingCard(parent, confirmed: whole) }
+        // 即使分区回调已经摘完了真实卷，整盘确认仍要收起展示快照。
+        defer {
+            if whole, pendingEjections[parent] == nil, let hold = cardPresentation.holds[parent] {
+                switch hold {
+                case .batch: break // 批量操作最后统一补位。
+                default: releaseCards([parent], motion: afterEject ? .eject : .disconnect)
+                }
+            }
+        }
         guard !removed.isEmpty || !removedKnown.isEmpty else { return }
 
         devices.removeAll(where: gone)
@@ -30,11 +102,11 @@ extension AppModel {
             transitions.forget(item.devicePath)
             DiskSafety.clearMountMarker(disk: item.disk)
             transitions.dropPin(item.devicePath)
-            bottomProgress.removeDisappearedDevice(id: item.devicePath)
-            clearBusy(item.devicePath)
-            if !formatBusyDisks.contains(item.parentDisk), pendingEjections[item.parentDisk] == nil {
-                clearBusy(item.parentDisk)
+            if pendingEjections[item.parentDisk] == nil {
+                bottomProgress.removeDisappearedDevice(id: item.devicePath)
+                if !formatBusyDisks.contains(item.parentDisk) { clearBusy(item.parentDisk) }
             }
+            clearBusy(item.devicePath)
         }
         if DiskSafety.isWholeDisk("/dev/\(bsdName)") {
             transitions.dropPins(onParent: bsdName)
@@ -55,7 +127,11 @@ extension AppModel {
     /// 格式化和推出占用整盘，其余操作只占用单个分区。
     func markBusy(_ device: NTFSDevice, for action: DeviceAction) -> String {
         let key = action == .format || action == .eject ? device.parentDisk : device.devicePath
-        if action == .format { formatBusyDisks.insert(key) }
+        if action == .format {
+            formatBusyDisks.insert(key)
+            cardPresentation.cancelArrival(key)
+            releaseCards([key], motion: nil)
+        }
         if action == .eject { pendingEjections[key] = PendingEjection() }
         // 替换整个集合，确保界面收到状态变更。
         var next = busyDisks
@@ -65,10 +141,14 @@ extension AppModel {
         return key
     }
 
-    func finishEjection(on parent: String, succeeded: Bool) {
+    func finishEjection(on parent: String, succeeded: Bool, batch: UUID? = nil) {
         let pending = pendingEjections.removeValue(forKey: parent)
-        if !succeeded, quitPhase == .idle, let result = pending?.disconnect {
-            publishDeviceResult(result)
+        if succeeded {
+            // 单盘由紧随其后的乐观更新统一摘卡；批量等本轮全部结果再补位。
+            if let batch { cardPresentation.hold(parent, until: .batch(batch)) }
+        } else {
+            releaseCards([parent], motion: pending?.didDisconnect == true ? .disconnect : nil)
+            if quitPhase == .idle, let result = pending?.disconnect { publishDeviceResult(result) }
         }
     }
 

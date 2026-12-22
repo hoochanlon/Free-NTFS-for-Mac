@@ -219,6 +219,10 @@ TEMPLATE = """<!DOCTYPE html>
   <body>
     <div id="nigate-home" class="container-lg px-3 my-5 markdown-body main-content">
       __CONTENT__
+      <div id="visit-counts" class="mt-3 text-center">
+        __VISIT_LABELS__<br>
+        <small>__VISIT_PREVIEW__ · <a href="__VISIT_URL__" target="_blank" rel="noreferrer">__VISIT_LINK__ ↗</a></small>
+      </div>
       <div class="footer border-top border-gray-light mt-5 pt-3 text-right text-gray">
         Local preview of <code>__SOURCE__</code>. Auto-reloads when Markdown changes.
       </div>
@@ -368,8 +372,16 @@ def render(source: str) -> bytes:
             .replace("__CD_ASSETS__", cd_json.replace("<", "\\u003c"))
             .replace("__WALLPAPER_CONFIG__", wallpaper_config.replace("<", "\\u003c"))
         )
+    # The live endpoint counts every request. Preview only links to the live footer.
+    lang = LANGUAGES[source]
+    visits = json.loads(I18N.read_text(encoding="utf-8"))[lang]["visits"]
+    visit_url = f"{config['url']}{config['baseurl']}/?lang={lang}#visit-counts"
     page = (
-        TEMPLATE.replace("__LANG__", LANGUAGES[source])
+        TEMPLATE.replace("__LANG__", lang)
+        .replace("__VISIT_LABELS__", escape(f"{visits['visitors']} — · {visits['views']} —"))
+        .replace("__VISIT_PREVIEW__", escape(visits["preview"]))
+        .replace("__VISIT_LINK__", escape(visits["link"]))
+        .replace("__VISIT_URL__", escape(visit_url))
         .replace("__LANGUAGE_LINKS__", "\n    ".join(LANGUAGE_LINKS))
         .replace("__I18N_SCRIPT__", I18N_SCRIPT.read_text(encoding="utf-8"))
         .replace("__TOOLTIPS__", "false" if config.get("tooltips_enabled") is False else "true")

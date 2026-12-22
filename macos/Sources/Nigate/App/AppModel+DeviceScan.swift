@@ -42,18 +42,38 @@ enum DeviceListAppearance: Equatable {
 
 @MainActor
 final class DeviceScanQueue {
+    // 监控回调和操作回读属于后台刷新，首扫后不要用扫描页覆盖稳定的空状态。
+    var keepsEmptyState = false
     fileprivate var rescanRequested = false
     /// 合并插盘事件时，不能被当前扫描的 applyAutoMount: false 吃掉。
     fileprivate var rescanWantsAutoMount = false
+
+    // 扫描会逐盘异步读取。期间收到的断开事件优先于这一轮的旧结果，不影响后续同号盘。
+    private var removals: [UUID: Set<String>] = [:]
+
+    func noteDisappearance(_ bsdName: String) {
+        for id in removals.keys { removals[id]?.insert(bsdName) }
+    }
+
+    func read(
+        _ known: [NTFSDevice], using scan: ([NTFSDevice]) async -> [NTFSDevice] = DeviceScanner.scan
+    ) async -> [NTFSDevice] {
+        let id = UUID()
+        removals[id] = []
+        let scanned = await scan(known)
+        guard let gone = removals.removeValue(forKey: id), !gone.isEmpty else { return scanned }
+        return scanned.filter { !gone.contains($0.disk) && !gone.contains($0.parentDisk) }
+    }
 }
 
 extension AppModel {
     var deviceListAppearance: DeviceListAppearance {
-        .decide(
+        let background = scanQueue.keepsEmptyState && didFinishDeviceScan && quitPhase == .idle
+        return .decide(
             deviceCount: devices.count,
-            isScanning: isScanningDevices,
+            isScanning: isScanningDevices && !background,
             didFinish: didFinishDeviceScan,
-            rescanPending: scanQueue.rescanRequested,
+            rescanPending: scanQueue.rescanRequested && !background,
             quitPhase: quitPhase,
             progress: bottomProgress.publishedKind
         )
@@ -67,14 +87,14 @@ extension AppModel {
         Array(Set(devices.filter { $0.isMounted && !$0.isUnmounted }.map(\.parentDisk))).sorted()
     }
 
-    func refreshDevices(applyAutoMount: Bool = true) async {
+    func refreshDevices(applyAutoMount: Bool = true, background: Bool = true) async {
         guard DeviceScanCommit.decide(quitPhase).allowsScan else { return }
         if isScanningDevices {
             scanQueue.rescanRequested = true
             if applyAutoMount { scanQueue.rescanWantsAutoMount = true }
             return
         }
-        await scanDevicesLocked()
+        await scanDevicesLocked(background: background)
         switch DeviceScanCommit.decide(quitPhase) {
         case .drop:
             return
@@ -105,8 +125,8 @@ extension AppModel {
         return merged.filter { $0.parentDisk == parent || !bottomProgress.isFormatting(parentDisk: $0.parentDisk) }
     }
 
-    private func scanDevicesLocked() async {
-        beginDeviceScan()
+    private func scanDevicesLocked(background: Bool) async {
+        beginDeviceScan(background: background)
         var published = false
         updateStatus()
         TrayController.shared.reload()
@@ -118,14 +138,13 @@ extension AppModel {
         repeat {
             if DeviceScanCommit.decide(quitPhase) == .drop { return }
             scanQueue.rescanRequested = false
-            let scanned = await DeviceScanner.scan(knownDevices: transitions.knownDevices + devices)
+            let scanned = await scanQueue.read(transitions.knownDevices + devices)
             if Task.isCancelled {
                 scanQueue.rescanRequested = true
                 return
             }
             guard DeviceScanCommit.decide(quitPhase) != .drop else { return }
-            devices = mergedDeviceScan(scanned)
-            rememberNTFSDevices(devices)
+            publishScannedDevices(mergedDeviceScan(scanned))
             autoMount.prune(devices: devices)
             published = true
             updateStatus()
@@ -155,15 +174,14 @@ extension AppModel {
             try? await Task.sleep(nanoseconds: 50_000_000)
             waited += 1
         }
-        beginDeviceScan()
+        beginDeviceScan(background: true)
         for attempt in 0..<10 {
-            let scanned = await scan(transitions.knownDevices + devices)
+            let scanned = await scanQueue.read(transitions.knownDevices + devices, using: scan)
             if DeviceScanCommit.decide(quitPhase) == .drop { break }
             // 必须对照真实扫描结果，而不是已经钉住的卡片。
             if transitions.matches(scanned, after: action, device: device) || attempt == 9 {
                 let merged = mergedDeviceScan(scanned, readingBackFormat: action == .format ? device.parentDisk : nil)
-                devices = merged
-                rememberNTFSDevices(merged)
+                publishScannedDevices(merged)
                 updateStatus()
                 publishDiskActivity()
                 publishBottomProgress()

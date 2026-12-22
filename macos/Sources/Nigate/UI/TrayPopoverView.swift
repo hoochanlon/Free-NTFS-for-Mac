@@ -252,7 +252,7 @@ extension NSHostingView where Content == TrayPopoverRoot {
     func prepareForTrayDisplay() -> CGSize {
         let model = rootView.model
         let metrics = rootView.metrics
-        let count = model.deviceCards.count
+        let count = model.cardPresentation.cards.count
         metrics.prepareForShow(deviceCount: count)
 
         // 面板会复用。先让当前语言和列表视口参与布局，再取不受上次窗口高度限制的理想尺寸。
@@ -287,7 +287,7 @@ struct TrayPopoverView: View {
             Divider()
             VStack(alignment: .leading, spacing: 12) {
                 DeviceBatchActions(compact: true) {
-                    Task { await model.refreshDevices(applyAutoMount: false) }
+                    Task { await model.refreshDevices(applyAutoMount: false, background: false) }
                 }
                 .frame(maxWidth: .infinity)
                 deviceList
@@ -374,13 +374,13 @@ struct TrayPopoverView: View {
 
     @ViewBuilder
     private var deviceList: some View {
-        if model.devices.isEmpty {
+        if model.cardPresentation.cards.isEmpty {
             emptyState
-        } else if TrayListResize.canResize(deviceCount: model.deviceCards.count) {
+        } else if TrayListResize.canResize(deviceCount: model.cardPresentation.cards.count) {
             // 等新卡片量好再换视口，避免按旧总高和新数量反推一次错误的高度。
             let listHeight = metrics.listHeight
             let scrolls = TrayLayout.needsScroll(
-                deviceCount: model.deviceCards.count,
+                deviceCount: model.cardPresentation.cards.count,
                 listHeight: listHeight,
                 contentHeight: metrics.contentHeight
             )
@@ -400,15 +400,15 @@ struct TrayPopoverView: View {
     }
 
     private var cards: some View {
-        let count = model.deviceCards.count
+        let count = model.cardPresentation.cards.count
         return VStack(spacing: TrayLayout.cardGap) {
-            DeviceCardRows(density: .tray)
+            DeviceCardRows(density: .tray, presentation: model.cardPresentation)
         }
         .fixedSize(horizontal: false, vertical: true)
         .onGeometryChange(for: TrayListMeasurement.self) { proxy in
             TrayListMeasurement(deviceCount: count, height: proxy.size.height)
         } action: { measurement in
-            guard measurement.deviceCount == model.deviceCards.count else { return }
+            guard measurement.deviceCount == model.cardPresentation.cards.count else { return }
             metrics.apply(measurement)
         }
         .animation(nil, value: count)

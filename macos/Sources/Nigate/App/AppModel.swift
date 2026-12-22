@@ -38,10 +38,23 @@ final class AppModel: ObservableObject {
     private(set) var sharedParentDisks: Set<String> = []
     private var collapsedDisks: Set<String> = []
     private(set) var deviceCards: [DeviceFleetStatus.Card] = []
+    var cardPresentation = DeviceCardPresentation()
+    private(set) var mainCardRevision: UInt64 = 0
 
     private func rebuildDeviceCards() {
         let ordered = DeviceFleetStatus.CardOrder.apply(settings.deviceCardOrder ?? [], to: devices)
         deviceCards = DeviceFleetStatus.cards(in: ordered, collapsed: collapsedDisks)
+        updateCardPresentation()
+    }
+
+    func updateCardPresentation(removal: DeviceCardPresentation.Motion? = nil) {
+        let revision = cardPresentation.revision
+        cardPresentation.update(deviceCards, removal: removal)
+        if cardPresentation.revision != revision, quitPhase == .idle {
+            // 事件发生时不可见，就不要在重新打开窗口或切回设备页时补播。
+            if tab == .devices, isMainWindowVisible { mainCardRevision = cardPresentation.revision }
+            TrayController.shared.fadeDeviceChange(in: self)
+        }
     }
 
     @discardableResult
@@ -114,6 +127,7 @@ final class AppModel: ObservableObject {
     // 整盘消失和 diskutil 返回的先后顺序不固定，推出失败时才补发已收到的断开提示。
     struct PendingEjection {
         var disconnect: DeviceNotice.Result?
+        var didDisconnect = false
     }
     var pendingEjections: [String: PendingEjection] = [:]
     @Published var islandBatches: [BatchNotice] = [] {
@@ -239,6 +253,9 @@ final class AppModel: ObservableObject {
         sleepGuard.setDiskActivityMonitoring(true)
         lastPersistedSettings = settings
         monitor.start(
+            onAppeared: { [weak self] parent in
+                Task { @MainActor in self?.noteDiskArrival(parent) }
+            },
             onDisappeared: { [weak self] bsdName in
                 Task { @MainActor in
                     self?.notePhysicalRemoval(bsdName: bsdName)
@@ -310,7 +327,8 @@ final class AppModel: ObservableObject {
 
     // MARK: - 界面状态发布
 
-    func beginDeviceScan() {
+    func beginDeviceScan(background: Bool = false) {
+        if deviceScanDepth == 0 { scanQueue.keepsEmptyState = background }
         deviceScanDepth += 1
         isScanningDevices = true
         sleepGuard.setDiskActivitySuspended(true)
@@ -319,6 +337,7 @@ final class AppModel: ObservableObject {
 
     func endDeviceScan(published: Bool = false) {
         if deviceScanDepth > 0 { deviceScanDepth -= 1 }
+        if deviceScanDepth == 0 { scanQueue.keepsEmptyState = false }
         isScanningDevices = deviceScanDepth > 0
         if published { didFinishDeviceScan = true }
         sleepGuard.setDiskActivitySuspended(false)

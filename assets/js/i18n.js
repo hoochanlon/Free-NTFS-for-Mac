@@ -87,5 +87,5 @@ window.NigateI18n = (async function () {
   }
 
   // Asset overrides are specific to this locale; unlisted files use the originals.
-  return { lang, home, t, assets: messages.assets || {} };
+  return { lang, home, t, assets: messages.assets || {}, redirecting: Boolean(target) };
 })();

@@ -247,7 +247,10 @@ extension AppModel {
         }
         // 全推出按实际执行的物理磁盘计数，而不是按分区计数。
         let notice = BatchNotice(id: owner, notice: DeviceNotice(batch: batch.action, title: title, targets: targets))
-        defer { islandBatches.removeAll { $0.id == owner } }
+        defer {
+            if batch.action == .eject { finishEjectBatch(owner) }
+            islandBatches.removeAll { $0.id == owner }
+        }
         var succeeded = 0
         var cancelled = 0
         for index in targets.indices {
@@ -302,7 +305,9 @@ extension AppModel {
             if let result, batch == nil {
                 publishDeviceResult(notice.success(result, on: device, renamedTo: action == .rename ? extra : nil))
             }
-            if action == .eject { finishEjection(on: device.parentDisk, succeeded: result != nil) }
+            if action == .eject {
+                finishEjection(on: device.parentDisk, succeeded: result != nil, batch: batch?.id)
+            }
             clearBusy(busyKey)
             if owner == nil || remaining.isEmpty { endInteractiveAction(owner: ringOwner) }
         }
@@ -378,35 +383,36 @@ extension AppModel {
         }
     }
 
+    // 退场中的旧视图和已排队的确认不能操作断开的卷，也不能把操作转给复用盘号的新卷。
+    func currentDevice(matching original: NTFSDevice) -> NTFSDevice? {
+        guard let live = devices.first(where: { $0.devicePath == original.devicePath }) else { return nil }
+        if let uuid = original.volumeUuid, !uuid.isEmpty, uuid != live.volumeUuid { return nil }
+        if let uuid = original.partitionUuid, !uuid.isEmpty, uuid != live.partitionUuid { return nil }
+        if let identity = original.formatIdentity, identity != live.formatIdentity { return nil }
+        if !original.hasStableFormatIdentity, original.volumeName != live.volumeName { return nil }
+        return live
+    }
+
     /// 批量还原、卸载和推出需要等前一个动作结束，再按最新的设备状态决定是否继续。
     private func readyDevice(_ original: NTFSDevice, for action: DeviceAction) async -> NTFSDevice? {
-        var device = original
-        if isDeviceBusy(device) {
+        if isDeviceBusy(original) {
             switch action {
             case .restore, .unmount, .eject:
-                guard await waitUntilFree(device) else { return nil }
-                if let live = devices.first(where: {
-                    $0.devicePath == original.devicePath || (action == .eject && $0.disk == original.disk)
-                }) {
-                    device = live
-                } else if action == .eject {
-                    return nil
-                }
-                if (action == .restore && !device.isReadWrite) || (action == .unmount && device.needsMount) {
-                    return nil
-                }
+                guard await waitUntilFree(original) else { return nil }
             default:
                 return nil
             }
         }
-        // 自动挂载的上一轮可能已经将该分区转成读写。
-        if action == .mount {
-            if let live = devices.first(where: { $0.devicePath == original.devicePath || $0.disk == original.disk }) {
-                device = live
-            }
-            if device.isReadWrite { return nil }
+        guard let live = currentDevice(matching: original) else { return nil }
+        // 自动挂载或前一个操作可能已经使该分区进入目标状态。
+        switch action {
+        case .mount where live.isReadWrite, .restore where !live.isReadWrite, .unmount where live.needsMount:
+            return nil
+        case .mount, .restore, .unmount, .eject:
+            return live
+        default:
+            return original
         }
-        return device
     }
 
     private func waitUntilFree(_ device: NTFSDevice, tries: Int = 200) async -> Bool {

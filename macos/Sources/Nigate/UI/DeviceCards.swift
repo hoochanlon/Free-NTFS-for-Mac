@@ -5,24 +5,38 @@ struct DeviceCardRows: View {
     @EnvironmentObject private var model: AppModel
     @StateObject private var drag = CardDragSession()
     let density: DeviceCardDensity
+    // 首尾盘交叉淡化时，退场的列表沿用最后一帧，不再读取已经清空的设备集合。
+    let presentation: DeviceCardPresentation
 
     var body: some View {
-        let siblings = model.deviceCards.map(\.id)
-        ForEach(model.deviceCards) { card in
-            switch card {
-            case .volume(let device):
-                DeviceCard(device: device, density: density, showsHandle: siblings.count > 1)
-                    .modifier(CardReordering(id: card.id, title: device.volumeName, siblings: siblings, drag: drag))
-            case .disk(let group):
-                if group.isCollapsed {
-                    CollapsedDiskCard(group: group, density: density) {
-                        model.toggleDisk(group.disk)
-                    }
-                    .modifier(CardReordering(id: group.disk, title: group.disk, siblings: siblings, drag: drag))
-                } else {
-                    ExpandedDiskCard(group: group, density: density)
-                        .modifier(CardReordering(id: group.disk, title: group.disk, siblings: siblings, drag: drag))
+        let siblings = presentation.cards.map(\.id)
+        ForEach(presentation.cards, id: \.parentDisk) { card in
+            let held = presentation.holds[card.parentDisk] != nil
+            row(card, siblings: siblings)
+                .disabled(held)
+                .allowsHitTesting(!held)
+                .accessibilityHidden(held)
+                .transition(density == .full ? .asymmetric(
+                    insertion: .opacity.combined(with: .offset(y: 6)), removal: .opacity
+                ) : .identity)
+        }
+    }
+
+    @ViewBuilder
+    private func row(_ card: DeviceFleetStatus.Card, siblings: [String]) -> some View {
+        switch card {
+        case .volume(let device):
+            DeviceCard(device: device, density: density, showsHandle: siblings.count > 1)
+                .modifier(CardReordering(id: card.id, title: device.volumeName, siblings: siblings, drag: drag))
+        case .disk(let group):
+            if group.isCollapsed {
+                CollapsedDiskCard(group: group, density: density) {
+                    model.toggleDisk(group.disk)
                 }
+                .modifier(CardReordering(id: group.disk, title: group.disk, siblings: siblings, drag: drag))
+            } else {
+                ExpandedDiskCard(group: group, density: density)
+                    .modifier(CardReordering(id: group.disk, title: group.disk, siblings: siblings, drag: drag))
             }
         }
     }
@@ -64,7 +78,7 @@ private struct DiskCardHeader: View {
                 .foregroundStyle(.secondary)
                 .fixedSize()
         }
-        .padding(.leading, model.deviceCards.count > 1 ? CardReordering.handleSpace : 0)
+        .padding(.leading, model.cardPresentation.cards.count > 1 ? CardReordering.handleSpace : 0)
     }
 }
 
@@ -109,15 +123,17 @@ private struct CardReordering: ViewModifier {
     let id: String
     let title: String
     let siblings: [String]
+    @Environment(\.isEnabled) private var isEnabled
     @ObservedObject var drag: CardDragSession
 
     static let handleSpace: CGFloat = 20
 
     func body(content: Content) -> some View {
-        if siblings.count > 1 {
-            content
-                .opacity(drag.source == id ? 0.65 : 1)
-                .overlay {
+        // 1 ↔ 2 块盘时只增减手柄，不要连保留的卡片也重建、淡入一次。
+        content
+            .opacity(drag.source == id ? 0.65 : 1)
+            .overlay {
+                if siblings.count > 1 {
                     GeometryReader { row in
                         Image(systemName: "line.3.horizontal")
                             .font(.system(size: 12, weight: .medium))
@@ -126,31 +142,32 @@ private struct CardReordering: ViewModifier {
                             .padding(.leading, 6)
                             .padding(.top, 12)
                             .overlay {
-                                CardDragHandle(id: id, rowSize: row.size, session: drag) { source, target in
-                                    withAnimation(.easeInOut(duration: 0.18)) {
-                                        _ = model.moveDeviceCard(source, to: target)
+                                // NSView 手柄直接接收鼠标事件，快照只画图标，不保留拖放热区。
+                                if isEnabled {
+                                    CardDragHandle(id: id, rowSize: row.size, session: drag) { source, target in
+                                        withAnimation(.easeInOut(duration: 0.18)) {
+                                            _ = model.moveDeviceCard(source, to: target)
+                                        }
                                     }
                                 }
                             }
                             .accessibilityLabel(Text(verbatim: title))
                             .accessibilityAdjustableAction { direction in
-                                guard let index = siblings.firstIndex(of: id) else { return }
+                                guard isEnabled, let index = siblings.firstIndex(of: id) else { return }
                                 let next = index + (direction == .increment ? 1 : -1)
                                 guard siblings.indices.contains(next) else { return }
                                 model.moveDeviceCard(id, to: siblings[next])
                             }
                     }
                 }
-                .overlay {
-                    if drag.target == id {
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .strokeBorder(Color.accentColor, lineWidth: 2)
-                            .allowsHitTesting(false)
-                    }
+            }
+            .overlay {
+                if drag.target == id {
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .strokeBorder(Color.accentColor, lineWidth: 2)
+                        .allowsHitTesting(false)
                 }
-        } else {
-            content
-        }
+            }
     }
 }
 
@@ -576,7 +593,7 @@ struct DeviceCard: View {
     }
 
     private func openVolumeInFinder() {
-        guard device.isMounted,
+        guard let device = model.currentDevice(matching: device), device.isMounted,
               !device.isUnmounted,
               DiskSafety.isSafeMountPoint(device.volume) else { return }
         let url = URL(fileURLWithPath: device.volume, isDirectory: true)
@@ -630,6 +647,7 @@ struct DeviceCard: View {
 
     private func action(_ operation: DeviceAction, _ icon: String) -> some View {
         Button { [model, device] in
+            guard model.currentDevice(matching: device) != nil else { return }
             switch operation {
             case .mount, .restore, .unmount:
                 model.perform(operation, on: device)

@@ -1,5 +1,70 @@
 import Foundation
 
+/// 只负责卡片展示。已消失的卷立即退出 devices，快照不能参与操作、扫描或自动挂载。
+struct DeviceCardPresentation {
+    enum Motion: Equatable { case arrival, eject, disconnect, crossfade }
+    enum Hold: Equatable {
+        case confirmed
+        case awaitingDisk(UUID)
+        case ejecting
+        case batch(UUID)
+    }
+
+    private(set) var cards: [DeviceFleetStatus.Card] = []
+    private(set) var holds: [String: Hold] = [:]
+    private(set) var revision: UInt64 = 0
+    private(set) var motion: Motion?
+    private var arrivals: [String: ContinuousClock.Instant] = [:]
+
+    mutating func arrived(_ parent: String, now: ContinuousClock.Instant = .now) {
+        // 非 NTFS 盘可能永远不会生成卡片。不能把这一次连接借给很久以后的同号盘。
+        arrivals = arrivals.filter { $0.value > now }
+        guard !cards.contains(where: { $0.parentDisk == parent }) else { return }
+        arrivals[parent] = now + .seconds(5)
+    }
+
+    mutating func cancelArrival(_ parent: String) {
+        arrivals.removeValue(forKey: parent)
+    }
+
+    mutating func hold(_ parent: String, until reason: Hold) {
+        guard cards.contains(where: { $0.parentDisk == parent }) else { return }
+        holds[parent] = reason
+    }
+
+    mutating func release(_ parents: Set<String>) {
+        for parent in parents { holds.removeValue(forKey: parent) }
+    }
+
+    mutating func update(
+        _ live: [DeviceFleetStatus.Card], removal: Motion? = nil, now: ContinuousClock.Instant = .now
+    ) {
+        let before = Set(cards.map(\.parentDisk))
+        var next = live
+        if !holds.isEmpty {
+            // 同盘先后收到几个分区事件时，不把原来的整盘卡拆成单卷卡。
+            next.removeAll { holds[$0.parentDisk] != nil }
+            for (index, card) in cards.enumerated() where holds[card.parentDisk] != nil {
+                next.insert(card, at: min(index, next.count))
+            }
+        }
+        cards = next
+        let after = Set(next.map(\.parentDisk))
+        guard before != after else { return }
+        let inserted = after.subtracting(before)
+        let joined = inserted.contains { (arrivals[$0] ?? now) > now }
+        for parent in inserted { cancelArrival(parent) }
+        // 只为整盘事件生成一次动画信号，不按卷、排序、容量或挂载状态触发。
+        let change: Motion? = joined ? .arrival : removal
+        guard let change else {
+            motion = nil
+            return
+        }
+        motion = before.isEmpty || after.isEmpty ? .crossfade : change
+        revision &+= 1
+    }
+}
+
 /// 挂载表在卸载、重挂之间可能暂时缺行。按分区保留卡片，不能冻结同盘其他分区。
 @MainActor
 final class DeviceTransitions {

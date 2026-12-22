@@ -316,7 +316,7 @@ extension AppModel {
     var isMainWindowVisible: Bool { Self.visibleMainWindow() != nil }
 
     private static func visibleMainWindow() -> NSWindow? {
-        NSApp.windows.first { window in
+        NSApp?.windows.first { window in
             isMainWindow(window)
                 && window.isVisible
                 && !window.isMiniaturized

@@ -13,6 +13,7 @@ layout: null
     <link rel="alternate" hreflang="ja" href="{{ '/README.ja.html' | absolute_url }}">
     <link rel="alternate" hreflang="x-default" href="{{ '/' | absolute_url }}">
     <script>{% include_relative assets/js/i18n.js %}</script>
+    <script src="{{ '/assets/js/visitors.js' | relative_url }}" defer></script>
     <link rel="icon" type="image/svg+xml" href="{{ page.image | relative_url }}">
     <script type="application/ld+json">
     {
@@ -36,6 +37,7 @@ layout: null
   <body>
     <main id="nigate-home" class="container-lg px-3 my-5 markdown-body">
       {{ content }}
+      <div id="visit-counts" class="mt-3 text-center" role="status"></div>
       {% if site.github.private != true and site.github.license %}
         <div class="footer border-top border-gray-light mt-5 pt-3 text-right text-gray">
           This site is open source. {% github_edit_link "Improve this page" %}.

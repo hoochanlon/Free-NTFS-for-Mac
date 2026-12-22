@@ -3,60 +3,85 @@ import AppKit
 
 struct DevicesPane: View {
     @EnvironmentObject private var model: AppModel
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var cardAnimation: Animation? {
+        guard !reduceMotion, model.tab == .devices, model.isMainWindowVisible else { return nil }
+        switch model.cardPresentation.motion {
+        case .arrival: return .easeOut(duration: 0.20)
+        case .eject: return .easeInOut(duration: 0.16)
+        case .disconnect: return .easeInOut(duration: 0.12)
+        case .crossfade: return .easeInOut(duration: 0.18)
+        case nil: return nil
+        }
+    }
 
     var body: some View {
+        let presentation = model.cardPresentation
         VStack(alignment: .leading, spacing: 12) {
             DevicePaneHeader {
-                Task { await model.refreshDevices() }
+                Task { await model.refreshDevices(background: false) }
             }
-            if model.devices.isEmpty {
-                VStack(spacing: 8) {
-                    Spacer()
-                    switch model.deviceListAppearance {
-                    case .formatting:
-                        FormattingProgressView(hint: model.progressHint)
-                            .padding(.horizontal, 24)
-                    case .scanning, .cards:
-                        ProgressView()
-                            .controlSize(.regular)
-                            .padding(.bottom, 4)
-                        Text(L10n.t("devices.scanningState")).font(.headline)
-                        Text(L10n.t("devices.scanningHint"))
-                            .foregroundStyle(.secondary)
-                            .multilineTextAlignment(.center)
-                            .padding(.horizontal, 24)
-                    case .empty:
-                        if let hint = model.progressHint {
-                            ProgressView()
-                                .controlSize(.regular)
-                                .padding(.bottom, 4)
-                            Text(hint)
-                                .font(.callout)
-                                .foregroundStyle(.secondary)
-                                .multilineTextAlignment(.center)
-                                .padding(.horizontal, 24)
-                        } else {
-                            Image(systemName: "externaldrive.badge.questionmark").font(.system(size: 42)).foregroundStyle(.secondary)
-                            Text(L10n.t("devices.emptyState")).font(.headline)
-                            Text(L10n.t("devices.emptyHint")).foregroundStyle(.secondary)
+            ZStack {
+                if presentation.cards.isEmpty {
+                    emptyState.transition(.opacity)
+                } else {
+                    ScrollView {
+                        VStack(spacing: 10) {
+                            DeviceCardRows(density: .full, presentation: presentation)
                         }
+                        .padding(.horizontal, 18)
+                        .padding(.bottom, 12)
                     }
-                    Spacer()
+                    .padding(.horizontal, -18)
+                    .transition(.opacity)
+                    .zIndex(1)
                 }
-                .frame(maxWidth: .infinity)
-            } else {
-                ScrollView {
-                    LazyVStack(spacing: 10) {
-                        DeviceCardRows(density: .full)
-                    }
-                    .animation(nil, value: model.devices.map(\.devicePath))
-                    .padding(.horizontal, 18)
-                    .padding(.bottom, 12)
-                }
-                .padding(.horizontal, -18)
+            }
+            // 只修改整盘事件所在的事务，不给普通扫描、容量刷新和拖动排序附加动画。
+            .transaction(value: model.mainCardRevision) { transaction in
+                guard !transaction.disablesAnimations else { return }
+                transaction.animation = cardAnimation
             }
         }
         .padding(18)
+    }
+
+    private var emptyState: some View {
+        VStack(spacing: 8) {
+            Spacer()
+            switch model.deviceListAppearance {
+            case .formatting:
+                FormattingProgressView(hint: model.progressHint)
+                    .padding(.horizontal, 24)
+            case .scanning:
+                ProgressView()
+                    .controlSize(.regular)
+                    .padding(.bottom, 4)
+                Text(L10n.t("devices.scanningState")).font(.headline)
+                Text(L10n.t("devices.scanningHint"))
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 24)
+            case .empty, .cards:
+                if let hint = model.progressHint {
+                    ProgressView()
+                        .controlSize(.regular)
+                        .padding(.bottom, 4)
+                    Text(hint)
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 24)
+                } else {
+                    Image(systemName: "externaldrive.badge.questionmark").font(.system(size: 42)).foregroundStyle(.secondary)
+                    Text(L10n.t("devices.emptyState")).font(.headline)
+                    Text(L10n.t("devices.emptyHint")).foregroundStyle(.secondary)
+                }
+            }
+            Spacer()
+        }
+        .frame(maxWidth: .infinity)
     }
 }
 

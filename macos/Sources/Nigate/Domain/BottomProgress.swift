@@ -260,11 +260,15 @@ enum BottomProgress {
     }
 
     /// 卡片已经从列表消失，底部就不要再转圈。整表暂时空着（正在推出最后一块）时先留着。
-    static func droppingFinishedEjects(_ session: Session, devices: [NTFSDevice]) -> Session {
+    static func droppingFinishedEjects(
+        _ session: Session, devices: [NTFSDevice], pendingDisks: Set<String> = []
+    ) -> Session {
         var session = session
         if devices.isEmpty { return session }
         session.eject.removeAll { item in
-            !devices.contains { live in
+            // 分区消失可能早于整盘推出结果，只保留仍在执行的那块盘。
+            if pendingDisks.contains(DiskSafety.parentDiskId(item.id)) { return false }
+            return !devices.contains { live in
                 isSameProgressTarget(item, live, devices: devices)
             }
         }
