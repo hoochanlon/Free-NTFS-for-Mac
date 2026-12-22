@@ -479,6 +479,7 @@
     "unmountSuccess": "「{name}」をアンマウントしました",
     "unmountError": "アンマウントに失敗しました",
     "ejectSuccess": "「{name}」を取り出しました。このボリュームを含むデバイスを安全に取り外せます。",
+    "deviceDisconnected": "「{name}」の接続が切れました",
     "ejectError": "取り出せませんでした",
     "repairing": "「{name}」を修復中…",
     "repairSuccess": "「{name}」を修復し、読み取り専用に戻しました",

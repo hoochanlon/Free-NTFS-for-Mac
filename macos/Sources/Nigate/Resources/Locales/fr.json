@@ -479,6 +479,7 @@
     "unmountSuccess": "« {name} » a été démonté.",
     "unmountError": "Échec du démontage",
     "ejectSuccess": "« {name} » a été éjecté. Vous pouvez débrancher le périphérique qui contient ce volume en toute sécurité.",
+    "deviceDisconnected": "L’appareil « {name} » a été déconnecté",
     "ejectError": "Échec de l’éjection",
     "repairing": "Réparation de « {name} »…",
     "repairSuccess": "« {name} » a été réparé et remonté en lecture seule.",

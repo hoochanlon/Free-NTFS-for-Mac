@@ -479,6 +479,7 @@
     "unmountSuccess": "‘{name}’ 볼륨을 마운트 해제했습니다",
     "unmountError": "마운트 해제 실패",
     "ejectSuccess": "‘{name}’ 볼륨을 추출했습니다. 이제 이 볼륨이 있는 기기를 안전하게 분리할 수 있습니다.",
+    "deviceDisconnected": "‘{name}’ 기기의 연결이 끊어졌습니다",
     "ejectError": "추출 실패",
     "repairing": "‘{name}’ 복구 중…",
     "repairSuccess": "‘{name}’을(를) 복구하고 읽기 전용으로 되돌렸습니다",

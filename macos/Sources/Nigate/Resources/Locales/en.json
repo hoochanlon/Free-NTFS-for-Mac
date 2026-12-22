@@ -479,6 +479,7 @@
     "unmountSuccess": "“{name}” was unmounted",
     "unmountError": "Unmount failed",
     "ejectSuccess": "“{name}” was ejected. You can safely disconnect the device.",
+    "deviceDisconnected": "“{name}” was disconnected",
     "ejectError": "Eject failed",
     "repairing": "Repairing “{name}”…",
     "repairSuccess": "“{name}” was repaired and remounted read-only",

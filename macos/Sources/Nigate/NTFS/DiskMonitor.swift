@@ -76,6 +76,10 @@ final class DiskMonitor: @unchecked Sendable {
     }
 
     private static func bsdName(of disk: DADisk) -> String? {
+        if let name = DADiskGetBSDName(disk) {
+            let bsd = String(cString: name)
+            if !bsd.isEmpty { return bsd }
+        }
         guard let raw = DADiskCopyDescription(disk) else { return nil }
         let desc = raw as NSDictionary
         let key = kDADiskDescriptionMediaBSDNameKey as String

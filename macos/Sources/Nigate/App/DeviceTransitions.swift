@@ -4,6 +4,8 @@ import Foundation
 @MainActor
 final class DeviceTransitions {
     private var known: [String: NTFSDevice] = [:]
+    // 分区回调或扫描可能先清掉卡片。短暂保留卷名，只用于随后整盘消失的提示，不回填设备列表。
+    private var missing: [String: (device: NTFSDevice, until: ContinuousClock.Instant)] = [:]
     private var pins: [String: DeviceListPin.Pin] = [:]
     private var releaseSequence: [String: UInt64] = [:]
 
@@ -11,6 +13,8 @@ final class DeviceTransitions {
 
     func remember(_ devices: [NTFSDevice]) {
         let livePaths = Set(devices.map(\.devicePath))
+        let now = ContinuousClock.now
+        missing = missing.filter { $0.value.until > now && !livePaths.contains($0.key) }
         for var device in devices {
             if device.volumeUuid?.isEmpty != false,
                let knownUUID = known[device.devicePath]?.volumeUuid {
@@ -26,9 +30,27 @@ final class DeviceTransitions {
         for path in known.keys where !livePaths.contains(path) {
             if !DiskSafety.deviceNodePresent(path) {
                 DiskSafety.clearMountMarker(disk: path)
-                known.removeValue(forKey: path)
+                if let device = known.removeValue(forKey: path) {
+                    rememberMissing(device, at: now)
+                }
             }
         }
+    }
+
+    private func rememberMissing(_ device: NTFSDevice, at now: ContinuousClock.Instant) {
+        missing[device.devicePath] = (device, now + .seconds(3))
+    }
+
+    /// 分区事件只暂存，只有整盘事件才取走快照。当前卡片优先于上次扫描的同一分区。
+    func disconnectedVolumes(
+        bsdName: String, removed: [NTFSDevice], at now: ContinuousClock.Instant = .now
+    ) -> [NTFSDevice] {
+        missing = missing.filter { $0.value.until > now }
+        for device in removed { rememberMissing(device, at: now) }
+        guard DiskSafety.isWholeDisk("/dev/\(bsdName)") else { return [] }
+        let volumes = missing.values.map(\.device).filter { $0.parentDisk == bsdName }
+        for device in volumes { missing.removeValue(forKey: device.devicePath) }
+        return volumes.sorted { $0.disk.localizedStandardCompare($1.disk) == .orderedAscending }
     }
 
     func replaceKnown(_ device: NTFSDevice) {

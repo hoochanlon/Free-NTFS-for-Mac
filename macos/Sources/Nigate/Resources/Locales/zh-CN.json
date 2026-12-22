@@ -479,6 +479,7 @@
     "unmountSuccess": "卷“{name}”已卸载",
     "unmountError": "卸载失败",
     "ejectSuccess": "卷“{name}”已推出。现在可以安全拔出该卷所在的设备。",
+    "deviceDisconnected": "设备“{name}”已断开连接",
     "ejectError": "推出失败",
     "repairing": "正在修复「{name}」…",
     "repairSuccess": "「{name}」已修复并恢复只读",

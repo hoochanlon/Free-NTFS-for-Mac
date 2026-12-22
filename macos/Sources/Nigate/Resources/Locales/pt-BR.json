@@ -479,6 +479,7 @@
     "unmountSuccess": "O volume “{name}” foi desmontado",
     "unmountError": "Falha na desmontagem",
     "ejectSuccess": "O volume “{name}” foi ejetado. Já é seguro desconectar o dispositivo que contém esse volume.",
+    "deviceDisconnected": "O dispositivo “{name}” foi desconectado",
     "ejectError": "Falha na ejeção",
     "repairing": "Reparando “{name}”…",
     "repairSuccess": "O volume “{name}” foi reparado e voltou ao modo somente leitura",

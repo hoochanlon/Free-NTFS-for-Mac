@@ -66,6 +66,7 @@ struct DeviceNotice {
     struct Key: Hashable {
         enum Phase: Hashable {
             case progress, cancelled, success(renamedTo: String?), summary(succeeded: Int, cancelled: Int)
+            case disconnected(disk: String)
         }
         let action: DeviceAction
         let identities: Set<String>
@@ -121,6 +122,19 @@ struct DeviceNotice {
             params["name"] = targets[0].name
         }
         return Result(text: L10n.t(message.key, params), key: key(.success(renamedTo: renamedTo)), isBatch: false)
+    }
+
+    /// 同一物理盘只发一条提示，父盘号不必在每个卷名前重复。
+    static func disconnected(_ volumes: [NTFSDevice], in devices: [NTFSDevice]) -> Result? {
+        guard let first = volumes.first else { return nil }
+        let parent = first.parentDisk
+        let context = volumes + devices.filter { $0.parentDisk != parent }
+        let targets = volumes.map { DeviceNoticeTarget($0, in: context) }
+        let labels = targets.map(\.label).joined(separator: L10n.t("messages.nameListSeparator"))
+        let name = targets[0].path(to: labels)
+        let key = Key(action: .eject, identities: Set(volumes.map(\.identity)),
+                      phase: .disconnected(disk: parent))
+        return Result(text: L10n.t("messages.deviceDisconnected", ["name": name]), key: key, isBatch: false)
     }
 
     var progress: String { "\(title) · \(targets.count)\n\(list)" }
@@ -268,7 +282,8 @@ extension AppModel {
         transitions.pin(device, for: action)
         defer { transitions.scheduleRelease(device.devicePath) }
 
-        func finishOperation() {
+        func finishOperation(succeeded: Bool = false) {
+            if action == .eject { finishEjection(on: device.parentDisk, succeeded: succeeded) }
             clearBusy(busyKey)
             if owner == nil || remaining.isEmpty { endInteractiveAction(owner: ringOwner) }
         }
@@ -293,7 +308,7 @@ extension AppModel {
                 publishDeviceResult(notice.success(result, on: device, renamedTo: action == .rename ? extra : nil))
             }
             // 实际操作完成就解锁，不必等挂载表回读。
-            finishOperation()
+            finishOperation(succeeded: true)
             applyOptimisticDeviceState(action, device, renamedTo: action == .rename ? extra : nil)
             let skipAuto = action == .restore || action == .repair
             await refreshDevicesAfterAction(action, device: device, applyAutoMount: !skipAuto)

@@ -479,6 +479,7 @@
     "unmountSuccess": "„{name}“ wurde deaktiviert.",
     "unmountError": "Deaktivierung fehlgeschlagen",
     "ejectSuccess": "„{name}“ wurde ausgeworfen. Sie können das Gerät mit diesem Volume jetzt sicher trennen.",
+    "deviceDisconnected": "Das Gerät „{name}“ wurde getrennt",
     "ejectError": "Auswerfen fehlgeschlagen",
     "repairing": "„{name}“ wird repariert …",
     "repairSuccess": "„{name}“ wurde repariert und ist wieder schreibgeschützt.",

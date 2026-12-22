@@ -479,6 +479,7 @@
     "unmountSuccess": "卷宗「{name}」已卸載",
     "unmountError": "卸載失敗",
     "ejectSuccess": "卷宗「{name}」已退出。現在可以安全拔除該卷宗所在的裝置。",
+    "deviceDisconnected": "裝置「{name}」已中斷連線",
     "ejectError": "退出失敗",
     "repairing": "正在修復「{name}」…",
     "repairSuccess": "「{name}」已修復並恢復為唯讀",

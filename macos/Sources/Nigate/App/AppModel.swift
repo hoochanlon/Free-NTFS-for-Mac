@@ -111,6 +111,11 @@ final class AppModel: ObservableObject {
     /// 设备结果逐条发送，不经 SwiftUI 合并相邻的状态变化。
     let deviceResults = PassthroughSubject<DeviceNotice.Result, Never>()
     var deviceNoticeWindow = DeviceNoticeWindow()
+    // 整盘消失和 diskutil 返回的先后顺序不固定，推出失败时才补发已收到的断开提示。
+    struct PendingEjection {
+        var disconnect: DeviceNotice.Result?
+    }
+    var pendingEjections: [String: PendingEjection] = [:]
     @Published var islandBatches: [BatchNotice] = [] {
         didSet {
             // 被过滤的批次也留在执行列表里，不能在下一卷重新判定。

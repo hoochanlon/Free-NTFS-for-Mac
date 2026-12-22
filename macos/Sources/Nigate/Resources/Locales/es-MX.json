@@ -479,6 +479,7 @@
     "unmountSuccess": "Se desmontó “{name}”",
     "unmountError": "No se pudo desmontar",
     "ejectSuccess": "Se expulsó “{name}”. Ya puedes desconectar de forma segura el dispositivo que contiene este volumen.",
+    "deviceDisconnected": "Se desconectó el dispositivo “{name}”",
     "ejectError": "No se pudo expulsar",
     "repairing": "Reparando “{name}”…",
     "repairSuccess": "Se reparó “{name}” y se volvió a montar en modo de solo lectura",

@@ -6,13 +6,23 @@ extension AppModel {
     }
 
     /// 物理拔出时不等挂载表回读。残留的 FUSE 标记可能让全量扫描等到超时。
-    func notePhysicalRemoval(bsdName: String) {
+    func notePhysicalRemoval(bsdName: String, afterEject: Bool = false) {
         guard quitPhase != .exiting else { return }
         let gone: (NTFSDevice) -> Bool = {
             DiskSafety.isRemovedByDisappearance(deviceDisk: $0.disk, disappearedBSDName: bsdName)
         }
         let removed = devices.filter(gone)
         let removedKnown = transitions.knownDevices.filter(gone)
+        // 分区可能已全部被摘掉，仍需处理最后的整盘回调。
+        let volumes = transitions.disconnectedVolumes(bsdName: bsdName, removed: removedKnown + removed)
+        if !afterEject, quitPhase == .idle, settings.dynamicIslandHints, !formatBusyDisks.contains(bsdName),
+           let result = DeviceNotice.disconnected(volumes, in: devices) {
+            if pendingEjections[bsdName] != nil {
+                pendingEjections[bsdName]?.disconnect = result
+            } else {
+                publishDeviceResult(result)
+            }
+        }
         guard !removed.isEmpty || !removedKnown.isEmpty else { return }
 
         devices.removeAll(where: gone)
@@ -22,7 +32,7 @@ extension AppModel {
             transitions.dropPin(item.devicePath)
             bottomProgress.removeDisappearedDevice(id: item.devicePath)
             clearBusy(item.devicePath)
-            if !formatBusyDisks.contains(item.parentDisk) {
+            if !formatBusyDisks.contains(item.parentDisk), pendingEjections[item.parentDisk] == nil {
                 clearBusy(item.parentDisk)
             }
         }
@@ -46,12 +56,20 @@ extension AppModel {
     func markBusy(_ device: NTFSDevice, for action: DeviceAction) -> String {
         let key = action == .format || action == .eject ? device.parentDisk : device.devicePath
         if action == .format { formatBusyDisks.insert(key) }
+        if action == .eject { pendingEjections[key] = PendingEjection() }
         // 替换整个集合，确保界面收到状态变更。
         var next = busyDisks
         next.insert(key)
         busyDisks = next
         publishDiskActivity()
         return key
+    }
+
+    func finishEjection(on parent: String, succeeded: Bool) {
+        let pending = pendingEjections.removeValue(forKey: parent)
+        if !succeeded, quitPhase == .idle, let result = pending?.disconnect {
+            publishDeviceResult(result)
+        }
     }
 
     func clearBusy(_ key: String) {
@@ -92,13 +110,15 @@ extension AppModel {
                 transitions.replaceKnown(devices[idx])
             }
             bottomProgress.remove(.unmount, id: device.devicePath)
-        case .eject, .format:
+        case .eject:
+            // 成功推出也清理同盘其他分区和残留标记，但不再通知断开。
+            bottomProgress.remove(.eject, id: device.devicePath)
+            notePhysicalRemoval(bsdName: device.parentDisk, afterEject: true)
+            return
+        case .format:
             transitions.dropPins(onParent: device.parentDisk)
             devices.removeAll(where: match)
             transitions.forget(device.devicePath)
-            if action == .eject {
-                bottomProgress.remove(.eject, id: device.devicePath)
-            }
         case .rename:
             let trimmed = renamedTo?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             guard !trimmed.isEmpty, trimmed != device.volumeName,

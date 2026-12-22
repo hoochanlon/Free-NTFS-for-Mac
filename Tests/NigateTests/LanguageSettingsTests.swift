@@ -355,6 +355,7 @@ final class LanguageSettingsTests: XCTestCase {
             "messages.fsKitMountReadWriteSuccess": fsKit,
             "messages.unmountSuccess": volume,
             "messages.ejectSuccess": volume,
+            "messages.deviceDisconnected": volume,
             "messages.restoreSuccess": volume,
             "messages.repairSuccess": volume,
             "messages.renameSuccess": ["name": "toshiba 32", "newName": "Archive 01"],
