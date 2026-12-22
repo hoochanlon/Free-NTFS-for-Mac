@@ -139,4 +139,5 @@ swift test                       # 运行测试
 
 </div>
 
-<p align="center">感谢所有<a href="ACKNOWLEDGMENTS.md">贡献者</a>。</p>
+<p align="center">感谢所有<a href="ACKNOWLEDGMENTS.md">贡献者</a>。<br>
+也谢谢国立台中教育大学那位在课程网页上留下《海海人生》的朋友。</p>

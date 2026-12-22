@@ -125,4 +125,5 @@ swift test                       # テストを実行
 
 </div>
 
-<p align="center"><a href="ACKNOWLEDGMENTS.md">ご協力いただいた皆さま</a>に感謝します。</p>
+<p align="center"><a href="ACKNOWLEDGMENTS.md">ご協力いただいた皆さま</a>に感謝します。<br>
+そして、講義のページに「海海人生」を載せてくださった国立台中教育大学の方にも。</p>

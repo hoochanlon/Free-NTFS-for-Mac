@@ -125,4 +125,5 @@ The Bash scripts in `ninja/` run independently of the Nigate app. See the [Ninja
 
 </div>
 
-<p align="center">Thanks to all our <a href="ACKNOWLEDGMENTS.md">contributors</a>.</p>
+<p align="center">Thanks to all our <a href="ACKNOWLEDGMENTS.md">contributors</a>.<br>
+And thanks to the person at National Taichung University of Education who shared “海海人生” on a course page.</p>

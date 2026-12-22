@@ -139,4 +139,5 @@ swift test                       # 執行測試
 
 </div>
 
-<p align="center">感謝所有<a href="ACKNOWLEDGMENTS.md">貢獻者</a>。</p>
+<p align="center">感謝所有<a href="ACKNOWLEDGMENTS.md">貢獻者</a>。<br>
+也謝謝那位在課程網頁上留下《海海人生》的中教大朋友。</p>
