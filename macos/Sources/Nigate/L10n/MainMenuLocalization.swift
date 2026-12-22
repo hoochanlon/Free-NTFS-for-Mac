@@ -4,6 +4,9 @@ import AppKit
 @MainActor
 final class MainMenuLocalization: NSObject {
     private weak var appliedBar: NSMenu?
+    private weak var visibleHelpMenu: NSMenu?
+    // NSApp.helpMenu 设为 nil 时 AppKit 会自行挑选菜单插入搜索框，改用不挂到菜单栏的菜单。
+    private let helpSearchMenu = NSMenu()
     private var updating = false
 
     override init() {
@@ -15,14 +18,19 @@ final class MainMenuLocalization: NSObject {
 
     // SwiftUI 可能分多步插入菜单。等插入结束，在窗口更新前一次处理，不在插入回调中删除。
     func refreshIfNeeded() {
-        if appliedBar !== NSApp.mainMenu { refresh() }
+        // SwiftUI 更新命令时可能重新指定系统帮助菜单，即使菜单栏本身没变。
+        if appliedBar !== NSApp.mainMenu || NSApp.helpMenu !== helpSearchMenu { refresh() }
     }
 
     func refresh() {
         guard !updating, let bar = NSApp.mainMenu else { return }
         updating = true
         defer { updating = false }
-        Self.apply(to: bar, windows: NSApp.windowsMenu, help: NSApp.helpMenu, services: NSApp.servicesMenu)
+        if NSApp.helpMenu !== helpSearchMenu {
+            visibleHelpMenu = NSApp.helpMenu
+            NSApp.helpMenu = helpSearchMenu
+        }
+        Self.apply(to: bar, windows: NSApp.windowsMenu, help: visibleHelpMenu, services: NSApp.servicesMenu)
         appliedBar = bar
     }
 
@@ -33,7 +41,7 @@ final class MainMenuLocalization: NSObject {
                 // 主菜单开始跟踪时，系统可能刚重新校验过「隐藏」等命令。
                 updating = true
                 defer { updating = false }
-                for case let submenu? in [bar.items.first?.submenu, NSApp.helpMenu] {
+                for case let submenu? in [bar.items.first?.submenu, visibleHelpMenu] {
                     Self.localizeCommands(in: submenu, services: NSApp.servicesMenu)
                 }
             } else {
@@ -90,8 +98,9 @@ final class MainMenuLocalization: NSObject {
         "menu.enterFullScreen", "menu.exitFullScreen"
     ]
     private static let commandKeys: Set<String> = [
-        "app.about", "menu.quit", "menu.guide", "menu.github", "menu.services",
-        "menu.hide", "menu.hideOthers", "menu.showAll"
+        "app.about", "about.checkUpdates", "menu.quit",
+        "menu.guide", "about.visitWebsite", "menu.github",
+        "menu.services", "menu.hide", "menu.hideOthers", "menu.showAll"
     ]
     private static let serviceKeys: Set<String> = ["menu.servicesDevelopment", "menu.servicesSettings"]
     private static let removedKeys: Set<String> = ["menu.edit", "menu.view", "menu.format"]

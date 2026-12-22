@@ -598,6 +598,7 @@
     "bluesky": "Bluesky",
     "ok": "OK",
     "checkUpdates": "アップデートを確認",
+    "visitWebsite": "公式サイトを開く",
     "checkingUpdates": "アップデートを確認中…",
     "upToDate": "最新バージョン（{version}）を使用しています。",
     "updateAvailable": "新しいバージョン {version} が利用可能です。",

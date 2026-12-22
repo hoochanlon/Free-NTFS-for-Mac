@@ -234,6 +234,8 @@ build_app() (
   chmod +x "$APP/Contents/MacOS/Nigate"
   /usr/bin/install -m 755 "$MACOS_ROOT/Scripts/nigate.sh" "$APP/Contents/Resources/bin/nigate"
   cp "$MACOS_ROOT/Info.plist" "$APP_PLIST"
+  plutil -insert HighlightNigateTextOnUpdate -bool "$HIGHLIGHT_NIGATE_TEXT_ON_UPDATE" "$APP_PLIST"
+  validate_plist_value "$APP_PLIST" HighlightNigateTextOnUpdate "$HIGHLIGHT_NIGATE_TEXT_ON_UPDATE"
   # macOS 从主应用包读取权限说明，而不是 SwiftPM 的 Nigate_Nigate.bundle。
   cp -R "$MACOS_ROOT/Resources/"*.lproj "$APP/Contents/Resources/"
   plutil -lint "$APP/Contents/Resources/"*.lproj/InfoPlist.strings

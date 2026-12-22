@@ -23,6 +23,7 @@ read_build_flag() {
 }
 
 read_build_flag IncludeCyberpunk2027 INCLUDE_CYBERPUNK_2027
+read_build_flag HighlightNigateTextOnUpdate HIGHLIGHT_NIGATE_TEXT_ON_UPDATE
 read_build_flag ShowMyNameBadge SHOW_MY_NAME_BADGE
 read_build_flag ShowMITLicenseBadge SHOW_MIT_LICENSE_BADGE
 

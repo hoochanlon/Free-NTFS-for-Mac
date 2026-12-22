@@ -259,5 +259,6 @@ struct AppAlert: Identifiable, Equatable {
 let appId = "io.hoochanlon.github"
 let githubReleases = "https://github.com/hoochanlon/Free-NTFS-for-Mac/releases"
 let githubRepo = "https://github.com/hoochanlon/Free-NTFS-for-Mac"
+let nigateWebsite = "https://hoochanlon.github.io/Free-NTFS-for-Mac/"
 let authorBlog = "https://hoochanlon.github.io"
 let authorEmail = "hoochanlon@outlook.com"

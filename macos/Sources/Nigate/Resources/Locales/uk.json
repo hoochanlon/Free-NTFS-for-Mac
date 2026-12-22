@@ -598,6 +598,7 @@
     "bluesky": "Bluesky",
     "ok": "OK",
     "checkUpdates": "Перевірити наявність оновлень",
+    "visitWebsite": "Відкрити сайт",
     "checkingUpdates": "Перевірка наявності оновлень…",
     "upToDate": "Ви використовуєте найновішу версію ({version}).",
     "updateAvailable": "Доступна версія {version}.",

@@ -9,6 +9,9 @@
          love-1、love-2、love-3 分别对应 madewithlove-1.svg、madewithlove-2.svg、madewithlove-3.svg。仅打包选中的 SVG。 -->
     <key>MadeInBadge</key>
     <string>love-3</string>
+    <!-- 完整版和 Lite 版标题栏：true 让「Nigate」文字在长按图标和检查更新时同步渐变，false 仅图标渐变。 -->
+    <key>HighlightNigateTextOnUpdate</key>
+    <true/>
     <!-- 完整版和 Lite 版的「关于」窗口：true 显示作者签名，false 隐藏且不打包 hwuchenglung.svg。 -->
     <key>ShowMyNameBadge</key>
     <true/>

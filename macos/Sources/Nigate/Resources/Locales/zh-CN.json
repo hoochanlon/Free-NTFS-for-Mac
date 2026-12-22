@@ -598,6 +598,7 @@
     "bluesky": "Bluesky",
     "ok": "确定",
     "checkUpdates": "检查更新",
+    "visitWebsite": "访问官网",
     "checkingUpdates": "正在检查更新...",
     "upToDate": "当前已是最新版本（{version}）。",
     "updateAvailable": "发现新版本 {version}。",

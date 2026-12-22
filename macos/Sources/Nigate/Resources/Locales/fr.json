@@ -598,6 +598,7 @@
     "bluesky": "Bluesky",
     "ok": "OK",
     "checkUpdates": "Rechercher les mises à jour",
+    "visitWebsite": "Visiter le site officiel",
     "checkingUpdates": "Recherche de mises à jour…",
     "upToDate": "Vous utilisez la dernière version ({version}).",
     "updateAvailable": "La version {version} est disponible.",

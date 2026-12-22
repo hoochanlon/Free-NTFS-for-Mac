@@ -10,6 +10,23 @@ enum NigateLaunchOptions {
     }
 }
 
+/// swift run 可读取完整构建配置；两版成品仅在 Info.plist 中保留运行时需要的开关。
+@MainActor
+enum NigateBuildConfig {
+    static let swiftPMFlags: [String: Any]? = {
+        guard let url = Bundle.module.url(forResource: "BuildConfig", withExtension: "plist") else { return nil }
+        guard let data = try? Data(contentsOf: url),
+              let flags = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any]
+        else { return [:] }
+        return flags
+    }()
+
+    static let highlightNigateTextOnUpdate: Bool = {
+        let key = "HighlightNigateTextOnUpdate"
+        return Bundle.main.object(forInfoDictionaryKey: key) as? Bool ?? swiftPMFlags?[key] as? Bool ?? false
+    }()
+}
+
 // swift run 直接启动 SwiftPM 的可执行文件。系统文件选择器还会检查主程序旁的
 // .lproj，不能只依赖嵌入的 Info.plist 或 Nigate_Nigate.bundle 内的 JSON。
 @main
@@ -50,8 +67,10 @@ struct NigateApp: App {
     // 只让语言变化更新 SwiftUI 的命令源，避免打开菜单时用上一次的文案覆盖当前语言。
     private struct CommandTitles: Equatable {
         let about = L10n.t("app.about")
+        let checkUpdates = L10n.t("about.checkUpdates")
         let quit = L10n.t("menu.quit")
         let guide = L10n.t("menu.guide")
+        let visitWebsite = L10n.t("about.visitWebsite")
         let github = L10n.t("menu.github")
     }
 
@@ -90,6 +109,9 @@ struct NigateApp: App {
             CommandGroup(replacing: .sidebar) {}
             CommandGroup(replacing: .appInfo) {
                 Button(commandTitles.about) { model.aboutOpen = true }
+                Button(commandTitles.checkUpdates) {
+                    Task { await model.checkUpdates() }
+                }
             }
             CommandGroup(replacing: .appTermination) {
                 Button(commandTitles.quit) { model.requestQuit() }
@@ -98,6 +120,9 @@ struct NigateApp: App {
             CommandGroup(replacing: .help) {
                 if model.hasGuide {
                     Button(commandTitles.guide) { model.setTab(.help) }
+                }
+                Button(commandTitles.visitWebsite) {
+                    if let url = URL(string: nigateWebsite) { NSWorkspace.shared.open(url) }
                 }
                 Button(commandTitles.github) {
                     if let url = URL(string: githubRepo + "/issues") { NSWorkspace.shared.open(url) }

@@ -52,13 +52,7 @@ struct AboutSheet: View {
     }
 
     // swift run 保留配置文件；打包后的应用以各自的 SVG 是否存在为准。
-    private static let buildFlags: [String: Any]? = {
-        guard let url = Bundle.module.url(forResource: "BuildConfig", withExtension: "plist") else { return nil }
-        guard let data = try? Data(contentsOf: url),
-              let flags = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any]
-        else { return [:] }
-        return flags
-    }()
+    private static let buildFlags = NigateBuildConfig.swiftPMFlags
 
     private static let myNameBadge: NSImage? = {
         if let buildFlags, buildFlags["ShowMyNameBadge"] as? Bool != true { return nil }
@@ -170,8 +164,13 @@ struct AboutSheet: View {
             }
             .font(.body)
             badgeRow
-            Button(L10n.t("about.checkUpdates")) {
-                Task { await model.checkUpdates() }
+            HStack(spacing: 12) {
+                Button(L10n.t("about.checkUpdates")) {
+                    Task { await model.checkUpdates() }
+                }
+                Button(L10n.t("about.visitWebsite")) {
+                    if let url = URL(string: nigateWebsite) { NSWorkspace.shared.open(url) }
+                }
             }
             .controlSize(.large)
             .frame(maxWidth: .infinity)

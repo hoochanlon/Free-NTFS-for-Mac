@@ -139,6 +139,10 @@ extension AppModel {
     }
 
     func checkUpdates() async {
+        guard !isCheckingUpdates else { return }
+        isCheckingUpdates = true
+        defer { isCheckingUpdates = false }
+
         updateCheckNotices.send(L10n.t("about.checkingUpdates"))
         guard let url = URL(string: "https://api.github.com/repos/hoochanlon/Free-NTFS-for-Mac/releases/latest") else { return }
         do {

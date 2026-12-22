@@ -32,15 +32,18 @@ final class MainMenuLocalizationTests: XCTestCase {
     func testApplicationAndHelpFollowLanguageAfterSystemRewrites() async {
         let application = NSApplication.shared
         let previousBar = application.mainMenu
+        let previousHelp = application.helpMenu
         let previousLanguage = L10n.language
         defer {
             application.mainMenu = previousBar
+            application.helpMenu = previousHelp
             L10n.apply(previousLanguage)
         }
         L10n.apply(.zhCN)
         let bar = NSMenu()
         let app = addMenu("Nigate", to: bar)
         let about = app.addItem(withTitle: "About", action: nil, keyEquivalent: "")
+        let checkUpdates = app.addItem(withTitle: "Check for Updates", action: nil, keyEquivalent: "")
         let services = addMenu("Services", to: app)
         let hide = app.addItem(withTitle: "Hide Nigate", action: nil, keyEquivalent: "h")
         let others = app.addItem(withTitle: "Hide Others", action: #selector(NSApplication.hideOtherApplications(_:)), keyEquivalent: "h")
@@ -48,11 +51,24 @@ final class MainMenuLocalizationTests: XCTestCase {
         let quit = app.addItem(withTitle: "Quit", action: nil, keyEquivalent: "q")
         let help = addMenu("Help", to: bar)
         let guide = help.addItem(withTitle: "指南手册", action: nil, keyEquivalent: "")
+        let website = help.addItem(withTitle: "访问官网", action: nil, keyEquivalent: "")
         let github = help.addItem(withTitle: "反馈到 GitHub Issue", action: nil, keyEquivalent: "")
         application.mainMenu = bar
+        application.helpMenu = help
         let localization = MainMenuLocalization()
         localization.refresh()
+        let searchMenu = application.helpMenu
+        XCTAssertNotNil(searchMenu)
+        XCTAssertNil(searchMenu?.supermenu)
+        XCTAssertTrue(help.supermenu === bar)
+        XCTAssertEqual(help.items, [guide, website, github])
         XCTAssertEqual([hide.title, others.title, show.title], ["隐藏Nigate", "隐藏其他", "全部显示"])
+
+        // SwiftUI 更新命令时可能把搜索框重新挂回同一菜单栏。
+        application.helpMenu = help
+        localization.refreshIfNeeded()
+        XCTAssertTrue(application.helpMenu === searchMenu)
+        XCTAssertEqual(help.items, [guide, website, github])
 
         // 模拟 AppKit 校验命令和 SwiftUI 延迟插入格式菜单。
         hide.title = "Hide Nigate"
@@ -84,10 +100,13 @@ final class MainMenuLocalizationTests: XCTestCase {
             XCTAssertEqual(provider.title, "Activity Monitor")
             // 旧命令在切换后再次写入，不能把菜单拉回上一种语言。
             guide.title = "指南手册"
+            website.title = "访问官网"
             github.title = "反馈到 GitHub Issue"
             XCTAssertEqual(guide.title, L10n.t("menu.guide"))
+            XCTAssertEqual(website.title, L10n.t("about.visitWebsite"))
             XCTAssertEqual(github.title, L10n.t("menu.github"))
             XCTAssertEqual(about.title, L10n.t("app.about"))
+            XCTAssertEqual(checkUpdates.title, L10n.t("about.checkUpdates"))
             XCTAssertEqual(quit.title, L10n.t("menu.quit"))
             XCTAssertEqual(services.title, L10n.t("menu.services"))
             XCTAssertEqual(hide.title, L10n.t("menu.hide", ["app": "Nigate"]))
