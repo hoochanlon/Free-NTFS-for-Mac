@@ -740,8 +740,12 @@ private struct SkinPreview: View {
     let store: SkinImageStore
     @Binding var previewID: String?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var image: CGImage?
+    @State private var loadedImage: CGImage?
     @State private var movie: AVURLAsset?
+
+    private var image: CGImage? {
+        SkinImageStore.builtInPreviews[id] ?? loadedImage
+    }
 
     private var shouldPlay: Bool {
         // 减弱动态效果只限制自动播放，仍允许用户主动预览自定义视频。
@@ -768,11 +772,11 @@ private struct SkinPreview: View {
             .contentShape(Rectangle())
             .task(id: shouldPlay) {
                 movie = nil
-                // 卡片按壁纸 ID 创建，切换播放状态时复用已加载的封面。
+                // 仅自定义背景或缺少随包封面时才从原始媒体生成预览。
                 if image == nil {
                     let preview = await store.image(for: id, maxPixelSize: 560, isPreview: true)
                     guard !Task.isCancelled else { return }
-                    image = preview
+                    loadedImage = preview
                 }
                 guard shouldPlay else { return }
                 let asset = image == nil ? nil : await SkinVideo.loadAsset(for: id, from: store)

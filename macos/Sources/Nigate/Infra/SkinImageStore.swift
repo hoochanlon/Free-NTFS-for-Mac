@@ -20,6 +20,12 @@ actor SkinImageStore {
     ]
     static let builtIns = catalog.map(\.id)
 
+    // 首次显示皮肤页时只解码一次随包的 640 × 360 封面，不在主线程读取原图或抽取视频帧。
+    static let builtInPreviews: [String: CGImage] = builtIns.reduce(into: [:]) { previews, id in
+        guard let url = Bundle.module.url(forResource: "\(id).preview", withExtension: "jpg", subdirectory: "Wallpapers") else { return }
+        previews[id] = thumbnail(at: url, maxPixelSize: 640)
+    }
+
     static func migratedSkinID(_ id: String) -> String {
         catalog.first { $0.replaces.contains(id) }?.id ?? id
     }

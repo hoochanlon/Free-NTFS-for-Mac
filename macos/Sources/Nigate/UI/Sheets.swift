@@ -174,9 +174,17 @@ struct AboutSheet: View {
         }
     }
 
-    private static let mitLicenseBadge: NSImage? = {
+    private static let mitLicenseBadge: (light: NSImage, dark: NSImage)? = {
         if let buildFlags, buildFlags["ShowMITLicenseBadge"] as? Bool != true { return nil }
-        return AboutGlyph.loadSVG("mit-license", in: "Badges")
+        guard let url = Bundle.module.url(forResource: "mit-license", withExtension: "svg", subdirectory: "Badges"),
+              let data = try? Data(contentsOf: url),
+              let light = NSImage(data: data) else { return nil }
+
+        // MIT 官方色板：深色背景改用亮红和浅银灰，保持小字清晰。
+        let darkSVG = String(decoding: data, as: UTF8.self)
+            .replacingOccurrences(of: "#750014", with: "#ff1423")
+            .replacingOccurrences(of: "#626a73", with: "#b8c2cc")
+        return (light, NSImage(data: Data(darkSVG.utf8)) ?? light)
     }()
     private static let paperclip = AboutGlyph.loadSVG("paperclip", in: "Icons")
 
@@ -194,13 +202,12 @@ struct AboutSheet: View {
                         .accessibilityLabel(Text(verbatim: badge.label))
                 }
                 if let license = Self.mitLicenseBadge {
-                    Image(nsImage: license)
+                    Image(nsImage: colorScheme == .dark ? license.dark : license.light)
                         .resizable()
-                        .renderingMode(.template)
+                        .renderingMode(.original)
                         .interpolation(.high)
                         .scaledToFit()
                         .frame(width: 54, height: 54)
-                        .foregroundStyle(.primary)
                         .accessibilityLabel(Text(verbatim: "MIT License"))
                 }
             }

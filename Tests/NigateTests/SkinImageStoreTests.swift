@@ -201,6 +201,15 @@ final class SkinImageStoreTests: XCTestCase {
         }
     }
 
+    func testBuiltInPreviewsAreAvailableSynchronously() throws {
+        for id in SkinImageStore.builtIns {
+            let poster = try XCTUnwrap(SkinImageStore.builtInPreviews[id], id)
+            XCTAssertEqual(poster.width, 640, id)
+            XCTAssertEqual(poster.height, 360, id)
+            XCTAssertTrue(SkinImageStore.builtInPreviews[id] === poster, id)
+        }
+    }
+
     func testBundledBackgroundsAreReadableAndNotRemovable() async throws {
         let store = SkinImageStore(directory: try temporaryRoot().appending(component: "Backgrounds"))
         let icon = try XCTUnwrap(Bundle.module.url(forResource: "cyber-eye", withExtension: "svg", subdirectory: "Icons"))
