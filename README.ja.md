@@ -7,6 +7,8 @@
 <p align="center">macOS 14 以降で NTFS ドライブを読み書きできる、無料のオープンソースアプリです。</p>
 
 <p align="center">
+  <a href="./LICENSE"><img src="./assets/images/license/mit-license.svg" alt="MIT ライセンス" width="56" height="56" align="middle" /></a>
+  &emsp;
   <a href="mailto:hoochanlon@outlook.com"><img src="./assets/images/badges/hwuchenglung.svg" alt="作者・胡成龍の署名（クリックして作者にメールを送る）" width="88" align="middle" /></a>
   &emsp;
   <img src="./assets/images/badges/madeintaiwan-2.svg" alt="台湾製" width="100" align="middle" />

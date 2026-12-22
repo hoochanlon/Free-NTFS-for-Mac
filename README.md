@@ -7,6 +7,8 @@
 <p align="center">免費開源的 NTFS 讀寫工具，適用於 macOS 14 以上版本。</p>
 
 <p align="center">
+  <a href="./LICENSE"><img src="./assets/images/license/mit-license.svg" alt="MIT 授權條款" width="56" height="56" align="middle" /></a>
+  &emsp;
   <a href="mailto:hoochanlon@outlook.com"><img src="./assets/images/badges/hwuchenglung.svg" alt="作者胡成龍的簽名（點此寄信給作者）" width="88" align="middle" /></a>
   &emsp;
   <img src="./assets/images/badges/madeintaiwan-2.svg" alt="台灣製造" width="100" align="middle" />

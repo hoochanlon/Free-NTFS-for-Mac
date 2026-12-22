@@ -7,6 +7,8 @@
 <p align="center">A free, open-source app for reading and writing NTFS drives on macOS 14 or later.</p>
 
 <p align="center">
+  <a href="./LICENSE"><img src="./assets/images/license/mit-license.svg" alt="MIT License" width="56" height="56" align="middle" /></a>
+  &emsp;
   <a href="mailto:hoochanlon@outlook.com"><img src="./assets/images/badges/hwuchenglung.svg" alt="Signature of Hwu Cheng-lung (click to email the author)" width="88" align="middle" /></a>
   &emsp;
   <img src="./assets/images/badges/madeintaiwan-2.svg" alt="Made in Taiwan" width="100" align="middle" />
