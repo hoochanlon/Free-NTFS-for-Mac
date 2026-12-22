@@ -16,7 +16,7 @@
 
 <div class="language-switcher" align="center" markdown="1">
 
-**國家／語言：** [<img src="./assets/images/flags/tw.svg" alt="" width="18" height="18" align="texttop" />&nbsp;正體中文（台灣）](README.md) &nbsp;·&nbsp;
+**國家／語言：** [<img src="./assets/images/flags/tw.svg" alt="" width="18" height="18" align="texttop" />&nbsp;正體中文](README.md) &nbsp;·&nbsp;
 [<img src="./assets/images/flags/cn.svg" alt="" width="18" height="18" align="texttop" />&nbsp;简体中文](README.zh-CN.md) &nbsp;·&nbsp;
 [<img src="./assets/images/flags/us.svg" alt="" width="18" height="18" align="texttop" />&nbsp;English](README.en.md) &nbsp;·&nbsp;
 [<img src="./assets/images/flags/jp.svg" alt="" width="18" height="18" align="texttop" />&nbsp;日本語](README.ja.md)
@@ -38,7 +38,7 @@
 2. 開啟 Nigate，在「系統相依項目」中按一下「檢查相依項目」。預設的讀寫方式需要 macFUSE 和 `ntfs-3g`。若有缺少的元件，請按一下「一鍵安裝相依項目」，依照系統提示核准延伸功能後再檢查一次。
 3. 接上 NTFS 磁碟，在「NTFS 卷宗」中找到要使用的卷宗，按一下「讀寫」，再依提示以管理者身分授權。掛載成功後，就能在 Finder 中寫入檔案。
 
-Nigate 也能自動掛載磁碟、一次切換多個卷宗的讀寫模式，並在傳輸檔案時防止 Mac 進入睡眠。應用程式介面和[完整版內建指南](macos/Sources/Nigate/Resources/Help/help.zh-TW.md)支援正體中文（台灣）等 11 種語言。預設會跟隨系統語言，也可以在「設定 → 語言」中切換。
+Nigate 也能自動掛載磁碟、一次切換多個卷宗的讀寫模式，並在傳輸檔案時防止 Mac 進入睡眠。應用程式介面和[完整版內建指南](macos/Sources/Nigate/Resources/Help/help.zh-TW.md)支援正體中文等 11 種語言。預設會跟隨系統語言，也可以在「設定 → 語言」中切換。
 
 <p align="center">
   <img width="720" height="487" alt="demo" src="./assets/images/demo.gif" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async" /><br />
@@ -112,7 +112,7 @@ swift test                       # 執行測試
 
 第一次執行時，指令稿會在 `.cache/preview-venv` 建立虛擬環境，並連上網路安裝 `Markdown` 和 `PyYAML`。之後只要執行相同的指令即可，不必手動啟用虛擬環境。
 
-用瀏覽器開啟 `http://127.0.0.1:4173/`，即可在頁面頂端切換簡體中文、正體中文（台灣）、英文和日文。儲存 `README*.md`、`assets/css/theme.css` 或 `assets/js/theme.js` 後，頁面會自動重新整理。在「終端機」按下 `Ctrl+C` 即可停止預覽。
+用瀏覽器開啟 `http://127.0.0.1:4173/`，即可在頁面頂端切換簡體中文、正體中文、英文和日文。儲存 `README*.md`、`assets/css/theme.css` 或 `assets/js/theme.js` 後，頁面會自動重新整理。在「終端機」按下 `Ctrl+C` 即可停止預覽。
 
 ## ninja 命令列指令稿
 

@@ -16,7 +16,7 @@
 
 <div class="language-switcher" align="center" markdown="1">
 
-**国家／语言：** [<img src="./assets/images/flags/tw.svg" alt="" width="18" height="18" align="texttop" />&nbsp;正體中文（台灣）](README.md) &nbsp;·&nbsp;
+**国家／语言：** [<img src="./assets/images/flags/tw.svg" alt="" width="18" height="18" align="texttop" />&nbsp;正體中文](README.md) &nbsp;·&nbsp;
 [<img src="./assets/images/flags/cn.svg" alt="" width="18" height="18" align="texttop" />&nbsp;简体中文](README.zh-CN.md) &nbsp;·&nbsp;
 [<img src="./assets/images/flags/us.svg" alt="" width="18" height="18" align="texttop" />&nbsp;English](README.en.md) &nbsp;·&nbsp;
 [<img src="./assets/images/flags/jp.svg" alt="" width="18" height="18" align="texttop" />&nbsp;日本語](README.ja.md)
@@ -38,7 +38,7 @@
 2. 打开 Nigate，在「系统依赖」中点击「检查依赖」。默认读写方式需要 macFUSE 和 `ntfs-3g`。如有缺失，点击「一键安装依赖」，按系统提示批准扩展后重新检查。
 3. 接入 NTFS 磁盘，在「NTFS 卷」中找到目标卷，点击「读写」，按提示进行管理员授权。挂载成功后即可在 Finder 中写入文件。
 
-Nigate 也支持自动挂载、批量切换读写模式，并可在传输文件时防止 Mac 休眠。应用界面和[完整版内置指南](macos/Sources/Nigate/Resources/Help/help.zh-CN.md)支持简体中文、[正体中文（台湾）](macos/Sources/Nigate/Resources/Help/help.zh-TW.md)等 11 种语言，默认跟随系统，可在「设置 → 语言」中切换。
+Nigate 也支持自动挂载、批量切换读写模式，并可在传输文件时防止 Mac 休眠。应用界面和[完整版内置指南](macos/Sources/Nigate/Resources/Help/help.zh-CN.md)支持简体中文、[正体中文](macos/Sources/Nigate/Resources/Help/help.zh-TW.md)等 11 种语言，默认跟随系统，可在「设置 → 语言」中切换。
 
 <p align="center">
   <img width="720" height="487" alt="demo" src="./assets/images/demo.gif" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async" /><br />
@@ -112,7 +112,7 @@ swift test                       # 运行测试
 
 首次运行时，脚本会在 `.cache/preview-venv` 创建虚拟环境并联网安装 `Markdown`。之后运行同一条命令即可，无需手动激活环境。
 
-用浏览器打开 `http://127.0.0.1:4173/`，可在页面顶部切换简体中文、正体中文（台湾）、英文和日文。保存 `README*.md`、`assets/css/theme.css` 或 `assets/js/theme.js` 后，页面会自动刷新。在终端按 `Ctrl+C` 停止预览。
+用浏览器打开 `http://127.0.0.1:4173/`，可在页面顶部切换简体中文、正体中文、英文和日文。保存 `README*.md`、`assets/css/theme.css` 或 `assets/js/theme.js` 后，页面会自动刷新。在终端按 `Ctrl+C` 停止预览。
 
 ## ninja 命令行脚本
 
