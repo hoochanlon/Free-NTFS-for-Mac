@@ -516,30 +516,48 @@ struct MainTabBar: View {
 }
 
 struct MainTabButtons: View {
-    @EnvironmentObject private var model: AppModel
-
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            buttons(padding: 12)
-            buttons(padding: 8)
-            buttons(padding: 6).fontWidth(.condensed)
+            MainTabRow(horizontalPadding: 12)
+            MainTabRow(horizontalPadding: 8)
+            MainTabRow(horizontalPadding: 6).fontWidth(.condensed)
         }
     }
+}
 
-    private func buttons(padding: CGFloat) -> some View {
+// 每种候选布局独立匹配几何位置，避免 ViewThatFits 测量时同一标签有多个来源。
+private struct MainTabRow: View {
+    @EnvironmentObject private var model: AppModel
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Namespace private var tabFrames
+    let horizontalPadding: CGFloat
+
+    var body: some View {
         HStack(spacing: 6) {
-            tabButton(.dependencies, "puzzlepiece.extension", L10n.t("tabs.dependencies"), padding: padding)
-            tabButton(.devices, "externaldrive", L10n.t("tabs.devices"), padding: padding)
+            tabButton(.dependencies, "puzzlepiece.extension", L10n.t("tabs.dependencies"))
+            tabButton(.devices, "externaldrive", L10n.t("tabs.devices"))
             if model.hasGuide {
-                tabButton(.help, "questionmark.circle", L10n.t("tabs.help"), padding: padding)
+                tabButton(.help, "questionmark.circle", L10n.t("tabs.help"))
             }
-            tabButton(.settings, "gearshape", L10n.t("tabs.settings"), padding: padding)
+            tabButton(.settings, "gearshape", L10n.t("tabs.settings"))
         }
         .fixedSize()
+        .background {
+            // 普通标签共用一个胶囊；只有进出皮肤页时才移除或插入它。
+            if model.tab != .skins {
+                Capsule()
+                    .fill(Color.accentColor.opacity(0.16))
+                    .matchedGeometryEffect(id: model.tab, in: tabFrames, isSource: false)
+                    .transition(.opacity)
+                    .allowsHitTesting(false)
+            }
+        }
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.18), value: model.tab)
     }
 
-    private func tabButton(_ tab: AppTab, _ icon: String, _ title: String, padding: CGFloat) -> some View {
+    private func tabButton(_ tab: AppTab, _ icon: String, _ title: String) -> some View {
         Button {
+            guard model.tab != tab else { return }
             model.setTab(tab)
         } label: {
             HStack(spacing: 6) {
@@ -547,13 +565,14 @@ struct MainTabButtons: View {
                 Text(title)
             }
             .font(.system(size: 13, weight: .semibold))
-            .padding(.horizontal, padding)
+            .padding(.horizontal, horizontalPadding)
             .padding(.vertical, 7)
-            .background(model.tab == tab ? Color.accentColor.opacity(0.16) : Color.clear, in: Capsule())
             .contentShape(Rectangle())
             .foregroundStyle(model.tab == tab ? Color.accentColor : Color.primary.opacity(0.75))
         }
         .buttonStyle(.plain)
+        .matchedGeometryEffect(id: tab, in: tabFrames)
+        .accessibilityAddTraits(model.tab == tab ? .isSelected : [])
     }
 }
 
