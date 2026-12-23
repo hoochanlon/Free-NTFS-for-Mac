@@ -705,6 +705,55 @@ final class LanguageSettingsTests: XCTestCase {
     }
 
     @MainActor
+    func testAuthorizationPickerWaitsForConfirmedSelection() throws {
+        _ = NSApplication.shared
+        var requested: MountAuthorizationMode?
+        func picker(_ mode: MountAuthorizationMode, available: Bool) -> some View {
+            AuthorizationModePicker(selection: mode, canSelectSystem: available) { requested = $0 }
+                .fixedSize()
+        }
+        let host = NSHostingView(rootView: picker(.password, available: false))
+        host.frame = NSRect(x: 0, y: 0, width: 300, height: 60)
+        host.layoutSubtreeIfNeeded()
+        let button = try XCTUnwrap(popup(in: host))
+        let menu = try XCTUnwrap(button.menu)
+        menu.update()
+        let items = menu.items.filter { !$0.isHidden }
+        let password = L10n.t("settings.authorization.password")
+        let system = L10n.t("settings.authorization.system")
+        XCTAssertTrue(menu.showsStateColumn)
+        XCTAssertEqual(items.map(\.title), [password, system])
+        XCTAssertTrue(items.allSatisfy { $0.image == nil })
+        XCTAssertEqual(items.map(\.state), [.on, .off])
+        let unavailable = try XCTUnwrap(items.last)
+        XCTAssertNotNil(unavailable.offStateImage)
+        XCTAssertFalse(unavailable.isEnabled)
+        button.select(unavailable)
+        button.sendAction(button.action, to: button.target)
+        XCTAssertNil(requested)
+
+        host.rootView = picker(.password, available: true)
+        host.layoutSubtreeIfNeeded()
+        let ready = try XCTUnwrap(popup(in: host))
+        ready.select(try XCTUnwrap(ready.lastItem))
+        ready.sendAction(ready.action, to: ready.target)
+        XCTAssertEqual(requested, .system)
+        XCTAssertEqual(ready.title, password)
+        XCTAssertEqual(ready.selectedItem?.title, password)
+        XCTAssertNil(ready.image)
+
+        host.rootView = picker(.system, available: true)
+        host.layoutSubtreeIfNeeded()
+        let confirmed = try XCTUnwrap(popup(in: host))
+        XCTAssertEqual(confirmed.itemArray.filter { !$0.isHidden }.map(\.state), [.off, .on])
+        XCTAssertEqual(confirmed.title, system)
+        XCTAssertNotNil(confirmed.image)
+        confirmed.selectItem(at: 1)
+        confirmed.sendAction(confirmed.action, to: confirmed.target)
+        XCTAssertEqual(requested, .password)
+    }
+
+    @MainActor
     func testMountBackendPickerUsesOneStateColumn() throws {
         _ = NSApplication.shared
         var selectedFSKit = false

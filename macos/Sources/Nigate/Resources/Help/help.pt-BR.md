@@ -319,7 +319,7 @@ Em **Ajustes → Status e avisos**, você pode ativar ou desativar cada opção 
 
 O Nigate só reutiliza a senha de administrador se você ativar **Lembrar a senha até encerrar o app** em **Operações e segurança**. A senha fica apenas na memória do Nigate, nunca nas Chaves. Para apagá-la, clique em **Esquecer a senha atual**, desative a opção ou encerre o Nigate por completo. Se você apenas fechar a janela, o Nigate continuará ativo na barra de menus e manterá a senha na memória.
 
-A autorização pelo sistema exige uma instalação protegida na pasta Aplicativos, com assinatura de um certificado Developer ID válido, driver dedicado e serviço auxiliar. Instale e gerencie o **Serviço auxiliar de autorização** em **Ajustes → Recursos avançados e experimentais**. Após a aprovação no macOS, selecione novamente **Pelo sistema (experimental)** em **Método de autorização**. A mudança apaga a senha memorizada.
+A autorização pelo sistema exige uma instalação protegida na pasta Aplicativos, com assinatura de um certificado Developer ID válido, driver dedicado e serviço auxiliar. Instale e gerencie o **Serviço auxiliar de autorização** em **Ajustes → Recursos avançados e experimentais**. Após a aprovação no macOS, acesse **Método de autorização** na mesma seção e selecione novamente **Pelo sistema (experimental)**. A mudança apaga a senha memorizada.
 
 Esse método só funciona com partições NTFS externas com identificador verificável. Com o `ntfs-3g`, você só pode montá-las para leitura e gravação, desmontá-las ou restaurar o modo somente leitura. O Nigate não muda automaticamente para a autorização por senha.
 

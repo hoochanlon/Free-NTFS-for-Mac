@@ -314,7 +314,7 @@ Unter **Status und Hinweise** steuern Sie die **Hinweise in der Dynamic Island**
 
 Nur wenn Sie unter **Aktionen und Sicherheit** die Option **Passwort bis zum Beenden merken** aktivieren, verwendet Nigate das Administratorpasswort erneut. Es bleibt ausschließlich im Arbeitsspeicher von Nigate, nicht im Schlüsselbund. Zum Löschen klicken Sie auf **Gemerktes Passwort löschen**, deaktivieren die Option oder beenden Nigate vollständig. Schließen Sie nur das Fenster, läuft Nigate in der Menüleiste weiter und behält das Passwort.
 
-Die Systemautorisierung erfordert eine geschützte Installation im Ordner „Programme“ mit gültiger Developer ID-Signatur, speziellem Treiber und Hilfsdienst. Unter **Einstellungen → Erweiterte und experimentelle Funktionen** installieren und verwalten Sie den **Hilfsdienst für die Autorisierung**. Nach der Genehmigung in macOS wählen Sie unter **Autorisierungsmethode** erneut **Über das System (experimentell)**. Beim Wechsel wird das gemerkte Passwort gelöscht.
+Die Systemautorisierung erfordert eine geschützte Installation im Ordner „Programme“ mit gültiger Developer ID-Signatur, speziellem Treiber und Hilfsdienst. Unter **Einstellungen → Erweiterte und experimentelle Funktionen** installieren und verwalten Sie den **Hilfsdienst für die Autorisierung**. Nach der Genehmigung in macOS wählen Sie im selben Abschnitt unter **Autorisierungsmethode** erneut **Über das System (experimentell)**. Beim Wechsel wird das gemerkte Passwort gelöscht.
 
 Dieser Modus unterstützt nur externe NTFS-Partitionen mit überprüfbarer Kennung. Mit `ntfs-3g` können Sie diese zum Lesen und Schreiben aktivieren, deaktivieren oder wieder auf Lesezugriff beschränken. Nigate wechselt nicht automatisch zur Autorisierung per Passwort.
 

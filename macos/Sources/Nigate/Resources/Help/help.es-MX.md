@@ -319,7 +319,7 @@ En **Configuración → Estado y avisos** puedes activar o desactivar cada opci�
 
 Nigate solo reutiliza tu contraseña de administrador si activas **Recordar la contraseña hasta salir** en **Operaciones y seguridad**. La conserva únicamente en la memoria de Nigate, nunca en el llavero. Para borrarla, haz clic en **Olvidar la contraseña actual**, desactiva la opción o sal por completo de Nigate. Si solo cierras la ventana, Nigate sigue activo en la barra de menús y conserva la contraseña.
 
-La autorización por el sistema requiere una instalación protegida en Aplicaciones, firmada con un certificado Developer ID válido y con el controlador dedicado y el servicio auxiliar incluidos. Instala y administra el **Servicio auxiliar de autorización** en **Configuración → Funciones avanzadas y experimentales**. Una vez aprobado en macOS, vuelve a elegir **Por el sistema (experimental)** en **Método de autorización**. Al cambiar de método, se borra la contraseña recordada.
+La autorización por el sistema requiere una instalación protegida en Aplicaciones, firmada con un certificado Developer ID válido y con el controlador dedicado y el servicio auxiliar incluidos. Instala y administra el **Servicio auxiliar de autorización** en **Configuración → Funciones avanzadas y experimentales**. Una vez que macOS lo apruebe, ve a **Método de autorización** en la misma sección y vuelve a elegir **Por el sistema (experimental)**. Al cambiar de método, se borra la contraseña recordada.
 
 Este método solo admite particiones NTFS externas con un identificador verificable. Con `ntfs-3g` solo puedes montarlas en modo de lectura y escritura, desmontarlas o volver al modo de solo lectura. Nigate no cambia automáticamente a la autorización con contraseña.
 

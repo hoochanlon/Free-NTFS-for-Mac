@@ -316,7 +316,7 @@ Under **Status and Hints**, **Dynamic Island Hints** shows progress and brief me
 
 Nigate keeps your administrator password for reuse only if you enable **Remember Password Until Quit** under **Operations & Safety**. It stays in Nigate’s memory, never in Keychain. Click **Forget Password**, turn off the option, or quit Nigate completely to clear it. Closing the window leaves Nigate running in the menu bar and doesn’t clear the password.
 
-System authorization requires a protected installation in Applications, signed with a valid Developer ID certificate and bundled with the dedicated driver and **Authorization Helper**. Install and manage the helper in **Settings → Advanced & Experimental Features**. After macOS approves it, select **System Authorization (Experimental)** again under **Authorization Method**. Switching clears any remembered password.
+System authorization requires a protected installation in Applications, signed with a valid Developer ID certificate and bundled with the dedicated driver and **Authorization Helper**. Install and manage the helper in **Settings → Advanced & Experimental Features**. After macOS approves the helper, go to **Authorization Method** in the same section and select **System Authorization (Experimental)** again. Switching clears any remembered password.
 
 This mode only supports external NTFS partitions with verifiable identifiers. With `ntfs-3g`, you can mount them for reading and writing, unmount them, or restore read-only mode. Nigate never switches to password authorization automatically.
 

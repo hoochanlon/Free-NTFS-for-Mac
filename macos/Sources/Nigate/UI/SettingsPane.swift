@@ -363,7 +363,7 @@ private struct CommandLineToolRow: View {
     }
 }
 
-private struct AuthorizationModeRows: View {
+private struct AuthorizationModeRow: View {
     @EnvironmentObject private var model: AppModel
     @ObservedObject var authorization: MountAuthorization
 
@@ -376,12 +376,11 @@ private struct AuthorizationModeRows: View {
 
     var body: some View {
         LabeledContent {
-            Menu {
-                option(.password)
-                option(.system).disabled(authorization.status == .unavailable)
-            } label: {
-                Text(L10n.t("settings.authorization.\(model.settings.authorizationMode.rawValue)"))
-            }
+            AuthorizationModePicker(
+                selection: model.settings.authorizationMode,
+                canSelectSystem: authorization.status != .unavailable,
+                select: model.selectAuthorization
+            )
             .fixedSize()
             .disabled(!model.canChangeAuthorization)
         } label: {
@@ -393,35 +392,46 @@ private struct AuthorizationModeRows: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        if system {
-            Toggle(isOn: Binding(get: { model.settings.keepAuthorization }, set: { value in
-                guard model.canChangeAuthorization else { return }
-                model.settings.keepAuthorization = value
-                model.persist()
-            })) {
-                Text(L10n.t("settings.authorization.keep"))
-                Text(L10n.t("settings.authorization.keepNote"))
-            }
-            .disabled(!model.canChangeAuthorization)
-            LabeledContent(L10n.t("settings.authorization.current")) {
-                HStack(spacing: 8) {
-                    Text(L10n.t(authorization.active ? "settings.authorization.active" : "settings.authorization.inactive"))
-                        .foregroundStyle(.secondary)
-                    Button(L10n.t("settings.authorization.revoke")) { authorization.revoke() }
-                        .modifier(WindowActionChrome())
-                        .disabled(!authorization.active || !model.canChangeAuthorization)
-                }
-            }
-        }
     }
+}
 
-    private func option(_ mode: MountAuthorizationMode) -> some View {
-        Button { model.selectAuthorization(mode) } label: {
-            let title = L10n.t("settings.authorization.\(mode.rawValue)")
-            if model.settings.authorizationMode == mode {
-                Label(title, systemImage: "checkmark")
-            } else {
-                Text(title)
+struct AuthorizationModePicker: View {
+    let selection: MountAuthorizationMode
+    let canSelectSystem: Bool
+    let select: (MountAuthorizationMode) -> Void
+
+    var body: some View {
+        ExperimentalOptionPicker(
+            label: L10n.t("settings.authorization.title"),
+            standardTitle: L10n.t("settings.authorization.password"),
+            experimentalTitle: L10n.t("settings.authorization.system"),
+            isExperimental: selection == .system,
+            canSelectExperimental: canSelectSystem
+        ) { select($0 ? .system : .password) }
+    }
+}
+
+private struct SystemAuthorizationRows: View {
+    @EnvironmentObject private var model: AppModel
+    @ObservedObject var authorization: MountAuthorization
+
+    var body: some View {
+        Toggle(isOn: Binding(get: { model.settings.keepAuthorization }, set: { value in
+            guard model.canChangeAuthorization else { return }
+            model.settings.keepAuthorization = value
+            model.persist()
+        })) {
+            Text(L10n.t("settings.authorization.keep"))
+            Text(L10n.t("settings.authorization.keepNote"))
+        }
+        .disabled(!model.canChangeAuthorization)
+        LabeledContent(L10n.t("settings.authorization.current")) {
+            HStack(spacing: 8) {
+                Text(L10n.t(authorization.active ? "settings.authorization.active" : "settings.authorization.inactive"))
+                    .foregroundStyle(.secondary)
+                Button(L10n.t("settings.authorization.revoke")) { authorization.revoke() }
+                    .modifier(WindowActionChrome())
+                    .disabled(!authorization.active || !model.canChangeAuthorization)
             }
         }
     }
@@ -458,10 +468,29 @@ private struct ExperimentalBadge: View {
     }
 }
 
-struct MountBackendPicker: NSViewRepresentable {
+struct MountBackendPicker: View {
     let selection: NigateMountBackend
     let canSelectFSKit: Bool
     let select: (NigateMountBackend) -> Void
+
+    var body: some View {
+        ExperimentalOptionPicker(
+            label: L10n.t("settings.mountBackend"),
+            standardTitle: L10n.t("settings.ntfs3gCompatibilityBackend"),
+            experimentalTitle: L10n.t(canSelectFSKit ? "settings.fsKitBackend" : "settings.fsKitBackendUnavailable"),
+            isExperimental: selection == .fsKit,
+            canSelectExperimental: canSelectFSKit
+        ) { select($0 ? .fsKit : .ntfs3gCompatibility) }
+    }
+}
+
+private struct ExperimentalOptionPicker: NSViewRepresentable {
+    let label: String
+    let standardTitle: String
+    let experimentalTitle: String
+    let isExperimental: Bool
+    let canSelectExperimental: Bool
+    let select: (Bool) -> Void
 
     func makeCoordinator() -> Coordinator { Coordinator() }
 
@@ -473,43 +502,41 @@ struct MountBackendPicker: NSViewRepresentable {
         // 首项仅在收起时显示，菜单中的烧瓶和勾选共用状态列。
         button.addItem(withTitle: "")
         button.item(at: 0)?.isHidden = true
-        for backend in [NigateMountBackend.ntfs3gCompatibility, .fsKit] {
-            button.addItem(withTitle: backend.rawValue)
-            button.lastItem?.representedObject = backend
-            if backend == .fsKit { button.lastItem?.offStateImage = ExperimentalBadge.flask }
-        }
+        button.addItem(withTitle: standardTitle)
+        button.addItem(withTitle: experimentalTitle)
+        button.lastItem?.offStateImage = ExperimentalBadge.flask
         button.target = context.coordinator
         button.action = #selector(Coordinator.choose(_:))
         return button
     }
 
     func updateNSView(_ button: NSPopUpButton, context: Context) {
+        guard let header = button.item(at: 0), let standard = button.item(at: 1),
+              let experimental = button.item(at: 2) else { return }
         context.coordinator.select = select
         button.isEnabled = context.environment.isEnabled
-        button.setAccessibilityLabel(L10n.t("settings.mountBackend"))
-        let fsKitKey = canSelectFSKit ? "settings.fsKitBackend" : "settings.fsKitBackendUnavailable"
-        for item in button.itemArray {
-            guard let backend = item.representedObject as? NigateMountBackend else { continue }
-            item.title = L10n.t(backend == .fsKit ? fsKitKey : "settings.ntfs3gCompatibilityBackend")
-            item.isEnabled = backend != .fsKit || canSelectFSKit
-            item.state = backend == selection ? .on : .off
-            if backend == selection {
-                button.select(item)
-                button.item(at: 0)?.title = item.title
-                button.item(at: 0)?.image = backend == .fsKit ? ExperimentalBadge.flask : nil
-            }
-        }
+        button.setAccessibilityLabel(label)
+        standard.title = standardTitle
+        experimental.title = experimentalTitle
+        experimental.isEnabled = canSelectExperimental
+        standard.state = isExperimental ? .off : .on
+        experimental.state = isExperimental ? .on : .off
+        let current = isExperimental ? experimental : standard
+        button.select(current)
+        header.title = current.title
+        header.image = isExperimental ? ExperimentalBadge.flask : nil
         button.synchronizeTitleAndSelectedItem()
     }
 
     @MainActor
     final class Coordinator: NSObject {
-        var select: ((NigateMountBackend) -> Void)?
+        var select: ((Bool) -> Void)?
 
         @objc func choose(_ sender: NSPopUpButton) {
-            guard let item = sender.selectedItem, item.isEnabled,
-                  let backend = item.representedObject as? NigateMountBackend else { return }
-            select?(backend)
+            guard sender.isEnabled, let item = sender.selectedItem, !item.isHidden, item.isEnabled else { return }
+            // 系统授权可能还需确认，选择请求本身不代表模式已切换。
+            sender.select(sender.itemArray.first { $0.state == .on })
+            select?(item === sender.lastItem)
         }
     }
 }
@@ -650,9 +677,10 @@ struct SettingsPane: View {
             }
             .listRowBackground(rowBackground)
             Section(L10n.t("settings.operationsAndSafety")) {
-                AuthorizationModeRows(authorization: model.mountAuthorization)
                 if model.settings.authorizationMode == .password {
                     passwordRows
+                } else {
+                    SystemAuthorizationRows(authorization: model.mountAuthorization)
                 }
                 Toggle(isOn: bind(\.confirmBatchActions)) {
                     Text(L10n.t("settings.confirmBatchActions"))
@@ -684,6 +712,7 @@ struct SettingsPane: View {
                 CommandLineToolRow()
                 mountBackendRow
                     .disabled(!model.canChangeAuthorization)
+                AuthorizationModeRow(authorization: model.mountAuthorization)
                 AuthorizationHelperRow(authorization: model.mountAuthorization)
             }
             .listRowBackground(rowBackground)
