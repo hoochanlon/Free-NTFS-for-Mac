@@ -696,6 +696,51 @@ final class LanguageSettingsTests: XCTestCase {
     }
 
     @MainActor
+    private func popup(in view: NSView) -> NSPopUpButton? {
+        if let button = view as? NSPopUpButton { return button }
+        for subview in view.subviews {
+            if let button = popup(in: subview) { return button }
+        }
+        return nil
+    }
+
+    @MainActor
+    func testMountBackendPickerUsesOneStateColumn() throws {
+        _ = NSApplication.shared
+        var selectedFSKit = false
+        let picker = MountBackendPicker(selection: .ntfs3gCompatibility, canSelectFSKit: false) {
+            selectedFSKit = $0 == .fsKit
+        }
+        let host = NSHostingView(rootView: picker.fixedSize())
+        host.frame = NSRect(x: 0, y: 0, width: 300, height: 60)
+        host.layoutSubtreeIfNeeded()
+        let button = try XCTUnwrap(popup(in: host))
+        let menu = try XCTUnwrap(button.menu)
+        menu.update()
+        let items = menu.items.filter { !$0.isHidden }
+        XCTAssertEqual(items.count, 2)
+        XCTAssertTrue(menu.showsStateColumn)
+        XCTAssertTrue(items.allSatisfy { $0.image == nil })
+        XCTAssertEqual(items.map(\.state), [.on, .off])
+        let fsKit = try XCTUnwrap(items.last)
+        XCTAssertNotNil(fsKit.offStateImage)
+        XCTAssertFalse(fsKit.isEnabled)
+        XCTAssertEqual(fsKit.title, L10n.t("settings.fsKitBackendUnavailable"))
+        button.select(fsKit)
+        button.sendAction(button.action, to: button.target)
+        XCTAssertFalse(selectedFSKit)
+
+        host.rootView = MountBackendPicker(selection: .fsKit, canSelectFSKit: true, select: picker.select).fixedSize()
+        host.layoutSubtreeIfNeeded()
+        let updated = try XCTUnwrap(popup(in: host))
+        XCTAssertEqual(updated.itemArray.filter { !$0.isHidden }.map(\.state), [.off, .on])
+        XCTAssertEqual(updated.title, L10n.t("settings.fsKitBackend"))
+        XCTAssertNotNil(updated.image)
+        updated.sendAction(updated.action, to: updated.target)
+        XCTAssertTrue(selectedFSKit)
+    }
+
+    @MainActor
     func testRenderedPicker() async throws {
         let previous = L10n.language
         defer { L10n.apply(previous) }
@@ -706,11 +751,7 @@ final class LanguageSettingsTests: XCTestCase {
         let host = NSHostingView(rootView: picker.fixedSize())
         host.frame = NSRect(x: 0, y: 0, width: 300, height: 60)
         host.layoutSubtreeIfNeeded()
-        func buttons(_ view: NSView) -> [NSPopUpButton] {
-            if let button = view as? NSPopUpButton { return [button] }
-            return view.subviews.flatMap { buttons($0) }
-        }
-        let popup = try XCTUnwrap(buttons(host).first)
+        let popup = try XCTUnwrap(self.popup(in: host))
         let options = popup.itemArray.filter { !$0.isHidden }
         XCTAssertEqual(options.map(\.title), [
             "跟随系统", "简体中文", "正體中文", "日本語", "한국어", "English", "Deutsch",

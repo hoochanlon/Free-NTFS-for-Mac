@@ -430,21 +430,21 @@ private struct AuthorizationModeRows: View {
 private struct ExperimentalBadge: View {
     @Environment(\.colorScheme) private var colorScheme
 
-    static let flask: Image = {
-        guard let url = L10n.resource("Icons/lab.svg"), let image = NSImage(contentsOf: url) else {
-            return Image(systemName: "flask.fill")
-        }
-        // 原生菜单按 NSImage 的尺寸绘制图标。
-        image.size = NSSize(width: 16, height: 16)
-        image.isTemplate = true
-        return Image(nsImage: image).renderingMode(.template)
+    static let flask: NSImage? = {
+        let image = L10n.resource("Icons/lab.svg").flatMap { NSImage(contentsOf: $0) }
+            ?? NSImage(systemSymbolName: "flask.fill", accessibilityDescription: nil)
+        image?.size = NSSize(width: 16, height: 16)
+        image?.isTemplate = true
+        return image
     }()
 
     var body: some View {
         HStack(spacing: 2) {
-            Self.flask.resizable().scaledToFit()
-                .frame(width: 15, height: 15)
-                .accessibilityHidden(true)
+            if let flask = Self.flask {
+                Image(nsImage: flask).renderingMode(.template).resizable().scaledToFit()
+                    .frame(width: 15, height: 15)
+                    .accessibilityHidden(true)
+            }
             Text(L10n.t("settings.experimental"))
         }
         .font(.caption.weight(.semibold))
@@ -455,6 +455,62 @@ private struct ExperimentalBadge: View {
         .foregroundStyle(colorScheme == .dark ? Color(red: 1, green: 0.74, blue: 0.39)
                                               : Color(red: 0.60, green: 0.27, blue: 0.02))
         .background(Color.orange.opacity(0.15), in: Capsule())
+    }
+}
+
+struct MountBackendPicker: NSViewRepresentable {
+    let selection: NigateMountBackend
+    let canSelectFSKit: Bool
+    let select: (NigateMountBackend) -> Void
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    func makeNSView(context: Context) -> NSPopUpButton {
+        let button = NSPopUpButton(frame: .zero, pullsDown: true)
+        button.autoenablesItems = false
+        button.menu?.showsStateColumn = true
+        button.imagePosition = .imageLeading
+        // 首项仅在收起时显示，菜单中的烧瓶和勾选共用状态列。
+        button.addItem(withTitle: "")
+        button.item(at: 0)?.isHidden = true
+        for backend in [NigateMountBackend.ntfs3gCompatibility, .fsKit] {
+            button.addItem(withTitle: backend.rawValue)
+            button.lastItem?.representedObject = backend
+            if backend == .fsKit { button.lastItem?.offStateImage = ExperimentalBadge.flask }
+        }
+        button.target = context.coordinator
+        button.action = #selector(Coordinator.choose(_:))
+        return button
+    }
+
+    func updateNSView(_ button: NSPopUpButton, context: Context) {
+        context.coordinator.select = select
+        button.isEnabled = context.environment.isEnabled
+        button.setAccessibilityLabel(L10n.t("settings.mountBackend"))
+        let fsKitKey = canSelectFSKit ? "settings.fsKitBackend" : "settings.fsKitBackendUnavailable"
+        for item in button.itemArray {
+            guard let backend = item.representedObject as? NigateMountBackend else { continue }
+            item.title = L10n.t(backend == .fsKit ? fsKitKey : "settings.ntfs3gCompatibilityBackend")
+            item.isEnabled = backend != .fsKit || canSelectFSKit
+            item.state = backend == selection ? .on : .off
+            if backend == selection {
+                button.select(item)
+                button.item(at: 0)?.title = item.title
+                button.item(at: 0)?.image = backend == .fsKit ? ExperimentalBadge.flask : nil
+            }
+        }
+        button.synchronizeTitleAndSelectedItem()
+    }
+
+    @MainActor
+    final class Coordinator: NSObject {
+        var select: ((NigateMountBackend) -> Void)?
+
+        @objc func choose(_ sender: NSPopUpButton) {
+            guard let item = sender.selectedItem, item.isEnabled,
+                  let backend = item.representedObject as? NigateMountBackend else { return }
+            select?(backend)
+        }
     }
 }
 
@@ -720,22 +776,11 @@ struct SettingsPane: View {
 
     private var mountBackendRow: some View {
         LabeledContent {
-            let ntfs3gLabel = L10n.t("settings.ntfs3gCompatibilityBackend")
-            let canSelectFSKit = fsKitSelectable && model.settings.authorizationMode != .system
-            let fsKitLabel = L10n.t(canSelectFSKit ? "settings.fsKitBackend" : "settings.fsKitBackendUnavailable")
-            let fsKitOption = Label { Text(fsKitLabel) } icon: { ExperimentalBadge.flask }
-            // 由菜单绘制选中标记，保留 FSKit 自己的烧瓶图标。
-            Menu {
-                Toggle(isOn: backendSelection(.ntfs3gCompatibility)) { Text(ntfs3gLabel) }
-                Toggle(isOn: backendSelection(.fsKit)) { fsKitOption }
-                    .disabled(!canSelectFSKit)
-            } label: {
-                if model.settings.mountBackend == .fsKit {
-                    fsKitOption
-                } else {
-                    Text(ntfs3gLabel)
-                }
-            }
+            MountBackendPicker(
+                selection: model.settings.mountBackend,
+                canSelectFSKit: fsKitSelectable && model.settings.authorizationMode != .system,
+                select: model.selectMountBackend
+            )
             .fixedSize()
         } label: {
             VStack(alignment: .leading, spacing: 2) {
@@ -758,15 +803,6 @@ struct SettingsPane: View {
             return L10n.t("settings.fsKitSigningUnavailable")
         }
         return L10n.fsKitDiagnosticText(diagnostic)
-    }
-
-    private func backendSelection(_ backend: NigateMountBackend) -> Binding<Bool> {
-        Binding(
-            get: { model.settings.mountBackend == backend },
-            set: { selected in
-                if selected { model.selectMountBackend(backend) }
-            }
-        )
     }
 
     private func bind<T>(_ keyPath: WritableKeyPath<AppSettings, T>) -> Binding<T> {
