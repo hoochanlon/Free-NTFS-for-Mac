@@ -16,6 +16,55 @@ struct MountService {
     var probeFSKit: @MainActor () async -> NigateFSKitControlPlaneState = { await FSKitControlPlaneService.probe() }
     var askPassword: (String, [String: String]) async throws -> String
 
+    /// 原生路径没有工具路径、命令参数或密码入口。设备身份由辅助服务独立复核。
+    func systemRequest(for action: DeviceAction, device: NTFSDevice) throws -> MountRequest {
+        let unsupported = AppError.failed(L10n.t("settings.authorization.unsupported"))
+        guard backend == .ntfs3gCompatibility, device.devicePath == "/dev/\(device.disk)" else {
+            throw unsupported
+        }
+        let operation: MountRequest.Operation
+        switch action {
+        case .mount: operation = .mount
+        case .unmount: operation = .unmount
+        case .restore: operation = .restore
+        case .repair, .rename, .format, .eject: throw unsupported
+        }
+        func identifier(_ value: String?) throws -> UUID? {
+            guard let value, !value.isEmpty else { return nil }
+            guard let uuid = UUID(uuidString: value) else { throw unsupported }
+            return uuid
+        }
+        let request = try MountRequest(operation: operation, disk: device.disk,
+                                       partition: identifier(device.partitionUuid), volume: identifier(device.volumeUuid))
+        guard request.valid else { throw unsupported }
+        return request
+    }
+
+    func confirmSystemResult(_ operation: MountRequest.Operation, device: NTFSDevice) async throws -> DeviceActionSuccess {
+        // 系统服务成功返回不等于内核已挂载。FUSE 发布挂载记录可能稍有延迟。
+        for attempt in 0..<6 {
+            if attempt > 0 { try await Task.sleep(for: .milliseconds(200)) }
+            let mounts = try await MountTable.current()
+            let rows = MountTable.rows(for: device.devicePath, in: mounts)
+            let key: String
+            switch operation {
+            case .mount:
+                guard rows.contains(where: { $0.isFUSE && !$0.isReadOnly }) else { continue }
+                key = "messages.mountSuccess"
+            case .unmount:
+                guard rows.isEmpty else { continue }
+                key = "messages.unmountSuccess"
+            case .restore:
+                guard MountTable.isReadOnlyOnly(devicePath: device.devicePath, mounts: mounts) else { continue }
+                key = "messages.restoreSuccess"
+            }
+            try await assertDeviceNodePresent(device)
+            if operation == .mount { writeMarker(device.disk) } else { clearMarker(device.disk) }
+            return DeviceActionSuccess(key: key)
+        }
+        throw AppError.failed(L10n.t("settings.authorization.operationFailed"))
+    }
+
     /// 只排除明确的用户取消，不按错误文案或任务状态推断。
     private static func isUserCancellation(_ error: Error) -> Bool {
         if case AppError.cancelled = error { return true }
