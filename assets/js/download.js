@@ -124,10 +124,6 @@ export function bindDownloads(t, exitImmersive) {
         event.preventDefault();
         history.back();
       });
-      for (const anchor of page.querySelectorAll('#file, #release, #project')) {
-        anchor.target = '_blank';
-        anchor.rel = 'noopener';
-      }
       history.pushState({ nigateDownload: true }, '', link.href);
       showDownload(view, { t, home }, url => {
         // Don't navigate the playing tab even if GitHub returns an error page.

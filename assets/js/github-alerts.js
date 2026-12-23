@@ -120,6 +120,15 @@ window.NigateI18n.then(function ({ t }) {
     nodes.forEach(linkifyTextNode);
   }
 
+  function openExternalLinksInNewTab(root) {
+    root.querySelectorAll('a[href]:not([download])').forEach(function (link) {
+      if (link.protocol !== 'http:' && link.protocol !== 'https:') return;
+      if (link.origin === location.origin) return;
+      link.target = '_blank';
+      link.relList.add('noopener', 'noreferrer');
+    });
+  }
+
   function copyText(text) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       return navigator.clipboard.writeText(text);
@@ -373,6 +382,7 @@ window.NigateI18n.then(function ({ t }) {
     var root = document.querySelector('.markdown-body') || document.querySelector('.main-content') || document.body;
     Array.prototype.forEach.call(root.querySelectorAll('blockquote'), enhanceAlert);
     autolink(root);
+    openExternalLinksInNewTab(root);
     highlightCode(root);
     addCopyButtons(root);
     if (document.documentElement.dataset.tooltips === 'false') disableTooltips();
