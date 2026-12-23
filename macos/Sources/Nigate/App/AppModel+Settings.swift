@@ -206,22 +206,22 @@ extension AppModel {
         isCheckingUpdates = true
         defer { isCheckingUpdates = false }
 
-        updateCheckNotices.send(L10n.t("about.checkingUpdates"))
+        updateCheckNotices.send(.init(text: L10n.t("about.checkingUpdates")))
         guard let url = URL(string: "https://api.github.com/repos/hoochanlon/Free-NTFS-for-Mac/releases/latest") else { return }
         do {
             let (data, _) = try await URLSession.shared.data(from: url)
             let json = try JSONSerialization.jsonObject(with: data) as? [String: Any]
             let tag = (json?["tag_name"] as? String)?.trimmingCharacters(in: CharacterSet(charactersIn: "v")) ?? ""
             if tag.isEmpty {
-                updateCheckNotices.send(L10n.t("about.invalidRelease"))
+                updateCheckNotices.send(.init(text: L10n.t("about.invalidRelease"), isError: true))
             } else if tag == appVersion {
-                updateCheckNotices.send(L10n.t("about.upToDate", ["version": appVersion]))
+                updateCheckNotices.send(.init(text: L10n.t("about.upToDate", ["version": appVersion])))
             } else {
-                updateCheckNotices.send(L10n.t("about.updateAvailable", ["version": tag]))
+                updateCheckNotices.send(.init(text: L10n.t("about.updateAvailable", ["version": tag])))
                 if let page = URL(string: githubReleases) { NSWorkspace.shared.open(page) }
             }
         } catch {
-            updateCheckNotices.send(L10n.t("about.checkFailed"))
+            updateCheckNotices.send(.init(text: L10n.t("about.checkFailed"), isError: true))
         }
     }
 }

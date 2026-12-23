@@ -67,14 +67,13 @@
 
 ## NTFS mounting and read-write authorization
 
-By default, Nigate uses `ntfs-3g` and macFUSE to read and write NTFS drives. With **Password Authorization**, Nigate sends your administrator password to macOS for verification. Choose one of two options in **Settings → Operations & Safety**:
+Nigate uses `ntfs-3g` and macFUSE for NTFS read-write access by default. macOS verifies your administrator password.
 
-- **Remember Password for This Session** (default): Nigate keeps the password encrypted in memory and clears it when you quit Nigate. Closing the window doesn’t quit the app.
-- **Remember Password Permanently**: Nigate saves the password in the macOS Keychain only if you explicitly select this option. macOS may ask for authorization.
+- **Use once**: Uncheck **Remember Password** in the password dialog.
+- **Remember Password for This Session** (default): Nigate keeps the password encrypted in memory until you quit (⌘Q).
+- **Remember Password Permanently**: Saves it in the macOS Keychain. Unavailable with `--fresh`.
 
-You can also check **Remember Password** in the password dialog and choose how to save it. If you uncheck it, Nigate uses the password only for the current operation, without caching it or saving it to the Keychain.
-
-Locking the screen doesn’t clear the password with either option. Click **Forget Password** to clear it at any time. Permanent storage isn’t available with `--fresh`.
+Locking the screen doesn’t clear the password. Go to **Settings → Operations & Safety** to change how it’s stored or click **Forget Password**.
 
 **Why are both FSKit and System Authorization unavailable?**
 
@@ -99,19 +98,12 @@ swift test                       # Run tests
 ./macos/Scripts/package-dmg.sh all    # Full and Lite
 ```
 
-Quit Nigate completely (⌘Q) before using `--fresh`. Each run uses its own temporary settings and custom backgrounds, removed on normal exit without affecting your regular profile. This mode leaves login items alone and skips automatic read-write mounting. Manual disk operations still affect real devices.
-
-Both `build.sh` and `package-dmg.sh` build the Full edition by default. Use `lite` for Lite only or `all` for both editions. Full includes the guide in all languages and uses the Cyber Eye icon for skins. Lite omits the guide and uses a T-shirt icon that glows steadily while the skin picker is open. The second built-in background is the “iPhone 11 Green” video in Full and the “Anthem of the Heart” still image in Lite. Lite outputs are `dist/Nigate-Lite.app` and `dist/Nigate-Lite-<version>.dmg`.
-
-The Full DMG contains `Nigate.app`, and the Lite DMG contains `Nigate-Lite.app`. Both editions share the same settings. Install one edition at a time. By default, the packaging scripts use ad hoc signing and skip notarization.
+- **`--fresh`**: Quit Nigate first (⌘Q). This mode uses a temporary profile and skips automatic read-write mounting. Manual operations still affect real disks.
+- **Building and packaging**: Both scripts build Full by default, accept `lite` or `all`, and write to `dist/`. Packaging uses ad hoc signing and skips notarization by default.
 
 ## The `nigate` command-line tool
 
-**Running from source:** From the project root, run `swift run nigate --help` for usage or `swift run nigate -s` to open Settings. No global command is needed. Source builds do not support `--uninstall-cli` or `--uninstall`, but `-i` and `-u` affect system-wide read-write dependencies.
-
-The first time you open Nigate after dragging it into Applications, it tries to create a symbolic link at `/usr/local/bin/nigate`. If Terminal can’t find `nigate`, open **Settings** → **Operations & Safety** → **Command Line Tool** in Nigate and click **Install**.
-
-Run `nigate -d` in Terminal to open **NTFS Devices**. To enable writing, click **Read-Write** next to the volume. The command-line tool doesn’t mount volumes directly.
+If Terminal can’t find `nigate`, open **Settings** → **Operations & Safety** → **Command Line Tool** in Nigate and click **Install**.
 
 | Command | What it does |
 | --- | --- |
@@ -125,9 +117,8 @@ Run `nigate -d` in Terminal to open **NTFS Devices**. To enable writing, click *
 | `nigate --uninstall-cli` | Removes only the symbolic link to the current edition. Keeps the app, settings, and dependencies |
 | `nigate --uninstall` | Quit Nigate completely before running this command. Once you confirm, it moves the linked app to the Trash and removes the symbolic link |
 
-**Don’t use `sudo`** when installing or removing dependencies. Eject all FUSE volumes before removing dependencies.
-
-When you use `nigate --uninstall` to remove the last copy of Nigate, it also clears your Nigate settings, custom backgrounds, caches, and login items. Terminal asks separately whether to remove the dependencies for NTFS read-write access. Press Return to keep them.
+- **Don’t use `sudo`** with `-i` or `-u`. Eject all FUSE volumes before running `-u`.
+- Removing the last copy with `--uninstall` also clears your Nigate settings, custom backgrounds, caches, and login items. Press Return when prompted to keep dependencies.
 
 ## Feedback and support
 

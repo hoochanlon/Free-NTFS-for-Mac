@@ -289,7 +289,7 @@ final class DeviceOperationCoordinationTests: XCTestCase {
         XCTAssertFalse(model.isScanningDevices)
         XCTAssertTrue(model.didFinishDeviceScan)
         XCTAssertNil(model.alert, "不能对上一次的快照自动挂载")
-        XCTAssertNotNil(model.toast)
+        XCTAssertEqual(model.toast?.isError, true)
         model.scanQueue.scanner = { _ in [] }
         await model.refreshDevices()
         XCTAssertTrue(model.devices.isEmpty, "下一次可信的空列表应正常发布")

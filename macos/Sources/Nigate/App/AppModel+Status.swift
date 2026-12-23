@@ -1,5 +1,10 @@
 import Foundation
 
+struct AppToast: Equatable {
+    let text: String
+    var isError = false
+}
+
 enum ToastDedup {
     /// 非设备提示仍按文案去重。
     static let window: TimeInterval = 15

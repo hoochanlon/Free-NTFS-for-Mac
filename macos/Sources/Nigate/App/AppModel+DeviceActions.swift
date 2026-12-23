@@ -65,7 +65,8 @@ extension DeviceAction {
 struct DeviceNotice {
     struct Key: Hashable {
         enum Phase: Hashable {
-            case progress, cancelled, success(renamedTo: String?), summary(succeeded: Int, cancelled: Int)
+            case progress, cancelled, success(renamedTo: String?)
+            case summary(succeeded: Int, cancelled: Int, hasFailure: Bool = false)
             case disconnected(disk: String)
         }
         let action: DeviceAction
@@ -77,6 +78,11 @@ struct DeviceNotice {
         let text: String
         let key: Key
         let isBatch: Bool
+
+        var isError: Bool {
+            if case .summary(_, _, let hasFailure) = key.phase { return hasFailure }
+            return false
+        }
     }
 
     let action: DeviceAction
@@ -139,11 +145,12 @@ struct DeviceNotice {
 
     var progress: String { "\(title) · \(targets.count)\n\(list)" }
 
-    func summary(succeeded: Int, cancelled: Int) -> Result {
+    func summary(succeeded: Int, cancelled: Int, skipped: Int = 0) -> Result {
         if cancelled == targets.count { return cancellation }
         let status = succeeded == targets.count ? "✓" : "⚠︎"
+        let hasFailure = succeeded + cancelled + skipped < targets.count
         return Result(text: "\(title) · \(status) \(succeeded)/\(targets.count)\n\(list)",
-                      key: key(.summary(succeeded: succeeded, cancelled: cancelled)), isBatch: true)
+                      key: key(.summary(succeeded: succeeded, cancelled: cancelled, hasFailure: hasFailure)), isBatch: true)
     }
 }
 
@@ -269,6 +276,7 @@ extension AppModel {
         }
         var succeeded = 0
         var cancelled = 0
+        var skipped = 0
         for index in targets.indices {
             let outcome = await runLocked(
                 batch.action, targets[index], remaining: targets[(index + 1)...], owner: owner, batch: notice
@@ -281,15 +289,16 @@ extension AppModel {
             switch outcome {
             case .succeeded: succeeded += 1
             case .cancelled: cancelled += 1
-            case .failed, .skipped: break
+            case .skipped: skipped += 1
+            case .failed: break
             }
         }
-        publishBatchResult(notice.notice, succeeded: succeeded, cancelled: cancelled)
+        publishBatchResult(notice.notice, succeeded: succeeded, cancelled: cancelled, skipped: skipped)
     }
 
-    func publishBatchResult(_ notice: DeviceNotice, succeeded: Int, cancelled: Int) {
+    func publishBatchResult(_ notice: DeviceNotice, succeeded: Int, cancelled: Int, skipped: Int = 0) {
         guard cancelled != notice.names.count || settings.dynamicIslandCancellationHints else { return }
-        publishDeviceResult(notice.summary(succeeded: succeeded, cancelled: cancelled))
+        publishDeviceResult(notice.summary(succeeded: succeeded, cancelled: cancelled, skipped: skipped))
     }
 
     enum DeviceActionOutcome { case succeeded, cancelled, failed, skipped }

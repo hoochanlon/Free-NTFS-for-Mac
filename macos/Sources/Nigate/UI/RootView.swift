@@ -120,7 +120,7 @@ struct IslandNoticeQueue {
     struct Input: Equatable {
         let enabled: Bool
         let progress: String?
-        let toast: String?
+        let toast: AppToast?
         var batchProgress: String? = nil
         var progressKey: DeviceNotice.Key? = nil
     }
@@ -130,10 +130,12 @@ struct IslandNoticeQueue {
         let isProgress: Bool
         var isBatch = false
         var deviceKey: DeviceNotice.Key? = nil
+        var isError = false
 
-        var iconTint: Color {
-            if case .disconnected? = deviceKey?.phase { return .indigo }
-            return .mint
+        var iconTint: Color { isError ? .red : .mint }
+
+        static func toast(_ toast: AppToast) -> Self {
+            Self(text: toast.text, isProgress: false, isError: toast.isError)
         }
 
         var minimumDuration: Duration {
@@ -157,7 +159,7 @@ struct IslandNoticeQueue {
             return
         }
         if let toast = input.toast {
-            enqueue(Message(text: toast, isProgress: false))
+            enqueue(.toast(toast))
         }
         // 批量操作跨卷共用一个进度，忽略单卷进度的更新和短暂清空。
         let next = (input.batchProgress ?? input.progress).map {
@@ -174,13 +176,13 @@ struct IslandNoticeQueue {
     // 设备结果已经按身份和阶段去重，不能再按文案或当前显示项合并。
     mutating func enqueueDeviceResult(_ result: DeviceNotice.Result, at now: ContinuousClock.Instant = .now) {
         pendingToasts.append(Message(text: result.text, isProgress: false, isBatch: result.isBatch,
-                                     deviceKey: result.key))
+                                     deviceKey: result.key, isError: result.isError))
         advance(at: now)
     }
 
     // 手动检查的开始和结果即使与正在显示的文案相同，也要按顺序显示。
-    mutating func enqueueUpdateCheck(_ text: String, at now: ContinuousClock.Instant = .now) {
-        pendingToasts.append(Message(text: text, isProgress: false))
+    mutating func enqueueUpdateCheck(_ toast: AppToast, at now: ContinuousClock.Instant = .now) {
+        pendingToasts.append(.toast(toast))
         advance(at: now)
     }
 
@@ -362,9 +364,9 @@ struct RootView: View {
                 .ignoresSafeArea(.container, edges: .top)
                 .allowsHitTesting(false)
         }
-        .onReceive(model.updateCheckNotices) { text in
+        .onReceive(model.updateCheckNotices) { toast in
             guard model.settings.dynamicIslandHints else { return }
-            notices.enqueueUpdateCheck(text)
+            notices.enqueueUpdateCheck(toast)
         }
         .onReceive(model.deviceResults) { result in
             notices.enqueueDeviceResult(result)
@@ -465,7 +467,7 @@ struct RootView: View {
                 if message.isProgress {
                     ProgressView()
                         .controlSize(.small)
-                        .tint(.white)
+                        .tint(message.iconTint)
                         .environment(\.colorScheme, .dark)
                 } else {
                     Image(systemName: "info.circle.fill")

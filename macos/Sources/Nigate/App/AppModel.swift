@@ -157,10 +157,10 @@ final class AppModel: ObservableObject {
         quitConfirmOpen || windowConfirm != nil || passwordSheet != nil || renameDevice != nil ||
             aboutOpen || supportOpen || alert != nil
     }
-    @Published var toast: String?
+    @Published var toast: AppToast?
     @Published var isCheckingUpdates = false
     // 手动检查的每个阶段都是独立事件，同一轮刷新中收到结果也不能覆盖开始提示。
-    let updateCheckNotices = PassthroughSubject<String, Never>()
+    let updateCheckNotices = PassthroughSubject<AppToast, Never>()
     @Published var progressHint: String?
     /// 灵动岛的设备结果逐条发送，不经 SwiftUI 合并相邻的状态变化。
     let deviceResults = PassthroughSubject<DeviceNotice.Result, Never>()
@@ -418,10 +418,10 @@ final class AppModel: ObservableObject {
         TrayController.shared.reload()
     }
 
-    func showToast(_ message: String, now: Date = Date()) {
+    func showToast(_ message: String, isError: Bool = false, now: Date = Date()) {
         guard ToastDedup.shouldPresent(message, recent: recentToasts, now: now) else { return }
         recentToasts[message] = now
-        toast = message
+        toast = AppToast(text: message, isError: isError)
     }
 }
 

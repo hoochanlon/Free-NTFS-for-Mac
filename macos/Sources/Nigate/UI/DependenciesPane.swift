@@ -213,7 +213,7 @@ struct DependenciesPane: View {
                 isChecking = false
                 let result: CheckResult = dependencyItems.contains { $0.tone == .error } ? .missing : .installed
                 if model.settings.dynamicIslandHints {
-                    model.toast = result.text
+                    model.toast = AppToast(text: result.text, isError: result == .missing)
                 } else {
                     localResult = result
                 }

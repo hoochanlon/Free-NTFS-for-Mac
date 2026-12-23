@@ -42,7 +42,7 @@ struct SkinImageProvider: ViewModifier {
                     if !isTray {
                         model.settings.skinID = nil
                         model.persist()
-                        model.toast = L10n.t("skin.loadFailed")
+                        model.toast = AppToast(text: L10n.t("skin.loadFailed"), isError: true)
                     }
                     return
                 }
@@ -318,7 +318,7 @@ struct SkinsPane: View {
                 custom = model.settings.orderedCustomSkinIDs(ids)
                 selection?.formIntersection(custom)
                 if custom.isEmpty { selection = nil }
-            } catch { model.toast = L10n.t("skin.loadFailed") }
+            } catch { model.toast = AppToast(text: L10n.t("skin.loadFailed"), isError: true) }
         }
         .fileImporter(isPresented: $picking, allowedContentTypes: Self.backgroundTypes) { result in
             Task { await add(result) }
@@ -698,19 +698,21 @@ struct SkinsPane: View {
             model.settings.skinID = id
             saveCustomOrder()
         } catch let error as SkinImageStore.ImportError {
+            let message: String
             switch error {
             case .imageTooLarge:
-                model.toast = L10n.t("skin.imageTooLarge", ["imageMB": String(SkinImageStore.maxImageMB)])
+                message = L10n.t("skin.imageTooLarge", ["imageMB": String(SkinImageStore.maxImageMB)])
             case .videoTooLarge:
-                model.toast = L10n.t("skin.videoTooLarge", ["videoMB": String(SkinImageStore.maxVideoMB)])
+                message = L10n.t("skin.videoTooLarge", ["videoMB": String(SkinImageStore.maxVideoMB)])
             case .duplicateImage:
-                model.toast = L10n.t("skin.duplicateImage")
+                message = L10n.t("skin.duplicateImage")
             case .customLimitReached:
-                model.toast = customLimitNotice
+                message = customLimitNotice
                 if let ids = try? await store.customIDs() { custom = model.settings.orderedCustomSkinIDs(ids) }
             }
+            model.toast = AppToast(text: message, isError: true)
         } catch {
-            model.toast = L10n.t("skin.importFailed")
+            model.toast = AppToast(text: L10n.t("skin.importFailed"), isError: true)
         }
     }
 
@@ -730,9 +732,9 @@ struct SkinsPane: View {
             selection = nil
         } else if selection != nil {
             selection = ids.subtracting(removed)
-            model.toast = L10n.t("skin.removeSomeFailed")
+            model.toast = AppToast(text: L10n.t("skin.removeSomeFailed"), isError: true)
         } else {
-            model.toast = L10n.t("skin.removeFailed")
+            model.toast = AppToast(text: L10n.t("skin.removeFailed"), isError: true)
         }
     }
 }

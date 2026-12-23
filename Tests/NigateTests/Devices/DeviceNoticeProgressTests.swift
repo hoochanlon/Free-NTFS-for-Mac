@@ -13,16 +13,32 @@ private func noticeDevice(_ disk: String, name: String) -> NTFSDevice {
 }
 
 final class IslandNoticeQueueTests: XCTestCase {
-    func testOnlyPhysicalDisconnectUsesIndigoIcon() {
+    func testOnlyErrorNoticesUseRedIcons() {
         let disk = noticeDevice("disk901s1", name: "Backup")
         let eject = DeviceNotice(.eject, on: disk, devices: [disk])
         let disconnected = eject.key(.disconnected(disk: disk.parentDisk))
         func color(_ key: DeviceNotice.Key?) -> Color {
             IslandNoticeQueue.Message(text: "Backup", isProgress: false, deviceKey: key).iconTint
         }
-        XCTAssertEqual(color(disconnected), .indigo)
+        XCTAssertEqual(color(disconnected), .mint)
         XCTAssertEqual(color(eject.key(.success(renamedTo: nil))), .mint)
+        XCTAssertEqual(color(eject.key(.cancelled)), .mint)
         XCTAssertEqual(color(nil), .mint)
+    }
+
+    func testQueuedErrorsKeepTheirTintWithoutAffectingLaterNotices() throws {
+        var queue = IslandNoticeQueue()
+        let start = ContinuousClock.now
+        queue.enqueueUpdateCheck(.init(text: "检查更新"), at: start)
+        queue.enqueueUpdateCheck(.init(text: "检查失败", isError: true), at: start)
+        queue.update(.init(enabled: true, progress: nil, toast: .init(text: "刷新失败", isError: true)), at: start)
+        queue.update(.init(enabled: true, progress: nil, toast: .init(text: "已完成")), at: start)
+        XCTAssertEqual(queue.current?.iconTint, .mint)
+        for expected in [Color.red, .red, .mint] {
+            let deadline = try XCTUnwrap(queue.deadline)
+            queue.advance(at: deadline)
+            XCTAssertEqual(queue.current?.iconTint, expected)
+        }
     }
 
     func testReadingTimeGrowsWithTextWidthAndCountsBothLines() {
@@ -100,10 +116,24 @@ final class IslandNoticeQueueTests: XCTestCase {
         let names = notice.names.joined(separator: L10n.t("messages.nameListSeparator"))
         let message = try XCTUnwrap(queue.current)
         XCTAssertEqual(message.text, "全卸载 · ⚠︎ 1/3\n\(names)")
-        XCTAssertEqual(message.deviceKey, notice.key(.summary(succeeded: 1, cancelled: 1)))
+        XCTAssertEqual(message.deviceKey, notice.key(.summary(succeeded: 1, cancelled: 1, hasFailure: true)))
+        XCTAssertEqual(message.iconTint, .red)
         XCTAssertEqual(queue.deadline, ready + message.minimumDuration)
         queue.advance(at: ready + message.minimumDuration)
         XCTAssertNil(queue.current)
+    }
+
+    func testOnlyFailedBatchItemsTurnTheIconRed() {
+        let notice = batch(.mount, title: "全读写")
+        func tint(_ result: DeviceNotice.Result) -> Color? {
+            var queue = IslandNoticeQueue()
+            queue.enqueueDeviceResult(result)
+            return queue.current?.iconTint
+        }
+        XCTAssertEqual(tint(notice.summary(succeeded: 2, cancelled: 0)), .mint)
+        XCTAssertEqual(tint(notice.summary(succeeded: 1, cancelled: 1)), .mint)
+        XCTAssertEqual(tint(notice.summary(succeeded: 1, cancelled: 0, skipped: 1)), .mint)
+        XCTAssertEqual(tint(notice.summary(succeeded: 1, cancelled: 0)), .red)
     }
 
     func testCancelledBatchDoesNotReportSuccess() {
@@ -179,10 +209,11 @@ final class IslandNoticeQueueTests: XCTestCase {
         var queue = IslandNoticeQueue()
         let start = ContinuousClock.now
         queue.update(.init(enabled: true, progress: "挂载中", toast: nil), at: start)
-        queue.update(.init(enabled: true, progress: nil, toast: "完成 A"), at: start + .milliseconds(200))
+        queue.update(.init(enabled: true, progress: nil, toast: .init(text: "完成 A")), at: start + .milliseconds(200))
         let second = IslandNoticeQueue.Message(text: "已卸载以下卷：Untitled、Untitled 1、SanDisk、toshiba", isProgress: false)
-        queue.update(.init(enabled: true, progress: nil, toast: second.text), at: start + .milliseconds(400))
-        queue.update(.init(enabled: true, progress: nil, toast: second.text), at: start + .milliseconds(600))
+        let input = IslandNoticeQueue.Input(enabled: true, progress: nil, toast: .init(text: second.text))
+        queue.update(input, at: start + .milliseconds(400))
+        queue.update(input, at: start + .milliseconds(600))
         XCTAssertEqual(queue.current, .init(text: "挂载中", isProgress: true))
 
         let first = start + .seconds(2)
@@ -219,10 +250,10 @@ final class IslandNoticeQueueTests: XCTestCase {
     func testDisablingClearsCurrentAndPendingNoticesImmediately() {
         var queue = IslandNoticeQueue()
         let start = ContinuousClock.now
-        queue.update(.init(enabled: true, progress: nil, toast: "A"), at: start)
-        queue.update(.init(enabled: true, progress: "B", toast: "C"), at: start + .seconds(1))
+        queue.update(.init(enabled: true, progress: nil, toast: .init(text: "A")), at: start)
+        queue.update(.init(enabled: true, progress: "B", toast: .init(text: "C")), at: start + .seconds(1))
         XCTAssertEqual(queue.current, .init(text: "A", isProgress: false))
-        queue.update(.init(enabled: false, progress: "B", toast: "D"), at: start + .seconds(2))
+        queue.update(.init(enabled: false, progress: "B", toast: .init(text: "D")), at: start + .seconds(2))
         XCTAssertNil(queue.current)
         XCTAssertNil(queue.deadline)
         queue.update(.init(enabled: true, progress: "B", toast: nil), at: start + .seconds(3))
@@ -575,7 +606,7 @@ final class DeviceNoticeProgressTests: XCTestCase {
         model.publishBatchResult(batch, succeeded: 2, cancelled: 0)
         XCTAssertEqual(received, [single.cancellation, success, batch.cancellation,
                                   batch.summary(succeeded: 2, cancelled: 0)])
-        XCTAssertEqual(model.toast, "existing")
+        XCTAssertEqual(model.toast, AppToast(text: "existing"))
     }
 }
 

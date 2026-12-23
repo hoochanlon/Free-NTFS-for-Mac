@@ -182,7 +182,7 @@ extension AppModel {
                 if !Task.isCancelled && quitPhase == .idle {
                     published = true
                     if !background || !didFinishDeviceScan {
-                        showToast(L10n.t("messages.refreshFailed", ["error": "mount / diskutil list"]))
+                        showToast(L10n.t("messages.refreshFailed", ["error": "mount / diskutil list"]), isError: true)
                     }
                 }
                 return

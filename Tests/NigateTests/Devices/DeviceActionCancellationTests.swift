@@ -60,18 +60,18 @@ final class DeviceActionCancellationTests: XCTestCase {
             model.showToast("existing")
             model.showCancelledAction(notice)
             XCTAssertTrue(received.isEmpty)
-            XCTAssertEqual(model.toast, "existing")
+            XCTAssertEqual(model.toast, AppToast(text: "existing"))
 
             model.settings.dynamicIslandHints = false
             model.settings.dynamicIslandCancellationHints = true
             model.showCancelledAction(notice)
             XCTAssertTrue(received.isEmpty)
-            XCTAssertEqual(model.toast, "existing")
+            XCTAssertEqual(model.toast, AppToast(text: "existing"))
 
             model.settings.dynamicIslandHints = true
             model.showCancelledAction(notice)
             XCTAssertEqual(received, [expected("“Rename” cancelled · Example", .rename, ["rename-volume"])])
-            XCTAssertEqual(model.toast, "existing")
+            XCTAssertEqual(model.toast, AppToast(text: "existing"))
         }
     }
 
@@ -87,21 +87,21 @@ final class DeviceActionCancellationTests: XCTestCase {
             model.showToast("existing")
             model.publishBatchResult(batch, succeeded: 0, cancelled: 2)
             XCTAssertTrue(received.isEmpty)
-            XCTAssertEqual(model.toast, "existing")
+            XCTAssertEqual(model.toast, AppToast(text: "existing"))
 
             model.settings.dynamicIslandHints = false
             model.settings.dynamicIslandCancellationHints = true
             model.publishBatchResult(batch, succeeded: 0, cancelled: 2)
             model.publishBatchResult(batch, succeeded: 2, cancelled: 0)
             XCTAssertTrue(received.isEmpty)
-            XCTAssertEqual(model.toast, "existing")
+            XCTAssertEqual(model.toast, AppToast(text: "existing"))
 
             model.settings.dynamicIslandHints = true
             model.publishBatchResult(batch, succeeded: 0, cancelled: 2)
             XCTAssertEqual(received, [
                 expected("“Mount” cancelled\nA, B", .mount, ["volume-a", "volume-b"], isBatch: true)
             ])
-            XCTAssertEqual(model.toast, "existing")
+            XCTAssertEqual(model.toast, AppToast(text: "existing"))
         }
     }
 
@@ -118,9 +118,9 @@ final class DeviceActionCancellationTests: XCTestCase {
             let ids: Set<String> = ["volume-a", "volume-b"]
             XCTAssertEqual(received, [
                 expected("Mount · ⚠︎ 1/2\nA, B", .mount, ids, phase: .summary(succeeded: 1, cancelled: 1), isBatch: true),
-                expected("Mount · ⚠︎ 0/2\nA, B", .mount, ids, phase: .summary(succeeded: 0, cancelled: 1), isBatch: true),
+                expected("Mount · ⚠︎ 0/2\nA, B", .mount, ids, phase: .summary(succeeded: 0, cancelled: 1, hasFailure: true), isBatch: true),
                 expected("Mount · ✓ 2/2\nA, B", .mount, ids, phase: .summary(succeeded: 2, cancelled: 0), isBatch: true),
-                expected("Mount · ⚠︎ 0/2\nA, B", .mount, ids, phase: .summary(succeeded: 0, cancelled: 0), isBatch: true)
+                expected("Mount · ⚠︎ 0/2\nA, B", .mount, ids, phase: .summary(succeeded: 0, cancelled: 0, hasFailure: true), isBatch: true)
             ])
             XCTAssertNil(model.toast)
         }
@@ -348,7 +348,7 @@ final class DeviceActionCancellationTests: XCTestCase {
             var received: [DeviceNotice.Result] = []
             let subscription = model.deviceResults.sink { received.append($0) }
             defer { subscription.cancel() }
-            model.toast = "existing"
+            model.toast = AppToast(text: "existing")
             model.windowConfirm = WindowConfirm(
                 title: L10n.t("settings.commandLineTool.title"), message: "", symbol: "terminal",
                 critical: false, confirmTitle: L10n.t("dialog.confirm"), action: { XCTFail("不应执行设置操作") }
@@ -357,7 +357,7 @@ final class DeviceActionCancellationTests: XCTestCase {
             model.cancelWindowConfirm()
             XCTAssertNil(model.windowConfirm)
             XCTAssertTrue(received.isEmpty)
-            XCTAssertEqual(model.toast, "existing")
+            XCTAssertEqual(model.toast, AppToast(text: "existing"))
             model.quitConfirmOpen = true
             XCTAssertTrue(model.operationRing.actions.isEmpty)
         }
