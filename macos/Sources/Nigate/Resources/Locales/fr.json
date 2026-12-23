@@ -414,6 +414,8 @@
       "switchFirst": "Passez à l’autorisation par mot de passe avant de supprimer le service auxiliaire."
     },
     "passwordRetention": "Mode d’enregistrement du mot de passe",
+    "passwordSessionShort": "Pour cette session",
+    "passwordPermanentShort": "Toujours",
     "passwordSession": "Mémoriser le mot de passe pour cette session",
     "passwordSessionDesc": "Le mot de passe est conservé sous forme chiffrée en mémoire vive et effacé lorsque vous quittez complètement Nigate.",
     "passwordPermanent": "Toujours mémoriser le mot de passe",

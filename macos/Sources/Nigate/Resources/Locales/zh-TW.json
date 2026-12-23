@@ -414,6 +414,8 @@
       "switchFirst": "請先切換至密碼授權，再移除輔助服務。"
     },
     "passwordRetention": "密碼儲存方式",
+    "passwordSessionShort": "本次執行",
+    "passwordPermanentShort": "永久儲存",
     "passwordSession": "記住密碼直到結束 Nigate",
     "passwordSessionDesc": "密碼會加密儲存在記憶體中，完全結束 Nigate 後清除。",
     "passwordPermanent": "永久記住密碼",

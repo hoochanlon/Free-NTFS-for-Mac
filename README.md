@@ -40,7 +40,10 @@
 2. 開啟 Nigate，在「系統相依項目」中按一下「一鍵安裝相依項目」。
 3. 接上 NTFS 磁碟，在「NTFS 卷宗」中按一下「讀寫」，依提示授權。
 
-安裝相依項目或核准 macFUSE 延伸功能時遇到問題？請參閱[使用指南](macos/Sources/Nigate/Resources/Help/help.zh-TW.md)。
+<p align="center">
+  <img width="720" height="487" alt="demo" src="./assets/images/demo.gif" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async" /><br />
+  <em>示範動畫使用舊版介面，按鈕名稱與位置請以目前版本為準。</em>
+</p>
 
 ## 軟體特色
 
@@ -61,11 +64,6 @@
 <p>相鄰兩次按鍵的間隔不能超過 0.2 秒，超時就從頭再來。出招成功後，標題列和選單列的彈出面板會同時出現 T 恤圖示。只需解鎖一次，重新啟動後仍會保留。</p>
 
 </details>
-
-<p align="center">
-  <img width="720" height="487" alt="demo" src="./assets/images/demo.gif" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async" /><br />
-  <em>示範動畫使用舊版介面，按鈕名稱與位置請以目前版本為準。</em>
-</p>
 
 ## NTFS 掛載與讀寫授權
 

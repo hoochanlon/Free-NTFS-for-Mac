@@ -801,6 +801,7 @@ extension PasswordRetention {
     }
 
     var title: String { L10n.t(labelKey) }
+    var shortTitle: String { L10n.t(labelKey + "Short") }
     var detail: String { L10n.t(labelKey + "Desc") }
 }
 
@@ -810,15 +811,21 @@ struct PasswordRetentionPicker: View {
     var body: some View {
         let modes = PasswordRetention.available(isFresh: NigateProfile.current.isFresh)
         if modes.count == 1 {
-            Text(selection.title)
+            Text(selection.shortTitle)
         } else {
-            Picker(L10n.t("settings.passwordRetention"), selection: $selection) {
+            let picker = Picker(L10n.t("settings.passwordRetention"), selection: $selection) {
                 ForEach(modes, id: \.self) { mode in
-                    Text(mode.title).tag(mode)
+                    Text(mode.shortTitle)
+                        .accessibilityLabel(Text(mode.title))
+                        .tag(mode)
                 }
             }
-            .pickerStyle(.menu)
             .labelsHidden()
+
+            ViewThatFits(in: .horizontal) {
+                picker.pickerStyle(.segmented).fixedSize()
+                picker.pickerStyle(.menu).fixedSize()
+            }
         }
     }
 }
@@ -835,6 +842,15 @@ struct PasswordSheet: View {
         self.state = state
         _remember = State(initialValue: state.remember)
         _retention = State(initialValue: state.retention)
+    }
+
+    @ViewBuilder
+    private var rememberControls: some View {
+        Toggle(L10n.t("messages.passwordDialog.savePassword"), isOn: $remember)
+            .toggleStyle(.checkbox)
+        if remember {
+            PasswordRetentionPicker(selection: $retention)
+        }
     }
 
     var body: some View {
@@ -867,10 +883,9 @@ struct PasswordSheet: View {
                 .accessibilityLabel(visible ? hideTitle : showTitle)
             }
             VStack(alignment: .leading, spacing: 4) {
-                Toggle(L10n.t("messages.passwordDialog.savePassword"), isOn: $remember)
-                    .toggleStyle(.checkbox)
-                if remember {
-                    PasswordRetentionPicker(selection: $retention)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 10) { rememberControls }
+                    VStack(alignment: .leading, spacing: 4) { rememberControls }
                 }
                 Text(remember ? retention.detail : L10n.t("messages.passwordDialog.onlyThisTime"))
                     .font(.caption)

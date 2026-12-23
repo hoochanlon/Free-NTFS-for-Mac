@@ -414,6 +414,8 @@
       "switchFirst": "请先切换至密码授权，再移除辅助服务。"
     },
     "passwordRetention": "密码保存方式",
+    "passwordSessionShort": "本次运行",
+    "passwordPermanentShort": "永久保存",
     "passwordSession": "本次运行记住密码",
     "passwordSessionDesc": "密码加密保存在内存中，完全退出 Nigate 后清除。",
     "passwordPermanent": "永久记住密码",

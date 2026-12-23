@@ -414,6 +414,8 @@
       "switchFirst": "パスワード認証に切り替えてから、ヘルパーを削除してください。"
     },
     "passwordRetention": "パスワードの保存方法",
+    "passwordSessionShort": "Nigate の終了まで",
+    "passwordPermanentShort": "無期限",
     "passwordSession": "Nigate の終了までパスワードを記憶",
     "passwordSessionDesc": "パスワードを暗号化してメモリ内に保持し、Nigate を完全に終了すると消去します。",
     "passwordPermanent": "パスワードを永続的に記憶",

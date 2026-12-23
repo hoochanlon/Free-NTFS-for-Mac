@@ -414,6 +414,8 @@
       "switchFirst": "Прежде чем удалить службу, переключитесь на авторизацию по паролю."
     },
     "passwordRetention": "Способ хранения пароля",
+    "passwordSessionShort": "До выхода из Nigate",
+    "passwordPermanentShort": "Навсегда",
     "passwordSession": "Запоминать пароль до выхода из Nigate",
     "passwordSessionDesc": "Пароль хранится в оперативной памяти в зашифрованном виде и удаляется при полном выходе из Nigate.",
     "passwordPermanent": "Запоминать пароль навсегда",

@@ -414,6 +414,8 @@
       "switchFirst": "Cambia a la autorización con contraseña antes de eliminar el servicio auxiliar."
     },
     "passwordRetention": "Cómo guardar la contraseña",
+    "passwordSessionShort": "Solo esta sesión",
+    "passwordPermanentShort": "Siempre",
     "passwordSession": "Recordar la contraseña durante esta sesión",
     "passwordSessionDesc": "La contraseña se guarda cifrada en la memoria y se borra al salir por completo de Nigate.",
     "passwordPermanent": "Recordar la contraseña siempre",

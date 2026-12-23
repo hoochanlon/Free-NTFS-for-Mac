@@ -414,6 +414,8 @@
       "switchFirst": "Wechseln Sie zur Autorisierung per Passwort, bevor Sie den Hilfsdienst entfernen."
     },
     "passwordRetention": "Art der Passwortspeicherung",
+    "passwordSessionShort": "Nur für diese Sitzung",
+    "passwordPermanentShort": "Dauerhaft",
     "passwordSession": "Passwort für diese Sitzung merken",
     "passwordSessionDesc": "Das Passwort wird verschlüsselt im Arbeitsspeicher gespeichert und gelöscht, wenn Sie Nigate vollständig beenden.",
     "passwordPermanent": "Passwort dauerhaft merken",

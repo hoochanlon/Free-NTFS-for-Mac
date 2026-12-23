@@ -40,7 +40,10 @@
 2. In Nigate, go to **System Dependencies** and click **Install Missing Dependencies**.
 3. Connect your NTFS drive. Under **NTFS Devices**, click **Read-Write** and authorize when prompted.
 
-Need help installing dependencies or approving the macFUSE extension? See the [user guide](macos/Sources/Nigate/Resources/Help/help.en.md).
+<p align="center">
+  <img width="720" height="487" alt="demo" src="./assets/images/demo.gif" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async" /><br />
+  <em>The demo shows an earlier version. Button labels and locations may differ.</em>
+</p>
 
 ## Features
 
@@ -61,11 +64,6 @@ Need help installing dependencies or approving the macFUSE extension? See the [u
 <p>Press each key within 0.2 seconds of the previous one. If you pause longer, start over. Land the combo once and the T-shirt icon appears in both the title bar and the menu bar popover. It stays unlocked after you restart Nigate.</p>
 
 </details>
-
-<p align="center">
-  <img width="720" height="487" alt="demo" src="./assets/images/demo.gif" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async" /><br />
-  <em>The demo shows an earlier version. Button labels and locations may differ.</em>
-</p>
 
 ## NTFS mounting and read-write authorization
 

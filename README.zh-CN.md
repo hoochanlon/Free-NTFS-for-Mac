@@ -40,7 +40,10 @@
 2. 打开 Nigate，在「系统依赖」中点「一键安装依赖」。
 3. 接入 NTFS 磁盘，在「NTFS 卷」中点「读写」并按提示授权。
 
-安装依赖或批准 macFUSE 扩展时遇到问题？查看使用指南（[简体中文](macos/Sources/Nigate/Resources/Help/help.zh-CN.md) · [正体中文](macos/Sources/Nigate/Resources/Help/help.zh-TW.md)）。
+<p align="center">
+  <img width="720" height="487" alt="demo" src="./assets/images/demo.gif" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async" /><br />
+  <em>演示图使用旧版界面，按钮名称和位置以当前版本为准。</em>
+</p>
 
 ## 软件特性
 
@@ -61,11 +64,6 @@
 <p>相邻两键的间隔不能超过 0.2 秒，超时就从头再来。出招成功后，标题栏和托盘面板会同时出现 T 恤图标。一次解锁，重启后也会保留。</p>
 
 </details>
-
-<p align="center">
-  <img width="720" height="487" alt="demo" src="./assets/images/demo.gif" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async" /><br />
-  <em>演示图使用旧版界面，按钮名称和位置以当前版本为准。</em>
-</p>
 
 ## NTFS 挂载与读写授权
 

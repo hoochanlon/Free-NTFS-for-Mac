@@ -414,6 +414,8 @@
       "switchFirst": "먼저 암호 승인으로 전환한 다음 보조 서비스를 제거하십시오."
     },
     "passwordRetention": "암호 저장 방식",
+    "passwordSessionShort": "Nigate 종료 시까지",
+    "passwordPermanentShort": "영구 저장",
     "passwordSession": "Nigate를 종료할 때까지 암호 저장",
     "passwordSessionDesc": "암호를 암호화하여 메모리에 보관하고 Nigate를 완전히 종료하면 삭제합니다.",
     "passwordPermanent": "암호 영구 저장",

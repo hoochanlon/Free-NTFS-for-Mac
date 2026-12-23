@@ -40,7 +40,10 @@
 2. Nigate の「システムの依存関係」で「依存関係を一括インストール」をクリックします。
 3. NTFS ドライブを接続し、「NTFS デバイス」で「読み書き」をクリックして認証します。
 
-依存関係のインストールや macFUSE の機能拡張の許可については、[ユーザーガイド](macos/Sources/Nigate/Resources/Help/help.ja.md)をご覧ください。
+<p align="center">
+  <img width="720" height="487" alt="demo" src="./assets/images/demo.gif" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async" /><br />
+  <em>デモは旧バージョンの画面です。現在のボタン名や配置とは異なる場合があります。</em>
+</p>
 
 ## 主な機能
 
@@ -62,11 +65,6 @@
 
 
 </details>
-
-<p align="center">
-  <img width="720" height="487" alt="demo" src="./assets/images/demo.gif" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async" /><br />
-  <em>デモは旧バージョンの画面です。現在のボタン名や配置とは異なる場合があります。</em>
-</p>
 
 ## NTFS のマウントと読み書き時の認証
 

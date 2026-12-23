@@ -414,6 +414,8 @@
       "switchFirst": "Switch to password authorization before removing the helper."
     },
     "passwordRetention": "Password storage method",
+    "passwordSessionShort": "This Session Only",
+    "passwordPermanentShort": "Permanently",
     "passwordSession": "Remember Password for This Session",
     "passwordSessionDesc": "Your password is encrypted in memory and cleared when you quit Nigate completely.",
     "passwordPermanent": "Remember Password Permanently",
