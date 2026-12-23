@@ -53,7 +53,7 @@ extension MountService {
         do {
             result = try await Privilege.sudo([probe, "--readonly", device.devicePath], password: password, timeout: 8)
         } catch AppError.incorrectPassword {
-            AdminPassword.forget()
+            try await rejectPassword()
             password = try await askPassword("messages.passwordDialog.mountDevice", ["name": device.volumeName])
             result = try await Privilege.sudo([probe, "--readonly", device.devicePath], password: password, timeout: 8)
         }

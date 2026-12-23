@@ -314,7 +314,14 @@ Under **General**, choose the interface language, set **Launch at Login**, and s
 
 Under **Status and Hints**, **Dynamic Island Hints** shows progress and brief messages at the top of the main window. **Show Cancellations in the Dynamic Island** is off by default and requires hints to be on. It briefly names the cancelled operation. **Menu Bar Progress Ring** (on by default) and **Dynamic Menu Bar Status** control the ring and the icon’s activity colors independently.
 
-Nigate keeps your administrator password for reuse only if you enable **Remember Password Until Quit** under **Operations & Safety**. It stays in Nigate’s memory, never in Keychain. Click **Forget Password**, turn off the option, or quit Nigate completely to clear it. Closing the window leaves Nigate running in the menu bar and doesn’t clear the password.
+In **Settings → Operations & Safety**, choose how Nigate saves your administrator password:
+
+- **Remember Password for This Session** (default): Nigate keeps the password encrypted in memory and clears it when you quit Nigate. Closing the window doesn’t quit the app.
+- **Remember Password Permanently**: Nigate saves the password in the macOS Keychain only if you explicitly select this option. macOS may ask for authorization.
+
+You can also check **Remember Password** in the password dialog and choose how to save it. If you uncheck it, Nigate uses the password only for the current operation, without caching it or saving it to the Keychain.
+
+Locking the screen doesn’t clear the password with either option. Click **Forget Password** to clear it at any time. Permanent storage isn’t available with `--fresh`.
 
 System authorization requires a protected installation in Applications, signed with a valid Developer ID certificate and bundled with the dedicated driver and **Authorization Helper**. Install and manage the helper in **Settings → Experimental**. After macOS approves the helper, go to **Authorization Method** in the same section and select **System Authorization** again. Switching clears any remembered password.
 

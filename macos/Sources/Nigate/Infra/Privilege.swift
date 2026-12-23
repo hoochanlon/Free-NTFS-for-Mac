@@ -23,10 +23,13 @@ enum Privilege {
         let arguments = try validatedArguments(args)
         let wrapped = try wrap(arguments, extraEnv: extraEnv)
 
+        var input = Data(password.utf8)
+        input.append(0x0A)
+        defer { input.resetBytes(in: input.indices) }
         let result = try await Shell.run(
             executable, ["-S"] + wrapped, timeout: timeout,
             env: environment(for: arguments.first ?? ""),
-            standardInput: Data((password + "\n").utf8), interruptOnCancel: false
+            standardInput: input, interruptOnCancel: false
         )
         guard !result.ok else { return result }
         let combined = result.stderr + " " + result.stdout

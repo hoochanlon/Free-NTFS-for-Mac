@@ -792,16 +792,44 @@ struct SupportSheet: View {
     }
 }
 
+extension PasswordRetention {
+    private var labelKey: String {
+        switch self {
+        case .never: "settings.passwordNever"
+        case .temporary: "settings.savePassword"
+        case .session: "settings.passwordSession"
+        case .permanent: "settings.passwordPermanent"
+        }
+    }
+
+    var title: String { L10n.t(labelKey) }
+    var detail: String { L10n.t(labelKey + "Desc") }
+}
+
+struct PasswordRetentionPicker: View {
+    @Binding var selection: PasswordRetention
+
+    var body: some View {
+        Picker(L10n.t("settings.passwordRetention"), selection: $selection) {
+            ForEach(PasswordRetention.available(isFresh: NigateProfile.current.isFresh), id: \.self) { mode in
+                Text(mode.title).tag(mode)
+            }
+        }
+        .pickerStyle(.menu)
+        .labelsHidden()
+    }
+}
+
 struct PasswordSheet: View {
     @EnvironmentObject private var model: AppModel
     let state: PasswordSheetState
     @State private var password = ""
     @State private var visible = false
-    @State private var save: Bool
+    @State private var retention: PasswordRetention
 
     init(state: PasswordSheetState) {
         self.state = state
-        _save = State(initialValue: state.savePassword)
+        _retention = State(initialValue: state.retention)
     }
 
     var body: some View {
@@ -833,14 +861,23 @@ struct PasswordSheet: View {
                 .fixedSize(horizontal: true, vertical: false)
                 .accessibilityLabel(visible ? hideTitle : showTitle)
             }
-            Toggle(L10n.t("messages.passwordDialog.savePassword"), isOn: $save)
+            VStack(alignment: .leading, spacing: 4) {
+                PasswordRetentionPicker(selection: $retention)
+                Text(retention.detail)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .disabled(model.passwordValidationInProgress)
             HStack {
                 Spacer()
                 Button(L10n.t("messages.passwordDialog.cancel")) { model.cancelPassword(for: state.id) }
                     .keyboardShortcut(.cancelAction)
                     .disabled(model.passwordValidationInProgress)
                 Button(L10n.t("messages.passwordDialog.confirm")) {
-                    model.submitPassword(password, save: save)
+                    model.submitPassword(password, retention: retention)
+                    password = ""
+                    visible = false
                 }
                 .disabled(model.passwordValidationInProgress)
                 .keyboardShortcut(.defaultAction)

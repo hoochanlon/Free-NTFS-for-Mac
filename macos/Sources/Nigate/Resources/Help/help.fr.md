@@ -312,7 +312,14 @@ Dans **Général**, choisissez la langue de l’interface et réglez les options
 
 Dans **État et indications**, les **Notifications de la Dynamic Island** affichent la progression et les messages en haut de la fenêtre. **Afficher les annulations dans la Dynamic Island** est désactivé par défaut et nécessite ces notifications pour indiquer brièvement l’opération annulée. **Anneau de progression dans la barre des menus** (activé par défaut) et **État dynamique dans la barre des menus** se règlent séparément.
 
-Nigate ne réutilise votre mot de passe administrateur que si vous activez **Mémoriser le mot de passe jusqu’à la fermeture de l’app** dans **Opérations et sécurité**. Il reste uniquement dans la mémoire de Nigate, jamais dans le trousseau. Pour l’effacer, cliquez sur **Oublier le mot de passe actuel**, désactivez l’option ou quittez complètement Nigate. Fermer la fenêtre ne suffit pas : Nigate reste actif dans la barre des menus et conserve le mot de passe.
+Dans **Réglages → Opérations et sécurité**, choisissez comment Nigate mémorise votre mot de passe administrateur :
+
+- **Mémoriser le mot de passe pour cette session** (par défaut) : Nigate le conserve chiffré en mémoire vive uniquement et l’efface lorsque vous quittez l’app. Fermer la fenêtre ne suffit pas pour quitter Nigate.
+- **Toujours mémoriser le mot de passe** : Nigate ne l’enregistre dans le trousseau de macOS que si vous choisissez explicitement cette option. macOS peut vous demander une autorisation.
+
+Vous pouvez aussi cocher **Mémoriser le mot de passe** dans la boîte de dialogue de saisie et choisir le mode de mémorisation. Si vous décochez la case, Nigate utilise le mot de passe uniquement pour l’opération en cours, sans le mettre en cache ni l’enregistrer dans le trousseau.
+
+Dans les deux cas, le verrouillage de l’écran n’efface pas le mot de passe. Cliquez à tout moment sur **Oublier le mot de passe actuel** pour l’effacer. La mémorisation permanente n’est pas disponible avec `--fresh`.
 
 L’autorisation par le système exige une installation protégée dans Applications, signée avec un certificat Developer ID valide et incluant le pilote dédié et le service auxiliaire. Installez et gérez le **Service auxiliaire d’autorisation** dans **Réglages → Expérimental**. Après approbation dans macOS, ouvrez **Mode d’autorisation** dans la même section et sélectionnez à nouveau **Par le système**. Le changement efface le mot de passe mémorisé.
 

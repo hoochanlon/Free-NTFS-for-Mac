@@ -26,7 +26,8 @@ struct NigateProfile: Sendable {
 }
 
 enum SettingsStore {
-    static func load(from url: URL = NigateProfile.current.settingsURL) -> AppSettings {
+    static func load(from url: URL = NigateProfile.current.settingsURL,
+                     isFresh: Bool = NigateProfile.current.isFresh) -> AppSettings {
         var settings = AppSettings()
         guard let data = try? Data(contentsOf: url),
               let raw = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
@@ -37,7 +38,19 @@ enum SettingsStore {
             settings.authorizationMode = (mode as? String) == MountAuthorizationMode.password.rawValue ? .password : .system
         }
         if let value = raw["keepAuthorization"] as? Bool { settings.keepAuthorization = value }
-        if let value = raw["savePassword"] as? Bool { settings.savePassword = value }
+        // 旧「暂时记住」改用本次运行；旧「不记住」和未知选项都不预选复选框。
+        if let value = raw["passwordRetention"] {
+            if let mode = (value as? String).flatMap(PasswordRetention.init(rawValue:)) {
+                if PasswordRetention.available(isFresh: isFresh).contains(mode) {
+                    settings.passwordRetention = mode
+                }
+                settings.rememberPassword = raw["rememberPassword"] as? Bool ?? true
+            } else {
+                settings.rememberPassword = (value as? String) == "temporary"
+            }
+        } else if let save = raw["savePassword"] as? Bool {
+            settings.rememberPassword = save
+        }
         if let value = raw["startupTab"] as? String {
             settings.startupTab = AppTab(rawValue: value) ?? .dependencies
         }

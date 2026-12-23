@@ -327,6 +327,10 @@ extension AppModel {
                     self.islandBatches.append(batch)
                 }
                 progress(executing)
+            },
+            rejectPassword: { [weak self] in
+                guard let self else { throw AppError.cancelled }
+                try await self.forgetPassword()
             }
         ) { [weak self] key, params in
             guard let self else { throw AppError.cancelled }

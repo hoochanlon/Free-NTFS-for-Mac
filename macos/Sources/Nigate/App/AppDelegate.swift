@@ -75,6 +75,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             name: .nigateReveal,
             object: nil
         )
+        // 锁屏和快速用户切换时仅取消待验证请求，保留已记住的密码。
+        DistributedNotificationCenter.default().addObserver(
+            self, selector: #selector(sessionDidLock(_:)),
+            name: Notification.Name("com.apple.screenIsLocked"), object: nil,
+            suspensionBehavior: .deliverImmediately
+        )
+        NSWorkspace.shared.notificationCenter.addObserver(
+            self, selector: #selector(sessionDidLock(_:)),
+            name: NSWorkspace.sessionDidResignActiveNotification, object: nil
+        )
         // 保持 Info.plist 的菜单栏代理。窗口还没出现就升成 regular，
         // 慢启动时 Dock 会先写出「正在后台运行」，退出也摘不掉。
     }
@@ -204,6 +214,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if !mainStillVisible {
             model.withdrawToTray()
         }
+    }
+
+    @objc private func sessionDidLock(_ notification: Notification) {
+        model?.sessionDidLock()
     }
 
     @objc private func revealFromSecondLaunch(_ notification: Notification) {

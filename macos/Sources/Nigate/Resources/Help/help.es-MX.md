@@ -317,7 +317,14 @@ En **Configuración → Estado y avisos** puedes activar o desactivar cada opci�
 - **Anillo de progreso en la barra de menús**: está activado de forma predeterminada. Si lo desactivas, solo se oculta el anillo de la barra de menús.
 - **Estado dinámico en la barra de menús**: el ícono cambia de color según el estado de montaje de los discos y pulsa al leer, escribir o eliminar datos.
 
-Nigate solo reutiliza tu contraseña de administrador si activas **Recordar la contraseña hasta salir** en **Operaciones y seguridad**. La conserva únicamente en la memoria de Nigate, nunca en el llavero. Para borrarla, haz clic en **Olvidar la contraseña actual**, desactiva la opción o sal por completo de Nigate. Si solo cierras la ventana, Nigate sigue activo en la barra de menús y conserva la contraseña.
+En **Configuración → Operaciones y seguridad**, elige cómo quieres que Nigate guarde tu contraseña de administrador:
+
+- **Recordar la contraseña durante esta sesión** (opción predeterminada): Nigate la guarda cifrada solo en la memoria y la borra al salir de la app. Cerrar la ventana no equivale a salir de Nigate.
+- **Recordar la contraseña siempre**: Nigate solo la guarda en el llavero de macOS si eliges expresamente esta opción. Es posible que macOS te pida autorización.
+
+También puedes marcar **Recordar la contraseña** en el cuadro de diálogo de contraseña y elegir cómo guardarla. Si desmarcas la casilla, Nigate solo la usa para la operación actual, sin guardarla en la caché ni en el llavero.
+
+En ambos casos, bloquear la pantalla no borra la contraseña. Puedes borrarla en cualquier momento con **Olvidar la contraseña actual**. Con `--fresh` no puedes guardarla de forma permanente.
 
 La autorización por el sistema requiere una instalación protegida en Aplicaciones, firmada con un certificado Developer ID válido y con el controlador dedicado y el servicio auxiliar incluidos. Instala y administra el **Servicio auxiliar de autorización** en **Configuración → Experimental**. Una vez que macOS lo apruebe, ve a **Método de autorización** en la misma sección y vuelve a elegir **Por el sistema**. Al cambiar de método, se borra la contraseña recordada.
 

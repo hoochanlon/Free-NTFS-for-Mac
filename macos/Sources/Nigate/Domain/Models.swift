@@ -141,10 +141,18 @@ enum MountAuthorizationMode: String, Codable, Sendable {
     case password, system
 }
 
+enum PasswordRetention: String, Codable, CaseIterable, Sendable {
+    case session, permanent
+
+    static func available(isFresh: Bool) -> [Self] {
+        allCases.filter { !isFresh || $0 != .permanent }
+    }
+}
+
 struct AppSettings: Codable, Sendable, Equatable {
     var authorizationMode: MountAuthorizationMode = .password
     var keepAuthorization = true
-    var savePassword: Bool = true
+    var passwordRetention: PasswordRetention = .session
     var startupTab: AppTab = .dependencies {
         didSet {
             // 皮肤页只参与当前窗口导航，不替换启动偏好。
@@ -178,7 +186,7 @@ struct AppSettings: Codable, Sendable, Equatable {
 
     enum CodingKeys: String, CodingKey {
         case authorizationMode, keepAuthorization
-        case savePassword, startupTab, language, autoStart, preventSleep, keepAwake, restoreStatusLock
+        case passwordRetention, startupTab, language, autoStart, preventSleep, keepAwake, restoreStatusLock
         case protectInteractionMode
         case manuallyReadOnlyDevices, mountBackend, themeIsLight, confirmBatchActions, confirmEject
         // 沿用旧版配置键，让新旧版本都能读取用户的选择。

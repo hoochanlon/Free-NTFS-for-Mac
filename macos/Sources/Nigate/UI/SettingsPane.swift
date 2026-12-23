@@ -792,10 +792,17 @@ struct SettingsPane: View {
 
     @ViewBuilder
     private var passwordRows: some View {
-        Toggle(isOn: bind(\.savePassword)) {
-            Text(L10n.t("settings.savePassword"))
-            Text(L10n.t("settings.savePasswordDesc"))
+        LabeledContent {
+            PasswordRetentionPicker(selection: Binding(
+                get: { model.settings.passwordRetention },
+                set: { model.selectPasswordRetention($0) }
+            ))
+            .disabled(!model.canChangeAuthorization)
+        } label: {
+            Text(L10n.t("settings.passwordRetention"))
+            Text(model.settings.passwordRetention.detail)
         }
+        .task(id: model.settings.passwordRetention) { await model.refreshPasswordPresence() }
         LabeledContent(L10n.t("settings.currentPassword")) {
             Button(L10n.t("settings.deletePassword")) { [model] in
                 model.presentWindowConfirm(
@@ -808,7 +815,7 @@ struct SettingsPane: View {
             }
             .modifier(WindowActionChrome())
             .controlSize(.large)
-            .disabled(!model.hasRememberedPassword)
+            .disabled(!model.hasRememberedPassword || !model.canChangeAuthorization)
         }
     }
 

@@ -12,7 +12,7 @@ struct ApplicationUninstaller {
     let library: URL
     let otherCopies: () -> Bool
     let unregister: () throws -> (() throws -> Void)?
-    let clearPreferences: () -> Void
+    let clearPreferences: () throws -> Void
     let trash: (URL) throws -> Void
 
     static func current() throws -> Self {
@@ -35,6 +35,8 @@ struct ApplicationUninstaller {
             return { try service.register() }
         }, clearPreferences: {
             UserDefaults.standard.removePersistentDomain(forName: appId)
+            guard !NigateProfile.current.isFresh else { return }
+            try LoginKeychain().delete()
             LoginKeychainResidue.delete()
         }, trash: { try FileManager.default.trashItem(at: $0, resultingItemURL: nil) })
     }
@@ -131,7 +133,7 @@ struct ApplicationUninstaller {
         }
         if !shared, try !hasOtherCopy() {
             try clearProfile()
-            clearPreferences()
+            try clearPreferences()
         }
         return true
     }

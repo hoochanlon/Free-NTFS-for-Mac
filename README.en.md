@@ -60,7 +60,14 @@ Nigate can also mount volumes automatically, switch multiple volumes between rea
 
 ## NTFS mounting and read-write authorization
 
-By default, Nigate uses `ntfs-3g` and macFUSE to read and write NTFS drives. With **Password Authorization**, Nigate sends your administrator password to macOS for verification. If you enable **Remember Password Until Quit**, Nigate keeps the password only in memory and clears it when you quit the app.
+By default, Nigate uses `ntfs-3g` and macFUSE to read and write NTFS drives. With **Password Authorization**, Nigate sends your administrator password to macOS for verification. Choose one of two options in **Settings → Operations & Safety**:
+
+- **Remember Password for This Session** (default): Nigate keeps the password encrypted in memory and clears it when you quit Nigate. Closing the window doesn’t quit the app.
+- **Remember Password Permanently**: Nigate saves the password in the macOS Keychain only if you explicitly select this option. macOS may ask for authorization.
+
+You can also check **Remember Password** in the password dialog and choose how to save it. If you uncheck it, Nigate uses the password only for the current operation, without caching it or saving it to the Keychain.
+
+Locking the screen doesn’t clear the password with either option. Click **Forget Password** to clear it at any time. Permanent storage isn’t available with `--fresh`.
 
 **Why are both FSKit and System Authorization unavailable?**
 

@@ -517,7 +517,11 @@ final class LanguageSettingsTests: XCTestCase {
             let dependencies = try XCTUnwrap(json["dependencies"] as? [String: Any], name)
             let fsKit = try XCTUnwrap(dependencies["fsKit"] as? [String: Any], name)
             let hint = try XCTUnwrap(settings["fsKitSigningUnavailable"] as? String, name)
-            for key in ["developerGuide", "notBundledNote", "disabledNote", "statusNotBundled", "statusUnsupported",
+            let localLabel = try XCTUnwrap(fsKit["developerGuide"] as? String, name)
+            let onlineLabel = try XCTUnwrap(fsKit["developerGuideOnGitHub"] as? String, name)
+            XCTAssertFalse(localLabel.isEmpty || localLabel.contains("GitHub"), name)
+            XCTAssertTrue(onlineLabel.contains("GitHub"), name)
+            for key in ["notBundledNote", "disabledNote", "statusNotBundled", "statusUnsupported",
                         "statusReady", "statusNotDetected", "statusDisabled", "statusMissingEntitlement", "statusUnavailable"] {
                 XCTAssertFalse(try XCTUnwrap(fsKit[key] as? String, "\(name) \(key)").isEmpty, name)
             }

@@ -14,6 +14,7 @@ struct MountService {
     /// 仅报告实际执行阶段。探测、输入和目标复核都不算执行。
     var executionChanged: @MainActor (Bool) -> Void = { _ in }
     var probeFSKit: @MainActor () async -> NigateFSKitControlPlaneState = { await FSKitControlPlaneService.probe() }
+    var rejectPassword: () async throws -> Void = { PasswordMemory.forget() }
     var askPassword: (String, [String: String]) async throws -> String
 
     /// 原生路径没有工具路径、命令参数或密码入口。设备身份由辅助服务独立复核。
@@ -737,7 +738,7 @@ struct MountService {
         do {
             return try await Privilege.sudo(args, password: password, timeout: timeout, extraEnv: extraEnv)
         } catch AppError.incorrectPassword {
-            AdminPassword.forget()
+            try await rejectPassword()
             executionChanged(false)
             password = try await askPassword(refreshKey, ["name": name])
             executionChanged(true)

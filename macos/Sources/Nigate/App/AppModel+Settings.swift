@@ -9,8 +9,9 @@ extension AppModel {
         saveSettings(settings)
         lastPersistedSettings = settings
         let switched = previous.authorizationMode != settings.authorizationMode
-        if switched || (previous.savePassword && !settings.savePassword) {
-            AdminPassword.forget()
+        if switched || previous.passwordRetention != settings.passwordRetention ||
+            (previous.rememberPassword && !settings.rememberPassword) {
+            PasswordMemory.forget()
         }
         if switched { updateStatus() }
         if switched || (previous.keepAuthorization && !settings.keepAuthorization) {
@@ -89,7 +90,7 @@ extension AppModel {
 
     var canChangeAuthorization: Bool {
         quitPhase == .idle && busyDisks.isEmpty && deviceReservations.isEmpty &&
-            passwordSheet == nil && !passwordValidationInProgress
+            passwordSheet == nil && !passwordValidationInProgress && !passwordStorageBusy
     }
 
     func selectAuthorization(_ mode: MountAuthorizationMode) {
@@ -121,8 +122,19 @@ extension AppModel {
         do {
             try mountAuthorization.updateRegistration(install: install, requireEnabled: requireEnabled)
             if install, switchMode, mountAuthorization.status == .enabled, settings.mountBackend == .ntfs3gCompatibility {
-                settings.authorizationMode = .system
-                persist()
+                if settings.passwordRetention == .permanent {
+                    Task {
+                        do {
+                            try await forgetPassword()
+                            guard canChangeAuthorization, mountAuthorization.status == .enabled else { return }
+                            settings.authorizationMode = .system
+                            persist()
+                        } catch { reportPasswordStorageError(error) }
+                    }
+                } else {
+                    settings.authorizationMode = .system
+                    persist()
+                }
             }
         } catch {
             alert = AppAlert(title: L10n.t("settings.authorization.helper"),

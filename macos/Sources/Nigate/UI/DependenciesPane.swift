@@ -368,8 +368,9 @@ struct DependenciesPane: View {
             }
         } label: {
             HStack(spacing: 4) {
-                Text(L10n.t("dependencies.fsKit.developerGuide"))
-                Image(systemName: "arrow.up.right").accessibilityHidden(true)
+                Text(L10n.t(model.hasGuide ? "dependencies.fsKit.developerGuide" : "dependencies.fsKit.developerGuideOnGitHub"))
+                Image(systemName: model.hasGuide ? "arrow.right" : "arrow.up.right")
+                    .accessibilityHidden(true)
             }
         }
         .buttonStyle(.link)

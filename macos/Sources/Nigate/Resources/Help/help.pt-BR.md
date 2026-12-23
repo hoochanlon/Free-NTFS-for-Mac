@@ -317,7 +317,14 @@ Em **Ajustes → Status e avisos**, você pode ativar ou desativar cada opção 
 - **Anel de progresso na barra de menus**: vem ativado por padrão. Ao desativá-lo, você oculta apenas o anel da barra de menus.
 - **Status dinâmico na barra de menus**: o ícone muda de cor conforme o estado de montagem dos discos e pulsa suavemente durante a leitura, gravação ou exclusão de dados.
 
-O Nigate só reutiliza a senha de administrador se você ativar **Lembrar a senha até encerrar o app** em **Operações e segurança**. A senha fica apenas na memória do Nigate, nunca nas Chaves. Para apagá-la, clique em **Esquecer a senha atual**, desative a opção ou encerre o Nigate por completo. Se você apenas fechar a janela, o Nigate continuará ativo na barra de menus e manterá a senha na memória.
+Em **Ajustes → Operações e segurança**, escolha como o Nigate deve guardar sua senha de administrador:
+
+- **Lembrar a senha nesta sessão** (padrão): o Nigate mantém a senha criptografada apenas na memória e a apaga quando você encerra o app. Fechar a janela não encerra o Nigate.
+- **Lembrar a senha permanentemente**: o Nigate só salva a senha nas Chaves do macOS se você escolher essa opção explicitamente. O macOS pode pedir autorização.
+
+Na janela de senha, você também pode marcar **Lembrar a senha** e escolher como salvá-la. Se desmarcar a caixa, o Nigate usará a senha apenas na operação atual, sem salvá-la no cache nem nas Chaves.
+
+Em ambos os casos, bloquear a tela não apaga a senha. Para apagá-la a qualquer momento, clique em **Esquecer a senha atual**. Com `--fresh`, não é possível salvar a senha permanentemente.
 
 A autorização pelo sistema exige uma instalação protegida na pasta Aplicativos, com assinatura de um certificado Developer ID válido, driver dedicado e serviço auxiliar. Instale e gerencie o **Serviço auxiliar de autorização** em **Ajustes → Experimental**. Após a aprovação no macOS, acesse **Método de autorização** na mesma seção e selecione novamente **Pelo sistema**. A mudança apaga a senha memorizada.
 

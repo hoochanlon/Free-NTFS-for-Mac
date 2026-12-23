@@ -121,7 +121,13 @@ final class AppModel: ObservableObject {
         didSet { if passwordSheet == nil { resumeAutoMountAfterDialog() } }
     }
     let mountAuthorization = MountAuthorization()
-    var hasRememberedPassword: Bool { AdminPassword.hasRememberedPassword }
+    let passwordStore: AdminPassword
+    @Published private(set) var permanentPasswordPresent = false
+    @Published private(set) var passwordStorageBusy = false
+    private var passwordGeneration = 0
+    var hasRememberedPassword: Bool {
+        settings.passwordRetention == .permanent ? permanentPasswordPresent : PasswordMemory.hasPassword
+    }
     @Published private(set) var passwordValidationInProgress = false
     @Published var alert: AppAlert? {
         didSet { if alert == nil { resumeAutoMountAfterDialog() } }
@@ -268,7 +274,9 @@ final class AppModel: ObservableObject {
             arguments: CommandLine.arguments,
             guideResourceAvailable: L10n.resource("Help/help.md") != nil
          ),
+         passwordStore: AdminPassword = AdminPassword(),
          saveSettings: @escaping (AppSettings) -> Void = { SettingsStore.save($0) }) {
+        self.passwordStore = passwordStore
         self.hasGuide = hasGuide
         self.saveSettings = saveSettings
         settings = loaded
@@ -291,6 +299,8 @@ final class AppModel: ObservableObject {
     }
 
     private func bootstrap() async {
+        // 旧服务名下的历史条目只删不读，绝不触碰用户选择的新永久条目。
+        Task.detached(priority: .utility) { LoginKeychainResidue.delete() }
         TrayController.shared.attach(self)
         sleepGuard.onDiskActivityChange = { [weak self] _ in
             self?.publishDiskActivity()
@@ -341,6 +351,7 @@ final class AppModel: ObservableObject {
         dependencyWatch.stop()
         sleepGuard.stop()
         TrayController.shared.tearDown()
+        sessionDidLock()
         PasswordMemory.forget()
         mountAuthorization.revoke()
         // quitImmediately 使用 _exit，不能依赖 applicationWillTerminate 或析构清理。
@@ -419,7 +430,7 @@ final class AppModel: ObservableObject {
 struct PasswordSheetState: Identifiable {
     let id = UUID()
     var title: String
-    var savePassword: Bool
+    var retention: PasswordRetention
 }
 
 extension AppModel {
@@ -429,16 +440,26 @@ extension AppModel {
         guard settings.authorizationMode == .password else {
             throw AppError.failed(L10n.systemAuthorizationUnavailable)
         }
-        switch PasswordAskPolicy.decide(savePassword: settings.savePassword, remembered: AdminPassword.remembered()) {
-        case .useRemembered(let saved):
-            return saved
-        case .prompt:
-            break
+        guard !passwordStorageBusy, passwordContinuation == nil else { throw AppError.passwordRequestInProgress }
+        let mode = settings.passwordRetention
+        let decision: PasswordAskDecision
+        if mode == .permanent {
+            let generation = passwordGeneration
+            passwordStorageBusy = true
+            defer { passwordStorageBusy = false }
+            let saved = try await passwordStore.readPermanent()
+            guard generation == passwordGeneration, settings.authorizationMode == .password,
+                  settings.passwordRetention == mode, !Task.isCancelled else { throw AppError.cancelled }
+            permanentPasswordPresent = saved != nil
+            decision = PasswordAskPolicy.decide(retention: mode, remembered: saved)
+        } else {
+            decision = PasswordAskPolicy.decide(retention: mode, remembered: PasswordMemory.read())
         }
+        if case .useRemembered(let saved) = decision { return saved }
         return try await requestPassword(for: action, owner: owner) {
             TrayController.shared.dismiss()
             revealMainWindow()
-            return PasswordSheetState(title: L10n.t(key, params), savePassword: settings.savePassword)
+            return PasswordSheetState(title: L10n.t(key, params), retention: mode)
         }
     }
 
@@ -455,31 +476,36 @@ extension AppModel {
         }
     }
 
-    func submitPassword(_ value: String, save: Bool) {
-        guard passwordContinuation != nil, !passwordValidationInProgress else { return }
-        settings.savePassword = save
-        persist()
+    func submitPassword(_ value: String, retention: PasswordRetention) {
+        guard let requestID = passwordSheet?.id, passwordContinuation != nil, !passwordValidationInProgress else { return }
+        let initialMode = settings.passwordRetention
         passwordValidationInProgress = true
         Task { @MainActor [weak self] in
             guard let self else { return }
             defer { passwordValidationInProgress = false }
+            guard passwordSheet?.id == requestID else { return }
             do {
                 if value.isEmpty { throw AppError.emptyPassword }
                 _ = try? await Shell.run("/usr/bin/sudo", ["-K"], timeout: 3)
+                guard passwordSheet?.id == requestID else { return }
                 _ = try await Privilege.sudo(["-v"], password: value, timeout: 8)
-                if save {
-                    AdminPassword.remember(value)
-                } else {
-                    AdminPassword.forget()
-                }
+                // 锁屏取消尚未验证完的请求。不能用过期结果更改偏好或回填密码。
+                guard passwordSheet?.id == requestID else { return }
+                guard settings.passwordRetention == initialMode else { throw AppError.cancelled }
+                try await applyPasswordRetention(retention, verified: value)
+                guard passwordSheet?.id == requestID else { return }
                 finishPassword(.success(value))
-            } catch AppError.incorrectPassword {
-                AdminPassword.forget()
-                finishPassword(.failure(AppError.incorrectPassword))
             } catch {
+                guard passwordSheet?.id == requestID else { return }
                 finishPassword(.failure(error))
             }
         }
+    }
+
+    func sessionDidLock() {
+        passwordGeneration &+= 1
+        PasswordMemory.sessionDidLock()
+        if passwordContinuation != nil { finishPassword(.failure(AppError.cancelled)) }
     }
 
     func cancelPassword(for id: UUID? = nil) {
@@ -492,9 +518,86 @@ extension AppModel {
         finishPassword(.failure(AppError.cancelled))
     }
 
+    func refreshPasswordPresence() async {
+        guard settings.passwordRetention == .permanent, !passwordStorageBusy else { return }
+        let generation = passwordGeneration
+        let present = await passwordStore.hasPermanentPassword()
+        guard generation == passwordGeneration, !Task.isCancelled else { return }
+        permanentPasswordPresent = present
+    }
+
+    func selectPasswordRetention(_ mode: PasswordRetention) {
+        guard canChangeAuthorization, settings.passwordRetention != mode else { return }
+        Task {
+            guard canChangeAuthorization else { return }
+            do { try await applyPasswordRetention(mode) }
+            catch { reportPasswordStorageError(error) }
+        }
+    }
+
+    /// 仅在用户主动选择永久保存时，将已验证的密码移入钥匙串。
+    /// 离开永久模式先删除条目，失败时保留原偏好和「忘记」入口。
+    func applyPasswordRetention(_ mode: PasswordRetention, verified: String? = nil) async throws {
+        guard settings.authorizationMode == .password, !passwordStorageBusy,
+              PasswordRetention.available(isFresh: NigateProfile.current.isFresh).contains(mode)
+        else { throw AppError.cancelled }
+        passwordStorageBusy = true
+        defer { passwordStorageBusy = false }
+        passwordGeneration &+= 1
+        let generation = passwordGeneration
+        let previous = settings.passwordRetention
+        if mode == .permanent {
+            if let value = verified ?? PasswordMemory.read() {
+                try await passwordStore.savePermanent(value)
+                permanentPasswordPresent = true
+            }
+            PasswordMemory.forget()
+        } else if previous == .permanent {
+            try await passwordStore.deletePermanent()
+            permanentPasswordPresent = false
+        }
+        guard settings.passwordRetention == previous, settings.authorizationMode == .password else {
+            throw AppError.cancelled
+        }
+        if previous != mode {
+            settings.passwordRetention = mode
+            persist()
+        }
+        // 删除钥匙串条目期间可能锁屏，此时不可回填已取消请求的密码。
+        guard generation == passwordGeneration else { throw AppError.cancelled }
+        if let verified, mode == .temporary || mode == .session {
+            PasswordMemory.remember(verified, retention: mode)
+        } else if mode == .never {
+            PasswordMemory.forget()
+        }
+    }
+
+    func forgetPassword() async throws {
+        guard !passwordStorageBusy else { throw AppError.passwordRequestInProgress }
+        passwordGeneration &+= 1
+        PasswordMemory.forget()
+        if settings.passwordRetention == .permanent {
+            passwordStorageBusy = true
+            defer { passwordStorageBusy = false }
+            try await passwordStore.deletePermanent()
+            permanentPasswordPresent = false
+        }
+    }
+
+    func reportPasswordStorageError(_ error: Error) {
+        if case AppError.cancelled = error { return }
+        alert = AppAlert(title: L10n.t("settings.passwordRetention"),
+                         message: L10n.t("settings.passwordKeychainError"), kind: .error)
+    }
+
     func deleteSavedPassword() {
-        AdminPassword.forget()
-        showToast(L10n.t("settings.deletePasswordSuccess"))
+        guard canChangeAuthorization else { return }
+        Task {
+            do {
+                try await forgetPassword()
+                showToast(L10n.t("settings.deletePasswordSuccess"))
+            } catch { reportPasswordStorageError(error) }
+        }
     }
 
     private func finishPassword(_ result: Result<String, Error>) {

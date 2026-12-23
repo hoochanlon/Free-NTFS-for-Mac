@@ -13,6 +13,28 @@ final class MountAuthorizationTests: XCTestCase {
                    options: "", isMounted: false, isUnmounted: true, canFormat: false, capacity: nil)
     }
 
+    func testPasswordRetentionSettingsMigration() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: url) }
+        XCTAssertEqual(SettingsStore.load(from: url).passwordRetention, .session)
+        try Data("{}".utf8).write(to: url)
+        XCTAssertEqual(SettingsStore.load(from: url).passwordRetention, .session)
+        try Data(#"{"savePassword":true}"#.utf8).write(to: url)
+        XCTAssertEqual(SettingsStore.load(from: url).passwordRetention, .temporary)
+        try Data(#"{"savePassword":true,"passwordRetention":"unknown"}"#.utf8).write(to: url)
+        XCTAssertEqual(SettingsStore.load(from: url).passwordRetention, .never)
+        for mode in PasswordRetention.allCases {
+            SettingsStore.save(AppSettings(passwordRetention: mode), to: url)
+            XCTAssertEqual(SettingsStore.load(from: url).passwordRetention, mode)
+            let json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+            XCTAssertEqual(json["passwordRetention"] as? String, mode.rawValue)
+            XCTAssertNil(json["savePassword"])
+        }
+        XCTAssertEqual(PasswordRetention.available(isFresh: true), [.never, .temporary, .session])
+        SettingsStore.save(AppSettings(passwordRetention: .permanent), to: url)
+        XCTAssertEqual(SettingsStore.load(from: url, isFresh: true).passwordRetention, .session)
+    }
+
     func testSettingsMigrationAndNoPersistentGrant() throws {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: url) }
@@ -20,7 +42,7 @@ final class MountAuthorizationTests: XCTestCase {
         var settings = SettingsStore.load(from: url)
         XCTAssertEqual(settings.authorizationMode, .password)
         XCTAssertTrue(settings.keepAuthorization)
-        XCTAssertFalse(settings.savePassword)
+        XCTAssertEqual(settings.passwordRetention, .never)
         settings.authorizationMode = .system
         settings.keepAuthorization = false
         SettingsStore.save(settings, to: url)

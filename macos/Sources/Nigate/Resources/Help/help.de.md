@@ -312,7 +312,14 @@ Unter **Allgemein** wählen Sie die Sprache und legen die Optionen **Beim Anmeld
 
 Unter **Status und Hinweise** steuern Sie die **Hinweise in der Dynamic Island** oben im Hauptfenster. **Abbrüche in der Dynamic Island anzeigen** ist standardmäßig aus und zeigt nur bei aktivierten Hinweisen kurz an, welcher Vorgang abgebrochen wurde. **Fortschrittsring in der Menüleiste** (standardmäßig an) und **Dynamische Statusanzeige in der Menüleiste** lassen sich getrennt einstellen.
 
-Nur wenn Sie unter **Aktionen und Sicherheit** die Option **Passwort bis zum Beenden merken** aktivieren, verwendet Nigate das Administratorpasswort erneut. Es bleibt ausschließlich im Arbeitsspeicher von Nigate, nicht im Schlüsselbund. Zum Löschen klicken Sie auf **Gemerktes Passwort löschen**, deaktivieren die Option oder beenden Nigate vollständig. Schließen Sie nur das Fenster, läuft Nigate in der Menüleiste weiter und behält das Passwort.
+Unter **Einstellungen → Aktionen und Sicherheit** wählen Sie, wie Nigate Ihr Administratorpasswort speichert:
+
+- **Passwort für diese Sitzung merken** (Standard): Nigate speichert es verschlüsselt im Arbeitsspeicher und löscht es, wenn Sie Nigate vollständig beenden. Das Schließen des Fensters beendet Nigate nicht.
+- **Passwort dauerhaft merken**: Nur wenn Sie diese Option ausdrücklich wählen, speichert Nigate das Passwort im macOS-Schlüsselbund. macOS kann Sie um Erlaubnis bitten.
+
+Sie können auch im Passwortdialog **Passwort merken** ankreuzen und die Speicherart wählen. Entfernen Sie das Häkchen, verwendet Nigate das Passwort nur für den aktuellen Vorgang und speichert es weder im Cache noch im Schlüsselbund.
+
+Bei beiden Optionen bleibt das Passwort beim Sperren des Bildschirms erhalten. Mit **Gemerktes Passwort löschen** können Sie es jederzeit entfernen. Mit `--fresh` ist die dauerhafte Speicherung nicht verfügbar.
 
 Die Systemautorisierung erfordert eine geschützte Installation im Ordner „Programme“ mit gültiger Developer ID-Signatur, speziellem Treiber und Hilfsdienst. Unter **Einstellungen → Experimentell** installieren und verwalten Sie den **Hilfsdienst für die Autorisierung**. Nach der Genehmigung in macOS wählen Sie im selben Abschnitt unter **Autorisierungsmethode** erneut **Über das System**. Beim Wechsel wird das gemerkte Passwort gelöscht.
 
