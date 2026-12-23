@@ -352,6 +352,9 @@ private struct HelpBlockView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             if block.paragraphEffect == .glitchKeywords {
                 HelpGlitchKeywords(source: value, fontSize: bodyFont.pointSize, highlights: highlights())
+            } else if block.paragraphEffect == .shatter {
+                HelpShatterTitle(source: value, fontSize: bodyFont.pointSize, highlights: highlights(),
+                                 intro: block.shatterIntro)
             } else if block.revealOnHover {
                 paragraph.modifier(HelpHoverReveal(isSearchTarget: activeMatch?.blockID == block.id))
             } else {

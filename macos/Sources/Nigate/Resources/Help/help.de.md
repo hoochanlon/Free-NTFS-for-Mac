@@ -551,6 +551,9 @@ Atemnot, Verzweiflung, Zusammenbruch, Wahnsinn, Rampenlicht, Cyberpsychose, wahl
 > [!CHAT-GLITCH-LEFT] @#$%^&*+(!<br>Brich dein Schweigen. Auch das rettet mich.<br>Bitte rette mich nicht mehr. Leg mich nicht fest.<br>Das ist nichts. Du wirst es verstehen.<br>!?@#￥%&×
 > [!CHAT-GLITCH-RIGHT] !?@#￥%&×<br>Ich bin nicht kaputt! Ich kann noch arbeiten!<br>KPIs! Überstunden! Mehr! Mehr!<br>Noch ’ne Dose Koffein, noch ’nen Zug Nikotin!<br>Hahaha… Bin ich diesmal ganz oben?<br>Halt still… Um dein Gesicht ist so ein verdammter roter Rahmen!<br>Überall! Überall! Überall!<br>…Mama? Was machst du denn hier?<br>Meine Mutter ist… Wer bin ich?....AAAAH<br>.......
 
+<!-- shatter: Wir präsentieren | Träume | zerbrechen | Die Stadt | der Illusionen -->
+Wir präsentieren: Die Stadt der Illusionen, in der Träume zerbrechen
+
 ![](images/cyberpunk2027/2027-17.jpg)
 <figcaption>Screenshot aus Cyberpunk 2077, 2020. Bildquelle: CD Projekt Red</figcaption>
 

@@ -607,16 +607,28 @@ extension HelpMarkdownParserTests {
             guard case let .paragraph(keywords)? = cyberpsychosis.first?.content, !keywords.isEmpty,
                   let exchange = cyberpsychosis.dropFirst().first,
                   case let .chat(bubbles) = exchange.content,
-                  case let .image(glitchImage, _)? = cyberpsychosis.dropFirst(2).first?.content,
+                  let titleBlock = cyberpsychosis.dropFirst(2).first,
+                  case let .paragraph(shatterTitle) = titleBlock.content, !shatterTitle.isEmpty,
+                  case let .image(glitchImage, _)? = cyberpsychosis.dropFirst(3).first?.content,
                   glitchImage == Self.cyberpunkImage(17),
                   case let .chat(broadcast)? = cyberpsychosis.last?.content,
                   broadcast.map(\.role) == [.glitch] else {
-                XCTFail("Expected keywords, glitch bubbles, the cyberninja image and a standalone glitch broadcast at the end of the section: \(language.rawValue)")
+                XCTFail("Expected keywords, glitch bubbles, a shattering title, the cyberninja image and a final glitch broadcast: \(language.rawValue)")
                 continue
             }
             XCTAssertEqual(blocks.filter { $0.paragraphEffect == .glitchKeywords }.map(\.id),
                            [exchange.id - 1], language.rawValue)
+            XCTAssertEqual(blocks.filter { $0.paragraphEffect == .shatter }.map(\.id), [titleBlock.id], language.rawValue)
+            XCTAssertNotNil(titleBlock.shatterIntro, language.rawValue)
+            if language == .zhCN || language == .system || language == .zhTW {
+                let cue = titleBlock.shatterIntro.map { (shatterTitle as NSString).substring(with: $0.words[2]) }
+                XCTAssertEqual(cue, language == .zhTW ? "破滅的" : "破灭的", language.rawValue)
+            }
+            let titleIndex = HelpSearchIndex(blocks: [titleBlock])
+            XCTAssertTrue(titleIndex.search("<!-- shatter").matches.isEmpty, language.rawValue)
+            XCTAssertEqual(titleIndex.search(shatterTitle).matches.map(\.part), [.body], language.rawValue)
             if language == .zhCN || language == .system {
+                XCTAssertEqual(shatterTitle, "巨献梦想破灭的泡影之城", language.rawValue)
                 XCTAssertEqual(keywords, "窒息，绝望，崩溃，疯癫，瞩目，赛博精神病，无差别，杀杀杀！", language.rawValue)
             }
             XCTAssertEqual(bubbles.map(\.role), [.glitchLeft, .glitchRight], language.rawValue)
@@ -666,7 +678,7 @@ extension HelpMarkdownParserTests {
             }
             for (paragraphs, count) in [
                 (outside.dropLast(), 3), (david.dropLast(), 3),
-                (cyberpsychosis.dropFirst(3).dropLast(), 3)
+                (cyberpsychosis.dropFirst(4).dropLast(), 3)
             ] {
                 XCTAssertEqual(paragraphs.count, count, language.rawValue)
                 XCTAssertTrue(paragraphs.allSatisfy { block in

@@ -16,6 +16,7 @@ struct HelpMarkdownText: NSViewRepresentable {
     var headingTear: HelpHeadingTear?
     var headingHeartbeat: HelpHeadingHeartbeat?
     var glitchTyping: HelpGlitchTyping?
+    var shatter: HelpShatterFrame?
     var foregroundColors: [NSRange: NSColor] = [:]
 
     func makeCoordinator() -> Coordinator {
@@ -65,7 +66,13 @@ struct HelpMarkdownText: NSViewRepresentable {
         view.bindSelection(context.environment.helpSelectionBlock)
         if view.glitchShift != glitchShift || view.glitchRange != glitchRange
             || view.headingTear != headingTear || view.headingHeartbeat != headingHeartbeat
-            || view.glitchTyping != glitchTyping {
+            || view.glitchTyping != glitchTyping || view.shatter != shatter {
+            if (view.shatter == nil) != (shatter == nil) {
+                // 将留白放在文本容器内，让玻璃裂痕能一直延伸到面板边缘。
+                view.textContainer?.lineFragmentPadding = shatter == nil ? 0 : 10
+                view.textContainerInset.height = shatter == nil ? 0 : HelpShatterFrame.inset
+            }
+            view.shatter = shatter
             view.glitchShift = glitchShift
             view.glitchRange = glitchRange
             view.headingTear = headingTear
@@ -126,7 +133,8 @@ struct HelpMarkdownText: NSViewRepresentable {
         container.containerSize = NSSize(width: width, height: .greatestFiniteMagnitude)
         layout.ensureLayout(for: container)
         let used = layout.usedRect(for: container)
-        return CGSize(width: width, height: max(ceil(used.maxY), minHeight))
+        let height = max(ceil(used.maxY), minHeight) + 2 * nsView.textContainerInset.height
+        return CGSize(width: width, height: height)
     }
 
     private static func attributed(
@@ -354,8 +362,16 @@ final class HelpLinkTextView: NigateTextView {
     var headingTear: HelpHeadingTear?
     var headingHeartbeat: HelpHeadingHeartbeat?
     var glitchTyping: HelpGlitchTyping?
+    var shatter: HelpShatterFrame?
 
     override func draw(_ dirtyRect: NSRect) {
+        if let shatter, shatter != .still, selectedRange().length == 0,
+           let layout = layoutManager, let container = textContainer,
+           let context = NSGraphicsContext.current?.cgContext {
+            layout.ensureLayout(for: container)
+            shatter.draw(in: bounds, origin: textContainerOrigin, layout: layout, container: container, context: context)
+            return
+        }
         if let glitchTyping, selectedRange().length == 0,
            let layout = layoutManager, let container = textContainer,
            let context = NSGraphicsContext.current?.cgContext {

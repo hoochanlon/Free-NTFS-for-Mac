@@ -28,9 +28,19 @@ struct HelpBlock: Identifiable {
     enum ParagraphEffect: String {
         case revealOnHover = "<!-- reveal-on-hover -->"
         case glitchKeywords = "<!-- glitch-keywords -->"
+        case shatter = "<!-- shatter -->"
+
+        init?(marker: String) {
+            if marker.hasPrefix(HelpShatterIntro.prefix), marker.hasSuffix("-->") {
+                self = .shatter
+            } else {
+                self.init(rawValue: marker)
+            }
+        }
     }
 
     var paragraphEffect: ParagraphEffect? = nil
+    var shatterIntro: HelpShatterIntro? = nil
     var revealOnHover: Bool { paragraphEffect == .revealOnHover }
 
     // 长诗按节设置滚动锚点，短诗沿用原来的正文定位。
@@ -42,6 +52,29 @@ struct HelpBlock: Identifiable {
             let lines = stanza.components(separatedBy: "\n").map { $0.trimmingCharacters(in: .whitespaces) }
             return (.stanza(index), lines.joined(separator: "\n"))
         }
+    }
+}
+
+/// 前三段各占一拍，最后两段上下叠放。按译文中的原词定位，不假定句子的语序。
+struct HelpShatterIntro: Equatable {
+    static let prefix = "<!-- shatter:"
+    let words: [NSRange]
+
+    init?(title: String, marker: String) {
+        guard marker.hasPrefix(Self.prefix), marker.hasSuffix("-->") else { return nil }
+        let targets = marker.dropFirst(Self.prefix.count).dropLast(3).components(separatedBy: "|")
+        guard targets.count == 5 else { return nil }
+        let text = HelpInlineText.searchableString(title)
+        var ranges: [NSRange] = []
+        for target in targets {
+            let word = target.trimmingCharacters(in: .whitespaces)
+            guard !word.isEmpty else { return nil }
+            let range = text.range(of: word)
+            guard range.location != NSNotFound,
+                  !ranges.contains(where: { NSIntersectionRange($0, range).length > 0 }) else { return nil }
+            ranges.append(range)
+        }
+        words = ranges
     }
 }
 
@@ -204,7 +237,7 @@ enum HelpMarkdownParser {
             let line = lines[index]
             let trimmed = line.trimmingCharacters(in: .whitespaces)
 
-            if trimmed.isEmpty || HelpBlock.ParagraphEffect(rawValue: trimmed) != nil {
+            if trimmed.isEmpty || HelpBlock.ParagraphEffect(marker: trimmed) != nil {
                 index += 1
             } else if trimmed.hasPrefix("```") {
                 let language = String(trimmed.dropFirst(3)).trimmingCharacters(in: .whitespaces)
@@ -289,7 +322,8 @@ enum HelpMarkdownParser {
                 let paragraph = parseParagraph(at: &index, lines: lines)
                 if !paragraph.isEmpty {
                     blocks.append(HelpBlock(id: blocks.count, content: .paragraph(paragraph),
-                                            paragraphEffect: HelpBlock.ParagraphEffect(rawValue: marker)))
+                                            paragraphEffect: HelpBlock.ParagraphEffect(marker: marker),
+                                            shatterIntro: HelpShatterIntro(title: paragraph, marker: marker)))
                 }
             }
         }
@@ -328,7 +362,7 @@ enum HelpMarkdownParser {
         return trimmed.hasPrefix("```")
             || heading(in: trimmed) != nil
             || trimmed.hasPrefix(">")
-            || HelpBlock.ParagraphEffect(rawValue: trimmed) != nil
+            || HelpBlock.ParagraphEffect(marker: trimmed) != nil
             || ImageGroupMarker(rawValue: trimmed) != nil
             || parseImage(in: trimmed) != nil
             || parseListItem(lines[index]) != nil
@@ -443,7 +477,7 @@ enum HelpMarkdownParser {
                 let indentation = line.prefix(while: { $0 == " " || $0 == "\t" })
                     .reduce(into: 0) { count, character in count += character == "\t" ? 2 : 1 }
                 let continuation = line.trimmingCharacters(in: .whitespaces)
-                guard !continuation.isEmpty, HelpBlock.ParagraphEffect(rawValue: continuation) == nil,
+                guard !continuation.isEmpty, HelpBlock.ParagraphEffect(marker: continuation) == nil,
                       indentation > lastIndentation, !items.isEmpty else { break }
                 items[items.count - 1].text += " " + continuation
                 index += 1

@@ -489,6 +489,499 @@ struct HelpGlitchMessage: View {
     }
 }
 
+/// 剧照前的片名。始终保留同一个可选的文本视图，静止和破碎期间占用相同的行高。
+struct HelpShatterTitle: View {
+    let source: String
+    let fontSize: CGFloat
+    let highlights: HelpTextHighlights
+    let intro: HelpShatterIntro?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.controlActiveState) private var activeState
+    @Environment(\.isDialogBackgroundLocked) private var locked
+    @State private var hovering = false
+    @State private var frame: HelpShatterFrame?
+
+    private var firstFrame: HelpShatterFrame {
+        guard let intro else { return .still }
+        return HelpShatterFrame(progress: 0, phase: .intro(intro))
+    }
+
+    static func font(for bodySize: CGFloat, language: AppLanguage) -> NSFont {
+        // 日文标题比中文长，给闪回时的放大和横向错位留出空间。
+        let increase: CGFloat = switch language {
+        case .zhCN, .zhTW: 26
+        case .ja: 16
+        default: 13
+        }
+        return .systemFont(ofSize: bodySize + increase, weight: .heavy)
+    }
+
+    var body: some View {
+        let animate = !reduceMotion && activeState != .inactive && !locked && !hovering && highlights.ranges.isEmpty
+        HelpMarkdownText(
+            source: source, font: Self.font(for: fontSize, language: L10n.language), color: HelpShatterFrame.blood,
+            lineSpacing: 3, alignment: .center, highlights: highlights,
+            shatter: animate ? (frame ?? firstFrame) : .still
+        )
+        .background {
+            EllipticalGradient(colors: [Color(red: 0.16, green: 0.012, blue: 0.019),
+                                        Color(red: 0.042, green: 0.006, blue: 0.012)],
+                               endRadiusFraction: 0.7)
+        }
+        .frame(maxWidth: HelpImageLayout.width)
+        .onHover { hovering = $0 }
+        .frame(maxWidth: .infinity)
+        .task(id: animate ? source : nil) {
+            frame = nil
+            guard animate else { return }
+            let clock = ContinuousClock()
+            let beat = HelpGlitchPlayback.interval
+            let ticks = 108
+            do {
+                while !Task.isCancelled {
+                    let opening = clock.now
+                    var start = opening
+                    if let intro {
+                        typealias Timing = HelpShatterFrame.IntroTiming
+                        for tick in 0..<Timing.total where Timing.needsFrame(at: tick) {
+                            try await clock.sleep(until: opening + Timing.offset(at: tick))
+                            frame = HelpShatterFrame(progress: Timing.progress(at: tick), phase: .intro(intro))
+                        }
+                        start = opening + Timing.offset(at: Timing.total)
+                    }
+                    let impact = start + beat / 3
+                    // 完整片名蓄力 600 ms 后撞击。重聚后静止 300 ms，再从头播放。
+                    let leadTicks = 18
+                    for tick in 0..<leadTicks {
+                        try await clock.sleep(until: start + (impact - start) * tick / leadTicks)
+                        frame = HelpShatterFrame(progress: CGFloat(tick + 1) / CGFloat(leadTicks), phase: .tension)
+                    }
+                    // 撞击后的前 300 ms 以 60 fps 捕捉爆裂，余下的残影用 30 fps。
+                    for tick in 0..<ticks where tick <= 18 || tick.isMultiple(of: 2) {
+                        try await clock.sleep(until: impact + beat * tick / ticks)
+                        frame = HelpShatterFrame(progress: CGFloat(tick) / CGFloat(ticks))
+                    }
+                    try await clock.sleep(until: impact + beat)
+                    frame = .still
+                    try await clock.sleep(until: start + beat * 3 / 2)
+                }
+            } catch { return }
+        }
+    }
+}
+
+/// 时间轴只驱动绘制，不改动 TextKit 字形、选区或换行。
+struct HelpShatterFrame: Equatable {
+    enum Phase: Equatable { case still, intro(HelpShatterIntro), tension, burst }
+
+    /// 前奏独立按 60 fps 计时，放慢读词不影响后面整句的爆裂和闪回。
+    enum IntroTiming {
+        static let word = 39                 // 每个词读满 650 ms
+        static let tremor = word + 18        // 「梦想」先静止 300 ms，再逐渐失稳
+        static let crack = word * 2
+        static let impact = word * 3
+        static let stack = impact + 15       // 第三拍额外留 250 ms 给爆裂
+        static let assemble = stack + 54     // 双行特写 900 ms
+        static let total = assemble + 18     // 合句 300 ms
+
+        static func offset(at tick: Int) -> Duration { .seconds(1) * tick / 60 }
+        static func progress(at tick: Int) -> CGFloat { CGFloat(tick) / CGFloat(total) }
+
+        static func needsFrame(at tick: Int) -> Bool {
+            // 「梦想」直接静止入画，失稳后才逐帧绘制，直到双行特写定住。
+            if tick < tremor { return tick <= 8 || tick == word }
+            return tick <= stack + 8 || tick >= assemble
+        }
+    }
+
+    static let blood = NSColor(srgbRed: 1, green: 0.105, blue: 0.125, alpha: 1)
+    private static let crimson = NSColor(srgbRed: 0.68, green: 0, blue: 0.065, alpha: 1)
+    private static let rim = NSColor(srgbRed: 1, green: 0.29, blue: 0.25, alpha: 1)
+    private static let glint = NSColor(srgbRed: 1, green: 0.69, blue: 0.61, alpha: 1)
+
+    // 为双行片名预留固定高度，整句归位时不移动下面的剧照。
+    static let inset: CGFloat = 30
+    static let still = Self(progress: 0, phase: .still)
+    let progress: CGFloat
+    var phase: Phase = .burst
+
+    private func ramp(_ start: CGFloat, _ end: CGFloat) -> CGFloat {
+        let t = min(1, max(0, (progress - start) / (end - start)))
+        return t * t * (3 - 2 * t)
+    }
+
+    // 同一块玻璃的切口、转向和粒子轨迹在各帧之间保持不变。
+    private func noise(_ seed: Int) -> CGFloat {
+        let n = sin(CGFloat(seed + 1) * 12.9898) * 43758.5453
+        return n - floor(n)
+    }
+
+    /// 整幅面板共用一块玻璃。主裂口既是闪回时两半字形的切线，也是最后留下的亮边。
+    private struct Fracture {
+        let seam: [CGPoint]
+        let facets: CGPath
+        let edges: CGPath
+
+        init(in bounds: CGRect, stacked: Bool = false) {
+            let faces = CGMutablePath()
+            let lines = CGMutablePath()
+            // 以 1000 × 100 构图，第三个数是切面在该处的厚度（pt），在折角处骤宽再收尖。
+            @discardableResult
+            func cut(_ vertices: [(CGFloat, CGFloat, CGFloat)]) -> [CGPoint] {
+                let upper = vertices.map { x, y, _ in
+                    CGPoint(x: bounds.minX + bounds.width * x / 1000, y: bounds.minY + bounds.height * y / 100)
+                }
+                lines.addLines(between: upper)
+                faces.addLines(between: upper)
+                for i in upper.indices.reversed() {
+                    faces.addLine(to: CGPoint(x: upper[i].x, y: upper[i].y + vertices[i].2))
+                }
+                faces.closeSubpath()
+                return upper
+            }
+            if stacked {
+                // 双行片名中间是狭长的断面，两端翻起，右侧有一条几乎竖直的裂缝。
+                seam = cut([
+                    (0, 47, 4), (95, 43, 0.3), (108, 44, 1), (116, 38, 4), (134, 35, 5),
+                    (213, 43, 2), (268, 49, 0.5), (322, 50, 1), (386, 49, 2), (402, 50, 0),
+                    (434, 49, 3.5), (622, 49, 0.6), (734, 49, 1), (750, 51, 2), (761, 46, 0),
+                    (790, 25, 4), (806, 21, 0), (834, 13, 5), (900, 9, 1), (922, 14, 0.3),
+                    (903, 61, 0.2), (940, 65, 3), (1000, 56, 4)
+                ])
+                cut([(213, 43, 2), (273, 51, 0.3), (337, 62, 0)])
+                cut([(268, 49, 0), (253, 28, 0.8), (246, 24, 0)])
+                cut([(409, 68, 0), (461, 73, 0.6), (532, 58, 2), (571, 49, 0)])
+                cut([(790, 25, 0), (820, 22, 2), (834, 13, 0)])
+                facets = faces
+                edges = lines
+                return
+            }
+            seam = cut([
+                (0, 57, 3), (74, 68, 0.4), (103, 32, 4), (119, 30, 0.5), (169, 10, 2),
+                (194, 15, 5), (247, 43, 0), (253, 42, 1), (365, 68, 0.3), (387, 66, 4),
+                (395, 71, 1), (524, 51, 0.3), (541, 51, 2), (707, 46, 0.2), (748, 52, 3),
+                (762, 51, 0), (840, 16, 4), (867, 19, 1), (925, 59, 0.4), (1000, 32, 3)
+            ])
+            cut([(74, 68, 1), (110, 72, 3), (141, 92, 0)])
+            cut([(247, 43, 0), (278, 29, 1.6), (282, 31, 0), (313, 23, 0)])
+            cut([(365, 68, 0), (352, 81, 4), (368, 78, 1), (524, 51, 0)])
+            cut([(524, 51, 0.5), (577, 56, 0), (602, 55, 2), (654, 85, 0)])
+            cut([(748, 52, 2), (793, 35, 0), (810, 34, 1.5), (840, 16, 0)])
+            cut([(925, 59, 0), (904, 77, 3), (898, 75, 0.5), (865, 83, 0)])
+            facets = faces
+            edges = lines
+        }
+    }
+
+    private func drawFracture(_ crack: Fracture, opacity: CGFloat, context: CGContext) {
+        guard opacity > 0 else { return }
+        let impact = phase == .burst ? 1 - ramp(0, 0.09) : 0
+        context.saveGState()
+        context.setAlpha(opacity)
+        context.setLineJoin(.bevel)
+        // 暗切口隔开同色的笔画和玻璃；爆裂后固定在原位，不随飞散的字形移动。
+        context.addPath(crack.edges)
+        context.setLineWidth(3)
+        context.setStrokeColor(NSColor.black.withAlphaComponent(0.82).cgColor)
+        context.strokePath()
+        context.setShadow(offset: .zero, blur: 4 + 6 * impact, color: Self.crimson.cgColor)
+        context.addPath(crack.facets)
+        context.setFillColor(Self.blood.cgColor)
+        context.fillPath()
+        context.addPath(crack.edges)
+        context.setLineWidth(0.9 + 1.6 * impact)
+        context.setStrokeColor(impact > 0.5 ? Self.glint.cgColor : Self.rim.cgColor)
+        context.strokePath()
+        context.restoreGState()
+    }
+
+    /// 单词特写与完整片名共用笔画错位，裂痕由各自的时间轴单独控制。
+    @MainActor
+    private func drawTension(_ glyphs: NSRange, in rect: CGRect, origin: CGPoint,
+                             layout: NSLayoutManager, context: CGContext, progress: CGFloat) {
+        // 频率和振幅一起上升，窄带与主体反向抖动，仍能读出整行文字。
+        let strain = progress * progress
+        let wave = sin(2 * CGFloat.pi * (1.25 * progress + 2.5 * strain))
+        let shift = wave * (0.4 + 1.5 * strain)
+        let spread = 0.8 + 2.4 * strain
+        let cut = (rect.minY + rect.height * (0.46 + 0.12 * wave)).rounded()
+        let bottom = cut + (rect.height * 0.16).rounded()
+        func band(_ start: CGFloat, _ end: CGFloat, dx: CGFloat) {
+            context.saveGState()
+            context.clip(to: CGRect(x: rect.minX - 12, y: start, width: rect.width + 24, height: end - start))
+            let point = CGPoint(x: origin.x + dx, y: origin.y)
+            for sign: CGFloat in [-1, 1] {
+                context.setShadow(offset: CGSize(width: sign * spread, height: 0), blur: 0,
+                                  color: sign < 0 ? Self.crimson.cgColor : Self.rim.cgColor)
+                layout.drawGlyphs(forGlyphRange: glyphs, at: point)
+            }
+            context.restoreGState()
+        }
+        band(rect.minY, cut, dx: shift)
+        band(cut, bottom, dx: -3 * shift)
+        band(bottom, rect.maxY, dx: shift)
+    }
+
+    /// 直接搬动排好版的字形。即使译文把同一个词组换到了两行，特写时也将它拼回一行。
+    @MainActor
+    private func drawIntro(_ intro: HelpShatterIntro, in bounds: CGRect, origin: CGPoint,
+                           layout: NSLayoutManager, container: NSTextContainer, context: CGContext) {
+        let all = layout.glyphRange(for: container)
+        guard progress < 1, let storage = layout.textStorage,
+              intro.words.allSatisfy({ NSMaxRange($0) <= storage.length }) else {
+            layout.drawGlyphs(forGlyphRange: all, at: origin)
+            return
+        }
+        let words = intro.words.map { layout.glyphRange(forCharacterRange: $0, actualCharacterRange: nil) }
+        typealias Timing = IntroTiming
+        let at = Timing.progress(at:)
+        let join = ramp(at(Timing.assemble), 1)
+        // 只取完整爆裂的碎片和粒子段；第三拍结束后直接切到双行字，不闪回。
+        let burst: HelpShatterFrame?
+        if progress >= at(Timing.impact), progress < at(Timing.stack) {
+            let elapsed = (progress - at(Timing.impact)) / (at(Timing.stack) - at(Timing.impact))
+            burst = Self(progress: elapsed * 0.58)
+        } else {
+            burst = nil
+        }
+        func closeUp(_ glyphs: NSRange, center: CGPoint, height: CGFloat, stretch: CGFloat = 1) {
+            var fragments: [(NSRange, CGRect)] = []
+            layout.enumerateLineFragments(forGlyphRange: glyphs) { _, _, _, line, _ in
+                let part = NSIntersectionRange(glyphs, line)
+                let rect = layout.boundingRect(forGlyphRange: part, in: container)
+                if !rect.isEmpty { fragments.append((part, rect.offsetBy(dx: origin.x, dy: origin.y))) }
+            }
+            let width = fragments.reduce(CGFloat.zero) { $0 + $1.1.width }
+            guard width > 0, let lineHeight = fragments.map({ $0.1.height }).max() else { return }
+            let scale = min(height / lineHeight, bounds.width * 0.88 / (width * stretch))
+            var x = center.x - width * scale * stretch / 2
+            for (part, rect) in fragments {
+                let midX = x + rect.width * scale * stretch / 2
+                context.saveGState()
+                context.translateBy(x: midX + (rect.midX - midX) * join, y: center.y + (rect.midY - center.y) * join)
+                context.scaleBy(x: scale * stretch * (1 - join) + join, y: scale * (1 - join) + join)
+                context.translateBy(x: -rect.midX, y: -rect.midY)
+                if let burst {
+                    burst.drawShards(in: rect, seed: part.location, context: context) {
+                        layout.drawGlyphs(forGlyphRange: part, at: origin)
+                    }
+                } else if progress >= at(Timing.tremor), progress < at(Timing.crack) {
+                    // 特写已经放大了笔画，只取整句蓄力的前八成，不提前画裂痕。
+                    let elapsed = (progress - at(Timing.tremor)) / (at(Timing.crack) - at(Timing.tremor))
+                    drawTension(part, in: rect, origin: origin, layout: layout, context: context, progress: elapsed * 0.8)
+                } else {
+                    layout.drawGlyphs(forGlyphRange: part, at: origin)
+                }
+                context.restoreGState()
+                x += rect.width * scale * stretch
+            }
+        }
+
+        // 每个词留出完整的阅读时间，爆裂不占用第三拍的停留时间。
+        if progress < at(Timing.stack) {
+            let index = progress < at(Timing.word) ? 0 : (progress < at(Timing.crack) ? 1 : 2)
+            let start = index * Timing.word
+            let kick = index == 1 ? 0 : 1 - ramp(at(start), at(start + 8))
+            closeUp(words[index], center: CGPoint(x: bounds.midX, y: bounds.midY),
+                    height: bounds.height * (0.78 + 0.16 * kick))
+            if index == 2 {
+                // 「破灭的」首帧即有切口，撞击瞬间闪亮，随后留在原位分隔「泡影／之城」。
+                let opacity = 0.65 + 0.35 * ramp(at(Timing.crack), at(Timing.impact))
+                (burst ?? self).drawFracture(Fracture(in: bounds, stacked: true), opacity: opacity, context: context)
+            }
+            return
+        }
+
+        // 上下两半从相反方向咬合，错开少许，留出中间的血红切口。
+        let slide = 1 - ramp(at(Timing.stack), at(Timing.stack + 8))
+        let offset = min(bounds.width * 0.06, bounds.height * (0.05 + 0.11 * slide))
+        for index in 3...4 {
+            let side: CGFloat = index == 3 ? -1 : 1
+            let center = CGPoint(x: bounds.midX + side * offset, y: bounds.midY + side * bounds.height * 0.25)
+            closeUp(words[index], center: center, height: bounds.height * 0.5, stretch: 1.28)
+        }
+        drawFracture(Fracture(in: bounds, stacked: true), opacity: 1 - join, context: context)
+        guard join > 0 else { return }
+
+        // 最后 300 ms：双行片名缩回句内，前三拍的字形依次从上下两侧归位。
+        for (index, word) in words.prefix(3).enumerated() {
+            let start = Timing.assemble + 2 + index * 3
+            let arrival = ramp(at(start), at(start + 10))
+            let dy = (index == 1 ? 1 : -1) * bounds.height * 0.32 * (1 - arrival)
+            context.saveGState()
+            context.setAlpha(arrival)
+            layout.drawGlyphs(forGlyphRange: word, at: CGPoint(x: origin.x, y: origin.y + dy))
+            context.restoreGState()
+        }
+        // 补齐未分入特写的连接词和标点，不重复绘制已归位的字形。
+        context.saveGState()
+        context.setAlpha(ramp(at(Timing.total - 6), 1))
+        var cursor = all.location
+        for word in words.sorted(by: { $0.location < $1.location }) {
+            if word.location > cursor {
+                layout.drawGlyphs(forGlyphRange: NSRange(location: cursor, length: word.location - cursor), at: origin)
+            }
+            cursor = NSMaxRange(word)
+        }
+        if cursor < NSMaxRange(all) {
+            layout.drawGlyphs(forGlyphRange: NSRange(location: cursor, length: NSMaxRange(all) - cursor), at: origin)
+        }
+        context.restoreGState()
+    }
+
+    @MainActor
+    func draw(in bounds: CGRect, origin: CGPoint, layout: NSLayoutManager, container: NSTextContainer, context: CGContext) {
+        if case let .intro(intro) = phase {
+            drawIntro(intro, in: bounds, origin: origin, layout: layout, container: container, context: context)
+            return
+        }
+        let darkEdge = Self.crimson.cgColor
+        let brightEdge = Self.rim.cgColor
+        let all = layout.glyphRange(for: container)
+        if phase == .still || (phase == .burst && progress >= 1) {
+            layout.drawGlyphs(forGlyphRange: all, at: origin)
+            return
+        }
+        let crack = Fracture(in: bounds)
+        let crackOpacity = phase == .tension ? 0.5 * ramp(0.6, 1) : 1 - ramp(0.91, 1)
+        defer { drawFracture(crack, opacity: crackOpacity, context: context) }
+        if phase == .burst && progress >= 0.58 {
+            // 先空出约 230 ms，只留裂痕。标题放大闪回四帧，再切回同一块空玻璃。
+            let split: CGFloat
+            switch progress {
+            case 0.70..<0.74: split = 1
+            case 0.74..<0.77: split = -0.6
+            case 0.9...: split = 0.38 * (1 - ramp(0.9, 1))
+            default: return
+            }
+            // 整句接近满宽时，横向错位和放大共用两侧留白，纵向仍保留闪回的冲击。
+            let halfWidth = layout.usedRect(for: container).width / 2
+            let margin = max(0, bounds.width / 2 - halfWidth - 2)
+            let shift = min(14, margin / 2)
+            let zoomX = 1 + min(0.2, (margin - shift) / max(1, halfWidth)) * abs(split)
+            let zoomY = 1 + 0.2 * abs(split)
+            for sign: CGFloat in [-1, 1] {
+                context.saveGState()
+                // 先固定切口，再让两块玻璃中的字形朝相反方向跳动。
+                let edge = sign < 0 ? bounds.minY : bounds.maxY
+                context.beginPath()
+                context.addLines(between: crack.seam)
+                context.addLine(to: CGPoint(x: bounds.maxX, y: edge))
+                context.addLine(to: CGPoint(x: bounds.minX, y: edge))
+                context.closePath()
+                context.clip()
+                context.translateBy(x: bounds.midX + sign * split * shift, y: bounds.midY + sign * abs(split) * 3)
+                context.scaleBy(x: zoomX, y: zoomY)
+                context.translateBy(x: -bounds.midX, y: -bounds.midY)
+                layout.drawGlyphs(forGlyphRange: all, at: origin)
+                context.restoreGState()
+            }
+            return
+        }
+        layout.enumerateLineFragments(forGlyphRange: all) { _, used, _, glyphs, _ in
+            guard !used.isEmpty else { return }
+            let rect = used.offsetBy(dx: origin.x, dy: origin.y)
+            if phase == .tension {
+                drawTension(glyphs, in: rect, origin: origin, layout: layout, context: context, progress: progress)
+                return
+            }
+            // 碎片散去前，最后两道血色残影朝相反方向拉开。
+            let echo = ramp(0, 0.04) * (1 - ramp(0.14, 0.42))
+            let spread = 1 + ramp(0, 0.16) * 8 + ramp(0.16, 0.42) * 7
+            for sign: CGFloat in [-1, 1] where echo > 0 {
+                context.saveGState()
+                context.setAlpha(0.18 * echo)
+                context.setShadow(offset: CGSize(width: sign * 2, height: 0), blur: spread / 5,
+                                  color: sign < 0 ? darkEdge : brightEdge)
+                let point = CGPoint(x: origin.x + sign * spread, y: origin.y - sign * spread / 4)
+                layout.drawGlyphs(forGlyphRange: glyphs, at: point)
+                context.restoreGState()
+            }
+            drawShards(in: rect, seed: glyphs.location, context: context) {
+                layout.drawGlyphs(forGlyphRange: glyphs, at: origin)
+            }
+        }
+    }
+
+    @MainActor
+    private func drawShards(in rect: CGRect, seed: Int, context: CGContext, drawText: () -> Void) {
+        // 相邻玻璃共用倾斜的边，每格从一个偏心的撞击点裂成四块，完整覆盖这一行。
+        let count = max(1, Int((rect.width / (rect.height * 0.72)).rounded()))
+        let width = rect.width / CGFloat(count)
+        // 撞击瞬间断面反白，随后只保留碎片边缘的反光。
+        let flash = 1 - ramp(0.01, 0.065)
+        func edge(_ index: Int, top: Bool) -> CGPoint {
+            let jitter = (index == 0 || index == count) ? 0 : noise(seed + index * 2 + (top ? 0 : 1)) - 0.5
+            return CGPoint(x: rect.minX + (CGFloat(index) + jitter * 0.6) * width,
+                           y: top ? rect.minY : rect.maxY)
+        }
+        for column in 0..<count {
+            let corners = [edge(column, top: true), edge(column + 1, top: true),
+                           edge(column + 1, top: false), edge(column, top: false)]
+            let impact = CGPoint(x: rect.minX + width * (CGFloat(column) + 0.5),
+                                 y: rect.minY + rect.height * (0.24 + 0.52 * noise(seed + column)))
+            for side in corners.indices {
+                let a = corners[side], b = corners[(side + 1) % 4]
+                let center = CGPoint(x: (a.x + b.x + impact.x) / 3, y: (a.y + b.y + impact.y) / 3)
+                let id = (seed + column * 4 + side) * 13
+                let distance = (center.x - rect.midX) / rect.width
+                // 冲击从行中心传到两端只用一帧。起速最高，约 100 ms 飞完一半行程。
+                let age = max(0, progress - abs(distance) * 0.018)
+                let flight = 1 - exp(-16 * age)
+                let lifetime = 0.32 + noise(id) * 0.10
+                let opacity = 1 - ramp(lifetime - 0.21, lifetime)
+                let dx = (distance * 142 + (noise(id + 1) - 0.5) * 56) * flight
+                let lift = (center.y - rect.midY) * 1.7 + (noise(id + 2) - 0.5) * 27
+                let dy = lift * flight + 58 * age * age
+                let tint = noise(id + 3) < 0.5 ? Self.blood : Self.rim
+                if opacity > 0 {
+                    let spin = (noise(id + 4) - 0.5) * (2.4 * flight + 13 * age)
+                    let face = abs(cos(spin))
+                    context.saveGState()
+                    context.translateBy(x: center.x + dx, y: center.y + dy)
+                    context.rotate(by: spin)
+                    context.scaleBy(x: 0.15 + 0.85 * face, y: 1)
+                    context.translateBy(x: -center.x, y: -center.y)
+                    context.beginPath()
+                    context.addLines(between: [a, impact, b])
+                    context.closePath()
+                    context.clip()
+                    context.setAlpha(opacity)
+                    drawText()
+                    // 翻到侧面时反光增强，撞击瞬间切口发亮，随后只剩血红色的棱边。
+                    let glint = 1 - face
+                    context.setFillColor(tint.withAlphaComponent(0.10 + 0.3 * glint).cgColor)
+                    context.fill(rect)
+                    context.setStrokeColor(tint.cgColor)
+                    context.setLineWidth(1.3 + flash * 2)
+                    context.strokeLineSegments(between: [a, impact, impact, b])
+                    context.setAlpha(opacity * max(flash, glint))
+                    context.setStrokeColor(Self.glint.cgColor)
+                    context.setLineWidth(1 + flash)
+                    context.strokeLineSegments(between: [a, impact, impact, b])
+                    context.restoreGState()
+                }
+
+                // 碎片在消融时分裂为离散光点，每个光点只在格点间跃迁。
+                let dust = ramp(lifetime - 0.17, lifetime - 0.06) * (1 - ramp(lifetime, lifetime + 0.16))
+                guard dust > 0 else { continue }
+                context.saveGState()
+                context.setFillColor(tint.cgColor)
+                for i in 0..<3 {
+                    let key = id + 5 + 2 * i
+                    let x = center.x + dx + (noise(key) - 0.5) * 42 * flight
+                    let y = center.y + dy + (noise(key + 1) - 0.5) * 24 * flight
+                    let size = 1 + noise(key) * 1.5
+                    context.setAlpha(dust * (0.55 + 0.45 * sin(progress * 55 + CGFloat(key))))
+                    context.fill(CGRect(x: (x / 2).rounded() * 2, y: (y / 2).rounded() * 2,
+                                        width: size, height: size))
+                }
+                context.restoreGState()
+            }
+        }
+    }
+}
+
 /// 每个词是一条独立色轨。沿用插图的撕裂序列，倒带重播同一拍时也重现同一组颜色。
 struct HelpGlitchKeywords: View {
     let source: String

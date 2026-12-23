@@ -556,6 +556,9 @@ Asfixia, desesperación, colapso, locura, los reflectores, ciberpsicosis, violen
 > [!CHAT-GLITCH-LEFT] @#$%^&*+(!<br>Rompe el silencio. Eso también me salva.<br>Por favor, deja de salvarme. No me definas.<br>No es nada. Ya lo entenderás.<br>!?@#￥%&×
 > [!CHAT-GLITCH-RIGHT] !?@#￥%&×<br>¡No estoy descompuesto! ¡Todavía puedo chambear!<br>¡KPI! ¡Horas extra! ¡Más! ¡Más!<br>¡Otra lata de cafeína, otra calada de nicotina!<br>Jajaja… ¿Ahora sí llegué a la cima?<br>No te muevas… ¡Tienes un pinche recuadro rojo en la cara!<br>¡En todas las caras! ¡En todas! ¡En todas!<br>…¿Mamá? ¿Tú también estás aquí?<br>Mi mamá es… ¿Quién soy yo?....AAAAH<br>.......
 
+<!-- shatter: Presentamos | los sueños | se hacen añicos | la ciudad | de los espejismos -->
+Presentamos la ciudad de los espejismos, donde los sueños se hacen añicos
+
 ![](images/cyberpunk2027/2027-17.jpg)
 <figcaption>Imagen de Cyberpunk 2077, 2020. Fuente: CD Projekt Red</figcaption>
 

@@ -543,6 +543,9 @@ Suffocation, despair, breakdown, madness, the spotlight, cyberpsychosis, indiscr
 > [!CHAT-GLITCH-LEFT] @#$%^&*+(!<br>Break the silence. That saves me too.<br>Please stop saving me. Don’t define me.<br>It’s nothing. You’ll understand.<br>!?@#￥%&×
 > [!CHAT-GLITCH-RIGHT] !?@#￥%&×<br>I’m not broken! I can still work!<br>KPIs! Overtime! More! More!<br>Another can of caffeine, another hit of nicotine!<br>Hahaha… Am I on top this time?<br>Don’t move… There’s a fucking red box around your face!<br>Every face! Every face! Every face!<br>…Mom? What are you doing here, too?<br>My mom is… Who am I?....AAAAH<br>.......
 
+<!-- shatter: Presenting | Dreams | Shatter | Mirage | City -->
+Presenting: Mirage City, Where Dreams Shatter
+
 ![](images/cyberpunk2027/2027-17.jpg)
 <figcaption>Still from Cyberpunk 2077, 2020. Image source: CD Projekt Red</figcaption>
 

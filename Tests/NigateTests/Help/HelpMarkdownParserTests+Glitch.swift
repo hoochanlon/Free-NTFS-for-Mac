@@ -1,8 +1,183 @@
-import Foundation
+import AppKit
 import XCTest
 @testable import Nigate
 
 extension HelpMarkdownParserTests {
+    @MainActor
+    func testShatterDispersesAndRestoresTheSameGlyphsWithoutRelayout() throws {
+        let title = "巨献梦想破灭的泡影之城"
+        let style = NSMutableParagraphStyle()
+        style.alignment = .center
+        let font = HelpShatterTitle.font(for: 14, language: .zhCN)
+        XCTAssertEqual(font.pointSize, 40)
+        XCTAssertEqual(HelpShatterTitle.font(for: 14, language: .zhTW).pointSize, 40)
+        XCTAssertEqual(HelpShatterTitle.font(for: 14, language: .ja).pointSize, 30)
+        XCTAssertEqual(HelpShatterTitle.font(for: 14, language: .en).pointSize, 27)
+        let text = NSTextStorage(string: title, attributes: [
+            .font: font,
+            .paragraphStyle: style, .foregroundColor: HelpShatterFrame.blood
+        ])
+        let layout = NSLayoutManager()
+        let container = NSTextContainer(size: CGSize(width: HelpImageLayout.width, height: .greatestFiniteMagnitude))
+        container.lineFragmentPadding = 10
+        layout.addTextContainer(container)
+        text.addLayoutManager(layout)
+        layout.ensureLayout(for: container)
+        let bounds = layout.usedRect(for: container)
+        let canvas = CGRect(x: 0, y: 0, width: HelpImageLayout.width,
+                            height: ceil(bounds.maxY) + 2 * HelpShatterFrame.inset)
+        XCTAssertLessThanOrEqual(canvas.height, 120)
+        XCTAssertTrue((0.8...0.9).contains(bounds.width / canvas.width))
+        XCTAssertEqual(layout.lineFragmentUsedRect(forGlyphAt: 0, effectiveRange: nil), bounds)
+        let context = try XCTUnwrap(CGContext(data: nil, width: Int(canvas.width), height: Int(canvas.height), bitsPerComponent: 8,
+                                              bytesPerRow: Int(canvas.width) * 4, space: CGColorSpaceCreateDeviceRGB(),
+                                              bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        let pixels = try XCTUnwrap(context.data).assumingMemoryBound(to: UInt8.self)
+        context.translateBy(x: 0, y: canvas.height)
+        context.scaleBy(x: 1, y: -1)
+        NSGraphicsContext.saveGraphicsState()
+        defer { NSGraphicsContext.restoreGraphicsState() }
+        NSGraphicsContext.current = NSGraphicsContext(cgContext: context, flipped: true)
+        let origin = CGPoint(x: 0, y: (CGFloat(context.height) - bounds.height) / 2)
+        func alpha(_ progress: CGFloat?, phase: HelpShatterFrame.Phase = .burst) -> [UInt8] {
+            context.clear(canvas)
+            if let progress {
+                HelpShatterFrame(progress: progress, phase: phase).draw(
+                    in: canvas, origin: origin,
+                    layout: layout, container: container, context: context
+                )
+            } else {
+                layout.drawGlyphs(forGlyphRange: layout.glyphRange(for: container), at: origin)
+            }
+            return stride(from: 3, to: context.width * context.height * 4, by: 4).map { pixels[$0] }
+        }
+        let intact = alpha(nil)
+        XCTAssertTrue(alpha(0, phase: .still) == intact)
+        let intro = try XCTUnwrap(HelpShatterIntro(title: title, marker: "<!-- shatter: 巨献 | 梦想 | 破灭的 | 泡影 | 之城 -->"))
+        typealias Timing = HelpShatterFrame.IntroTiming
+        func cue(_ tick: Int) -> [UInt8] {
+            XCTAssertTrue(Timing.needsFrame(at: tick))
+            return alpha(Timing.progress(at: tick), phase: .intro(intro))
+        }
+        XCTAssertEqual(Timing.offset(at: Timing.word), .milliseconds(650))
+        XCTAssertEqual(Timing.offset(at: Timing.tremor - Timing.word), .milliseconds(300))
+        XCTAssertEqual(Timing.offset(at: Timing.impact - Timing.crack), .milliseconds(650))
+        XCTAssertEqual(Timing.offset(at: Timing.assemble - Timing.stack), .milliseconds(900))
+        // 「梦想」先静止，再逐帧抖动；切到第三拍才允许裂口延伸至画面边缘。
+        let dream = cue(Timing.word)
+        XCTAssertTrue(dream == alpha(Timing.progress(at: Timing.tremor - 1), phase: .intro(intro)))
+        XCTAssertTrue((Timing.tremor..<Timing.crack).allSatisfy { Timing.needsFrame(at: $0) })
+        let trembling = cue(Timing.tremor + 2)
+        let unstable = cue(Timing.crack - 2)
+        let singles = [cue(8), dream, trembling, unstable]
+        XCTAssertTrue(singles[0] != dream)
+        XCTAssertTrue(trembling != dream)
+        XCTAssertTrue(unstable != trembling)
+        for single in singles {
+            let columns = single.indices.filter { single[$0] > 128 }.map { $0 % context.width }
+            XCTAssertFalse(columns.isEmpty)
+            XCTAssertTrue(columns.allSatisfy { abs($0 - context.width / 2) < 110 })
+        }
+        let cracked = cue(Timing.crack)
+        let beforeImpact = cue(Timing.impact - 1)
+        let flying = cue(Timing.impact + 3)
+        let cleared = cue(Timing.stack - 1)
+        let stacked = cue(Timing.stack + 8)
+        // 第三拍一开始已有裂痕；随后实体碎片飞出原字形，消散后仍留有同一道裂口。
+        for x in [0, context.width - 1] {
+            let edge = stride(from: x, to: cleared.count, by: context.width)
+            XCTAssertTrue(edge.contains { cracked[$0] > 80 && cleared[$0] > 100 && stacked[$0] > 100 })
+        }
+        XCTAssertTrue(flying.indices.contains {
+            flying[$0] > 128 && beforeImpact[$0] == 0 && cleared[$0] < 32
+        })
+        XCTAssertLessThan(cleared.filter { $0 > 128 }.count, beforeImpact.filter { $0 > 128 }.count / 2)
+        // 「泡影」和「之城」在画面上下两侧，中间裂口延伸至两侧边缘。
+        for rows in [5..<35, 65..<95] {
+            let count = rows.reduce(0) { sum, row in
+                sum + (180..<300).filter { stacked[row * context.width + $0] > 128 }.count
+            }
+            XCTAssertGreaterThan(count, 400)
+        }
+        for x in [0, context.width - 1] {
+            XCTAssertTrue((35..<65).contains { stacked[$0 * context.width + x] > 100 })
+        }
+        XCTAssertTrue(alpha(1, phase: .intro(intro)) == intact)
+        // 撞击之前就有色差和错位，临界帧比刚入场时偏移更大。
+        func difference(_ frame: [UInt8]) -> Int {
+            zip(intact, frame).reduce(0) { $0 + abs(Int($1.0) - Int($1.1)) }
+        }
+        XCTAssertLessThan(difference(alpha(0.99, phase: .intro(intro))),
+                          difference(alpha(0.9, phase: .intro(intro))))
+        let first = difference(alpha(1.0 / 18, phase: .tension))
+        XCTAssertGreaterThan(first, 0)
+        XCTAssertGreaterThan(difference(alpha(1, phase: .tension)), first)
+        // 撞击后 100 ms，两端均应已有实体碎片飞出字形，而不只是半透明色影。
+        let burst = alpha(0.1 / 1.8)
+        let solid = intact.indices.filter { intact[$0] > 128 }.map { $0 % context.width }
+        let left = try XCTUnwrap(solid.min())
+        let right = try XCTUnwrap(solid.max())
+        let fractured = alpha(0.26)
+        let particles = alpha(0.46)
+        let ink = intact.reduce(0) { $0 + Int($1) }
+        XCTAssertGreaterThan(ink, 0)
+
+        // 两次文字消失期间必须留下完全相同的一道红色裂口，贯穿面板而非只覆盖字宽。
+        let scar = alpha(0.63)
+        let redColumns = Set(scar.indices.compactMap { i -> Int? in
+            let red = Int(pixels[i * 4])
+            return red > 90 && red > Int(pixels[i * 4 + 1]) * 2 ? i % context.width : nil
+        })
+        XCTAssertEqual(redColumns.count, context.width)
+        let covered = intact.indices.filter { intact[$0] > 128 && scar[$0] > 128 }
+        XCTAssertLessThan(covered.count, solid.count / 2)
+        XCTAssertTrue(alpha(0.84) == scar)
+        // 排除静止裂痕本身，确认飞出的是真实碎片，粒子也在闪回之前消失。
+        XCTAssertTrue(burst.indices.contains { $0 % context.width < left - 12 && burst[$0] > 128 && scar[$0] < 32 })
+        XCTAssertTrue(burst.indices.contains { $0 % context.width > right + 12 && burst[$0] > 128 && scar[$0] < 32 })
+        XCTAssertTrue(fractured.indices.contains { intact[$0] == 0 && scar[$0] < 32 && fractured[$0] > 128 })
+        XCTAssertTrue(particles.indices.contains { scar[$0] == 0 && particles[$0] > 0 })
+        let flash = alpha(0.72)
+        let rebound = alpha(0.74)
+        XCTAssertGreaterThan(flash.reduce(0) { $0 + Int($1) }, ink)
+        XCTAssertTrue(flash.indices.contains { $0 % context.width < left - 12 && flash[$0] > 128 && scar[$0] < 32 })
+        // 两次闪回都要给首尾字留出边距，只有裂痕能延伸至面板边缘。
+        for x in [0, context.width - 1] {
+            for i in stride(from: x, to: scar.count, by: context.width) {
+                XCTAssertEqual(flash[i], scar[i])
+                XCTAssertEqual(rebound[i], scar[i])
+            }
+        }
+        XCTAssertLessThan(difference(alpha(0.98)), difference(flash))
+        XCTAssertTrue(alpha(1) == intact)
+        XCTAssertEqual(text.string, title)
+        XCTAssertEqual(layout.usedRect(for: container), bounds)
+    }
+
+    func testShatterIntroFollowsTheCueOrderWithoutChangingTheTitle() throws {
+        let blocks = HelpMarkdownParser.parse("""
+        <!-- shatter: Presenting | Dreams | Shatter | Mirage | City -->
+        Presenting: Mirage City, Where Dreams Shatter
+        <!-- shatter: 巨献 | 梦想 | 破灭的 | 泡影 | 之城 -->
+        巨献梦想破灭的泡影之城
+        <!-- shatter: 巨献 | 梦想 | 破灭 | 泡影 | 泡影之城 -->
+        巨献梦想破灭的泡影之城
+        <!-- shatter -->
+        旧版片名
+        """)
+        XCTAssertEqual(blocks.count, 4)
+        for (block, expected) in zip(blocks, [["Presenting", "Dreams", "Shatter", "Mirage", "City"],
+                                              ["巨献", "梦想", "破灭的", "泡影", "之城"]]) {
+            guard case let .paragraph(title) = block.content else { return XCTFail("Missing title") }
+            let intro = try XCTUnwrap(block.shatterIntro)
+            XCTAssertEqual(intro.words.map { (title as NSString).substring(with: $0) }, expected)
+        }
+        for block in blocks.suffix(2) {
+            XCTAssertNil(block.shatterIntro)
+            XCTAssertEqual(block.paragraphEffect, .shatter)
+        }
+    }
+
     func testGlitchHeadingUsesVisibleTextAndKeepsAnchorAndOutlineTitle() throws {
         let blocks = HelpMarkdownParser.parse("""
         ### 🚨 **故障** 标题 <!-- toc: 短标题 -->

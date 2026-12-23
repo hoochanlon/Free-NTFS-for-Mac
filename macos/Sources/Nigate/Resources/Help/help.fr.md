@@ -551,6 +551,9 @@ Asphyxie, désespoir, effondrement, folie, feux de la rampe, cyberpsychose, viol
 > [!CHAT-GLITCH-LEFT] @#$%^&*+(!<br>Brise le silence. C’est aussi me sauver.<br>Ne me sauve plus, je t’en prie. Ne me définis pas.<br>Ce n’est rien. Tu comprendras.<br>!?@#￥%&×
 > [!CHAT-GLITCH-RIGHT] !?@#￥%&×<br>Je suis pas en panne ! Je peux encore bosser !<br>Les KPI ! Les heures sup’ ! Encore ! Encore !<br>Encore une canette de caféine, une taffe de nicotine !<br>Hahaha… Cette fois, je suis au sommet ?<br>Bouge pas… Y a un putain de cadre rouge autour de ta tête !<br>Partout ! Partout ! Partout !<br>…Maman ? Toi aussi, t’es là ?<br>Ma mère, c’est… Je suis qui ?....AAAAH<br>.......
 
+<!-- shatter: Voici | les rêves | volent en éclats | la cité | des mirages -->
+Voici la cité des mirages où les rêves volent en éclats
+
 ![](images/cyberpunk2027/2027-17.jpg)
 <figcaption>Image tirée de Cyberpunk 2077, 2020. Source : CD Projekt Red</figcaption>
 

@@ -556,6 +556,9 @@ Asfixia, desespero, colapso, loucura, holofotes, ciberpsicose, violência indisc
 > [!CHAT-GLITCH-LEFT] @#$%^&*+(!<br>Quebre o silêncio. Isso também me salva.<br>Por favor, pare de me salvar. Não me defina.<br>Não é nada. Você vai entender.<br>!?@#￥%&×
 > [!CHAT-GLITCH-RIGHT] !?@#￥%&×<br>Eu não tô quebrado! Ainda consigo trabalhar!<br>KPI! Hora extra! Mais! Mais!<br>Me dá mais uma lata de cafeína, mais uma tragada de nicotina!<br>Hahaha… Dessa vez eu cheguei ao topo?<br>Não se mexe… Tem uma porra de um quadrado vermelho na tua cara!<br>Em todo mundo! Em todo mundo! Em todo mundo!<br>…Mãe? Você também tá aqui?<br>Minha mãe é… Quem sou eu?....AAAAH<br>.......
 
+<!-- shatter: Apresentamos | os sonhos | se estilhaçam | a cidade | das miragens -->
+Apresentamos a cidade das miragens, onde os sonhos se estilhaçam
+
 ![](images/cyberpunk2027/2027-17.jpg)
 <figcaption>Imagem de Cyberpunk 2077, 2020. Fonte: CD Projekt Red</figcaption>
 
