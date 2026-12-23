@@ -390,6 +390,22 @@ extension AppModel {
     private func execute(
         _ action: DeviceAction, on device: NTFSDevice, extra: String?, service: MountService
     ) async throws -> DeviceActionSuccess {
+        // Eject is unprivileged. All other native actions must finish or fail here,
+        // before any password prompt, legacy probe, sudo or destructive operation.
+        if settings.authorizationMode == .system, action != .eject {
+            let request = try service.systemRequest(for: action, device: device)
+            try await mountAuthorization.perform(request, keep: settings.keepAuthorization) {
+                service.executionChanged(true)
+            }
+            let success = try await service.confirmSystemResult(request.operation, device: device)
+            if action == .mount {
+                AutoMount.clearManualReadOnly(device, settings: &settings)
+                persist()
+            } else if action == .restore {
+                keepReadOnly(device)
+            }
+            return success
+        }
         switch action {
         case .mount:
             AutoMount.clearManualReadOnly(device, settings: &settings)

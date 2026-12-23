@@ -151,6 +151,30 @@ final class LanguageSettingsTests: XCTestCase {
         }
     }
 
+    func testAuthorizationSettingsInEveryLanguage() throws {
+        let expectedKeys: Set<String> = [
+            "title", "password", "system", "passwordNote", "systemNote", "keep", "keepNote",
+            "current", "active", "inactive", "revoke", "helper", "helperNote", "unavailable",
+            "unavailableNote", "missing", "pending", "enabled", "install", "remove", "open",
+            "enableTitle", "enableNote", "removeNote", "failed", "unsupported", "operationFailed", "switchFirst"
+        ]
+        for language in AppLanguage.allCases where language != .system {
+            let code = language.rawValue
+            let url = try XCTUnwrap(L10n.resource("Locales/\(code).json"), code)
+            let json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any], code)
+            let settings = try XCTUnwrap(json["settings"] as? [String: Any], code)
+            let authorization = try XCTUnwrap(settings["authorization"] as? [String: String], code)
+            XCTAssertEqual(Set(authorization.keys), expectedKeys, "\(code): settings.authorization")
+            for (key, value) in authorization {
+                let path = "\(code): settings.authorization.\(key)"
+                XCTAssertFalse(value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, path)
+                XCTAssertFalse(value.contains("{") || value.contains("}"), path)
+            }
+            let description = try XCTUnwrap(settings["savePasswordDesc"] as? String, code)
+            XCTAssertTrue(description.contains("Nigate"), "\(code): settings.savePasswordDesc")
+        }
+    }
+
     func testCommandLineToolHintAndGuidePathInEveryLanguage() throws {
         for language in AppLanguage.allCases where language != .system {
             let code = language.rawValue

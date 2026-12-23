@@ -137,7 +137,13 @@ struct DependencyStatus: Sendable, Equatable {
     }
 }
 
+enum MountAuthorizationMode: String, Codable, Sendable {
+    case password, system
+}
+
 struct AppSettings: Codable, Sendable, Equatable {
+    var authorizationMode: MountAuthorizationMode = .password
+    var keepAuthorization = true
     var savePassword: Bool = true
     var startupTab: AppTab = .dependencies {
         didSet {
@@ -171,6 +177,7 @@ struct AppSettings: Codable, Sendable, Equatable {
     var customSkinOrder: [String]? = nil
 
     enum CodingKeys: String, CodingKey {
+        case authorizationMode, keepAuthorization
         case savePassword, startupTab, language, autoStart, preventSleep, keepAwake, restoreStatusLock
         case protectInteractionMode
         case manuallyReadOnlyDevices, mountBackend, themeIsLight, confirmBatchActions, confirmEject

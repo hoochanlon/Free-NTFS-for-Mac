@@ -20,6 +20,8 @@ FSKit ändert nur die Art des Einhängens. Für Reparaturen und zum Formatieren 
 
 Die App deaktiviert Gatekeeper nicht und ändert keine globalen Sicherheitseinstellungen. Folgen Sie bei der Installation von MacFUSE oder einer Systemerweiterung den aktuellen macOS-Hinweisen und prüfen Sie, ob die Quelle vertrauenswürdig ist.
 
+Bei der Standardeinstellung **Per Passwort (Kompatibilität)** nimmt Nigate Ihr Administratorpasswort entgegen und übergibt es zur Prüfung an macOS. Bei **Über das System (experimentell)** prüft macOS Ihre Identität direkt. Nigate erhält dabei kein Passwort. Builds aus dem Quellcode und Builds mit Ad-hoc-Signatur unterstützen die Systemautorisierung nicht.
+
 ### Erste Schritte und Abhängigkeiten
 
 1. Wählen Sie unter **Systemabhängigkeiten** die Option **Abhängigkeiten prüfen**. Für die Standardmethode klicken Sie auf **Abhängigkeiten installieren**. Folgen Sie den Hinweisen in Terminal und macOS, um fehlende Komponenten wie die Xcode Command Line Tools und Homebrew zu installieren.
@@ -310,7 +312,13 @@ Unter **Allgemein** wählen Sie die Sprache und legen die Optionen **Beim Anmeld
 
 Unter **Status und Hinweise** steuern Sie die **Hinweise in der Dynamic Island** oben im Hauptfenster. **Abbrüche in der Dynamic Island anzeigen** ist standardmäßig aus und zeigt nur bei aktivierten Hinweisen kurz an, welcher Vorgang abgebrochen wurde. **Fortschrittsring in der Menüleiste** (standardmäßig an) und **Dynamische Statusanzeige in der Menüleiste** lassen sich getrennt einstellen.
 
-Aktivieren Sie unter **Aktionen und Sicherheit** die Option **Passwort bis zum Beenden merken**, damit Nigate das Administratorpasswort beim Aktivieren von Volumes und bei anderen Aktionen wiederverwenden kann. Nigate behält es nur bis zum Beenden im Arbeitsspeicher und legt es nicht im Schlüsselbund ab. Solange kein Passwort im Speicher vorliegt, ist die Taste **Gemerktes Passwort löschen** rechts neben **Aktuelles Passwort** deaktiviert. Wenn Sie die Option ausschalten oder das Passwort löschen, fragt Nigate bei der nächsten Autorisierung erneut danach.
+Nur wenn Sie unter **Aktionen und Sicherheit** die Option **Passwort bis zum Beenden merken** aktivieren, verwendet Nigate das Administratorpasswort erneut. Es bleibt ausschließlich im Arbeitsspeicher von Nigate, nicht im Schlüsselbund. Zum Löschen klicken Sie auf **Gemerktes Passwort löschen**, deaktivieren die Option oder beenden Nigate vollständig. Schließen Sie nur das Fenster, läuft Nigate in der Menüleiste weiter und behält das Passwort.
+
+Die Systemautorisierung erfordert eine geschützte Installation im Ordner „Programme“ mit gültiger Developer ID-Signatur, speziellem Treiber und Hilfsdienst. Unter **Einstellungen → Erweitert** installieren und verwalten Sie den **Hilfsdienst für die Autorisierung**. Nach der Genehmigung in macOS wählen Sie unter **Autorisierungsmethode** erneut **Über das System (experimentell)**. Beim Wechsel wird das gemerkte Passwort gelöscht.
+
+Dieser Modus unterstützt nur externe NTFS-Partitionen mit überprüfbarer Kennung. Mit `ntfs-3g` können Sie diese zum Lesen und Schreiben aktivieren, deaktivieren oder wieder auf Lesezugriff beschränken. Nigate wechselt nicht automatisch zur Autorisierung per Passwort.
+
+Mit **Autorisierung für diese Sitzung beibehalten** gilt die Autorisierung, bis Sie Nigate vollständig beenden oder die Verbindung zum Hilfsdienst abbricht. Sie können jederzeit auf **Autorisierung widerrufen** klicken. macOS kann auch während der Sitzung eine erneute Identitätsprüfung verlangen.
 
 Unter **Aktionen und Sicherheit** ist **Sammelaktionen bestätigen** standardmäßig aktiviert. Nigate fragt nur nach, wenn mehrere Geräte betroffen sind. Mehrere Volumes auf demselben Gerät zählen als ein Gerät.
 
@@ -350,7 +358,7 @@ Werfen Sie vor dem Entfernen von Abhängigkeiten alle FUSE-Volumes aus. Führen 
 
 `nigate -i` verwendet das Installationsprogramm der App und installiert bei Bedarf die Xcode Command Line Tools, Homebrew, macFUSE und `ntfs-3g`. Es versucht auch, das optionale Tool `fswatch` zu installieren. Führen Sie den Befehl ohne `sudo` aus, folgen Sie den Systemhinweisen und prüfen Sie anschließend die Abhängigkeiten erneut in Nigate.
 
-Beim ersten Start vom Standardinstallationsort versucht Nigate, unter `/usr/local/bin/nigate` einen symbolischen Link anzulegen, sofern das Startprogramm ausführbar und der Pfad frei ist. Ein Start vom Disk-Image zählt nicht. Nigate fragt bei Bedarf nach Administratorrechten.
+Beim ersten Start vom Standardinstallationsort versucht Nigate, unter `/usr/local/bin/nigate` einen symbolischen Link anzulegen, sofern das Startprogramm ausführbar und der Pfad frei ist. Ein Start vom Disk-Image zählt nicht. Erfordert die Installation des Befehlszeilenwerkzeugs Administratorrechte, fragt macOS dafür gesondert nach. Nigate erhält dabei kein Passwort.
 
 Wählen Sie unter **Einstellungen** → **Erweitert** → **Befehlszeilenwerkzeug** die Option **Installieren**. Ein bereits installiertes Werkzeug können Sie dort auch deinstallieren. Wenn Sie die App im Finder verschieben, bleibt ein ungültiger Link zurück. Nach der Neuinstallation können Sie in den **Einstellungen** auch einen ungültigen Link der anderen Ausgabe reparieren. Nigate überschreibt keine anderen Befehle.
 

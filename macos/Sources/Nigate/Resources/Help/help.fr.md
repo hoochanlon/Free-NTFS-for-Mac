@@ -20,6 +20,8 @@ FSKit ne change que la méthode de montage. La réparation et le formatage peuve
 
 L’app ne désactive pas Gatekeeper et ne modifie pas les réglages de sécurité globaux. Lorsque vous installez MacFUSE ou une extension système, suivez les instructions de macOS et assurez-vous que le programme d’installation provient d’une source fiable.
 
+Avec le mode par défaut **Par mot de passe (compatibilité)**, Nigate reçoit votre mot de passe administrateur et le transmet à macOS pour vérification. En mode **Par le système (expérimental)**, macOS vérifie directement votre identité et Nigate ne reçoit pas votre mot de passe. Ce mode n’est pas disponible dans les versions compilées à partir du code source ou signées ad hoc.
+
 ### Première utilisation et dépendances
 
 1. Dans **Dépendances système**, cliquez sur **Vérifier les dépendances**. Pour le moteur par défaut, cliquez sur **Installer les dépendances** et suivez les indications de Terminal et de macOS pour ajouter les composants manquants, dont les Xcode Command Line Tools et Homebrew si nécessaire.
@@ -310,7 +312,13 @@ Dans **Général**, choisissez la langue de l’interface et réglez les options
 
 Dans **État et indications**, les **Notifications de la Dynamic Island** affichent la progression et les messages en haut de la fenêtre. **Afficher les annulations dans la Dynamic Island** est désactivé par défaut et nécessite ces notifications pour indiquer brièvement l’opération annulée. **Anneau de progression dans la barre des menus** (activé par défaut) et **État dynamique dans la barre des menus** se règlent séparément.
 
-Dans **Opérations et sécurité**, activez **Mémoriser le mot de passe jusqu’à la fermeture de l’app** pour réutiliser le mot de passe administrateur lors du montage et d’autres opérations. Nigate le conserve uniquement en mémoire jusqu’à ce que vous quittiez l’app, sans l’enregistrer dans le trousseau. Le bouton **Oublier le mot de passe actuel**, à droite de **Mot de passe actuel**, est grisé si aucun mot de passe n’est en mémoire. Si vous désactivez la mémorisation ou effacez le mot de passe, Nigate vous le redemandera à la prochaine autorisation.
+Nigate ne réutilise votre mot de passe administrateur que si vous activez **Mémoriser le mot de passe jusqu’à la fermeture de l’app** dans **Opérations et sécurité**. Il reste uniquement dans la mémoire de Nigate, jamais dans le trousseau. Pour l’effacer, cliquez sur **Oublier le mot de passe actuel**, désactivez l’option ou quittez complètement Nigate. Fermer la fenêtre ne suffit pas : Nigate reste actif dans la barre des menus et conserve le mot de passe.
+
+L’autorisation par le système exige une installation protégée dans Applications, signée avec un certificat Developer ID valide et incluant le pilote dédié et le service auxiliaire. Installez et gérez le **Service auxiliaire d’autorisation** dans **Réglages → Avancé**. Après approbation dans macOS, sélectionnez à nouveau **Par le système (expérimental)** sous **Mode d’autorisation**. Le changement efface le mot de passe mémorisé.
+
+Ce mode ne prend en charge que les partitions NTFS externes avec un identifiant vérifiable. Avec `ntfs-3g`, vous pouvez uniquement les monter en lecture et écriture, les démonter ou les remettre en lecture seule. Nigate ne revient pas automatiquement à l’autorisation par mot de passe.
+
+Avec **Conserver l’autorisation pour cette session**, l’autorisation expire dès que vous quittez complètement Nigate ou que la connexion au service auxiliaire est interrompue. Vous pouvez cliquer à tout moment sur **Révoquer l’autorisation**. macOS peut encore vous demander de confirmer votre identité.
 
 Dans **Opérations et sécurité**, l’option **Confirmer les opérations par lot** est activée par défaut. Nigate ne demande confirmation que si plusieurs périphériques sont concernés. Plusieurs volumes d’un même périphérique comptent pour un seul périphérique.
 
@@ -350,7 +358,7 @@ Si l’autre édition reste installée, `nigate --uninstall` conserve les donné
 
 `nigate -i` utilise le programme d’installation de l’app pour installer au besoin les outils en ligne de commande Xcode, Homebrew, macFUSE et `ntfs-3g`. Il tente aussi d’installer l’utilitaire facultatif `fswatch`. Exécutez la commande sans `sudo`, suivez les instructions du système, puis vérifiez à nouveau les dépendances dans Nigate.
 
-Au premier lancement depuis l’emplacement standard, Nigate tente de créer un lien symbolique à l’emplacement `/usr/local/bin/nigate` si celui-ci est libre et si le lanceur est exécutable. Un lancement depuis une image disque ne compte pas. Nigate demande une autorisation d’administrateur si nécessaire.
+Au premier lancement depuis l’emplacement standard, Nigate tente de créer un lien symbolique à l’emplacement `/usr/local/bin/nigate` si celui-ci est libre et si le lanceur est exécutable. Un lancement depuis une image disque ne compte pas. Si l’installation de l’outil en ligne de commande exige une autorisation d’administrateur, macOS la demande séparément. Nigate ne reçoit alors pas votre mot de passe.
 
 Dans **Réglages** → **Avancé** → **Outil en ligne de commande**, cliquez sur **Installer**. Si l’outil est déjà installé, vous pouvez aussi le désinstaller ici. Déplacer l’app dans le Finder laisse un lien brisé. Après avoir réinstallé Nigate, vous pouvez réparer ici un lien brisé laissé par l’autre édition. Nigate n’écrase aucune autre commande.
 

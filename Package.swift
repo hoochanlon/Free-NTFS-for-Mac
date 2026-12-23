@@ -14,6 +14,7 @@ let package = Package(
     products: [
         // SwiftPM 不能让两个产品别名重复引用带资源的目标；使用小写产品名支持 `swift run nigate`。
         .executable(name: "nigate", targets: ["Nigate"]),
+        .executable(name: "NigateMountHelper", targets: ["NigateMountHelper"]),
         .executable(name: "NigateFSKitExtension", targets: ["NigateFSKitExtension"]),
         .library(name: "NigateFSKitCore", targets: ["NigateFSKitCore"]),
         .library(name: "NigateNTFSEngine", targets: ["NigateNTFSEngine"])
@@ -58,9 +59,14 @@ let package = Package(
                 ])
             ]
         ),
+        .target(name: "NigateMountIPC", path: "macos/Sources/NigateMountIPC"),
+        .executableTarget(
+            name: "NigateMountHelper", dependencies: ["NigateMountIPC"],
+            path: "macos/Sources/NigateMountHelper"
+        ),
         .executableTarget(
             name: "Nigate",
-            dependencies: ["NigateFSKitCore"],
+            dependencies: ["NigateFSKitCore", "NigateMountIPC"],
             path: "macos/Sources/Nigate",
             exclude: [
                 "Nigate.entitlements"
@@ -105,7 +111,7 @@ let package = Package(
         ),
         .testTarget(
             name: "NigateTests",
-            dependencies: ["Nigate", "NigateFSKitCore"],
+            dependencies: ["Nigate", "NigateFSKitCore", "NigateMountIPC"],
             path: "Tests/NigateTests"
         )
     ]

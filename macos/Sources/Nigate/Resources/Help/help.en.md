@@ -20,6 +20,8 @@ FSKit changes only how volumes are mounted. Repair and formatting may still requ
 
 Nigate does not disable Gatekeeper or change global security settings. Verify the source before installing macFUSE or a system extension.
 
+With **Password Authorization (Compatibility)**, the default, Nigate receives your administrator password and passes it to macOS for verification. With **System Authorization (Experimental)**, macOS verifies your identity directly. Nigate never receives your password in this mode. Builds from source and ad hoc–signed builds don’t support system authorization.
+
 ### First use and dependencies
 
 1. In **System Dependencies**, select **Check Dependencies**. For the default backend, choose **Install Missing Dependencies** and follow the Terminal and macOS prompts to install missing components, including Xcode Command Line Tools and Homebrew if needed.
@@ -312,7 +314,13 @@ Under **General**, choose the interface language, set **Launch at Login**, and s
 
 Under **Status and Hints**, **Dynamic Island Hints** shows progress and brief messages at the top of the main window. **Show Cancellations in the Dynamic Island** is off by default and requires hints to be on. It briefly names the cancelled operation. **Menu Bar Progress Ring** (on by default) and **Dynamic Menu Bar Status** control the ring and the icon’s activity colors independently.
 
-Under **Operations & Safety**, turn on **Remember Password Until Quit** to reuse the administrator password for mounting and other actions. Nigate keeps it only in memory until you quit, never in Keychain. **Forget Password**, to the right of **Current Password**, is disabled when no password is cached. If you forget the password or turn off the switch, Nigate asks again the next time it needs authorization.
+Nigate keeps your administrator password for reuse only if you enable **Remember Password Until Quit** under **Operations & Safety**. It stays in Nigate’s memory, never in Keychain. Click **Forget Password**, turn off the option, or quit Nigate completely to clear it. Closing the window leaves Nigate running in the menu bar and doesn’t clear the password.
+
+System authorization requires a protected installation in Applications, signed with a valid Developer ID certificate and bundled with the dedicated driver and **Authorization Helper**. Install and manage the helper in **Settings → Advanced**. After macOS approves it, select **System Authorization (Experimental)** again under **Authorization Method**. Switching clears any remembered password.
+
+This mode only supports external NTFS partitions with verifiable identifiers. With `ntfs-3g`, you can mount them for reading and writing, unmount them, or restore read-only mode. Nigate never switches to password authorization automatically.
+
+**Keep Authorization for This Session** lasts until you quit Nigate completely or the helper disconnects. You can click **Revoke Authorization** at any time. macOS may still ask you to verify your identity again.
 
 **Confirm Batch Actions** is also under **Operations & Safety**. It’s on by default and asks for confirmation only when multiple devices are involved. Several volumes on one device count as one device.
 
@@ -352,7 +360,7 @@ Eject all FUSE volumes before removing dependencies. Run `nigate -u` without `su
 
 `nigate -i` uses the app’s installer to set up Xcode Command Line Tools, Homebrew, macFUSE, and `ntfs-3g` as needed. It also tries to install the optional `fswatch` utility. Run it without `sudo`, follow the system prompts, then check dependencies again in Nigate.
 
-On first launch from its standard location, Nigate tries to create the symlink at `/usr/local/bin/nigate` if the launcher is executable and the path is free. Opening the app from a disk image doesn’t count. Nigate asks for administrator approval if needed.
+On first launch from its standard location, Nigate tries to create the symlink at `/usr/local/bin/nigate` if the launcher is executable and the path is free. Opening the app from a disk image doesn’t count. If installing the command-line tool requires administrator approval, macOS asks separately. Nigate doesn’t receive your password for this installation.
 
 In **Settings** → **Advanced** → **Command Line Tool**, choose **Install** to add the command. If it’s already installed, you can remove it there too. Dragging the app out of its standard location leaves a broken link. After reinstalling Nigate, you can repair a broken link left by the other edition in the same settings pane. Nigate never overwrites other commands.
 

@@ -20,6 +20,8 @@ FSKit solo cambia la forma de montar los volúmenes. La reparación y el formate
 
 La app no desactiva Gatekeeper ni modifica la configuración de seguridad de todo el sistema. Antes de instalar macFUSE o una extensión del sistema, verifica que el instalador provenga de una fuente confiable.
 
+Con el método predeterminado **Con contraseña (compatibilidad)**, Nigate recibe tu contraseña de administrador y se la pasa a macOS para que la verifique. Si eliges **Por el sistema (experimental)**, macOS verifica tu identidad directamente y Nigate no recibe tu contraseña. Las versiones compiladas desde el código fuente o con firma ad hoc no admiten este último método.
+
 ### Primeros pasos y dependencias
 
 1. En **Dependencias del sistema**, selecciona **Verificar dependencias**. Para el motor predeterminado, elige **Instalar dependencias con un clic** y sigue las indicaciones de Terminal y macOS para instalar los componentes que falten, incluidos Xcode Command Line Tools y Homebrew si son necesarios.
@@ -315,7 +317,13 @@ En **Configuración → Estado y avisos** puedes activar o desactivar cada opci�
 - **Anillo de progreso en la barra de menús**: está activado de forma predeterminada. Si lo desactivas, solo se oculta el anillo de la barra de menús.
 - **Estado dinámico en la barra de menús**: el ícono cambia de color según el estado de montaje de los discos y pulsa al leer, escribir o eliminar datos.
 
-En **Operaciones y seguridad**, activa **Recordar la contraseña hasta salir** para reutilizar la contraseña de administrador al montar volúmenes y realizar otras operaciones. La contraseña solo se conserva en la memoria hasta que sales de la app y no se guarda en el llavero. El botón **Olvidar la contraseña actual**, a la derecha de **Contraseña actual**, está desactivado si no hay ninguna contraseña en la memoria. Si desactivas la opción de recordar la contraseña o la borras de la memoria, Nigate te la volverá a pedir la próxima vez que necesite autorización.
+Nigate solo reutiliza tu contraseña de administrador si activas **Recordar la contraseña hasta salir** en **Operaciones y seguridad**. La conserva únicamente en la memoria de Nigate, nunca en el llavero. Para borrarla, haz clic en **Olvidar la contraseña actual**, desactiva la opción o sal por completo de Nigate. Si solo cierras la ventana, Nigate sigue activo en la barra de menús y conserva la contraseña.
+
+La autorización por el sistema requiere una instalación protegida en Aplicaciones, firmada con un certificado Developer ID válido y con el controlador dedicado y el servicio auxiliar incluidos. Instala y administra el **Servicio auxiliar de autorización** en **Configuración → Avanzado**. Una vez aprobado en macOS, vuelve a elegir **Por el sistema (experimental)** en **Método de autorización**. Al cambiar de método, se borra la contraseña recordada.
+
+Este método solo admite particiones NTFS externas con un identificador verificable. Con `ntfs-3g` solo puedes montarlas en modo de lectura y escritura, desmontarlas o volver al modo de solo lectura. Nigate no cambia automáticamente a la autorización con contraseña.
+
+Si activas **Mantener la autorización durante esta sesión**, la autorización vence cuando sales por completo de Nigate o se pierde la conexión con el servicio auxiliar. Puedes hacer clic en **Revocar autorización** en cualquier momento. Es posible que macOS vuelva a pedirte que verifiques tu identidad.
 
 En **Operaciones y seguridad**, la opción **Confirmar operaciones por lotes** está activada de forma predeterminada. Solo se pide confirmación si la operación afecta a varios dispositivos. Varios volúmenes del mismo dispositivo cuentan como un solo dispositivo.
 
@@ -355,7 +363,7 @@ Expulsa todos los volúmenes FUSE antes de quitar dependencias. Ejecuta `nigate 
 
 `nigate -i` usa el instalador de la app para instalar las herramientas de línea de comandos de Xcode, Homebrew, macFUSE y `ntfs-3g` cuando hagan falta. También intenta instalar la herramienta opcional `fswatch`. Ejecuta el comando sin `sudo`, sigue las indicaciones del sistema y vuelve a verificar las dependencias en Nigate.
 
-La primera vez que abres la app desde su ubicación estándar, Nigate intenta crear un enlace simbólico en `/usr/local/bin/nigate` si el iniciador es ejecutable y la ruta está libre. Abrir la app desde una imagen de disco no cuenta como primer intento. Si se requiere autorización de administrador, Nigate te la pide.
+La primera vez que abres la app desde su ubicación estándar, Nigate intenta crear un enlace simbólico en `/usr/local/bin/nigate` si el iniciador es ejecutable y la ruta está libre. Abrir la app desde una imagen de disco no cuenta como primer intento. Si instalar la herramienta de línea de comandos requiere autorización de administrador, macOS la solicita por separado. Nigate no recibe tu contraseña durante la instalación.
 
 En **Configuración** → **Avanzado** → **Herramienta de línea de comandos**, elige **Instalar**. Si la herramienta ya está instalada, también puedes desinstalarla ahí. Si arrastras la app fuera de su ubicación estándar, el enlace deja de funcionar. Después de reinstalar Nigate, puedes reparar ahí el enlace roto que dejó la otra edición. Nigate no sobrescribe otros comandos.
 

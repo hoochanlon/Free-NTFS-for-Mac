@@ -60,6 +60,25 @@ case "$USE_RESTRICTED_ENTITLEMENTS" in
 esac
 
 # SwiftPM 只负责主应用；FSKit 必须由 ExtensionKit target 生成真实 .appex。
+# Explicit opt-in only. Supply an audited standalone ntfs-3g build, never a Homebrew shim.
+MOUNT_DRIVER="${NIGATE_SIGNED_NTFS_DRIVER:-}"
+if [[ -n "$MOUNT_DRIVER" ]]; then
+  if [[ -z "$SIGNING_IDENTITY" || "$SIGNING_IDENTITY" == "-" || ! ${DEVELOPMENT_TEAM:-} =~ ^[A-Z0-9]{10}$ || ! -x "$MOUNT_DRIVER" ]]; then
+    printf '%s\n' 'Native authorization requires Developer ID, DEVELOPMENT_TEAM and a signed standalone NTFS driver.' >&2
+    exit 1
+  fi
+  MOUNT_REQUIREMENT="anchor apple generic and certificate leaf[subject.OU] = \"$DEVELOPMENT_TEAM\" and certificate leaf[field.1.2.840.113635.100.6.1.13] exists"
+  codesign --verify --strict --all-architectures -R="$MOUNT_REQUIREMENT and identifier \"io.hoochanlon.github.NTFSDriver\"" "$MOUNT_DRIVER"
+  # No runtime dependency resolution from the user's prefix, rpaths or relative paths.
+  python3 - "$MOUNT_DRIVER" <<'PY'
+import subprocess, sys
+libs = subprocess.check_output(['otool', '-arch', 'all', '-L', sys.argv[1]], text=True)
+for line in libs.splitlines():
+    if line.startswith('\t') and (not line.strip().startswith(('/usr/lib/', '/System/Library/')) or '/../' in line):
+        sys.exit('Unsafe native driver dependency: ' + line)
+PY
+  swift build -c release --product NigateMountHelper
+fi
 swift build -c release --product nigate
 BIN_DIR="$(swift build --show-bin-path -c release)"
 APP_BINARY="$BIN_DIR/nigate"
@@ -290,6 +309,26 @@ build_app() (
   validate_plist_value "$APP_PLIST" "LSMinimumSystemVersion" "14.0"
   validate_plist_value "$APP_PLIST" "CFBundleShortVersionString" "$MARKETING_VERSION"
   validate_plist_value "$APP_PLIST" "CFBundleVersion" "$CURRENT_PROJECT_VERSION"
+
+  if [[ -n "$MOUNT_DRIVER" ]]; then
+    local label="io.hoochanlon.github.MountHelper.full"
+    if [[ "$PACKAGE_NAME" == "Nigate-Lite" ]]; then label="io.hoochanlon.github.MountHelper.lite"; fi
+    local daemon_dir="$APP/Contents/Library/LaunchDaemons"
+    local helper="$APP/Contents/MacOS/NigateMountHelper"
+    mkdir -p "$daemon_dir"
+    /usr/bin/install -m 755 "$BIN_DIR/NigateMountHelper" "$helper"
+    /usr/bin/install -m 755 "$MOUNT_DRIVER" "$APP/Contents/MacOS/NigateNTFSDriver"
+    validate_macho_executable "$helper"
+    validate_macho_executable "$APP/Contents/MacOS/NigateNTFSDriver"
+    codesign "${SIGNING_ARGS[@]}" --identifier io.hoochanlon.github.MountHelper "$helper"
+    codesign --verify --strict -R="$MOUNT_REQUIREMENT" "$helper"
+    plutil -create xml1 "$daemon_dir/$label.plist"
+    plutil -insert Label -string "$label" "$daemon_dir/$label.plist"
+    plutil -insert BundleProgram -string Contents/MacOS/NigateMountHelper "$daemon_dir/$label.plist"
+    plutil -insert MachServices -json "{\"$label\":true}" "$daemon_dir/$label.plist"
+    plutil -insert AssociatedBundleIdentifiers -json '["io.hoochanlon.github"]' "$daemon_dir/$label.plist"
+    plutil -lint "$daemon_dir/$label.plist"
+  fi
 
   # 正式扩展已由 Xcode 签名；不要用 --deep 重签。通过 mount -F 挂载无需宿主声明 fskit.mount。
   codesign "${SIGNING_ARGS[@]}" "$APP"

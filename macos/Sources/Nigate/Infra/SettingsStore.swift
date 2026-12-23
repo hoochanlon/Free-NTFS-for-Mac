@@ -32,6 +32,11 @@ enum SettingsStore {
               let raw = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
             return settings
         }
+        // 共享设置中已有系统授权偏好时，源码版或缺少服务的版本也不能自动改用密码。
+        if let mode = raw["authorizationMode"] {
+            settings.authorizationMode = (mode as? String) == MountAuthorizationMode.password.rawValue ? .password : .system
+        }
+        if let value = raw["keepAuthorization"] as? Bool { settings.keepAuthorization = value }
         if let value = raw["savePassword"] as? Bool { settings.savePassword = value }
         if let value = raw["startupTab"] as? String {
             settings.startupTab = AppTab(rawValue: value) ?? .dependencies

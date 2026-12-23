@@ -20,6 +20,8 @@ O FSKit muda apenas o método de montagem. O reparo e a formatação ainda podem
 
 O app não desativa o Gatekeeper nem altera os ajustes globais de segurança. Antes de instalar o macFUSE ou uma extensão do sistema, verifique se o instalador vem de uma fonte confiável.
 
+No método padrão, **Por senha (compatibilidade)**, o Nigate recebe sua senha de administrador e a encaminha ao macOS para verificação. Se você escolher **Pelo sistema (experimental)**, o macOS verifica sua identidade diretamente e o Nigate não recebe a senha. Versões compiladas a partir do código-fonte ou com assinatura ad hoc não oferecem essa segunda opção.
+
 ### Primeiros passos e dependências
 
 1. Em **Dependências do sistema**, selecione **Verificar dependências**. Para usar o método padrão, escolha **Instalar dependências com um clique** e siga as instruções do Terminal e do macOS para instalar os componentes que faltam, inclusive Xcode Command Line Tools e Homebrew, se necessário.
@@ -315,7 +317,13 @@ Em **Ajustes → Status e avisos**, você pode ativar ou desativar cada opção 
 - **Anel de progresso na barra de menus**: vem ativado por padrão. Ao desativá-lo, você oculta apenas o anel da barra de menus.
 - **Status dinâmico na barra de menus**: o ícone muda de cor conforme o estado de montagem dos discos e pulsa suavemente durante a leitura, gravação ou exclusão de dados.
 
-Em **Operações e segurança**, ative **Lembrar a senha até encerrar o app** para reutilizar a senha de administrador na montagem de volumes e em outras operações. A senha fica apenas na memória até você encerrar o app e não é salva nas Chaves. O botão **Esquecer a senha atual**, à direita de **Senha atual**, fica desativado quando não há senha na memória. Se você desativar a opção de lembrar a senha ou apagar a senha da memória, o Nigate voltará a solicitá-la na próxima vez que precisar de autorização.
+O Nigate só reutiliza a senha de administrador se você ativar **Lembrar a senha até encerrar o app** em **Operações e segurança**. A senha fica apenas na memória do Nigate, nunca nas Chaves. Para apagá-la, clique em **Esquecer a senha atual**, desative a opção ou encerre o Nigate por completo. Se você apenas fechar a janela, o Nigate continuará ativo na barra de menus e manterá a senha na memória.
+
+A autorização pelo sistema exige uma instalação protegida na pasta Aplicativos, com assinatura de um certificado Developer ID válido, driver dedicado e serviço auxiliar. Instale e gerencie o **Serviço auxiliar de autorização** em **Ajustes → Avançado**. Após a aprovação no macOS, selecione novamente **Pelo sistema (experimental)** em **Método de autorização**. A mudança apaga a senha memorizada.
+
+Esse método só funciona com partições NTFS externas com identificador verificável. Com o `ntfs-3g`, você só pode montá-las para leitura e gravação, desmontá-las ou restaurar o modo somente leitura. O Nigate não muda automaticamente para a autorização por senha.
+
+Se você ativar **Manter a autorização nesta sessão**, a autorização expirará quando você encerrar o Nigate por completo ou perder a conexão com o serviço auxiliar. Você pode clicar em **Revogar autorização** a qualquer momento. O macOS ainda pode pedir que você confirme sua identidade novamente.
 
 Em **Operações e segurança**, a opção **Confirmar operações em lote** vem ativada por padrão. O Nigate só pede confirmação quando a operação envolve vários dispositivos. Vários volumes do mesmo dispositivo contam como um único dispositivo.
 
@@ -355,7 +363,7 @@ Ejete todos os volumes FUSE antes de remover dependências. Execute `nigate -u` 
 
 `nigate -i` usa o instalador do app para instalar as ferramentas de linha de comando do Xcode, o Homebrew, o macFUSE e o `ntfs-3g` conforme necessário. Também tenta instalar o utilitário opcional `fswatch`. Execute o comando sem `sudo`, siga as instruções do sistema e verifique as dependências novamente no Nigate.
 
-Na primeira vez que você abre o app no local padrão, o Nigate tenta criar um link simbólico em `/usr/local/bin/nigate` se o iniciador for executável e o caminho estiver livre. Abrir o app a partir de uma imagem de disco não conta como primeira tentativa. O Nigate pede autorização de administrador se necessário.
+Na primeira vez que você abre o app no local padrão, o Nigate tenta criar um link simbólico em `/usr/local/bin/nigate` se o iniciador for executável e o caminho estiver livre. Abrir o app a partir de uma imagem de disco não conta como primeira tentativa. Se a instalação da ferramenta de linha de comando exigir autorização de administrador, o macOS a solicita separadamente. O Nigate não recebe sua senha nessa instalação.
 
 Em **Ajustes** → **Avançado** → **Ferramenta de linha de comando**, escolha **Instalar**. Se a ferramenta já estiver instalada, você também pode desinstalá-la ali. Arrastar o app para fora do local padrão deixa um link quebrado. Depois de reinstalar o Nigate, você pode corrigir nessa mesma tela um link quebrado deixado pela outra edição. O Nigate não sobrescreve outros comandos.
 

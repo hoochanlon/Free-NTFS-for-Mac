@@ -117,6 +117,7 @@ final class AppModel: ObservableObject {
     @Published var passwordSheet: PasswordSheetState? {
         didSet { if passwordSheet == nil { resumeAutoMountAfterDialog() } }
     }
+    let mountAuthorization = MountAuthorization()
     var hasRememberedPassword: Bool { AdminPassword.hasRememberedPassword }
     @Published private(set) var passwordValidationInProgress = false
     @Published var alert: AppAlert? {
@@ -337,6 +338,7 @@ final class AppModel: ObservableObject {
         dependencyWatch.stop()
         sleepGuard.stop()
         TrayController.shared.tearDown()
+        mountAuthorization.revoke()
         // quitImmediately 使用 _exit，不能依赖 applicationWillTerminate 或析构清理。
         NigateProfile.current.discardIfTemporary()
     }
@@ -420,6 +422,9 @@ extension AppModel {
     func askPassword(
         _ key: String, _ params: [String: String], for action: DeviceAction, owner: UUID
     ) async throws -> String {
+        guard settings.authorizationMode == .password else {
+            throw AppError.failed(L10n.t("settings.authorization.failed"))
+        }
         switch PasswordAskPolicy.decide(savePassword: settings.savePassword, remembered: AdminPassword.remembered()) {
         case .useRemembered(let saved):
             return saved

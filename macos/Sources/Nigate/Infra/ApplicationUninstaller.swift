@@ -111,6 +111,7 @@ struct ApplicationUninstaller {
         // 只有成功移入废纸篓后才清理配置。若操作中断，尝试恢复刚才移除的入口。
         var removedLink = false
         var restoreLogin: (() throws -> Void)?
+        var restoreHelper: (() throws -> Void)?
         do {
             if tool.status() == .installed {
                 try tool.removeLink()
@@ -118,9 +119,11 @@ struct ApplicationUninstaller {
             }
             try recheck()
             if !shared { restoreLogin = try unregister() }
+            if root.path == "/" { restoreHelper = try MountAuthorization.unregisterForRemoval(at: app) }
             try trash(app)
         } catch {
             if let current = try? entry(app), current.st_dev == original.st_dev, current.st_ino == original.st_ino {
+                try? restoreHelper?()
                 try? restoreLogin?()
                 if removedLink, tool.status() == .available { try? tool.installLink() }
             }

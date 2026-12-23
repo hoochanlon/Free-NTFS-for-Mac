@@ -1,5 +1,6 @@
 import Foundation
 import NigateFSKitCore
+import NigateMountIPC
 
 /// 成功文案由展示层填入目标名称，不把提示用的盘号和卷名传给磁盘命令。
 struct DeviceActionSuccess {

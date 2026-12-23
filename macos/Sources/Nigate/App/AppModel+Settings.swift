@@ -8,8 +8,12 @@ extension AppModel {
         let previous = lastPersistedSettings
         saveSettings(settings)
         lastPersistedSettings = settings
-        if previous.savePassword && !settings.savePassword {
+        let switched = previous.authorizationMode != settings.authorizationMode
+        if switched || (previous.savePassword && !settings.savePassword) {
             AdminPassword.forget()
+        }
+        if switched || (previous.keepAuthorization && !settings.keepAuthorization) {
+            mountAuthorization.revoke()
         }
 
         // 标题和底部提示是翻译结果，不是 key。换表后必须重算。
