@@ -71,7 +71,7 @@ for i in "${!PACKAGE_NAMES[@]}"; do
   DMG_WALLPAPERS[$i]="$(resolve_dmg_wallpaper "${PACKAGE_NAMES[$i]}")"
 done
 
-for command in diskutil osascript swift; do
+for command in diskutil clang swift; do
   if ! command -v "$command" >/dev/null 2>&1; then
     echo "$command is required to create a styled DMG." >&2
     exit 1
@@ -165,12 +165,14 @@ package_dmg() (
     exit 1
   fi
 
-  # Finder only accepts a background picture from the mounted, writable image.
+  # 背景生成和图标布局使用同一组坐标。
   swift "$MACOS_ROOT/Scripts/generate-dmg-background.swift" \
     "$DMG_WALLPAPER" "$ASSET_DIR/dmg-background.svg" "$BACKGROUND_IMAGE" \
     "$LEFT_COLUMN_X" "$RIGHT_COLUMN_X" "$TOP_ROW_Y" "$BOTTOM_ROW_Y"
   ln -s /Applications "$STAGING_DIR/Applications"
 
+  clang -fobjc-arc -framework Foundation -framework CoreServices \
+    "$MACOS_ROOT/Scripts/generate-dmg-layout.m" -o "$STAGING_ROOT/generate-dmg-layout"
   rm -f "$DMG_PATH"
   if [[ "$IMAGE_BACKEND" == "diskutil" ]]; then
     diskutil image create from --format RAW --volumeName "$VOLUME_NAME" \
@@ -184,11 +186,11 @@ package_dmg() (
       "$RW_DMG_PATH"
   fi
 
-  # 不要 nobrowse：Finder 必须能看到卷，才能保存安装窗口布局。
+  # 只在不可浏览的临时卷上写入布局，不让 Finder 显示卷或打开窗口。
   if [[ "$IMAGE_BACKEND" == "diskutil" ]]; then
-    ATTACH_OUTPUT="$(diskutil image attach "$RW_DMG_PATH")"
+    ATTACH_OUTPUT="$(diskutil image attach --nobrowse "$RW_DMG_PATH")"
   else
-    ATTACH_OUTPUT="$(hdiutil attach -noverify -noautoopen -readwrite "$RW_DMG_PATH")"
+    ATTACH_OUTPUT="$(hdiutil attach -nobrowse -noverify -noautoopen -readwrite "$RW_DMG_PATH")"
   fi
   # 两个后端均输出制表符分隔的设备、类型、挂载点；只卸载本次返回的设备。
   MOUNT_DEVICE="$(printf '%s\n' "$ATTACH_OUTPUT" | awk '/^\/dev\//{print $1; exit}')"
@@ -211,64 +213,12 @@ package_dmg() (
     exit 1
   fi
 
-  WINDOW_RIGHT=$((WINDOW_X + WINDOW_WIDTH))
-  WINDOW_BOTTOM=$((WINDOW_Y + WINDOW_HEIGHT))
+  # 背景别名必须指向实际卷内的文件，而不是构建机上的暂存目录。
+  "$STAGING_ROOT/generate-dmg-layout" "$MOUNT_POINT" \
+    "$PACKAGE_NAME.app" "$DMG_README" "$DMG_COMMAND" \
+    "$WINDOW_X" "$WINDOW_Y" "$WINDOW_WIDTH" "$WINDOW_HEIGHT" \
+    "$LEFT_COLUMN_X" "$RIGHT_COLUMN_X" "$TOP_ROW_Y" "$BOTTOM_ROW_Y"
 
-  style_dmg_window() {
-    osascript <<APPLESCRIPT
-set mountAlias to POSIX file "$MOUNT_POINT" as alias
-set backgroundAlias to POSIX file "$MOUNT_POINT/.background/dmg-background.png" as alias
-tell application "Finder"
-  reopen
-  activate
-  open mountAlias
-  delay 1
-  set win to container window of mountAlias
-  tell win
-    set current view to icon view
-    set toolbar visible to false
-    set sidebar width to 0
-    set statusbar visible to true
-    set bounds to {$WINDOW_X, $WINDOW_Y, $WINDOW_RIGHT, $WINDOW_BOTTOM}
-  end tell
-  set opts to the icon view options of win
-  tell opts
-    set icon size to 96
-    set text size to 12
-    set arrangement to not arranged
-  end tell
-  set background picture of opts to backgroundAlias
-  set position of item "$PACKAGE_NAME.app" of mountAlias to {$LEFT_COLUMN_X, $TOP_ROW_Y}
-  set position of item "Applications" of mountAlias to {$RIGHT_COLUMN_X, $TOP_ROW_Y}
-  set position of item "$DMG_README" of mountAlias to {$LEFT_COLUMN_X, $BOTTOM_ROW_Y}
-  set position of item "$DMG_COMMAND" of mountAlias to {$RIGHT_COLUMN_X, $BOTTOM_ROW_Y}
-  close win
-  delay 0.4
-  open mountAlias
-  delay 2
-  set win to container window of mountAlias
-  set bounds of win to {$WINDOW_X, $WINDOW_Y, $WINDOW_RIGHT, $WINDOW_BOTTOM}
-  close win
-end tell
-APPLESCRIPT
-  }
-
-  styled=0
-  for attempt in 1 2 3 4 5 6; do
-    if style_dmg_window; then
-      styled=1
-      break
-    fi
-    echo "Finder not ready for DMG styling (attempt $attempt), retrying..." >&2
-    sleep 1
-  done
-  if [[ "$styled" -ne 1 ]]; then
-    echo "Finder could not style the DMG window for volume: $VOLUME_NAME" >&2
-    exit 1
-  fi
-
-  sync
-  sleep 1
   detach_image
   MOUNT_POINT=""
   MOUNT_DEVICE=""
