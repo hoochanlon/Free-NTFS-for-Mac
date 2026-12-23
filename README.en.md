@@ -58,40 +58,16 @@ Nigate can also mount volumes automatically, switch multiple volumes between rea
   <em>The demo shows an earlier version. Button labels and locations may differ.</em>
 </p>
 
-## Mount backends
+## NTFS mounting and read-write authorization
 
-For everyday NTFS read and write access, use the default **ntfs-3g (Compatibility)** with macFUSE in **Settings → Mount Backend**.
+By default, Nigate uses `ntfs-3g` and macFUSE to read and write NTFS drives. With **Password Authorization**, Nigate sends your administrator password to macOS for verification. If you enable **Remember Password Until Quit**, Nigate keeps the password only in memory and clears it when you quit the app.
 
-**Why is FSKit (Native) grayed out?**
+**Why are both FSKit and System Authorization unavailable?**
 
-Nigate is a free, open-source project maintained by one person. The project’s budget doesn’t currently cover the annual Apple Developer Program fee, so Nigate can’t yet ship with its extension signed with the required FSKit module entitlement. Thank you for understanding.
+To include either experimental feature in a release, the developer needs a paid Apple Developer Program membership. The project can’t currently afford the annual fee, so neither feature is available.
 
-Do developers need to sign an app that uses FSKit with a Developer ID certificate before distributing it to other Mac users? In [Issue #8](https://github.com/HuanchuanTech/xntfs/issues/8), kkHAIKE, the author of xntfs, [replied](https://github.com/HuanchuanTech/xntfs/issues/8#issuecomment-6810632539): “In theory, yes. FSKit requires an entitlement.”
-
-This is a limitation of the current release, not a problem with your Mac. You don’t need to join the developer program or toggle the extension in System Settings. You can still read and write NTFS volumes with `ntfs-3g`.
-
-If you’re a member of the Apple Developer Program and have been granted the FSKit module entitlement, you can modify and build Nigate yourself, then sign the app and extension with your own developer certificate.
-
-If your build includes the required entitlement, enable the Nigate file system extension on macOS 15.4 or later. You can select FSKit once Nigate confirms it’s ready. If mounting fails, Nigate won’t automatically switch to `ntfs-3g`.
-
-## Troubleshooting and data safety
-
-### Drive missing?
-
-Check the volume format in Disk Utility. Nigate lists only NTFS volumes. macOS can read and write APFS and exFAT volumes without Nigate.
-
-### Drive still read-only after using Windows?
-
-Hibernation or Fast Startup can prevent writes to NTFS volumes. Shut Windows down completely before reconnecting the drive to your Mac.
-
-### macOS blocked the app?
-
- If you trust the source, allow only this app in **System Settings → Privacy & Security**. Do not disable Gatekeeper system-wide.
-
-> [!WARNING]
-> Back up important files first and wait for transfers to finish before ejecting the drive. **Formatting permanently erases every partition and all data on the entire drive.** Nigate only formats external physical drives that are not startup disks.
->
-> Manual repair can also cause data loss. `ntfsfix` can fix only some NTFS issues and does not replace Windows `chkdsk`. After a successful repair, Nigate remounts the volume read-only. Click **Read-Write** to enable writing again.
+- **FSKit**: The project hasn’t obtained the FSKit module entitlement. See [xntfs Issue #8](https://github.com/HuanchuanTech/xntfs/issues/8).
+- **System Authorization**: The developer must sign the app and its authorization helper with a Developer ID certificate. In this mode, macOS verifies your identity directly, and Nigate never receives your password.
 
 ## Run and build from source
 
@@ -115,19 +91,11 @@ Both `build.sh` and `package-dmg.sh` build the Full edition by default. Use `lit
 
 The Full DMG contains `Nigate.app`, and the Lite DMG contains `Nigate-Lite.app`. Both editions share the same settings. Install one edition at a time. By default, the packaging scripts use ad hoc signing and skip notarization.
 
-## NTFS authorization
-
-Under **Settings → Operations & Safety**, the default is **Password Authorization (Compatibility)**. Nigate receives the password and passes it to macOS for verification. If you choose to remember it, Nigate reuses it only in its own process memory. Turn off that option, forget the password, or quit the app to clear it. Closing the window leaves the menu bar app running.
-
-With **system authorization (experimental)**, macOS verifies your identity and Nigate never receives the password. Install the helper under **Settings → Advanced**, approve it in macOS, then select this mode. It supports only read-write mounting, unmounting and restoring read-only access to identifiable external NTFS partitions with `ntfs-3g`. You can keep authorization until you quit, disconnect from the helper or revoke it. macOS may ask again. Failures never trigger an automatic switch to password authorization.
-
-`swift run` and default ad hoc builds do not support system authorization. Experimental builds require `DEVELOPER_ID_APPLICATION`, `DEVELOPMENT_TEAM` and `NIGATE_SIGNED_NTFS_DRIVER` (a separately supplied, audited standalone driver signed by the same team as `io.hoochanlon.github.NTFSDriver`). Install in `/Applications` with the app and relevant components owned by root and not writable by ordinary users. Do not use a Homebrew executable as the helper's driver.
-
 ## The `nigate` command-line tool
 
 **Running from source:** From the project root, run `swift run nigate --help` for usage or `swift run nigate -s` to open Settings. No global command is needed. Source builds do not support `--uninstall-cli` or `--uninstall`, but `-i` and `-u` affect system-wide read-write dependencies.
 
-The first time you open Nigate after dragging it into Applications, it tries to create a symbolic link at `/usr/local/bin/nigate`. If Terminal can’t find `nigate`, open **Settings** → **Advanced** → **Command Line Tool** in Nigate and click **Install**.
+The first time you open Nigate after dragging it into Applications, it tries to create a symbolic link at `/usr/local/bin/nigate`. If Terminal can’t find `nigate`, open **Settings** → **Advanced & Experimental Features** → **Command Line Tool** in Nigate and click **Install**.
 
 Run `nigate -d` in Terminal to open **NTFS Devices**. To enable writing, click **Read-Write** next to the volume. The command-line tool doesn’t mount volumes directly.
 

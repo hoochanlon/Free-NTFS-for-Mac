@@ -152,6 +152,8 @@ final class LanguageSettingsTests: XCTestCase {
     }
 
     func testAuthorizationSettingsInEveryLanguage() throws {
+        let previous = L10n.language
+        defer { L10n.apply(previous) }
         let expectedKeys: Set<String> = [
             "title", "password", "system", "passwordNote", "systemNote", "keep", "keepNote",
             "current", "active", "inactive", "revoke", "helper", "helperNote", "unavailable",
@@ -165,10 +167,22 @@ final class LanguageSettingsTests: XCTestCase {
             let settings = try XCTUnwrap(json["settings"] as? [String: Any], code)
             let authorization = try XCTUnwrap(settings["authorization"] as? [String: String], code)
             XCTAssertEqual(Set(authorization.keys), expectedKeys, "\(code): settings.authorization")
+            L10n.apply(language)
+            let advanced = try XCTUnwrap(settings["advanced"] as? String, code)
+            let badge = try XCTUnwrap(settings["experimental"] as? String, code)
+            XCTAssertFalse(badge.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, code)
+            let unavailable = try XCTUnwrap(settings["fsKitBackendUnavailable"] as? String, code)
+            XCTAssertTrue(unavailable.contains("FSKit"), code)
+            XCTAssertNotEqual(unavailable, L10n.t("settings.fsKitBackend"), code)
+            for key in ["settings.fsKitBackend", "settings.fsKitBackendUnavailable", "settings.authorization.system"] {
+                XCTAssertTrue(L10n.t(key).localizedCaseInsensitiveContains(badge), "\(code): \(key)")
+            }
+            XCTAssertTrue(L10n.systemAuthorizationUnavailable.contains(advanced), code)
             for (key, value) in authorization {
                 let path = "\(code): settings.authorization.\(key)"
-                XCTAssertFalse(value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, path)
-                XCTAssertFalse(value.contains("{") || value.contains("}"), path)
+                let text = key == "failed" ? L10n.systemAuthorizationUnavailable : value
+                XCTAssertFalse(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, path)
+                XCTAssertFalse(text.contains("{") || text.contains("}"), path)
             }
             let description = try XCTUnwrap(settings["savePasswordDesc"] as? String, code)
             XCTAssertTrue(description.contains("Nigate"), "\(code): settings.savePasswordDesc")

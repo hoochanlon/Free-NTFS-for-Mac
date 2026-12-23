@@ -370,7 +370,7 @@
     "title": "앱 설정",
     "authorization": {
       "title": "승인 방식",
-      "password": "암호 승인(호환 모드)",
+      "password": "암호 승인(기본값)",
       "system": "시스템 승인(실험적)",
       "passwordNote": "Nigate가 암호를 받아 시스템에 확인을 요청합니다. 보조 서비스를 설치할 필요가 없습니다.",
       "systemNote": "macOS가 신원을 확인하며 Nigate는 암호를 받지 않습니다. 현재는 외장 NTFS 파티션의 읽기 및 쓰기 마운트, 마운트 해제, 읽기 전용 모드 복원만 지원합니다.",
@@ -393,7 +393,7 @@
       "enableTitle": "시스템 승인 활성화",
       "enableNote": "보조 서비스를 설치한 후 macOS에서 승인하고 ‘시스템 승인’을 다시 선택하십시오. 전환이 완료되면 저장된 암호가 삭제됩니다.",
       "removeNote": "보조 서비스를 제거한 후 시스템 승인을 다시 사용하려면 서비스를 재설치해야 합니다.",
-      "failed": "시스템 승인을 사용할 수 없습니다. ‘설정 → 고급’에서 승인 보조 서비스를 확인하거나 ‘암호 승인’을 직접 선택하십시오.",
+      "failed": "시스템 승인을 사용할 수 없습니다. ‘설정 → {advanced}’에서 승인 보조 서비스를 확인하거나 ‘암호 승인’을 직접 선택하십시오.",
       "unsupported": "시스템 승인에는 ntfs-3g와 식별자를 검증할 수 있는 외장 NTFS 파티션이 필요합니다. 읽기 및 쓰기 마운트, 마운트 해제, 읽기 전용 모드 복원만 지원합니다. 기기를 확인하거나 ‘암호 승인’을 직접 선택하십시오.",
       "operationFailed": "작업을 완료할 수 없습니다. 디스크, 마운트 상태 및 보조 서비스를 확인하십시오.",
       "switchFirst": "먼저 암호 승인으로 전환한 다음 보조 서비스를 제거하십시오."
@@ -423,8 +423,8 @@
       "fr": "Français"
     },
     "mountBackend": "마운트 백엔드",
-    "fsKitBackend": "FSKit(네이티브)",
-    "fsKitBackendUnavailable": "사용 불가",
+    "fsKitBackend": "FSKit(실험적)",
+    "fsKitBackendUnavailable": "FSKit(실험적, 사용 불가)",
     "fsKitSigningUnavailable": "이 버전에는 FSKit에 필요한 서명 권한이 없습니다. ntfs-3g(호환 모드)와 macFUSE를 사용하세요. 시스템 설정을 변경할 필요는 없습니다.",
     "ntfs3gCompatibilityBackend": "ntfs-3g(호환 모드)",
     "mountBackendDesc": "기본값은 ntfs-3g입니다. FSKit을 사용하려면 macOS 15.4 이상에서 Nigate FSKit 확장 프로그램을 설치하고 활성화해야 합니다.",
@@ -490,7 +490,8 @@
       "installFailed": "nigate 명령을 설치할 수 없습니다. 다시 시도하세요.",
       "uninstallFailed": "nigate 명령을 제거할 수 없습니다. 다시 시도하세요."
     },
-    "advanced": "고급",
+    "advanced": "고급 설정 및 실험적 기능",
+    "experimental": "실험적",
     "operationProgressRing": "메뉴 막대 진행 링",
     "operationProgressRingDesc": "디스크 작업 중에는 메뉴 막대 아이콘에 회전하는 링이 표시됩니다. 링 색상은 작업 유형에 따라 달라집니다.",
     "dynamicIslandHints": "Dynamic Island 알림",

@@ -370,7 +370,7 @@
     "title": "Ajustes do app",
     "authorization": {
       "title": "Método de autorização",
-      "password": "Por senha (compatibilidade)",
+      "password": "Por senha (padrão)",
       "system": "Pelo sistema (experimental)",
       "passwordNote": "O Nigate recebe a senha e a encaminha ao macOS para verificação. Não é preciso instalar o serviço auxiliar.",
       "systemNote": "O macOS verifica sua identidade. O Nigate não recebe sua senha. Por enquanto, só é possível montar partições NTFS externas para leitura e gravação, desmontá-las ou restaurar o modo somente leitura.",
@@ -393,7 +393,7 @@
       "enableTitle": "Ativar autorização pelo sistema",
       "enableNote": "Após instalar o serviço auxiliar, aprove-o no macOS e selecione “Pelo sistema” novamente. Quando a mudança for concluída, o Nigate esquecerá a senha salva.",
       "removeNote": "Se remover o serviço auxiliar, será preciso reinstalá-lo para usar a autorização pelo sistema.",
-      "failed": "A autorização pelo sistema não está disponível. Verifique o serviço auxiliar de autorização em Ajustes → Avançado ou mude manualmente para a autorização por senha.",
+      "failed": "A autorização pelo sistema não está disponível. Verifique o serviço auxiliar de autorização em Ajustes → {advanced} ou mude manualmente para a autorização por senha.",
       "unsupported": "A autorização pelo sistema exige o ntfs-3g e uma partição NTFS externa com identificador verificável. Só é possível montá-la para leitura e gravação, desmontá-la ou restaurar o modo somente leitura. Verifique o dispositivo ou mude manualmente para a autorização por senha.",
       "operationFailed": "Não foi possível concluir a operação. Verifique o disco, o estado da montagem e o serviço auxiliar.",
       "switchFirst": "Mude para a autorização por senha antes de remover o serviço auxiliar."
@@ -423,8 +423,8 @@
       "fr": "Français"
     },
     "mountBackend": "Método de montagem",
-    "fsKitBackend": "FSKit (nativo)",
-    "fsKitBackendUnavailable": "Indisponível",
+    "fsKitBackend": "FSKit (experimental)",
+    "fsKitBackendUnavailable": "FSKit (experimental, indisponível)",
     "fsKitSigningUnavailable": "Esta versão não tem a permissão de assinatura exigida pelo FSKit. Use ntfs-3g com macFUSE. Não é preciso alterar os ajustes do sistema.",
     "ntfs3gCompatibilityBackend": "ntfs-3g (compatibilidade)",
     "mountBackendDesc": "O padrão é ntfs-3g. O FSKit requer o macOS 15.4 ou posterior e a extensão do FSKit do Nigate instalada e ativada.",
@@ -490,7 +490,8 @@
       "installFailed": "Não foi possível instalar o comando nigate. Tente novamente.",
       "uninstallFailed": "Não foi possível desinstalar o comando nigate. Tente novamente."
     },
-    "advanced": "Avançado",
+    "advanced": "Recursos avançados e experimentais",
+    "experimental": "Experimental",
     "operationProgressRing": "Anel de progresso na barra de menus",
     "operationProgressRingDesc": "Durante uma operação de disco, um anel gira sobre o ícone da barra de menus. A cor indica o tipo de operação.",
     "dynamicIslandHints": "Avisos na Dynamic Island",

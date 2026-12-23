@@ -126,7 +126,7 @@ extension AppModel {
             }
         } catch {
             alert = AppAlert(title: L10n.t("settings.authorization.helper"),
-                             message: L10n.t("settings.authorization.failed"), kind: .error)
+                             message: L10n.systemAuthorizationUnavailable, kind: .error)
         }
     }
 

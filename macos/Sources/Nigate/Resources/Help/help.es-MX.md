@@ -11,7 +11,7 @@ Nigate es una app nativa de macOS desarrollada con Swift y SwiftUI. Detecta las 
 | Motor de montaje | Sistema | Requisitos |
 | --- | --- | --- |
 | ntfs-3g (compatibilidad), predeterminado | macOS 14+ | macFUSE y `ntfs-3g`. `fswatch` es opcional. |
-| FSKit (nativo) | macOS 15.4+ | En la versión actual aparece en gris y no se puede seleccionar. La firma de la app no incluye el permiso que requiere FSKit. |
+| FSKit (experimental) | macOS 15.4+ | En la versión actual aparece en gris y no se puede seleccionar. La firma de la app no incluye el permiso que requiere FSKit. |
 
 FSKit solo cambia la forma de montar los volúmenes. La reparación y el formateo aún pueden requerir herramientas externas.
 
@@ -20,7 +20,7 @@ FSKit solo cambia la forma de montar los volúmenes. La reparación y el formate
 
 La app no desactiva Gatekeeper ni modifica la configuración de seguridad de todo el sistema. Antes de instalar macFUSE o una extensión del sistema, verifica que el instalador provenga de una fuente confiable.
 
-Con el método predeterminado **Con contraseña (compatibilidad)**, Nigate recibe tu contraseña de administrador y se la pasa a macOS para que la verifique. Si eliges **Por el sistema (experimental)**, macOS verifica tu identidad directamente y Nigate no recibe tu contraseña. Las versiones compiladas desde el código fuente o con firma ad hoc no admiten este último método.
+Si eliges **Con contraseña (predeterminada)**, Nigate recibe tu contraseña de administrador y se la pasa a macOS para que la verifique. Si eliges **Por el sistema (experimental)**, macOS verifica tu identidad directamente y Nigate no recibe tu contraseña. Las versiones compiladas desde el código fuente o con firma ad hoc no admiten este último método.
 
 ### Primeros pasos y dependencias
 
@@ -87,7 +87,7 @@ Si macOS bloquea la extensión al instalar macFUSE, comprueba que el instalador 
 
 Omite este paso en la versión actual. Aunque actives la extensión, FSKit seguirá sin estar disponible.
 
-Si tu versión de Nigate está firmada con el permiso de FSKit y usas macOS 15.4 o posterior, ve a **Configuración del Sistema → General → Ítems de inicio y extensiones → Extensiones del sistema de archivos**. Activa **Nigate**, regresa a la app y selecciona **Verificar dependencias**. Espera a que aparezca **FSKit disponible** y luego elige **Configuración → Motor de montaje → FSKit (nativo)**.
+Si tu versión de Nigate está firmada con el permiso de FSKit y usas macOS 15.4 o posterior, ve a **Configuración del Sistema → General → Ítems de inicio y extensiones → Extensiones del sistema de archivos**. Activa **Nigate**, regresa a la app y selecciona **Verificar dependencias**. Espera a que aparezca **FSKit disponible** y luego elige **Configuración → Funciones avanzadas y experimentales → Motor de montaje → FSKit (experimental)**.
 
 ![](images/5.jpg)
 
@@ -319,7 +319,7 @@ En **Configuración → Estado y avisos** puedes activar o desactivar cada opci�
 
 Nigate solo reutiliza tu contraseña de administrador si activas **Recordar la contraseña hasta salir** en **Operaciones y seguridad**. La conserva únicamente en la memoria de Nigate, nunca en el llavero. Para borrarla, haz clic en **Olvidar la contraseña actual**, desactiva la opción o sal por completo de Nigate. Si solo cierras la ventana, Nigate sigue activo en la barra de menús y conserva la contraseña.
 
-La autorización por el sistema requiere una instalación protegida en Aplicaciones, firmada con un certificado Developer ID válido y con el controlador dedicado y el servicio auxiliar incluidos. Instala y administra el **Servicio auxiliar de autorización** en **Configuración → Avanzado**. Una vez aprobado en macOS, vuelve a elegir **Por el sistema (experimental)** en **Método de autorización**. Al cambiar de método, se borra la contraseña recordada.
+La autorización por el sistema requiere una instalación protegida en Aplicaciones, firmada con un certificado Developer ID válido y con el controlador dedicado y el servicio auxiliar incluidos. Instala y administra el **Servicio auxiliar de autorización** en **Configuración → Funciones avanzadas y experimentales**. Una vez aprobado en macOS, vuelve a elegir **Por el sistema (experimental)** en **Método de autorización**. Al cambiar de método, se borra la contraseña recordada.
 
 Este método solo admite particiones NTFS externas con un identificador verificable. Con `ntfs-3g` solo puedes montarlas en modo de lectura y escritura, desmontarlas o volver al modo de solo lectura. Nigate no cambia automáticamente a la autorización con contraseña.
 
@@ -365,7 +365,7 @@ Expulsa todos los volúmenes FUSE antes de quitar dependencias. Ejecuta `nigate 
 
 La primera vez que abres la app desde su ubicación estándar, Nigate intenta crear un enlace simbólico en `/usr/local/bin/nigate` si el iniciador es ejecutable y la ruta está libre. Abrir la app desde una imagen de disco no cuenta como primer intento. Si instalar la herramienta de línea de comandos requiere autorización de administrador, macOS la solicita por separado. Nigate no recibe tu contraseña durante la instalación.
 
-En **Configuración** → **Avanzado** → **Herramienta de línea de comandos**, elige **Instalar**. Si la herramienta ya está instalada, también puedes desinstalarla ahí. Si arrastras la app fuera de su ubicación estándar, el enlace deja de funcionar. Después de reinstalar Nigate, puedes reparar ahí el enlace roto que dejó la otra edición. Nigate no sobrescribe otros comandos.
+En **Configuración** → **Funciones avanzadas y experimentales** → **Herramienta de línea de comandos**, elige **Instalar**. Si la herramienta ya está instalada, también puedes desinstalarla ahí. Si arrastras la app fuera de su ubicación estándar, el enlace deja de funcionar. Después de reinstalar Nigate, puedes reparar ahí el enlace roto que dejó la otra edición. Nigate no sobrescribe otros comandos.
 
 Si tienes un alias anterior, elige **Instalar y reparar** o **Reparar alias**. La reparación convierte en comentario la línea de `~/.zshrc` con el alias que apunta a `nigate.shortcut`. Cierra y vuelve a abrir Terminal.
 
@@ -397,7 +397,7 @@ macOS monta NTFS en modo de solo lectura de forma predeterminada. Comprueba que 
 
 ### El montaje falla o se agota el tiempo de espera
 
-Espera a que terminen las transferencias, selecciona **Actualizar** y luego **Verificar dependencias**. Cierra las apps que usen el volumen y revisa si falta alguna autorización. Si FSKit no está disponible, comprueba que macFUSE y `ntfs-3g` estén listos y elige manualmente **Configuración → Motor de montaje → ntfs-3g (compatibilidad)**.
+Espera a que terminen las transferencias, selecciona **Actualizar** y luego **Verificar dependencias**. Cierra las apps que usen el volumen y revisa si falta alguna autorización. Si FSKit no está disponible, comprueba que macFUSE y `ntfs-3g` estén listos y elige manualmente **Configuración → Funciones avanzadas y experimentales → Motor de montaje → ntfs-3g (compatibilidad)**.
 
 ### ¿Por qué no puedo elegir FSKit?
 

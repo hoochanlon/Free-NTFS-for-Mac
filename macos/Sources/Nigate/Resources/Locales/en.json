@@ -370,7 +370,7 @@
     "title": "App Settings",
     "authorization": {
       "title": "Authorization Method",
-      "password": "Password Authorization (Compatibility)",
+      "password": "Password Authorization (Default)",
       "system": "System Authorization (Experimental)",
       "passwordNote": "Nigate receives your password and passes it to macOS for verification. No helper is required.",
       "systemNote": "macOS verifies your identity. Nigate never receives your password. For now, you can only mount external NTFS partitions for reading and writing, unmount them, or restore them to read-only mode.",
@@ -393,7 +393,7 @@
       "enableTitle": "Enable System Authorization",
       "enableNote": "After installing the helper, approve it in macOS and select System Authorization again. Nigate will forget your saved password once the switch succeeds.",
       "removeNote": "If you remove the helper, you’ll need to reinstall it to use system authorization.",
-      "failed": "System authorization is unavailable. Check the authorization helper in Settings → Advanced or switch to password authorization manually.",
+      "failed": "System authorization is unavailable. Check the authorization helper in Settings → {advanced} or switch to password authorization manually.",
       "unsupported": "System authorization requires ntfs-3g and an external NTFS partition with a verifiable identifier. You can only mount it for reading and writing, unmount it, or restore it to read-only mode. Check the device or switch to password authorization manually.",
       "operationFailed": "Couldn’t complete the operation. Check the disk, mount status, and helper.",
       "switchFirst": "Switch to password authorization before removing the helper."
@@ -423,8 +423,8 @@
       "fr": "Français"
     },
     "mountBackend": "Mount Backend",
-    "fsKitBackend": "FSKit (Native)",
-    "fsKitBackendUnavailable": "Unavailable",
+    "fsKitBackend": "FSKit (Experimental)",
+    "fsKitBackendUnavailable": "FSKit (Experimental, Unavailable)",
     "fsKitSigningUnavailable": "This build lacks the signing entitlement required by FSKit. Use ntfs-3g with macFUSE instead. There’s no need to change System Settings for FSKit.",
     "ntfs3gCompatibilityBackend": "ntfs-3g (Compatibility)",
     "mountBackendDesc": "ntfs-3g is the default. FSKit needs macOS 15.4 or later with the Nigate FSKit extension installed and enabled.",
@@ -490,7 +490,8 @@
       "installFailed": "Couldn’t install the nigate command. Try again.",
       "uninstallFailed": "Couldn’t uninstall the nigate command. Try again."
     },
-    "advanced": "Advanced",
+    "advanced": "Advanced & Experimental Features",
+    "experimental": "Experimental",
     "operationProgressRing": "Menu Bar Progress Ring",
     "operationProgressRingDesc": "A spinning ring on the menu bar icon indicates a disk operation is in progress. Its color indicates the type of operation.",
     "dynamicIslandHints": "Dynamic Island Hints",

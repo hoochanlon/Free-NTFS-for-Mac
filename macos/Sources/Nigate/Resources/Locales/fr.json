@@ -370,7 +370,7 @@
     "title": "Réglages de l’app",
     "authorization": {
       "title": "Mode d’autorisation",
-      "password": "Par mot de passe (compatibilité)",
+      "password": "Par mot de passe (par défaut)",
       "system": "Par le système (expérimental)",
       "passwordNote": "Nigate reçoit votre mot de passe et le transmet à macOS pour vérification. Aucun service auxiliaire à installer.",
       "systemNote": "macOS vérifie votre identité. Nigate ne reçoit pas votre mot de passe. Pour l’instant, vous pouvez uniquement monter les partitions NTFS externes en lecture et écriture, les démonter ou les remettre en lecture seule.",
@@ -393,7 +393,7 @@
       "enableTitle": "Activer l’autorisation par le système",
       "enableNote": "Après avoir installé le service auxiliaire, approuvez-le dans macOS, puis sélectionnez à nouveau « Par le système ». Une fois le changement effectué, Nigate oubliera le mot de passe mémorisé.",
       "removeNote": "Si vous supprimez le service auxiliaire, vous devrez le réinstaller pour utiliser l’autorisation par le système.",
-      "failed": "L’autorisation par le système est indisponible. Vérifiez le service auxiliaire d’autorisation dans Réglages → Avancé ou passez manuellement à l’autorisation par mot de passe.",
+      "failed": "L’autorisation par le système est indisponible. Vérifiez le service auxiliaire d’autorisation dans Réglages → {advanced} ou passez manuellement à l’autorisation par mot de passe.",
       "unsupported": "L’autorisation par le système nécessite ntfs-3g et une partition NTFS externe avec un identifiant vérifiable. Vous pouvez uniquement la monter en lecture et écriture, la démonter ou la remettre en lecture seule. Vérifiez l’appareil ou passez manuellement à l’autorisation par mot de passe.",
       "operationFailed": "Impossible de terminer l’opération. Vérifiez le disque, l’état du montage et le service auxiliaire.",
       "switchFirst": "Passez à l’autorisation par mot de passe avant de supprimer le service auxiliaire."
@@ -423,8 +423,8 @@
       "fr": "Français"
     },
     "mountBackend": "Moteur de montage",
-    "fsKitBackend": "FSKit (natif)",
-    "fsKitBackendUnavailable": "Indisponible",
+    "fsKitBackend": "FSKit (expérimental)",
+    "fsKitBackendUnavailable": "FSKit (expérimental, indisponible)",
     "fsKitSigningUnavailable": "Cette version n’a pas l’autorisation de signature requise pour FSKit. Utilisez ntfs-3g avec macFUSE. Inutile de modifier les réglages système.",
     "ntfs3gCompatibilityBackend": "ntfs-3g (compatibilité)",
     "mountBackendDesc": "Par défaut : ntfs-3g. FSKit nécessite macOS 15.4 ou ultérieur et l’extension FSKit de Nigate installée et activée.",
@@ -490,7 +490,8 @@
       "installFailed": "Impossible d’installer la commande nigate. Réessayez.",
       "uninstallFailed": "Impossible de désinstaller la commande nigate. Réessayez."
     },
-    "advanced": "Avancé",
+    "advanced": "Fonctionnalités avancées et expérimentales",
+    "experimental": "Expérimental",
     "operationProgressRing": "Anneau de progression dans la barre des menus",
     "operationProgressRingDesc": "Pendant une opération sur un disque, un anneau tourne sur l’icône de la barre des menus. Sa couleur indique le type d’opération.",
     "dynamicIslandHints": "Notifications de la Dynamic Island",

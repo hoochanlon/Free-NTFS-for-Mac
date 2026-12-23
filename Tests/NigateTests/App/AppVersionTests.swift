@@ -1,3 +1,4 @@
+import AppKit
 import XCTest
 @testable import Nigate
 
@@ -64,7 +65,7 @@ final class AppVersionTests: XCTestCase {
             "AppIcons/nigate.svg", "AppIcons/nigate-lite.svg",
             "About/avatar.svg", "About/hoochanlon.svg",
             "About/blog.svg", "About/email.svg", "About/github.svg",
-            "Icons/bilibili.svg", "Icons/cyber-eye.svg", "Icons/list-check.svg",
+            "Icons/bilibili.svg", "Icons/cyber-eye.svg", "Icons/lab.svg", "Icons/list-check.svg",
             "Icons/lite.svg", "Icons/paperclip.svg", "Icons/pin.svg",
             "Badges/hwuchenglung.svg", "Badges/madeinchina-1.svg", "Badges/madeinchina-2.svg",
             "Badges/madeintaiwan-1.svg", "Badges/madeintaiwan-2.svg",
@@ -76,6 +77,12 @@ final class AppVersionTests: XCTestCase {
             let url = try XCTUnwrap(L10n.resource(path), path)
             XCTAssertTrue(url.path.hasSuffix("/" + path), url.path)
         }
+    }
+
+    func testExperimentalBadgeIconDecodesInAppKit() throws {
+        let url = try XCTUnwrap(L10n.resource("Icons/lab.svg"))
+        let image = try XCTUnwrap(NSImage(contentsOf: url))
+        XCTAssertTrue(image.isValid)
     }
 
     func testUsageDescriptionsCoverBundleLocalizations() throws {

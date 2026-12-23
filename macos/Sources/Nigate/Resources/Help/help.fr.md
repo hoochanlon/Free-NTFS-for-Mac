@@ -11,7 +11,7 @@ Nigate est une app native pour macOS, développée avec Swift et SwiftUI. Les se
 | Moteur de montage | Système | Prérequis |
 | --- | --- | --- |
 | ntfs-3g (compatibilité), par défaut | macOS 14+ | macFUSE et `ntfs-3g` ; `fswatch` est facultatif. |
-| FSKit (natif) | macOS 15.4+ | Dans la version actuelle, l’option est grisée et ne peut pas être sélectionnée. La signature de l’app ne contient pas le droit requis par FSKit. |
+| FSKit (expérimental) | macOS 15.4+ | Dans la version actuelle, l’option est grisée et ne peut pas être sélectionnée. La signature de l’app ne contient pas le droit requis par FSKit. |
 
 FSKit ne change que la méthode de montage. La réparation et le formatage peuvent toujours nécessiter des outils externes.
 
@@ -20,7 +20,7 @@ FSKit ne change que la méthode de montage. La réparation et le formatage peuve
 
 L’app ne désactive pas Gatekeeper et ne modifie pas les réglages de sécurité globaux. Lorsque vous installez MacFUSE ou une extension système, suivez les instructions de macOS et assurez-vous que le programme d’installation provient d’une source fiable.
 
-Avec le mode par défaut **Par mot de passe (compatibilité)**, Nigate reçoit votre mot de passe administrateur et le transmet à macOS pour vérification. En mode **Par le système (expérimental)**, macOS vérifie directement votre identité et Nigate ne reçoit pas votre mot de passe. Ce mode n’est pas disponible dans les versions compilées à partir du code source ou signées ad hoc.
+Avec le mode **Par mot de passe (par défaut)**, Nigate reçoit votre mot de passe administrateur et le transmet à macOS pour vérification. En mode **Par le système (expérimental)**, macOS vérifie directement votre identité et Nigate ne reçoit pas votre mot de passe. Ce mode n’est pas disponible dans les versions compilées à partir du code source ou signées ad hoc.
 
 ### Première utilisation et dépendances
 
@@ -87,7 +87,7 @@ Si macOS bloque l’extension à l’installation, vérifiez que la source du pr
 
 Ignorez cette étape dans la version actuelle. FSKit reste indisponible même si vous activez l’extension.
 
-Si votre version de Nigate est signée avec le droit requis par FSKit et que vous utilisez macOS 15.4 ou une version ultérieure, ouvrez **Réglages Système → Général → Ouverture et extensions → Extensions de système de fichiers**. Activez **Nigate**, revenez dans l’app et cliquez sur **Vérifier les dépendances**. Attendez que **FSKit disponible** s’affiche, puis choisissez **Réglages → Moteur de montage → FSKit (natif)**.
+Si votre version de Nigate est signée avec le droit requis par FSKit et que vous utilisez macOS 15.4 ou une version ultérieure, ouvrez **Réglages Système → Général → Ouverture et extensions → Extensions de système de fichiers**. Activez **Nigate**, revenez dans l’app et cliquez sur **Vérifier les dépendances**. Attendez que **FSKit disponible** s’affiche, puis choisissez **Réglages → Fonctionnalités avancées et expérimentales → Moteur de montage → FSKit (expérimental)**.
 
 ![](images/5.jpg)
 
@@ -314,7 +314,7 @@ Dans **État et indications**, les **Notifications de la Dynamic Island** affich
 
 Nigate ne réutilise votre mot de passe administrateur que si vous activez **Mémoriser le mot de passe jusqu’à la fermeture de l’app** dans **Opérations et sécurité**. Il reste uniquement dans la mémoire de Nigate, jamais dans le trousseau. Pour l’effacer, cliquez sur **Oublier le mot de passe actuel**, désactivez l’option ou quittez complètement Nigate. Fermer la fenêtre ne suffit pas : Nigate reste actif dans la barre des menus et conserve le mot de passe.
 
-L’autorisation par le système exige une installation protégée dans Applications, signée avec un certificat Developer ID valide et incluant le pilote dédié et le service auxiliaire. Installez et gérez le **Service auxiliaire d’autorisation** dans **Réglages → Avancé**. Après approbation dans macOS, sélectionnez à nouveau **Par le système (expérimental)** sous **Mode d’autorisation**. Le changement efface le mot de passe mémorisé.
+L’autorisation par le système exige une installation protégée dans Applications, signée avec un certificat Developer ID valide et incluant le pilote dédié et le service auxiliaire. Installez et gérez le **Service auxiliaire d’autorisation** dans **Réglages → Fonctionnalités avancées et expérimentales**. Après approbation dans macOS, sélectionnez à nouveau **Par le système (expérimental)** sous **Mode d’autorisation**. Le changement efface le mot de passe mémorisé.
 
 Ce mode ne prend en charge que les partitions NTFS externes avec un identifiant vérifiable. Avec `ntfs-3g`, vous pouvez uniquement les monter en lecture et écriture, les démonter ou les remettre en lecture seule. Nigate ne revient pas automatiquement à l’autorisation par mot de passe.
 
@@ -360,7 +360,7 @@ Si l’autre édition reste installée, `nigate --uninstall` conserve les donné
 
 Au premier lancement depuis l’emplacement standard, Nigate tente de créer un lien symbolique à l’emplacement `/usr/local/bin/nigate` si celui-ci est libre et si le lanceur est exécutable. Un lancement depuis une image disque ne compte pas. Si l’installation de l’outil en ligne de commande exige une autorisation d’administrateur, macOS la demande séparément. Nigate ne reçoit alors pas votre mot de passe.
 
-Dans **Réglages** → **Avancé** → **Outil en ligne de commande**, cliquez sur **Installer**. Si l’outil est déjà installé, vous pouvez aussi le désinstaller ici. Déplacer l’app dans le Finder laisse un lien brisé. Après avoir réinstallé Nigate, vous pouvez réparer ici un lien brisé laissé par l’autre édition. Nigate n’écrase aucune autre commande.
+Dans **Réglages** → **Fonctionnalités avancées et expérimentales** → **Outil en ligne de commande**, cliquez sur **Installer**. Si l’outil est déjà installé, vous pouvez aussi le désinstaller ici. Déplacer l’app dans le Finder laisse un lien brisé. Après avoir réinstallé Nigate, vous pouvez réparer ici un lien brisé laissé par l’autre édition. Nigate n’écrase aucune autre commande.
 
 En présence d’un ancien alias, cliquez sur **Installer et réparer** ou **Réparer l’alias**. La réparation met en commentaire l’ancien alias qui pointe vers `nigate.shortcut` dans `~/.zshrc`. Rouvrez ensuite Terminal.
 
@@ -392,7 +392,7 @@ C’est le mode par défaut de macOS pour NTFS. Vérifiez que le moteur choisi e
 
 ### Échec du montage ou dépassement du délai d’attente
 
-Attendez la fin des transferts, cliquez sur **Actualiser**, puis sur **Vérifier les dépendances**. Vérifiez que le volume est libre et les autorisations nécessaires accordées. Si FSKit est indisponible, assurez-vous que macFUSE et `ntfs-3g` sont prêts, puis choisissez manuellement **Réglages → Moteur de montage → ntfs-3g (compatibilité)**.
+Attendez la fin des transferts, cliquez sur **Actualiser**, puis sur **Vérifier les dépendances**. Vérifiez que le volume est libre et les autorisations nécessaires accordées. Si FSKit est indisponible, assurez-vous que macFUSE et `ntfs-3g` sont prêts, puis choisissez manuellement **Réglages → Fonctionnalités avancées et expérimentales → Moteur de montage → ntfs-3g (compatibilité)**.
 
 ### Pourquoi ne puis-je pas choisir FSKit ?
 

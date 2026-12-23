@@ -58,40 +58,16 @@ Nigate 也支持自动挂载、批量切换读写模式，并可在传输文件�
   <em>演示图使用旧版界面，按钮名称和位置以当前版本为准。</em>
 </p>
 
-## 挂载后端
+## NTFS 挂载与读写授权
 
-日常读写 NTFS 磁盘，请在「设置 → 挂载后端」中使用默认的 **ntfs-3g（兼容）**，配合 macFUSE 即可。
+Nigate 默认使用 `ntfs-3g` 和 macFUSE 读写 NTFS 磁盘，采用**密码授权**。Nigate 将管理员密码交给 macOS 验证。若开启「本次运行记住密码」，密码仅保存在内存中，完全退出 Nigate 后清除。
 
-**为什么 FSKit（原生）是灰色的？**
+**为什么 FSKit 和「系统授权」都不可用？**
 
-Nigate 是一个由个人维护的免费开源项目。目前项目预算不足以支付 Apple Developer Program 的年费，因此暂时无法提供带有 FSKit 模块授权签名的发布版。感谢你的理解。
+要在发布版中提供这两项实验性功能，开发者需要付费加入 Apple Developer Program。项目目前无力承担年费，因此两项功能暂不可用。
 
-将使用 FSKit 的应用分发给其他 Mac 用户时，开发者是否需要用 Developer ID 签名？xntfs 项目作者 kkHAIKE 在 [Issue #8](https://github.com/HuanchuanTech/xntfs/issues/8) 中[回复道](https://github.com/HuanchuanTech/xntfs/issues/8#issuecomment-6810632539)：「理论上是的，fskit 需要授权」。
-
-这是当前发布版的限制，不是你的 Mac 设置有误。你不需要加入开发者计划，也不必反复开关文件系统扩展。使用 `ntfs-3g` 读写不受此限制。
-
-如果你已加入 Apple Developer Program 并获得 FSKit 模块授权，可以自行修改和编译 Nigate，再用自己的开发者证书为应用和扩展签名。
-
-如果你使用的是带有相应签名授权的构建，需在 macOS 15.4 或更高版本上启用 Nigate 文件系统扩展，待检测就绪后才能选择 FSKit。挂载失败时不会自动切换到 `ntfs-3g`。
-
-## 常见问题与数据安全
-
-### 找不到磁盘？
-
-在「磁盘工具」中确认卷格式。Nigate 只列出 NTFS 卷，macOS 可直接读写 APFS 和 exFAT。
-
-### 从 Windows 转接后仍是只读？
-
-休眠或快速启动可能让 NTFS 卷无法写入。请先在 Windows 中完全关机，再将磁盘接回 Mac。
-
-### macOS 阻止打开应用？ 
-
-确认来源可信后，仅在「系统设置 → 隐私与安全性」中放行该应用，不要全局关闭 Gatekeeper。
-
-> [!WARNING]
-> 操作前请备份重要数据，传输完成后再推出磁盘。**格式化会永久清除整块磁盘上的所有分区和数据**，仅限非启动的外置物理磁盘。
->
-> 手动修复也可能导致数据丢失。`ntfsfix` 只能处理部分问题，不能替代 Windows 的 `chkdsk`。修复成功后，卷会以只读方式重新挂载，如需写入请再次点击「读写」。
+- **FSKit**：项目尚未取得 FSKit 模块授权。参见 [xntfs Issue #8](https://github.com/HuanchuanTech/xntfs/issues/8)。
+- **系统授权**：开发者需使用 Developer ID 证书为应用和授权辅助服务签名。此模式由 macOS 直接验证身份，Nigate 不接收密码。
 
 ## 从源码运行与构建
 
@@ -117,19 +93,11 @@ swift test                       # 运行测试
 
 完整版 DMG 中的应用为 `Nigate.app`，精简版为 `Nigate-Lite.app`。两版共用设置。选择第二张内置壁纸时，完整版播放「iPhone 11 Green」，精简版则显示「Anthem of the Heart」静态图片。打包脚本默认使用临时签名，不提交公证。
 
-## NTFS 读写授权
-
-在「设置 → 操作与安全」选择授权方式。默认使用**密码授权**：Nigate 接收密码并交给 macOS 验证。开启「本次运行记住密码」后，密码只在 Nigate 进程内存中复用。关闭开关、点击「忘记当前密码」或完全退出即可清除；关闭窗口驻留菜单栏不算退出。
-
-**系统授权（实验性）**由 macOS 验证身份，Nigate 不接收密码。请在「设置 → 高级」安装授权辅助服务，经系统批准后再选择此模式。仅支持用 `ntfs-3g` 对标识可核验的外置 NTFS 分区进行读写挂载、卸载和恢复只读。可保持授权至完全退出、服务断开或手动撤销，系统仍可能要求重新验证。失败时不会自动改用密码授权。
-
-`swift run` 和默认临时签名版不支持系统授权。实验构建须配置 `DEVELOPER_ID_APPLICATION`、`DEVELOPMENT_TEAM` 和 `NIGATE_SIGNED_NTFS_DRIVER`（另行提供、经审查且由同一团队签名的独立驱动，标识为 `io.hoochanlon.github.NTFSDriver`）。需以受保护的方式安装到 `/Applications`，应用及相关组件须由 root 拥有，普通用户不可写。请勿直接使用 Homebrew 可执行文件作为辅助服务驱动。
-
 ## `nigate` 命令行工具
 
 **从源码运行**：在项目根目录执行 `swift run nigate --help` 查看用法，或执行 `swift run nigate -s` 打开设置。无需安装全局命令。源码版不支持 `--uninstall-cli` 和 `--uninstall`，但 `-i` 和 `-u` 操作的是系统共享的读写依赖。
 
-将 Nigate 拖入「应用程序」文件夹后首次打开时，应用会尝试在 `/usr/local/bin/nigate` 创建软链接。如果终端提示找不到 `nigate`，请在 Nigate 的「设置 → 高级 → 命令行工具」中点击「安装」。
+将 Nigate 拖入「应用程序」文件夹后首次打开时，应用会尝试在 `/usr/local/bin/nigate` 创建软链接。如果终端提示找不到 `nigate`，请在 Nigate 的「设置 → 高级与实验性功能 → 命令行工具」中点击「安装」。
 
 在终端运行 `nigate -d` 可打开「NTFS 卷」页面。要将卷切换为读写模式，请在页面中点击「读写」；命令行工具不直接挂载卷。
 

@@ -98,6 +98,10 @@ enum L10n {
         return result
     }
 
+    static var systemAuthorizationUnavailable: String {
+        t("settings.authorization.failed", ["advanced": t("settings.advanced")])
+    }
+
     static func fsKitDiagnosticText(_ diagnostic: NigateFSKitControlPlaneDiagnostic) -> String {
         switch diagnostic {
         case .controlPlaneUnavailable:

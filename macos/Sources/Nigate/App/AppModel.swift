@@ -424,7 +424,7 @@ extension AppModel {
         _ key: String, _ params: [String: String], for action: DeviceAction, owner: UUID
     ) async throws -> String {
         guard settings.authorizationMode == .password else {
-            throw AppError.failed(L10n.t("settings.authorization.failed"))
+            throw AppError.failed(L10n.systemAuthorizationUnavailable)
         }
         switch PasswordAskPolicy.decide(savePassword: settings.savePassword, remembered: AdminPassword.remembered()) {
         case .useRemembered(let saved):

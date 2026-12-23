@@ -58,40 +58,16 @@ Nigate 也能自動掛載磁碟、一次切換多個卷宗的讀寫模式，並�
   <em>示範動畫使用舊版介面，按鈕名稱與位置請以目前版本為準。</em>
 </p>
 
-## 掛載後端
+## NTFS 掛載與讀寫授權
 
-平常讀寫 NTFS 磁碟時，請在「設定 → 掛載後端」中保留預設的 **ntfs-3g（相容）**，搭配 macFUSE 即可。
+Nigate 預設使用 `ntfs-3g` 和 macFUSE 讀寫 NTFS 磁碟，並採用**密碼授權**。Nigate 會將管理員密碼交由 macOS 驗證。若開啟「結束前記住密碼」，密碼只會暫存在記憶體中，完全結束 Nigate 後即會清除。
 
-**為什麼「FSKit（原生）」呈現灰色，無法選取？**
+**為什麼 FSKit 和「系統授權」都無法使用？**
 
-Nigate 是由個人維護的免費開源專案。目前專案預算不足以支付 Apple Developer Program 的年費，因此暫時無法提供具備 FSKit 模組簽署權限的發行版。感謝你的體諒。
+若要在發行版中提供這兩項實驗性功能，開發者必須付費加入 Apple Developer Program。目前專案無力負擔年費，因此暫時無法提供這兩項功能。
 
-將使用 FSKit 的應用程式發佈給其他 Mac 使用者時，開發者是否需要用 Developer ID 簽署？xntfs 專案作者 kkHAIKE 在 [Issue #8](https://github.com/HuanchuanTech/xntfs/issues/8) 中[回覆](https://github.com/HuanchuanTech/xntfs/issues/8#issuecomment-6810632539)，理論上需要，因為 FSKit 需要授權。
-
-這是目前發行版的限制，與你的 Mac 設定無關。你不需要加入開發者計畫，也不必反覆開關檔案系統延伸功能。使用 `ntfs-3g` 讀寫不受此限制。
-
-如果你已加入 Apple Developer Program 並取得 FSKit 模組授權，可以自行修改並編譯 Nigate，再用自己的開發者憑證簽署應用程式和延伸功能。
-
-如果你使用的版本已取得授權並完成簽署，請在 macOS 15.4 以上版本中啟用 Nigate 檔案系統延伸功能。等 Nigate 確認延伸功能已就緒後，才能選取 FSKit。掛載失敗時不會自動切換到 `ntfs-3g`。
-
-## 常見問題與資料安全
-
-### 找不到磁碟？
-
-請在「磁碟工具程式」中確認卷宗格式。Nigate 只會列出 NTFS 卷宗，macOS 可直接讀寫 APFS 和 exFAT。
-
-### 從 Windows 接回 Mac 後仍是唯讀？
-
-Windows 的休眠或快速啟動功能可能讓 NTFS 卷宗無法寫入。請先將 Windows 完全關機，再把磁碟接回 Mac。
-
-### macOS 阻擋應用程式開啟？
-
-確認來源可信後，請到「系統設定 → 隱私權與安全性」，只允許開啟這個應用程式，不要停用整個系統的 Gatekeeper。
-
-> [!WARNING]
-> 操作前請先備份重要資料，等檔案傳輸完成後再退出磁碟。**格式化會永久清除整顆磁碟上的所有分割區和資料**，僅適用於非啟動磁碟的外接實體磁碟。
->
-> 手動修復也可能造成資料遺失。`ntfsfix` 只能處理部分問題，無法取代 Windows 的 `chkdsk`。修復成功後，卷宗會以唯讀模式重新掛載。若要寫入，請再按一次「讀寫」。
+- **FSKit**：專案尚未取得 FSKit 模組授權。參見 [xntfs Issue #8](https://github.com/HuanchuanTech/xntfs/issues/8)。
+- **系統授權**：開發者必須使用 Developer ID 憑證簽署應用程式和授權輔助服務。此模式由 macOS 直接驗證身分，Nigate 不會收到密碼。
 
 ## 從原始碼執行與建置
 
@@ -117,19 +93,11 @@ swift test                       # 執行測試
 
 完整版 DMG 中的應用程式為 `Nigate.app`，精簡版則為 `Nigate-Lite.app`。兩個版本共用設定。選取第二張內建桌布時，完整版會播放「iPhone 11 Green」，精簡版則顯示「Anthem of the Heart」靜態圖片。封裝指令稿預設使用臨時簽章，不會送交 Apple 公證。
 
-## NTFS 讀寫授權
-
-在「設定 → 操作與安全」選擇授權方式。預設使用**密碼授權**：Nigate 接收密碼並交由 macOS 驗證。啟用記住密碼後，密碼只會暫存在 Nigate 的執行記憶體中。關閉選項、要求忘記密碼或完全結束應用程式即可清除；關閉視窗而常駐選單列並不會清除密碼。
-
-**系統授權（實驗性）**由 macOS 驗證身分，Nigate 不會收到密碼。請在「設定 → 進階」安裝授權輔助服務，經系統核准後再選取此模式。僅支援透過 `ntfs-3g` 對可驗證識別碼的外接 NTFS 分割區進行讀寫掛載、卸載和還原唯讀。授權可維持到完全結束、服務中斷或手動撤銷為止，系統仍可能要求重新驗證。失敗時不會自動改用密碼授權。
-
-`swift run` 和預設的臨時簽章版不支援系統授權。實驗版建置須設定 `DEVELOPER_ID_APPLICATION`、`DEVELOPMENT_TEAM` 和 `NIGATE_SIGNED_NTFS_DRIVER`（另行提供、經審查且由同一團隊簽署的獨立驅動程式，識別碼為 `io.hoochanlon.github.NTFSDriver`）。須安裝至 `/Applications`，應用程式與相關元件須由 root 擁有，且一般使用者不得寫入。請勿直接使用 Homebrew 執行檔作為輔助服務的驅動程式。
-
 ## `nigate` 命令列工具
 
 **從原始碼執行**：在專案根目錄執行 `swift run nigate --help` 查看用法，或執行 `swift run nigate -s` 開啟設定。無須安裝全域指令。原始碼版不支援 `--uninstall-cli` 和 `--uninstall`，但 `-i` 和 `-u` 會變更系統共用的讀寫相依項目。
 
-將 Nigate 拖入「應用程式」檔案夾後第一次開啟時，App 會嘗試在 `/usr/local/bin/nigate` 建立符號連結。如果「終端機」提示找不到 `nigate`，請在 Nigate 的「設定」→「進階」→「命令列工具」中按一下「安裝」。
+將 Nigate 拖入「應用程式」檔案夾後第一次開啟時，App 會嘗試在 `/usr/local/bin/nigate` 建立符號連結。如果「終端機」提示找不到 `nigate`，請在 Nigate 的「設定」→「進階與實驗性功能」→「命令列工具」中按一下「安裝」。
 
 在「終端機」執行 `nigate -d` 即可開啟「NTFS 卷宗」。若要將卷宗切換為讀寫模式，請在該卷宗旁按一下「讀寫」。命令列工具不會直接掛載卷宗。
 

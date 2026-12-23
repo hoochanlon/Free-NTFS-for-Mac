@@ -370,7 +370,7 @@ private struct AuthorizationModeRows: View {
     private var system: Bool { model.settings.authorizationMode == .system }
     private var modeNote: String {
         if !system { return L10n.t("settings.authorization.passwordNote") }
-        if authorization.status != .enabled { return L10n.t("settings.authorization.failed") }
+        if authorization.status != .enabled { return L10n.systemAuthorizationUnavailable }
         return L10n.t("settings.authorization.systemNote")
     }
 
@@ -427,6 +427,37 @@ private struct AuthorizationModeRows: View {
     }
 }
 
+private struct ExperimentalBadge: View {
+    @Environment(\.colorScheme) private var colorScheme
+
+    static let flask: Image = {
+        guard let url = L10n.resource("Icons/lab.svg"), let image = NSImage(contentsOf: url) else {
+            return Image(systemName: "flask.fill")
+        }
+        // 原生菜单按 NSImage 的尺寸绘制图标。
+        image.size = NSSize(width: 16, height: 16)
+        image.isTemplate = true
+        return Image(nsImage: image).renderingMode(.template)
+    }()
+
+    var body: some View {
+        HStack(spacing: 2) {
+            Self.flask.resizable().scaledToFit()
+                .frame(width: 15, height: 15)
+                .accessibilityHidden(true)
+            Text(L10n.t("settings.experimental"))
+        }
+        .font(.caption.weight(.semibold))
+        .fixedSize()
+        .padding(.leading, 4)
+        .padding(.trailing, 7)
+        .padding(.vertical, 1)
+        .foregroundStyle(colorScheme == .dark ? Color(red: 1, green: 0.74, blue: 0.39)
+                                              : Color(red: 0.60, green: 0.27, blue: 0.02))
+        .background(Color.orange.opacity(0.15), in: Capsule())
+    }
+}
+
 private struct AuthorizationHelperRow: View {
     @EnvironmentObject private var model: AppModel
     @ObservedObject var authorization: MountAuthorization
@@ -456,7 +487,18 @@ private struct AuthorizationHelperRow: View {
             .fixedSize()
         } label: {
             VStack(alignment: .leading, spacing: 2) {
-                Text(L10n.t("settings.authorization.helper"))
+                let title = Text(L10n.t("settings.authorization.helper"))
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 6) {
+                        title
+                        ExperimentalBadge()
+                    }
+                    VStack(alignment: .leading, spacing: 2) {
+                        title
+                        ExperimentalBadge()
+                    }
+                }
+                .accessibilityElement(children: .combine)
                 Text(note)
                     .font(.callout)
                     .foregroundStyle(.secondary)
@@ -583,10 +625,10 @@ struct SettingsPane: View {
             }
             .listRowBackground(rowBackground)
             Section(L10n.t("settings.advanced")) {
+                CommandLineToolRow()
                 mountBackendRow
                     .disabled(!model.canChangeAuthorization)
                 AuthorizationHelperRow(authorization: model.mountAuthorization)
-                CommandLineToolRow()
             }
             .listRowBackground(rowBackground)
         }
@@ -678,13 +720,21 @@ struct SettingsPane: View {
 
     private var mountBackendRow: some View {
         LabeledContent {
-            // macOS 的 Picker 不一定会把选项上的 disabled 传给菜单项。
+            let ntfs3gLabel = L10n.t("settings.ntfs3gCompatibilityBackend")
+            let canSelectFSKit = fsKitSelectable && model.settings.authorizationMode != .system
+            let fsKitLabel = L10n.t(canSelectFSKit ? "settings.fsKitBackend" : "settings.fsKitBackendUnavailable")
+            let fsKitOption = Label { Text(fsKitLabel) } icon: { ExperimentalBadge.flask }
+            // 由菜单绘制选中标记，保留 FSKit 自己的烧瓶图标。
             Menu {
-                backendOption(.ntfs3gCompatibility, title: L10n.t("settings.ntfs3gCompatibilityBackend"))
-                backendOption(.fsKit, title: fsKitLabel)
-                    .disabled(!fsKitSelectable || model.settings.authorizationMode == .system)
+                Toggle(isOn: backendSelection(.ntfs3gCompatibility)) { Text(ntfs3gLabel) }
+                Toggle(isOn: backendSelection(.fsKit)) { fsKitOption }
+                    .disabled(!canSelectFSKit)
             } label: {
-                Text(model.settings.mountBackend == .fsKit ? fsKitLabel : L10n.t("settings.ntfs3gCompatibilityBackend"))
+                if model.settings.mountBackend == .fsKit {
+                    fsKitOption
+                } else {
+                    Text(ntfs3gLabel)
+                }
             }
             .fixedSize()
         } label: {
@@ -710,21 +760,13 @@ struct SettingsPane: View {
         return L10n.fsKitDiagnosticText(diagnostic)
     }
 
-    private var fsKitLabel: String {
-        let base = L10n.t("settings.fsKitBackend")
-        return fsKitSelectable ? base : "\(base) — \(L10n.t("settings.fsKitBackendUnavailable"))"
-    }
-
-    private func backendOption(_ backend: NigateMountBackend, title: String) -> some View {
-        Button {
-            model.selectMountBackend(backend)
-        } label: {
-            if model.settings.mountBackend == backend {
-                Label(title, systemImage: "checkmark")
-            } else {
-                Text(title)
+    private func backendSelection(_ backend: NigateMountBackend) -> Binding<Bool> {
+        Binding(
+            get: { model.settings.mountBackend == backend },
+            set: { selected in
+                if selected { model.selectMountBackend(backend) }
             }
-        }
+        )
     }
 
     private func bind<T>(_ keyPath: WritableKeyPath<AppSettings, T>) -> Binding<T> {

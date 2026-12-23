@@ -82,7 +82,7 @@ final class MountAuthorization: ObservableObject {
         old?.invalidate()
     }
 
-    private static var unavailable: AppError { .failed(L10n.t("settings.authorization.failed")) }
+    private static var unavailable: AppError { .failed(L10n.systemAuthorizationUnavailable) }
 
     func perform(_ request: MountRequest, keep: Bool, started: () -> Void) async throws {
         let id = generation
