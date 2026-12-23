@@ -11,12 +11,17 @@ struct CommandLineTool: Sendable {
     private static let launcherPath = "Contents/Resources/bin/nigate"
     private static let firstLaunchKey = "commandLineTool.didCheckFirstLaunch"
 
+    /// 设置页在普通权限失败后先展示说明，只有用户继续才重试并允许系统验证。
+    struct AuthorizationRequired: Error {}
+
+    private let allowAuthorization: Bool
     private let bundleURL: URL
     private let root: URL
     private let launcher: URL
     private let link: URL
 
-    init(bundleURL: URL = Bundle.main.bundleURL, root: URL = URL(fileURLWithPath: "/")) {
+    init(bundleURL: URL = Bundle.main.bundleURL, root: URL = URL(fileURLWithPath: "/"), allowAuthorization: Bool = true) {
+        self.allowAuthorization = allowAuthorization
         self.bundleURL = bundleURL
         self.root = root
         launcher = bundleURL.appendingPathComponent(Self.launcherPath)
@@ -115,8 +120,10 @@ struct CommandLineTool: Sendable {
         do {
             try createLink()
         } catch let error as POSIXError where error.code == .EACCES || error.code == .EPERM {
-            // Never elevate for alternate roots (including test fixtures).
-            guard root.path == "/", status() == .available else { throw error }
+            guard status() == .available else { throw error }
+            guard allowAuthorization else { throw AuthorizationRequired() }
+            // Only the real installation may ask macOS for authorization.
+            guard root.path == "/" else { throw error }
             try Self.authorizeInstall(target: launcher.path)
         }
         guard status() == .installed else { throw POSIXError(.EIO) }
@@ -145,9 +152,11 @@ struct CommandLineTool: Sendable {
             if repair { try createLink() }
         } else {
             let code = errno
-            guard root.path == "/", code == EACCES || code == EPERM, status() == required else {
+            guard code == EACCES || code == EPERM, status() == required else {
                 throw POSIXError(POSIXErrorCode(rawValue: code) ?? .EIO)
             }
+            guard allowAuthorization else { throw AuthorizationRequired() }
+            guard root.path == "/" else { throw POSIXError(POSIXErrorCode(rawValue: code) ?? .EIO) }
             // After authorization the link and the old app may both have changed.
             let check = #"""
             set -e

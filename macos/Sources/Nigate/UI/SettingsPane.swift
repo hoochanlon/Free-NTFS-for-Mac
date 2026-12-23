@@ -178,21 +178,8 @@ final class CommandLineToolUI: ObservableObject {
             refresh()
         case .needsAuthorization:
             refresh()
-            guard status == .available, model.windowConfirm == nil, model.passwordSheet == nil,
-                  model.renameDevice == nil, model.alert == nil, !model.aboutOpen, !model.supportOpen else { return }
-            var message = "\(detail)\n\(path)\n\n\(L10n.t("devices.restoreConfirmNote"))"
-            if let aliasNotice { message += "\n\n\(aliasNotice)" }
-            // 固定用户看到的操作，避免等待确认时刷新别名状态导致额外修复。
-            let button = installButton
-            model.presentWindowConfirm(
-                title: L10n.t("settings.commandLineTool.title"),
-                message: message,
-                symbol: "terminal",
-                confirmTitle: button.title
-            ) { [weak model] in
-                guard let model else { return }
-                self.performAction(button.action, model: model)
-            }
+            guard status == .available else { return }
+            presentLinkConfirmation(installButton.action, model: model)
         }
     }
 
@@ -202,18 +189,76 @@ final class CommandLineToolUI: ObservableObject {
         aliasStatus = status == .available || status == .installed ? LegacyNigateAlias().status() : .absent
     }
 
+    func linkConfirmation(for action: Action, onConfirm: @escaping @MainActor () -> Void) -> WindowConfirm? {
+        let title: String
+        var message: String
+        let button: String
+        switch action {
+        case .install, .installAndRepair:
+            title = L10n.t("settings.commandLineTool.installTitle")
+            message = L10n.t("settings.commandLineTool.installAuthorization")
+            if action == .installAndRepair {
+                message += "\n\n" + L10n.t("settings.commandLineTool.aliasDetected")
+                button = L10n.t("settings.commandLineTool.installAndRepair")
+            } else {
+                if let aliasNotice { message += "\n\n" + aliasNotice }
+                button = L10n.t("settings.commandLineTool.continueInstall")
+            }
+        case .repairLink:
+            title = L10n.t("settings.commandLineTool.repairLink")
+            message = L10n.t("settings.commandLineTool.repairAuthorization")
+            button = title
+        case .uninstall:
+            title = L10n.t("settings.commandLineTool.title")
+            message = L10n.t("settings.commandLineTool.uninstallConfirm")
+            button = L10n.t("settings.commandLineTool.uninstall")
+        case .repairAlias:
+            return nil
+        }
+        let note = action == .uninstall ? L10n.t("settings.commandLineTool.uninstallAuthorization")
+                                        : L10n.t("settings.commandLineTool.authorizationNote")
+        return WindowConfirm(
+            title: title, message: message, authorization: .init(path: path, note: note),
+            symbol: "terminal", critical: action == .uninstall, confirmTitle: button, action: onConfirm
+        )
+    }
+
+    private func presentLinkConfirmation(_ action: Action, model: AppModel) {
+        guard model.quitPhase == .idle, model.windowConfirm == nil, model.passwordSheet == nil,
+              model.renameDevice == nil, model.alert == nil, !model.aboutOpen, !model.supportOpen else { return }
+        // 固定用户看到的操作；等待确认期间不因别名变化追加修复。
+        let confirm = linkConfirmation(for: action) { [weak model] in
+            guard let model else { return }
+            self.run(action, model: model, confirmed: true)
+        }
+        if let confirm { model.presentWindowConfirm(confirm) }
+    }
+
     func performAction(_ action: Action, model: AppModel) {
         guard canPerformAction else { return }
+        if action == .uninstall {
+            // 卸载始终需要确认，合并可能的系统授权提示，不重复弹窗。
+            presentLinkConfirmation(action, model: model)
+        } else {
+            run(action, model: model, confirmed: false)
+        }
+    }
+
+    private func run(_ action: Action, model: AppModel, confirmed: Bool) {
+        guard canPerformAction, model.quitPhase == .idle else { return }
+        let tool = CommandLineTool(allowAuthorization: confirmed)
         isWorking = true
         Task {
+            var needsConfirmation = false
             defer {
                 isWorking = false
                 refresh()
+                if needsConfirmation { presentLinkConfirmation(action, model: model) }
             }
             do {
                 switch action {
                 case .install, .installAndRepair:
-                    try await CommandLineTool().install()
+                    try await tool.install()
                     if action == .installAndRepair && !Task.isCancelled {
                         repairAlias(model: model)
                     }
@@ -221,10 +266,11 @@ final class CommandLineToolUI: ObservableObject {
                     repairAlias(model: model)
                 case .repairLink, .uninstall:
                     try await Task.detached(priority: .userInitiated) {
-                        let tool = CommandLineTool()
                         if action == .repairLink { try tool.repairLink() } else { try tool.uninstall() }
                     }.value
                 }
+            } catch is CommandLineTool.AuthorizationRequired {
+                needsConfirmation = true
             } catch is CancellationError {
                 return
             } catch {
@@ -309,12 +355,7 @@ private struct CommandLineToolRow: View {
                         .modifier(WindowActionChrome())
                 }
                 Button(L10n.t("settings.commandLineTool.uninstall")) {
-                    model.presentWindowConfirm(
-                        title: L10n.t("settings.commandLineTool.title"),
-                        message: "\(L10n.t("settings.commandLineTool.uninstallConfirm"))\n\(tool.path)",
-                        symbol: "terminal", critical: true,
-                        confirmTitle: L10n.t("settings.commandLineTool.uninstall")
-                    ) { tool.performAction(.uninstall, model: model) }
+                    tool.performAction(.uninstall, model: model)
                 }
                 .modifier(WindowActionChrome())
             }

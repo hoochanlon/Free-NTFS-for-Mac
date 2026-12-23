@@ -163,6 +163,60 @@ final class CommandLineToolTests: XCTestCase {
         XCTAssertEqual(f.tool.status(), .available)
         XCTAssertEqual(f.tool.installOnFirstLaunch(defaults: defaults), .skipped)
         XCTAssertFalse(fm.fileExists(atPath: f.link.path))
+
+        let manual = CommandLineTool(bundleURL: f.app, root: f.root, allowAuthorization: false)
+        XCTAssertThrowsError(try manual.installLink()) { XCTAssertTrue($0 is CommandLineTool.AuthorizationRequired) }
+        XCTAssertEqual(manual.status(), .available)
+    }
+
+    func testLinkChangesRequestConsentOnlyForPermissionErrors() async throws {
+        let f = try fixture()
+        let fm = FileManager.default
+        let bin = f.link.deletingLastPathComponent()
+        let manual = CommandLineTool(bundleURL: f.app, root: f.root, allowAuthorization: false)
+        try manual.installLink()
+        XCTAssertEqual(manual.status(), .installed)
+        try fm.setAttributes([.posixPermissions: 0o555], ofItemAtPath: bin.path)
+        defer { try? fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: bin.path) }
+        try XCTSkipIf(fm.isWritableFile(atPath: bin.path), "Current user can bypass directory permissions")
+        XCTAssertThrowsError(try manual.uninstall()) { XCTAssertTrue($0 is CommandLineTool.AuthorizationRequired) }
+        XCTAssertEqual(manual.status(), .installed)
+
+        // 让测试链接指向已删除的标准版，再验证未确认前不会改动旧链接。
+        try fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: bin.path)
+        try manual.uninstall()
+        let missing = f.root.appendingPathComponent("Applications/Nigate.app/Contents/Resources/bin/nigate")
+        try fm.createSymbolicLink(at: f.link, withDestinationURL: missing)
+        try fm.setAttributes([.posixPermissions: 0o555], ofItemAtPath: bin.path)
+        XCTAssertThrowsError(try manual.repairLink()) { XCTAssertTrue($0 is CommandLineTool.AuthorizationRequired) }
+        XCTAssertEqual(try fm.destinationOfSymbolicLink(atPath: f.link.path), missing.path)
+        XCTAssertThrowsError(try manual.installLink()) { XCTAssertFalse($0 is CommandLineTool.AuthorizationRequired) }
+    }
+
+    func testLinkConfirmationKeepsConsentBoundToTheActionAndRespectsCancel() async throws {
+        let ui = CommandLineToolUI(isSwiftPM: false)
+        let model = AppModel(settings: AppSettings()) { _ in }
+        var accepted: [CommandLineToolUI.Action] = []
+        for action in [CommandLineToolUI.Action.install, .installAndRepair, .repairLink, .uninstall] {
+            let prompt = try XCTUnwrap(ui.linkConfirmation(for: action) { accepted.append(action) })
+            XCTAssertEqual(prompt.authorization?.path, "/usr/local/bin/nigate")
+            let note = action == .uninstall ? "uninstallAuthorization" : "authorizationNote"
+            XCTAssertEqual(prompt.authorization?.note, L10n.t("settings.commandLineTool.\(note)"))
+            XCTAssertEqual(prompt.critical, action == .uninstall)
+            if action == .installAndRepair {
+                XCTAssertTrue(prompt.message.contains(L10n.t("settings.commandLineTool.aliasDetected")))
+            }
+            model.windowConfirm = prompt
+            model.cancelWindowConfirm()
+            XCTAssertNil(model.windowConfirm)
+            XCTAssertTrue(accepted.isEmpty)
+            model.windowConfirm = prompt
+            model.acceptWindowConfirm()
+            model.acceptWindowConfirm()
+            XCTAssertEqual(accepted, [action])
+            accepted.removeAll()
+        }
+        XCTAssertNil(ui.linkConfirmation(for: .repairAlias) { XCTFail("Alias repair is not a privileged action") })
     }
 
     func testInstallIsIdempotentAndLeavesLauncherIntactAfterExternalRemoval() async throws {

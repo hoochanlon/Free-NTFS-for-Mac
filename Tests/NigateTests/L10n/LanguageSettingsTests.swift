@@ -162,8 +162,14 @@ final class LanguageSettingsTests: XCTestCase {
             let title = try XCTUnwrap(tool["title"], code)
             let description = try XCTUnwrap(tool["description"], code)
             XCTAssertTrue(description.contains("{command}") && description.contains("{help}"), code)
-            for key in ["staleStatus", "conflictStatus", "sourceStatus", "sourceDescription", "unavailableStatus", "unavailable"] {
+            for key in ["staleStatus", "conflictStatus", "sourceStatus", "sourceDescription", "unavailableStatus", "unavailable",
+                        "installTitle", "installAuthorization", "continueInstall", "repairAuthorization",
+                        "authorizationNote", "uninstallAuthorization"] {
                 XCTAssertFalse(try XCTUnwrap(tool[key], code).isEmpty, "\(code): \(key)")
+            }
+            for key in ["authorizationNote", "uninstallAuthorization"] {
+                let note = try XCTUnwrap(tool[key], code)
+                XCTAssertTrue(note.contains("macOS") && note.contains("Nigate"), "\(code): \(key)")
             }
 
             let guideURL = try XCTUnwrap(L10n.resource("Help/help.\(code).md"))

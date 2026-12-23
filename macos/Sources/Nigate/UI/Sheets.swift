@@ -418,9 +418,15 @@ private struct AboutGlyph: View {
 }
 
 struct WindowConfirm: Identifiable {
+    struct Authorization {
+        let path: String
+        let note: String
+    }
+
     let id = UUID()
     var title: String
     var message: String
+    var authorization: Authorization? = nil
     var volumeRows: [String] = []
     var prefersWideLayout: Bool = false
     var symbol: String
@@ -495,6 +501,21 @@ struct WindowConfirmCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             DialogHeader(title: confirm.title, message: confirm.message)
+            if let authorization = confirm.authorization {
+                HStack(spacing: 8) {
+                    Image(systemName: confirm.symbol).foregroundStyle(.secondary)
+                    Text(verbatim: authorization.path)
+                        .font(.system(.body, design: .monospaced))
+                        .textSelection(.enabled)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(10)
+                .background(Color.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 7))
+                Text(authorization.note)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if !confirm.volumeRows.isEmpty {
                 ConfirmationVolumeList(rows: confirm.volumeRows)
             }
