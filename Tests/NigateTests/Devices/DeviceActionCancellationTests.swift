@@ -461,7 +461,7 @@ final class DeviceActionCancellationTests: XCTestCase {
         let target = device()
         var previousID: UUID?
         for action in [DeviceAction.format, .mount] {
-            let sheet = PasswordSheetState(title: "Mock", retention: .never)
+            let sheet = PasswordSheetState(title: "Mock", remember: false, retention: .session)
             let presented = expectation(description: "等待输入 \(action)")
             let cancelled = expectation(description: "取消 \(action)")
             let start: @MainActor () -> Void = {

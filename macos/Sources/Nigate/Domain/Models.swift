@@ -153,6 +153,7 @@ struct AppSettings: Codable, Sendable, Equatable {
     var authorizationMode: MountAuthorizationMode = .password
     var keepAuthorization = true
     var passwordRetention: PasswordRetention = .session
+    var rememberPassword = true
     var startupTab: AppTab = .dependencies {
         didSet {
             // 皮肤页只参与当前窗口导航，不替换启动偏好。
@@ -186,7 +187,7 @@ struct AppSettings: Codable, Sendable, Equatable {
 
     enum CodingKeys: String, CodingKey {
         case authorizationMode, keepAuthorization
-        case passwordRetention, startupTab, language, autoStart, preventSleep, keepAwake, restoreStatusLock
+        case passwordRetention, rememberPassword, startupTab, language, autoStart, preventSleep, keepAwake, restoreStatusLock
         case protectInteractionMode
         case manuallyReadOnlyDevices, mountBackend, themeIsLight, confirmBatchActions, confirmEject
         // 沿用旧版配置键，让新旧版本都能读取用户的选择。

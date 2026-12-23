@@ -16,21 +16,33 @@ final class MountAuthorizationTests: XCTestCase {
     func testPasswordRetentionSettingsMigration() throws {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: url) }
+        XCTAssertEqual(PasswordRetention.available(isFresh: false), [.session, .permanent])
+        XCTAssertEqual(PasswordRetention.available(isFresh: true), [.session])
         XCTAssertEqual(SettingsStore.load(from: url).passwordRetention, .session)
-        try Data("{}".utf8).write(to: url)
-        XCTAssertEqual(SettingsStore.load(from: url).passwordRetention, .session)
-        try Data(#"{"savePassword":true}"#.utf8).write(to: url)
-        XCTAssertEqual(SettingsStore.load(from: url).passwordRetention, .temporary)
-        try Data(#"{"savePassword":true,"passwordRetention":"unknown"}"#.utf8).write(to: url)
-        XCTAssertEqual(SettingsStore.load(from: url).passwordRetention, .never)
-        for mode in PasswordRetention.allCases {
-            SettingsStore.save(AppSettings(passwordRetention: mode), to: url)
-            XCTAssertEqual(SettingsStore.load(from: url).passwordRetention, mode)
-            let json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
-            XCTAssertEqual(json["passwordRetention"] as? String, mode.rawValue)
-            XCTAssertNil(json["savePassword"])
+        for (raw, remember) in [
+            ("{}", true),
+            (#"{"savePassword":true}"#, true),
+            (#"{"savePassword":false}"#, false),
+            (#"{"passwordRetention":"temporary"}"#, true),
+            (#"{"passwordRetention":"never"}"#, false),
+            (#"{"savePassword":true,"passwordRetention":"unknown"}"#, false)
+        ] {
+            try Data(raw.utf8).write(to: url)
+            let settings = SettingsStore.load(from: url)
+            XCTAssertEqual(settings.passwordRetention, .session, raw)
+            XCTAssertEqual(settings.rememberPassword, remember, raw)
         }
-        XCTAssertEqual(PasswordRetention.available(isFresh: true), [.never, .temporary, .session])
+        for mode in PasswordRetention.allCases {
+            for remember in [false, true] {
+                let settings = AppSettings(passwordRetention: mode, rememberPassword: remember)
+                SettingsStore.save(settings, to: url)
+                XCTAssertEqual(SettingsStore.load(from: url, isFresh: false), settings)
+                let json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+                XCTAssertEqual(json["passwordRetention"] as? String, mode.rawValue)
+                XCTAssertEqual(json["rememberPassword"] as? Bool, remember)
+                XCTAssertNil(json["savePassword"])
+            }
+        }
         SettingsStore.save(AppSettings(passwordRetention: .permanent), to: url)
         XCTAssertEqual(SettingsStore.load(from: url, isFresh: true).passwordRetention, .session)
     }
@@ -42,7 +54,8 @@ final class MountAuthorizationTests: XCTestCase {
         var settings = SettingsStore.load(from: url)
         XCTAssertEqual(settings.authorizationMode, .password)
         XCTAssertTrue(settings.keepAuthorization)
-        XCTAssertEqual(settings.passwordRetention, .never)
+        XCTAssertEqual(settings.passwordRetention, .session)
+        XCTAssertFalse(settings.rememberPassword)
         settings.authorizationMode = .system
         settings.keepAuthorization = false
         SettingsStore.save(settings, to: url)

@@ -795,8 +795,6 @@ struct SupportSheet: View {
 extension PasswordRetention {
     private var labelKey: String {
         switch self {
-        case .never: "settings.passwordNever"
-        case .temporary: "settings.savePassword"
         case .session: "settings.passwordSession"
         case .permanent: "settings.passwordPermanent"
         }
@@ -810,13 +808,18 @@ struct PasswordRetentionPicker: View {
     @Binding var selection: PasswordRetention
 
     var body: some View {
-        Picker(L10n.t("settings.passwordRetention"), selection: $selection) {
-            ForEach(PasswordRetention.available(isFresh: NigateProfile.current.isFresh), id: \.self) { mode in
-                Text(mode.title).tag(mode)
+        let modes = PasswordRetention.available(isFresh: NigateProfile.current.isFresh)
+        if modes.count == 1 {
+            Text(selection.title)
+        } else {
+            Picker(L10n.t("settings.passwordRetention"), selection: $selection) {
+                ForEach(modes, id: \.self) { mode in
+                    Text(mode.title).tag(mode)
+                }
             }
+            .pickerStyle(.menu)
+            .labelsHidden()
         }
-        .pickerStyle(.menu)
-        .labelsHidden()
     }
 }
 
@@ -825,10 +828,12 @@ struct PasswordSheet: View {
     let state: PasswordSheetState
     @State private var password = ""
     @State private var visible = false
+    @State private var remember: Bool
     @State private var retention: PasswordRetention
 
     init(state: PasswordSheetState) {
         self.state = state
+        _remember = State(initialValue: state.remember)
         _retention = State(initialValue: state.retention)
     }
 
@@ -862,8 +867,12 @@ struct PasswordSheet: View {
                 .accessibilityLabel(visible ? hideTitle : showTitle)
             }
             VStack(alignment: .leading, spacing: 4) {
-                PasswordRetentionPicker(selection: $retention)
-                Text(retention.detail)
+                Toggle(L10n.t("messages.passwordDialog.savePassword"), isOn: $remember)
+                    .toggleStyle(.checkbox)
+                if remember {
+                    PasswordRetentionPicker(selection: $retention)
+                }
+                Text(remember ? retention.detail : L10n.t("messages.passwordDialog.onlyThisTime"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -875,7 +884,7 @@ struct PasswordSheet: View {
                     .keyboardShortcut(.cancelAction)
                     .disabled(model.passwordValidationInProgress)
                 Button(L10n.t("messages.passwordDialog.confirm")) {
-                    model.submitPassword(password, retention: retention)
+                    model.submitPassword(password, remember: remember, retention: retention)
                     password = ""
                     visible = false
                 }

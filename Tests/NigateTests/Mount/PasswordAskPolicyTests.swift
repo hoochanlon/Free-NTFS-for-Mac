@@ -30,11 +30,10 @@ final class PasswordAskPolicyTests: XCTestCase {
         PasswordMemory.remember("test-only")
         let model = AppModel(settings: AppSettings(language: L10n.language), saveSettings: { _ in })
         XCTAssertTrue(model.hasRememberedPassword)
-        model.settings.passwordRetention = .never
+        model.settings.rememberPassword = false
         XCTAssertTrue(model.hasRememberedPassword)
 
-        PasswordMemory.forget()
-        model.settings.passwordRetention = .temporary
+        model.persist()
         XCTAssertFalse(model.hasRememberedPassword)
         PasswordMemory.remember("")
         XCTAssertFalse(model.hasRememberedPassword)
@@ -65,48 +64,26 @@ final class PasswordAskPolicyTests: XCTestCase {
     }
 
     func testRememberedPasswordIsUsedOnlyWhenSaveIsOn() {
-        XCTAssertEqual(
-            PasswordAskPolicy.decide(retention: .temporary, remembered: "secret"),
-            .useRemembered("secret")
-        )
-    }
-
-    func testAskEveryTimeIgnoresMemory() {
-        XCTAssertEqual(
-            PasswordAskPolicy.decide(retention: .never, remembered: "secret"),
-            .prompt
-        )
+        XCTAssertEqual(PasswordAskPolicy.decide(remember: true, remembered: "secret"), .useRemembered("secret"))
+        XCTAssertEqual(PasswordAskPolicy.decide(remember: false, remembered: "secret"), .prompt)
     }
 
     func testEmptyOrMissingMemoryStillPrompts() {
-        XCTAssertEqual(
-            PasswordAskPolicy.decide(retention: .temporary, remembered: nil),
-            .prompt
-        )
-        XCTAssertEqual(
-            PasswordAskPolicy.decide(retention: .temporary, remembered: ""),
-            .prompt
-        )
+        XCTAssertEqual(PasswordAskPolicy.decide(remember: true, remembered: nil), .prompt)
+        XCTAssertEqual(PasswordAskPolicy.decide(remember: true, remembered: ""), .prompt)
     }
 
-    func testPresenceChecksDoNotExtendThirtyMinuteDeadline() {
+    func testSessionCachePreservesExactUTF8AndReplacesEntry() {
         var cache = PasswordCache()
-        let start = ContinuousClock.now
-        cache.remember("test-only", at: start)
-        XCTAssertTrue(cache.hasPassword(at: start + .seconds(1799)))
-        XCTAssertNil(cache.read(at: start + .seconds(1800)))
-        XCTAssertNil(cache.deadline)
-    }
-
-    func testActualUseRestartsTimeoutAndStaleExpiryCannotClearIt() {
-        var cache = PasswordCache()
-        let start = ContinuousClock.now
         let value = "  測試🔐 e\u{301}  "
-        cache.remember(value, at: start)
-        XCTAssertEqual(cache.read(at: start + .seconds(1200)).map { Array($0.utf8) }, Array(value.utf8))
-        XCTAssertTrue(cache.hasPassword(at: start + .seconds(1800)))
-        XCTAssertFalse(cache.hasPassword(at: start + .seconds(3000)))
-        XCTAssertNil(cache.read(at: start + .seconds(3001)))
+        cache.remember(value)
+        XCTAssertTrue(cache.hasEntry)
+        XCTAssertEqual(cache.read().map { Array($0.utf8) }, Array(value.utf8))
+        cache.remember("new")
+        XCTAssertEqual(cache.read(), "new")
+        cache.remember("")
+        XCTAssertFalse(cache.hasEntry)
+        XCTAssertNil(cache.read())
     }
 
     func testDisabledPreferenceSkipsDecryption() {
@@ -114,19 +91,19 @@ final class PasswordAskPolicyTests: XCTestCase {
             XCTFail("关闭记住密码时不应读取缓存")
             return nil
         }
-        XCTAssertEqual(PasswordAskPolicy.decide(retention: .never, remembered: read()), .prompt)
+        XCTAssertEqual(PasswordAskPolicy.decide(remember: false, remembered: read()), .prompt)
     }
 
     @MainActor
-    func testLockCancelsPromptWithoutDisablingManualRemember() async {
-        let model = AppModel(settings: AppSettings(passwordRetention: .temporary, language: L10n.language)) { _ in
+    func testLockCancelsPromptButPreservesRememberedPassword() async {
+        let model = AppModel(settings: AppSettings(language: L10n.language)) { _ in
             XCTFail("锁屏不应修改偏好")
         }
         PasswordMemory.remember("test-only")
         do {
             _ = try await model.requestPassword(for: .mount, owner: UUID()) {
                 Task { @MainActor in model.sessionDidLock() }
-                return PasswordSheetState(title: "Mock", retention: .temporary)
+                return PasswordSheetState(title: "Mock", remember: true, retention: .session)
             }
             XCTFail("锁屏时不能返回密码")
         } catch AppError.cancelled {
@@ -134,52 +111,43 @@ final class PasswordAskPolicyTests: XCTestCase {
             XCTFail("锁屏应取消请求：\(error)")
         }
         XCTAssertNil(model.passwordSheet)
-        XCTAssertNil(PasswordMemory.read())
-        XCTAssertEqual(model.settings.passwordRetention, .temporary)
-        PasswordMemory.remember("new")
-        XCTAssertEqual(PasswordMemory.read(), "new")
-    }
-
-    func testSessionCacheSurvivesIdleAndLockWithoutSchedulingExpiry() {
-        let start = ContinuousClock.now
-        var cache = PasswordCache()
-        cache.remember("test-only", retention: .session, at: start)
-        XCTAssertNil(cache.deadline)
-        cache.sessionDidLock()
-        XCTAssertEqual(cache.read(at: start + .seconds(86_400)), "test-only")
-        XCTAssertNil(cache.deadline)
-        cache.sessionDidLock()
-        XCTAssertTrue(cache.hasPassword(at: start + .seconds(172_800)))
-    }
-
-    func testChangingMemoryPolicyDoesNotReviveExpiredPassword() {
-        let start = ContinuousClock.now
-        var cache = PasswordCache()
-        cache.remember("expired", at: start)
-        cache.changeRetention(to: .session, at: start + PasswordCache.idleTimeout)
-        XCTAssertFalse(cache.hasEntry)
-        cache.remember("new", at: start)
-        cache.changeRetention(to: .session, at: start + .seconds(10))
-        XCTAssertNil(cache.deadline)
-        cache.changeRetention(to: .temporary, at: start + .seconds(3600))
-        XCTAssertEqual(cache.deadline, start + .seconds(5400))
-        cache.sessionDidLock()
-        XCTAssertFalse(cache.hasEntry)
+        XCTAssertEqual(PasswordMemory.read(), "test-only")
+        XCTAssertTrue(model.settings.rememberPassword)
     }
 
     @MainActor
-    func testSessionChoiceKeepsCurrentPasswordAcrossLockUntilDisabled() async throws {
+    func testUncheckedOnlyUsesCurrentPasswordAndIgnoresPickerChanges() async throws {
+        for mode in PasswordRetention.allCases {
+            let keychain = TestPasswordKeychain()
+            var saved = AppSettings(passwordRetention: mode, language: L10n.language)
+            let model = AppModel(settings: saved, passwordStore: AdminPassword(keychain: keychain)) { saved = $0 }
+            let other: PasswordRetention = mode == .session ? .permanent : .session
+            try await model.applyVerifiedPassword("once", remember: false, retention: other)
+            XCTAssertFalse(saved.rememberPassword)
+            XCTAssertEqual(saved.passwordRetention, mode)
+            XCTAssertFalse(PasswordMemory.hasPassword)
+            XCTAssertFalse(keychain.hasItem())
+            try await model.applyVerifiedPassword("remembered", remember: true, retention: mode)
+            XCTAssertTrue(saved.rememberPassword)
+            XCTAssertEqual(saved.passwordRetention, mode)
+            XCTAssertEqual(PasswordMemory.read(), mode == .session ? "remembered" : nil)
+            XCTAssertEqual(keychain.read(), mode == .permanent ? "remembered" : nil)
+            try await model.forgetPassword()
+        }
+    }
+
+    @MainActor
+    func testSessionChoiceKeepsCurrentPasswordAcrossLockUntilForgotten() async throws {
         let keychain = TestPasswordKeychain()
         let model = AppModel(settings: AppSettings(language: L10n.language),
                              passwordStore: AdminPassword(keychain: keychain)) { _ in }
-        try await model.applyPasswordRetention(.temporary, verified: "test-only")
-        try await model.applyPasswordRetention(.session)
+        try await model.applyVerifiedPassword("test-only", remember: true, retention: .session)
         model.sessionDidLock()
         XCTAssertTrue(model.hasRememberedPassword)
         let result = try await model.askPassword("", [:], for: .mount, owner: UUID())
         XCTAssertEqual(result, "test-only")
         XCTAssertFalse(keychain.hasItem())
-        try await model.applyPasswordRetention(.never)
+        try await model.forgetPassword()
         XCTAssertFalse(model.hasRememberedPassword)
         XCTAssertNil(PasswordMemory.read())
     }
@@ -206,7 +174,7 @@ final class PasswordAskPolicyTests: XCTestCase {
         XCTAssertEqual(relaunched.settings.passwordRetention, .permanent)
         try await relaunched.applyPasswordRetention(.permanent, verified: "replacement")
         XCTAssertEqual(keychain.read(), "replacement")
-        try await relaunched.applyPasswordRetention(.temporary)
+        try await relaunched.applyPasswordRetention(.session)
         XCTAssertFalse(keychain.hasItem())
         XCTAssertFalse(relaunched.hasRememberedPassword)
     }
@@ -220,7 +188,7 @@ final class PasswordAskPolicyTests: XCTestCase {
                              passwordStore: AdminPassword(keychain: keychain)) { _ in XCTFail("不能更改偏好") }
         await model.refreshPasswordPresence()
         do {
-            try await model.applyPasswordRetention(.never)
+            try await model.applyPasswordRetention(.session)
             XCTFail("删除被拒绝时不应成功")
         } catch AppError.cancelled {}
         do {
@@ -252,7 +220,7 @@ final class PasswordAskPolicyTests: XCTestCase {
     }
 
     func testSessionMemoryDoesNotSurviveForget() {
-        PasswordMemory.remember("secret", retention: .session)
+        PasswordMemory.remember("secret")
         XCTAssertEqual(PasswordMemory.read(), "secret")
         PasswordMemory.forget()
         XCTAssertNil(PasswordMemory.read())

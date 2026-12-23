@@ -211,8 +211,14 @@ final class LanguageSettingsTests: XCTestCase {
                 XCTAssertFalse(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, path)
                 XCTAssertFalse(text.contains("{") || text.contains("}"), path)
             }
-            let description = try XCTUnwrap(settings["savePasswordDesc"] as? String, code)
-            XCTAssertTrue(description.contains("Nigate"), "\(code): settings.savePasswordDesc")
+            let description = try XCTUnwrap(settings["passwordSessionDesc"] as? String, code)
+            XCTAssertTrue(description.contains("Nigate"), "\(code): settings.passwordSessionDesc")
+            let permanent = try XCTUnwrap(settings["passwordPermanentDesc"] as? String, code)
+            XCTAssertTrue(permanent.contains("macOS"), "\(code): settings.passwordPermanentDesc")
+            for key in ["savePassword", "onlyThisTime"] {
+                let text = L10n.t("messages.passwordDialog.\(key)")
+                XCTAssertFalse(text.isEmpty || text == "messages.passwordDialog.\(key)", code)
+            }
         }
     }
 

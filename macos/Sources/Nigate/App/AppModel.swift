@@ -429,8 +429,9 @@ final class AppModel: ObservableObject {
 
 struct PasswordSheetState: Identifiable {
     let id = UUID()
-    var title: String
-    var retention: PasswordRetention
+    let title: String
+    let remember: Bool
+    let retention: PasswordRetention
 }
 
 extension AppModel {
@@ -442,24 +443,27 @@ extension AppModel {
         }
         guard !passwordStorageBusy, passwordContinuation == nil else { throw AppError.passwordRequestInProgress }
         let mode = settings.passwordRetention
+        let remember = settings.rememberPassword
         let decision: PasswordAskDecision
-        if mode == .permanent {
+        if remember && mode == .permanent {
             let generation = passwordGeneration
             passwordStorageBusy = true
             defer { passwordStorageBusy = false }
             let saved = try await passwordStore.readPermanent()
             guard generation == passwordGeneration, settings.authorizationMode == .password,
-                  settings.passwordRetention == mode, !Task.isCancelled else { throw AppError.cancelled }
+                  settings.passwordRetention == mode, settings.rememberPassword, !Task.isCancelled else {
+                throw AppError.cancelled
+            }
             permanentPasswordPresent = saved != nil
-            decision = PasswordAskPolicy.decide(retention: mode, remembered: saved)
+            decision = PasswordAskPolicy.decide(remember: remember, remembered: saved)
         } else {
-            decision = PasswordAskPolicy.decide(retention: mode, remembered: PasswordMemory.read())
+            decision = PasswordAskPolicy.decide(remember: remember, remembered: PasswordMemory.read())
         }
         if case .useRemembered(let saved) = decision { return saved }
         return try await requestPassword(for: action, owner: owner) {
             TrayController.shared.dismiss()
             revealMainWindow()
-            return PasswordSheetState(title: L10n.t(key, params), retention: mode)
+            return PasswordSheetState(title: L10n.t(key, params), remember: remember, retention: mode)
         }
     }
 
@@ -476,7 +480,7 @@ extension AppModel {
         }
     }
 
-    func submitPassword(_ value: String, retention: PasswordRetention) {
+    func submitPassword(_ value: String, remember: Bool, retention: PasswordRetention) {
         guard let requestID = passwordSheet?.id, passwordContinuation != nil, !passwordValidationInProgress else { return }
         let initialMode = settings.passwordRetention
         passwordValidationInProgress = true
@@ -492,7 +496,7 @@ extension AppModel {
                 // 锁屏取消尚未验证完的请求。不能用过期结果更改偏好或回填密码。
                 guard passwordSheet?.id == requestID else { return }
                 guard settings.passwordRetention == initialMode else { throw AppError.cancelled }
-                try await applyPasswordRetention(retention, verified: value)
+                try await applyVerifiedPassword(value, remember: remember, retention: retention)
                 guard passwordSheet?.id == requestID else { return }
                 finishPassword(.success(value))
             } catch {
@@ -502,9 +506,20 @@ extension AppModel {
         }
     }
 
+    func applyVerifiedPassword(_ value: String, remember: Bool, retention: PasswordRetention) async throws {
+        guard remember else {
+            // 忽略弹窗中未确认的保存方式，仅记住复选框状态。
+            if settings.rememberPassword {
+                settings.rememberPassword = false
+                persist()
+            }
+            return
+        }
+        try await applyPasswordRetention(retention, verified: value)
+    }
+
     func sessionDidLock() {
         passwordGeneration &+= 1
-        PasswordMemory.sessionDidLock()
         if passwordContinuation != nil { finishPassword(.failure(AppError.cancelled)) }
     }
 
@@ -559,16 +574,16 @@ extension AppModel {
         guard settings.passwordRetention == previous, settings.authorizationMode == .password else {
             throw AppError.cancelled
         }
-        if previous != mode {
+        // 已完成的钥匙串写入或删除必须与设置一致，避免锁屏后找不到「忘记」入口。
+        if previous != mode || (verified != nil && !settings.rememberPassword) {
             settings.passwordRetention = mode
+            if verified != nil { settings.rememberPassword = true }
             persist()
         }
-        // 删除钥匙串条目期间可能锁屏，此时不可回填已取消请求的密码。
+        // 如果在等待钥匙串时锁屏，不能再把已取消请求的密码填回内存。
         guard generation == passwordGeneration else { throw AppError.cancelled }
-        if let verified, mode == .temporary || mode == .session {
-            PasswordMemory.remember(verified, retention: mode)
-        } else if mode == .never {
-            PasswordMemory.forget()
+        if let verified, mode == .session {
+            PasswordMemory.remember(verified)
         }
     }
 
