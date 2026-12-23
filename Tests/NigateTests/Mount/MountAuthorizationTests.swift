@@ -32,11 +32,15 @@ final class MountAuthorizationTests: XCTestCase {
     }
 
     func testSourceBuildCannotInstallOrSilentlySwitch() async throws {
-        XCTAssertNil(MountAuthorization.installation())
+        switch MountAuthorization.checkInstallation() {
+        case .failure(.sourceBuild): break
+        default: XCTFail("A source build must not provide an authorization helper")
+        }
         var saved = AppSettings(language: L10n.language)
         let model = AppModel(settings: saved) { saved = $0 }
         await model.mountAuthorization.refresh()
         XCTAssertEqual(model.mountAuthorization.status, .unavailable)
+        XCTAssertEqual(model.mountAuthorization.installationIssue, .sourceBuild)
         model.selectAuthorization(.system)
         XCTAssertEqual(model.settings.authorizationMode, .password)
         XCTAssertNil(model.windowConfirm)

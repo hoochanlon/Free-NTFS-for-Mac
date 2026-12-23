@@ -1,3 +1,4 @@
+import NigateFSKitCore
 import SwiftUI
 import XCTest
 @testable import Nigate
@@ -158,7 +159,8 @@ final class LanguageSettingsTests: XCTestCase {
             "title", "password", "system", "passwordNote", "systemNote", "keep", "keepNote",
             "current", "active", "inactive", "revoke", "helper", "helperNote", "unavailable",
             "unavailableNote", "missing", "pending", "enabled", "install", "remove", "open",
-            "enableTitle", "enableNote", "removeNote", "failed", "unsupported", "operationFailed", "switchFirst"
+            "enableTitle", "enableNote", "removeNote", "failed", "unsupported", "operationFailed", "switchFirst",
+            "requiresNTFS3G", "sourceBuild", "freshProfile", "signing", "location", "components", "unverified"
         ]
         for language in AppLanguage.allCases where language != .system {
             let code = language.rawValue
@@ -168,16 +170,41 @@ final class LanguageSettingsTests: XCTestCase {
             let authorization = try XCTUnwrap(settings["authorization"] as? [String: String], code)
             XCTAssertEqual(Set(authorization.keys), expectedKeys, "\(code): settings.authorization")
             L10n.apply(language)
-            let advanced = try XCTUnwrap(settings["advanced"] as? String, code)
-            let badge = try XCTUnwrap(settings["experimental"] as? String, code)
-            XCTAssertFalse(badge.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, code)
-            let unavailable = try XCTUnwrap(settings["fsKitBackendUnavailable"] as? String, code)
-            XCTAssertTrue(unavailable.contains("FSKit"), code)
-            XCTAssertNotEqual(unavailable, L10n.t("settings.fsKitBackend"), code)
-            for key in ["settings.fsKitBackend", "settings.fsKitBackendUnavailable", "settings.authorization.system"] {
-                XCTAssertTrue(L10n.t(key).localizedCaseInsensitiveContains(badge), "\(code): \(key)")
+            let section = try XCTUnwrap(settings["experimental"] as? String, code)
+            XCTAssertFalse(section.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, code)
+            let signingNote = try XCTUnwrap(settings["developerIDNote"] as? String, code)
+            for term in ["Nigate", "Apple Developer Program", "Developer ID", "FSKit"] {
+                XCTAssertTrue(signingNote.contains(term), "\(code): \(term)")
             }
-            XCTAssertTrue(L10n.systemAuthorizationUnavailable.contains(advanced), code)
+            let note = try AttributedString(markdown: signingNote)
+            XCTAssertTrue(note.runs.contains { run in
+                run.inlinePresentationIntent?.contains(.stronglyEmphasized) == true &&
+                    String(note[run.range].characters).contains("NTFS")
+            }, code)
+            let summary = try XCTUnwrap(settings["mountBackendSummary"] as? String, code)
+            XCTAssertTrue(summary.contains("ntfs-3g") && summary.contains("macFUSE"), code)
+            XCTAssertEqual(settings["fsKitBackend"] as? String, "FSKit", code)
+            let unavailable = try XCTUnwrap(authorization["unavailable"], code)
+            for key in ["settings.fsKitBackend", "settings.authorization.system"] {
+                let name = L10n.t(key)
+                let disabled = L10n.t("settings.unavailableOption", ["name": name])
+                XCTAssertFalse(disabled.localizedCaseInsensitiveContains(section), "\(code): \(key)")
+                XCTAssertTrue(disabled.contains(name), code)
+                XCTAssertTrue(disabled.localizedCaseInsensitiveContains(unavailable), code)
+                XCTAssertFalse(disabled.contains("{"), code)
+            }
+            for issue in MountAuthorization.InstallationIssue.allCases {
+                let state = ExperimentalOptionState.authorization(mode: .password, backend: .ntfs3gCompatibility,
+                                                                  status: .unavailable, issue: issue)
+                XCTAssertFalse(state.canSelect, code)
+                XCTAssertTrue(state.note.contains(try XCTUnwrap(authorization["passwordNote"])), code)
+                XCTAssertTrue(state.note.contains(try XCTUnwrap(authorization[issue.rawValue])), code)
+                XCTAssertFalse(state.note.contains("{"), code)
+            }
+            for key in ["fsKitNotRegistered", "fsKitDisabled", "fsKitUnverified", "fsKitRequiresPassword"] {
+                XCTAssertTrue(try XCTUnwrap(settings[key] as? String).contains("FSKit"), "\(code): \(key)")
+            }
+            XCTAssertTrue(L10n.systemAuthorizationUnavailable.contains(section), code)
             for (key, value) in authorization {
                 let path = "\(code): settings.authorization.\(key)"
                 let text = key == "failed" ? L10n.systemAuthorizationUnavailable : value
@@ -195,7 +222,7 @@ final class LanguageSettingsTests: XCTestCase {
             let url = try XCTUnwrap(L10n.resource("Locales/\(code).json"))
             let json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
             let settings = try XCTUnwrap(json["settings"] as? [String: Any])
-            let advanced = try XCTUnwrap(settings["advanced"] as? String, code)
+            let operations = try XCTUnwrap(settings["operationsAndSafety"] as? String, code)
             let tool = try XCTUnwrap(settings["commandLineTool"] as? [String: String], code)
             let title = try XCTUnwrap(tool["title"], code)
             let description = try XCTUnwrap(tool["description"], code)
@@ -214,7 +241,7 @@ final class LanguageSettingsTests: XCTestCase {
             let guide = try String(contentsOf: guideURL, encoding: .utf8)
             XCTAssertTrue(guide.contains("`\(SwiftPMCommand.helpCommand)`"), code)
             XCTAssertTrue(guide.split(whereSeparator: \.isNewline).contains { line in
-                line.contains(advanced) && line.contains(title)
+                line.contains(operations) && line.contains(title)
             }, code)
         }
     }
@@ -704,6 +731,78 @@ final class LanguageSettingsTests: XCTestCase {
         return nil
     }
 
+    func testDeveloperIDNoteOnlyExplainsSharedBuildLimitations() {
+        var plane = NigateFSKitControlPlaneState(systemSupported: true, extensionInstalled: false,
+                                                extensionEnabled: false, diagnostic: .extensionNotRegistered)
+        func showsNote(_ issue: MountAuthorization.InstallationIssue?, status: MountAuthorization.Status = .unavailable) -> Bool {
+            ExperimentalOptionState.showsDeveloperIDNote(status: status, issue: issue, fsKit: plane)
+        }
+
+        XCTAssertTrue(showsNote(.sourceBuild))
+        XCTAssertTrue(showsNote(.signing))
+        XCTAssertFalse(showsNote(nil))
+        XCTAssertFalse(showsNote(.location))
+        XCTAssertFalse(showsNote(.components))
+        XCTAssertFalse(showsNote(.signing, status: .enabled))
+        plane.diagnostic = .extensionNotBundled
+        XCTAssertTrue(showsNote(.signing))
+        plane.diagnostic = .moduleEntitlementMissing
+        XCTAssertTrue(showsNote(.sourceBuild))
+        plane.diagnostic = .extensionDisabled
+        XCTAssertFalse(showsNote(.sourceBuild))
+        plane.diagnostic = .moduleSignatureUnverified
+        XCTAssertFalse(showsNote(.sourceBuild))
+        plane.extensionInstalled = true
+        plane.extensionEnabled = true
+        plane.hasModuleEntitlement = true
+        plane.diagnostic = nil
+        XCTAssertFalse(showsNote(.sourceBuild))
+        plane = .unavailable
+        XCTAssertFalse(showsNote(.sourceBuild))
+    }
+
+    func testSharedSigningNoteKeepsUnavailableOptionsDisabled() {
+        let mount = ExperimentalOptionState.mountBackend(available: false, diagnostic: .extensionNotRegistered,
+                                                         authorization: .password, showSigningNote: true)
+        XCTAssertFalse(mount.canSelect)
+        XCTAssertEqual(mount.note, L10n.t("settings.mountBackendSummary"))
+        let authorization = ExperimentalOptionState.authorization(mode: .password, backend: .ntfs3gCompatibility,
+                                                                  status: .unavailable, issue: .sourceBuild,
+                                                                  showSigningNote: true)
+        XCTAssertFalse(authorization.canSelect)
+        XCTAssertEqual(authorization.note, L10n.t("settings.authorization.passwordNote"))
+    }
+
+    func testExperimentalSettingsExplainConflictsAndKeepSetupAvailable() {
+        let previous = L10n.language
+        defer { L10n.apply(previous) }
+        L10n.apply(.zhCN)
+        let ready = ExperimentalOptionState.mountBackend(available: true, diagnostic: nil, authorization: .password)
+        XCTAssertTrue(ready.canSelect)
+        XCTAssertEqual(ready.note, L10n.t("settings.mountBackendDesc"))
+        let blocked = ExperimentalOptionState.mountBackend(available: true, diagnostic: nil, authorization: .system)
+        XCTAssertFalse(blocked.canSelect)
+        XCTAssertEqual(blocked.note, L10n.t("settings.fsKitRequiresPassword"))
+        let missing = ExperimentalOptionState.mountBackend(available: false, diagnostic: .extensionNotRegistered,
+                                                          authorization: .system)
+        XCTAssertFalse(missing.canSelect)
+        XCTAssertEqual(missing.note, L10n.t("settings.fsKitNotRegistered"))
+        let incompatible = ExperimentalOptionState.authorization(mode: .password, backend: .fsKit,
+                                                                 status: .enabled, issue: nil)
+        XCTAssertFalse(incompatible.canSelect)
+        XCTAssertTrue(incompatible.note.contains("ntfs-3g"))
+        for status in [MountAuthorization.Status.missing, .pending, .enabled] {
+            let state = ExperimentalOptionState.authorization(mode: .password, backend: .ntfs3gCompatibility,
+                                                              status: status, issue: nil)
+            XCTAssertTrue(state.canSelect)
+            XCTAssertEqual(state.note, L10n.t("settings.authorization.passwordNote"))
+        }
+        let saved = ExperimentalOptionState.authorization(mode: .system, backend: .ntfs3gCompatibility,
+                                                          status: .unavailable, issue: .sourceBuild)
+        XCTAssertFalse(saved.canSelect)
+        XCTAssertEqual(saved.note, L10n.t("settings.authorization.sourceBuild"))
+    }
+
     @MainActor
     func testAuthorizationPickerWaitsForConfirmedSelection() throws {
         _ = NSApplication.shared
@@ -722,7 +821,8 @@ final class LanguageSettingsTests: XCTestCase {
         let password = L10n.t("settings.authorization.password")
         let system = L10n.t("settings.authorization.system")
         XCTAssertTrue(menu.showsStateColumn)
-        XCTAssertEqual(items.map(\.title), [password, system])
+        XCTAssertEqual(items.map(\.title), [password, L10n.t("settings.unavailableOption", ["name": system])])
+        XCTAssertTrue(try XCTUnwrap(items.first).isEnabled)
         XCTAssertTrue(items.allSatisfy { $0.image == nil })
         XCTAssertEqual(items.map(\.state), [.on, .off])
         let unavailable = try XCTUnwrap(items.last)
@@ -774,7 +874,8 @@ final class LanguageSettingsTests: XCTestCase {
         let fsKit = try XCTUnwrap(items.last)
         XCTAssertNotNil(fsKit.offStateImage)
         XCTAssertFalse(fsKit.isEnabled)
-        XCTAssertEqual(fsKit.title, L10n.t("settings.fsKitBackendUnavailable"))
+        XCTAssertEqual(fsKit.title, L10n.t("settings.unavailableOption", ["name": "FSKit"]))
+        XCTAssertTrue(try XCTUnwrap(items.first).isEnabled)
         button.select(fsKit)
         button.sendAction(button.action, to: button.target)
         XCTAssertFalse(selectedFSKit)

@@ -95,7 +95,7 @@ The Full DMG contains `Nigate.app`, and the Lite DMG contains `Nigate-Lite.app`.
 
 **Running from source:** From the project root, run `swift run nigate --help` for usage or `swift run nigate -s` to open Settings. No global command is needed. Source builds do not support `--uninstall-cli` or `--uninstall`, but `-i` and `-u` affect system-wide read-write dependencies.
 
-The first time you open Nigate after dragging it into Applications, it tries to create a symbolic link at `/usr/local/bin/nigate`. If Terminal can’t find `nigate`, open **Settings** → **Advanced & Experimental Features** → **Command Line Tool** in Nigate and click **Install**.
+The first time you open Nigate after dragging it into Applications, it tries to create a symbolic link at `/usr/local/bin/nigate`. If Terminal can’t find `nigate`, open **Settings** → **Operations & Safety** → **Command Line Tool** in Nigate and click **Install**.
 
 Run `nigate -d` in Terminal to open **NTFS Devices**. To enable writing, click **Read-Write** next to the volume. The command-line tool doesn’t mount volumes directly.
 

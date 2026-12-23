@@ -14,12 +14,38 @@ final class MountAuthorization: ObservableObject {
     private var generation = UUID()
     private var verifying = false
 
-    nonisolated static func installation() -> MountInstallation? {
-        guard !NigateProfile.current.isFresh, Bundle.main.bundleIdentifier == MountInstallation.hostID,
-              Bundle.main.bundleURL.pathExtension == "app", let team = MountInstallation.currentTeam(),
-              let install = MountInstallation(app: Bundle.main.bundleURL, team: team),
-              install.installed else { return nil }
-        return install
+    enum InstallationIssue: String, Error, CaseIterable {
+        case sourceBuild, freshProfile, signing, location, components, unverified
+    }
+    private(set) var installationIssue: InstallationIssue?
+
+    // 沿用同一套安装校验，只保留失败原因供设置页显示，不在视图渲染时重新验签。
+    nonisolated static func checkInstallation() -> Result<MountInstallation, InstallationIssue> {
+        let app = Bundle.main.bundleURL
+        guard app.pathExtension == "app" else { return .failure(.sourceBuild) }
+        guard !NigateProfile.current.isFresh else { return .failure(.freshProfile) }
+        guard Bundle.main.bundleIdentifier == MountInstallation.hostID else { return .failure(.unverified) }
+        guard let team = MountInstallation.currentTeam() else { return .failure(.signing) }
+        guard let install = MountInstallation(app: app, team: team) else { return .failure(.location) }
+        guard install.installed else {
+            let files = FileManager.default
+            if !files.fileExists(atPath: install.helper.path) || !files.fileExists(atPath: install.driver.path) {
+                return .failure(.components)
+            }
+            return .failure(.unverified)
+        }
+        return .success(install)
+    }
+
+    private func recordInstallation(_ result: Result<MountInstallation, InstallationIssue>) -> MountInstallation? {
+        switch result {
+        case .success(let install):
+            installationIssue = nil
+            return install
+        case .failure(let issue):
+            installationIssue = issue
+            return nil
+        }
     }
 
     private static func serviceStatus(_ install: MountInstallation?) -> Status {
@@ -35,14 +61,18 @@ final class MountAuthorization: ObservableObject {
     func refresh() async {
         guard !verifying else { return }
         verifying = true
-        let install = await Task.detached(priority: .utility) { Self.installation() }.value
-        status = Self.serviceStatus(install)
+        let result = await Task.detached(priority: .utility) { Self.checkInstallation() }.value
+        status = Self.serviceStatus(recordInstallation(result))
         if status != .enabled { revoke() }
         verifying = false
     }
 
     func updateRegistration(install: Bool, requireEnabled: Bool = false) throws {
-        guard let current = Self.installation() else { revoke(); status = .unavailable; throw Self.unavailable }
+        guard let current = recordInstallation(Self.checkInstallation()) else {
+            revoke()
+            status = .unavailable
+            throw Self.unavailable
+        }
         let service = SMAppService.daemon(plistName: current.plist)
         defer {
             status = Self.serviceStatus(current)
@@ -86,7 +116,8 @@ final class MountAuthorization: ObservableObject {
 
     func perform(_ request: MountRequest, keep: Bool, started: () -> Void) async throws {
         let id = generation
-        let install = await Task.detached(priority: .userInitiated) { Self.installation() }.value
+        let check = await Task.detached(priority: .userInitiated) { Self.checkInstallation() }.value
+        let install = recordInstallation(check)
         status = Self.serviceStatus(install)
         guard let install, status == .enabled else { revoke(); throw Self.unavailable }
         guard id == generation, !Task.isCancelled else { throw AppError.cancelled }

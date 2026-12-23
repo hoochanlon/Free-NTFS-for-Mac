@@ -20,7 +20,7 @@ FSKit ändert nur die Art des Einhängens. Für Reparaturen und zum Formatieren 
 
 Die App deaktiviert Gatekeeper nicht und ändert keine globalen Sicherheitseinstellungen. Folgen Sie bei der Installation von MacFUSE oder einer Systemerweiterung den aktuellen macOS-Hinweisen und prüfen Sie, ob die Quelle vertrauenswürdig ist.
 
-Bei **Per Passwort (Standard)** nimmt Nigate Ihr Administratorpasswort entgegen und übergibt es zur Prüfung an macOS. Bei **Über das System (experimentell)** prüft macOS Ihre Identität direkt. Nigate erhält dabei kein Passwort. Builds aus dem Quellcode und Builds mit Ad-hoc-Signatur unterstützen die Systemautorisierung nicht.
+Bei **Per Passwort (Standard)** nimmt Nigate Ihr Administratorpasswort entgegen und übergibt es zur Prüfung an macOS. Bei **Über das System** prüft macOS Ihre Identität direkt. Nigate erhält dabei kein Passwort. Builds aus dem Quellcode und Builds mit Ad-hoc-Signatur unterstützen die Systemautorisierung nicht.
 
 ### Erste Schritte und Abhängigkeiten
 
@@ -87,7 +87,7 @@ Blockiert macOS bei der Installation die Erweiterung, vergleichen Sie Quelle und
 
 In der aktuellen Version bleibt FSKit auch dann gesperrt, wenn Sie die Erweiterung aktivieren. Überspringen Sie diesen Schritt.
 
-Nur wenn Ihre Nigate-Version mit der FSKit-Berechtigung signiert ist und Sie macOS 15.4 oder neuer verwenden: Aktivieren Sie **Nigate** unter **Systemeinstellungen → Allgemein → Anmeldeobjekte & Erweiterungen → Dateisystemerweiterungen**. Klicken Sie in Nigate auf **Abhängigkeiten prüfen**. Wählen Sie erst bei **FSKit verfügbar** die Option **Einstellungen → Erweiterte und experimentelle Funktionen → Methode zum Aktivieren von Volumes → FSKit (experimentell)**.
+Nur wenn Ihre Nigate-Version mit der FSKit-Berechtigung signiert ist und Sie macOS 15.4 oder neuer verwenden: Aktivieren Sie **Nigate** unter **Systemeinstellungen → Allgemein → Anmeldeobjekte & Erweiterungen → Dateisystemerweiterungen**. Klicken Sie in Nigate auf **Abhängigkeiten prüfen**. Wählen Sie erst bei **FSKit verfügbar** die Option **Einstellungen → Experimentell → Methode zum Aktivieren von Volumes → FSKit**.
 
 ![](images/5.jpg)
 
@@ -314,7 +314,7 @@ Unter **Status und Hinweise** steuern Sie die **Hinweise in der Dynamic Island**
 
 Nur wenn Sie unter **Aktionen und Sicherheit** die Option **Passwort bis zum Beenden merken** aktivieren, verwendet Nigate das Administratorpasswort erneut. Es bleibt ausschließlich im Arbeitsspeicher von Nigate, nicht im Schlüsselbund. Zum Löschen klicken Sie auf **Gemerktes Passwort löschen**, deaktivieren die Option oder beenden Nigate vollständig. Schließen Sie nur das Fenster, läuft Nigate in der Menüleiste weiter und behält das Passwort.
 
-Die Systemautorisierung erfordert eine geschützte Installation im Ordner „Programme“ mit gültiger Developer ID-Signatur, speziellem Treiber und Hilfsdienst. Unter **Einstellungen → Erweiterte und experimentelle Funktionen** installieren und verwalten Sie den **Hilfsdienst für die Autorisierung**. Nach der Genehmigung in macOS wählen Sie im selben Abschnitt unter **Autorisierungsmethode** erneut **Über das System (experimentell)**. Beim Wechsel wird das gemerkte Passwort gelöscht.
+Die Systemautorisierung erfordert eine geschützte Installation im Ordner „Programme“ mit gültiger Developer ID-Signatur, speziellem Treiber und Hilfsdienst. Unter **Einstellungen → Experimentell** installieren und verwalten Sie den **Hilfsdienst für die Autorisierung**. Nach der Genehmigung in macOS wählen Sie im selben Abschnitt unter **Autorisierungsmethode** erneut **Über das System**. Beim Wechsel wird das gemerkte Passwort gelöscht.
 
 Dieser Modus unterstützt nur externe NTFS-Partitionen mit überprüfbarer Kennung. Mit `ntfs-3g` können Sie diese zum Lesen und Schreiben aktivieren, deaktivieren oder wieder auf Lesezugriff beschränken. Nigate wechselt nicht automatisch zur Autorisierung per Passwort.
 
@@ -328,7 +328,7 @@ Der **Statusschutz** verhindert Änderungen am Ruhemodus in den Einstellungen so
 
 Wenn Sie nur diese Option deaktivieren, bleibt die aktuelle Sperre bestehen. Wenn Sie den **Statusschutz** ausschalten oder die Sperre über das Schildsymbol in der Titelleiste des Hauptfensters oder im Menüleistenfenster aufheben, wird auch die automatische Wiederherstellung deaktiviert.
 
-Als **Methode zum Aktivieren von Volumes** ist `ntfs-3g` (Kompatibilität) mit macFUSE voreingestellt. In der aktuellen Version ist FSKit ausgegraut und nicht auswählbar. Nur in Versionen mit der nötigen Signaturberechtigung können Sie FSKit auswählen, sobald die Erweiterung bereit ist (Kapitel 2).
+Als **Methode zum Aktivieren von Volumes** ist `ntfs-3g` (Kompatibilität) mit macFUSE voreingestellt. In der aktuellen Version ist FSKit (nicht verfügbar) ausgegraut und nicht auswählbar. Nur in Versionen mit der nötigen Signaturberechtigung können Sie FSKit auswählen, sobald die Erweiterung bereit ist (Kapitel 2).
 
 **Befehlszeilenwerkzeug: das integrierte Startprogramm `nigate`**
 
@@ -360,7 +360,7 @@ Werfen Sie vor dem Entfernen von Abhängigkeiten alle FUSE-Volumes aus. Führen 
 
 Beim ersten Start vom Standardinstallationsort versucht Nigate, unter `/usr/local/bin/nigate` einen symbolischen Link anzulegen, sofern das Startprogramm ausführbar und der Pfad frei ist. Ein Start vom Disk-Image zählt nicht. Erfordert die Installation des Befehlszeilenwerkzeugs Administratorrechte, fragt macOS dafür gesondert nach. Nigate erhält dabei kein Passwort.
 
-Wählen Sie unter **Einstellungen** → **Erweiterte und experimentelle Funktionen** → **Befehlszeilenwerkzeug** die Option **Installieren**. Ein bereits installiertes Werkzeug können Sie dort auch deinstallieren. Wenn Sie die App im Finder verschieben, bleibt ein ungültiger Link zurück. Nach der Neuinstallation können Sie in den **Einstellungen** auch einen ungültigen Link der anderen Ausgabe reparieren. Nigate überschreibt keine anderen Befehle.
+Wählen Sie unter **Einstellungen** → **Aktionen und Sicherheit** → **Befehlszeilenwerkzeug** die Option **Installieren**. Ein bereits installiertes Werkzeug können Sie dort auch deinstallieren. Wenn Sie die App im Finder verschieben, bleibt ein ungültiger Link zurück. Nach der Neuinstallation können Sie in den **Einstellungen** auch einen ungültigen Link der anderen Ausgabe reparieren. Nigate überschreibt keine anderen Befehle.
 
 Bei einem alten Alias wählen Sie **Installieren und reparieren** oder **Alias reparieren**. Die Reparatur kommentiert den alten Alias für `nigate.shortcut` in `~/.zshrc` aus. Öffnen Sie danach das Terminal neu.
 
@@ -392,11 +392,11 @@ macOS hängt NTFS standardmäßig schreibgeschützt ein. Sobald die gewählte Me
 
 ### Einhängen schlägt fehl oder dauert zu lange
 
-Warten Sie laufende Übertragungen ab. Klicken Sie auf **Aktualisieren**, dann auf **Abhängigkeiten prüfen**. Prüfen Sie, ob das Volume belegt ist oder eine Bestätigung aussteht. Falls FSKit nicht verfügbar ist und macFUSE und `ntfs-3g` bereit sind, wählen Sie manuell **Einstellungen → Erweiterte und experimentelle Funktionen → Methode zum Aktivieren von Volumes → ntfs-3g (Kompatibilität)**.
+Warten Sie laufende Übertragungen ab. Klicken Sie auf **Aktualisieren**, dann auf **Abhängigkeiten prüfen**. Prüfen Sie, ob das Volume belegt ist oder eine Bestätigung aussteht. Falls FSKit nicht verfügbar ist und macFUSE und `ntfs-3g` bereit sind, wählen Sie manuell **Einstellungen → Experimentell → Methode zum Aktivieren von Volumes → ntfs-3g (Kompatibilität)**.
 
 ### Warum kann ich FSKit nicht auswählen?
 
-Der Signatur der aktuellen Nigate-Version fehlt die FSKit-Berechtigung. Deshalb bleibt FSKit auch bei aktivierter Erweiterung ausgegraut. Sie brauchen kein kostenpflichtiges Apple-Entwicklerkonto. Verwenden Sie wie gewohnt `ntfs-3g` mit macFUSE.
+Der Signatur der aktuellen Nigate-Version fehlt die FSKit-Berechtigung. Deshalb bleibt FSKit (nicht verfügbar) auch bei aktivierter Erweiterung ausgegraut. Sie brauchen kein kostenpflichtiges Apple-Entwicklerkonto. Verwenden Sie wie gewohnt `ntfs-3g` mit macFUSE.
 
 Mit seinem knappen Budget kann sich der Autor den Jahresbeitrag für das Apple Developer Program derzeit nicht leisten. [Diskussion zur Codesignierung für FSKit (xntfs #8)](https://github.com/HuanchuanTech/xntfs/issues/8#issuecomment-6810632539)
 

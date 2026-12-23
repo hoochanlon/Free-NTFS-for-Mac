@@ -363,34 +363,89 @@ private struct CommandLineToolRow: View {
     }
 }
 
+struct ExperimentalOptionState {
+    let canSelect: Bool
+    let note: String
+
+    // 只在两项功能都受当前构建限制时显示共同说明。扩展停用、系统不支持等另有提示。
+    static func showsDeveloperIDNote(status: MountAuthorization.Status, issue: MountAuthorization.InstallationIssue?,
+                                     fsKit: NigateFSKitControlPlaneState) -> Bool {
+        guard status == .unavailable, issue == .sourceBuild || issue == .signing,
+              fsKit.hasModuleEntitlement != true else { return false }
+        switch fsKit.diagnostic {
+        case .extensionNotBundled, .extensionNotRegistered, .moduleEntitlementMissing:
+            return true
+        default:
+            return false
+        }
+    }
+
+    static func mountBackend(available: Bool, diagnostic: NigateFSKitControlPlaneDiagnostic?,
+                             authorization: MountAuthorizationMode, showSigningNote: Bool = false) -> Self {
+        if !available {
+            if showSigningNote {
+                return Self(canSelect: false, note: L10n.t("settings.mountBackendSummary"))
+            }
+            let diagnostic = diagnostic ?? .controlPlaneUnavailable
+            let note: String
+            switch diagnostic {
+            case .extensionNotRegistered: note = L10n.t("settings.fsKitNotRegistered")
+            case .extensionDisabled: note = L10n.t("settings.fsKitDisabled")
+            case .moduleEntitlementMissing: note = L10n.t("settings.fsKitSigningUnavailable")
+            case .moduleSignatureUnverified: note = L10n.t("settings.fsKitUnverified")
+            case .controlPlaneUnavailable: note = L10n.t("settings.mountBackendUnavailableDesc")
+            case .extensionNotBundled, .unsupportedSystem: note = L10n.fsKitDiagnosticText(diagnostic)
+            }
+            return Self(canSelect: false, note: note)
+        }
+        if authorization == .system {
+            return Self(canSelect: false, note: L10n.t("settings.fsKitRequiresPassword"))
+        }
+        return Self(canSelect: true, note: L10n.t("settings.mountBackendDesc"))
+    }
+
+    static func authorization(mode: MountAuthorizationMode, backend: NigateMountBackend,
+                              status: MountAuthorization.Status, issue: MountAuthorization.InstallationIssue?,
+                              showSigningNote: Bool = false) -> Self {
+        // 未安装或等待批准时，仍可通过选择系统授权进入安装和批准流程。
+        let reason: String?
+        if status == .unavailable {
+            reason = L10n.t("settings.authorization.\((issue ?? .unverified).rawValue)")
+        } else if backend == .fsKit {
+            reason = L10n.t("settings.authorization.requiresNTFS3G")
+        } else {
+            reason = nil
+        }
+        if mode == .password {
+            let password = L10n.t("settings.authorization.passwordNote")
+            let note = showSigningNote ? nil : reason.map { L10n.t("settings.noteWithReason", ["note": password, "reason": $0]) }
+            return Self(canSelect: reason == nil, note: note ?? password)
+        }
+        let note = status == .enabled ? L10n.t("settings.authorization.systemNote") : L10n.systemAuthorizationUnavailable
+        return Self(canSelect: reason == nil, note: reason ?? note)
+    }
+}
+
 private struct AuthorizationModeRow: View {
     @EnvironmentObject private var model: AppModel
     @ObservedObject var authorization: MountAuthorization
-
-    private var system: Bool { model.settings.authorizationMode == .system }
-    private var modeNote: String {
-        if !system { return L10n.t("settings.authorization.passwordNote") }
-        if authorization.status != .enabled { return L10n.systemAuthorizationUnavailable }
-        return L10n.t("settings.authorization.systemNote")
-    }
+    let showSigningNote: Bool
 
     var body: some View {
+        let state = ExperimentalOptionState.authorization(
+            mode: model.settings.authorizationMode, backend: model.settings.mountBackend,
+            status: authorization.status, issue: authorization.installationIssue, showSigningNote: showSigningNote
+        )
         LabeledContent {
             AuthorizationModePicker(
                 selection: model.settings.authorizationMode,
-                canSelectSystem: authorization.status != .unavailable,
+                canSelectSystem: state.canSelect,
                 select: model.selectAuthorization
             )
             .fixedSize()
             .disabled(!model.canChangeAuthorization)
         } label: {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(L10n.t("settings.authorization.title"))
-                Text(modeNote)
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            ExperimentalSettingLabel(title: L10n.t("settings.authorization.title"), note: state.note)
         }
     }
 }
@@ -437,6 +492,22 @@ private struct SystemAuthorizationRows: View {
     }
 }
 
+private struct ExperimentalSettingLabel: View {
+    let title: String
+    let note: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title)
+            Text(note)
+                .font(.callout)
+                .foregroundStyle(.secondary)
+        }
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
 private struct ExperimentalBadge: View {
     @Environment(\.colorScheme) private var colorScheme
 
@@ -449,22 +520,18 @@ private struct ExperimentalBadge: View {
     }()
 
     var body: some View {
-        HStack(spacing: 2) {
-            if let flask = Self.flask {
-                Image(nsImage: flask).renderingMode(.template).resizable().scaledToFit()
-                    .frame(width: 15, height: 15)
-                    .accessibilityHidden(true)
-            }
-            Text(L10n.t("settings.experimental"))
+        if let flask = Self.flask {
+            Image(nsImage: flask)
+                .renderingMode(.template)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 15, height: 15)
+                .padding(3)
+                .foregroundStyle(colorScheme == .dark ? Color(red: 1, green: 0.74, blue: 0.39)
+                                                      : Color(red: 0.60, green: 0.27, blue: 0.02))
+                .background(Color.orange.opacity(0.15), in: Circle())
+                .accessibilityHidden(true)
         }
-        .font(.caption.weight(.semibold))
-        .fixedSize()
-        .padding(.leading, 4)
-        .padding(.trailing, 7)
-        .padding(.vertical, 1)
-        .foregroundStyle(colorScheme == .dark ? Color(red: 1, green: 0.74, blue: 0.39)
-                                              : Color(red: 0.60, green: 0.27, blue: 0.02))
-        .background(Color.orange.opacity(0.15), in: Capsule())
     }
 }
 
@@ -477,7 +544,7 @@ struct MountBackendPicker: View {
         ExperimentalOptionPicker(
             label: L10n.t("settings.mountBackend"),
             standardTitle: L10n.t("settings.ntfs3gCompatibilityBackend"),
-            experimentalTitle: L10n.t(canSelectFSKit ? "settings.fsKitBackend" : "settings.fsKitBackendUnavailable"),
+            experimentalTitle: L10n.t("settings.fsKitBackend"),
             isExperimental: selection == .fsKit,
             canSelectExperimental: canSelectFSKit
         ) { select($0 ? .fsKit : .ntfs3gCompatibility) }
@@ -517,7 +584,8 @@ private struct ExperimentalOptionPicker: NSViewRepresentable {
         button.isEnabled = context.environment.isEnabled
         button.setAccessibilityLabel(label)
         standard.title = standardTitle
-        experimental.title = experimentalTitle
+        experimental.title = canSelectExperimental ? experimentalTitle
+            : L10n.t("settings.unavailableOption", ["name": experimentalTitle])
         experimental.isEnabled = canSelectExperimental
         standard.state = isExperimental ? .off : .on
         experimental.state = isExperimental ? .on : .off
@@ -544,10 +612,12 @@ private struct ExperimentalOptionPicker: NSViewRepresentable {
 private struct AuthorizationHelperRow: View {
     @EnvironmentObject private var model: AppModel
     @ObservedObject var authorization: MountAuthorization
+    let showSigningNote: Bool
 
     private var note: String {
         switch authorization.status {
-        case .unavailable: return L10n.t("settings.authorization.unavailableNote")
+        case .unavailable where !showSigningNote:
+            return L10n.t("settings.authorization.unavailableNote")
         case .enabled where model.settings.authorizationMode == .system:
             return L10n.t("settings.authorization.switchFirst")
         default: return L10n.t("settings.authorization.helperNote")
@@ -569,24 +639,7 @@ private struct AuthorizationHelperRow: View {
             }
             .fixedSize()
         } label: {
-            VStack(alignment: .leading, spacing: 2) {
-                let title = Text(L10n.t("settings.authorization.helper"))
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 6) {
-                        title
-                        ExperimentalBadge()
-                    }
-                    VStack(alignment: .leading, spacing: 2) {
-                        title
-                        ExperimentalBadge()
-                    }
-                }
-                .accessibilityElement(children: .combine)
-                Text(note)
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            ExperimentalSettingLabel(title: L10n.t("settings.authorization.helper"), note: note)
         }
         .task { await authorization.refresh() }
     }
@@ -620,12 +673,6 @@ private struct AuthorizationHelperRow: View {
 struct SettingsPane: View {
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var tool: CommandLineToolUI
-
-    /// 依赖 @Published fsKitControlPlane，避免只读 MountBackendPolicy 静态值导致 UI 不刷新。
-    private var fsKitSelectable: Bool {
-        _ = model.fsKitControlPlane
-        return MountBackendPolicy.canUseFSKit()
-    }
 
     var body: some View {
         settingsForm
@@ -706,16 +753,11 @@ struct SettingsPane: View {
                 }
                 .padding(.leading, 16)
                 .disabled(!model.protectLocked)
-            }
-            .listRowBackground(rowBackground)
-            Section(L10n.t("settings.advanced")) {
                 CommandLineToolRow()
-                mountBackendRow
-                    .disabled(!model.canChangeAuthorization)
-                AuthorizationModeRow(authorization: model.mountAuthorization)
-                AuthorizationHelperRow(authorization: model.mountAuthorization)
             }
             .listRowBackground(rowBackground)
+            ExperimentalSettingsSection(authorization: model.mountAuthorization)
+                .listRowBackground(rowBackground)
         }
         .formStyle(.grouped)
         .scrollContentBackground(model.activeSkinID != nil ? .hidden : .automatic)
@@ -803,37 +845,6 @@ struct SettingsPane: View {
         }
     }
 
-    private var mountBackendRow: some View {
-        LabeledContent {
-            MountBackendPicker(
-                selection: model.settings.mountBackend,
-                canSelectFSKit: fsKitSelectable && model.settings.authorizationMode != .system,
-                select: model.selectMountBackend
-            )
-            .fixedSize()
-        } label: {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(L10n.t("settings.mountBackend"))
-                Text(mountBackendDescription)
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-            }
-            .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    private var mountBackendDescription: String {
-        if fsKitSelectable { return L10n.t("settings.mountBackendDesc") }
-        guard let diagnostic = model.fsKitControlPlane.diagnostic else {
-            return L10n.t("settings.mountBackendUnavailableDesc")
-        }
-        if diagnostic == .moduleEntitlementMissing {
-            return L10n.t("settings.fsKitSigningUnavailable")
-        }
-        return L10n.fsKitDiagnosticText(diagnostic)
-    }
-
     private func bind<T>(_ keyPath: WritableKeyPath<AppSettings, T>) -> Binding<T> {
         Binding(
             get: { model.settings[keyPath: keyPath] },
@@ -842,5 +853,73 @@ struct SettingsPane: View {
                 model.persist()
             }
         )
+    }
+}
+
+private struct ExperimentalSettingsSection: View {
+    @EnvironmentObject private var model: AppModel
+    @ObservedObject var authorization: MountAuthorization
+
+    var body: some View {
+        let plane = model.fsKitControlPlane
+        let showSigningNote = ExperimentalOptionState.showsDeveloperIDNote(
+            status: authorization.status, issue: authorization.installationIssue, fsKit: plane
+        )
+        Section {
+            mountBackendRow(plane: plane, showSigningNote: showSigningNote)
+                .disabled(!model.canChangeAuthorization)
+            AuthorizationModeRow(authorization: authorization, showSigningNote: showSigningNote)
+            AuthorizationHelperRow(authorization: authorization, showSigningNote: showSigningNote)
+        } header: {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 6) {
+                    Text(L10n.t("settings.experimental"))
+                    ExperimentalBadge()
+                }
+                if showSigningNote {
+                    signingNote
+                }
+            }
+        }
+    }
+
+    private var signingNote: some View {
+        let source = L10n.t("settings.developerIDNote")
+        let text = (try? AttributedString(markdown: source)) ?? AttributedString(source)
+        return HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Image(systemName: "info.circle.fill")
+                .foregroundStyle(.blue)
+                .accessibilityHidden(true)
+            Text(text)
+                .foregroundStyle(.secondary)
+                .lineLimit(nil)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .font(.callout.weight(.regular))
+        .textCase(nil)
+        .multilineTextAlignment(.leading)
+        .padding(.leading, 10)
+        .padding(.vertical, 2)
+        .overlay(alignment: .leading) {
+            Capsule().fill(.blue).frame(width: 3).accessibilityHidden(true)
+        }
+    }
+
+    private func mountBackendRow(plane: NigateFSKitControlPlaneState, showSigningNote: Bool) -> some View {
+        let state = ExperimentalOptionState.mountBackend(
+            available: MountBackendPolicy.canUseFSKit(isFSKitControlPlaneAvailable: plane.isControlPlaneAvailable),
+            diagnostic: plane.diagnostic, authorization: model.settings.authorizationMode,
+            showSigningNote: showSigningNote
+        )
+        return LabeledContent {
+            MountBackendPicker(
+                selection: model.settings.mountBackend,
+                canSelectFSKit: state.canSelect,
+                select: model.selectMountBackend
+            )
+            .fixedSize()
+        } label: {
+            ExperimentalSettingLabel(title: L10n.t("settings.mountBackend"), note: state.note)
+        }
     }
 }

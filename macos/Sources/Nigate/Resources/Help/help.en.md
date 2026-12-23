@@ -20,7 +20,7 @@ FSKit changes only how volumes are mounted. Repair and formatting may still requ
 
 Nigate does not disable Gatekeeper or change global security settings. Verify the source before installing macFUSE or a system extension.
 
-With **Password Authorization (Default)**, Nigate receives your administrator password and passes it to macOS for verification. With **System Authorization (Experimental)**, macOS verifies your identity directly. Nigate never receives your password in this mode. Builds from source and ad hoc–signed builds don’t support system authorization.
+With **Password Authorization (Default)**, Nigate receives your administrator password and passes it to macOS for verification. With **System Authorization**, macOS verifies your identity directly. Nigate never receives your password in this mode. Builds from source and ad hoc–signed builds don’t support system authorization.
 
 ### First use and dependencies
 
@@ -90,7 +90,7 @@ If macOS blocks the extension during installation, check the installer’s sourc
 Follow these steps only on macOS 15.4 or later with a Nigate build signed with the required FSKit module entitlement:
 
 1. Go to **System Settings → General → Login Items & Extensions → File System Extensions** and enable **Nigate**.
-2. Return to Nigate and select **System Dependencies → Check Dependencies**. Once you see **FSKit available**, you can switch manually under **Settings → Advanced & Experimental Features → Mount Backend → FSKit (Experimental)**.
+2. Return to Nigate and select **System Dependencies → Check Dependencies**. Once you see **FSKit available**, you can switch manually under **Settings → Experimental → Mount Backend → FSKit**.
 
 ![](images/5.jpg)
 
@@ -316,7 +316,7 @@ Under **Status and Hints**, **Dynamic Island Hints** shows progress and brief me
 
 Nigate keeps your administrator password for reuse only if you enable **Remember Password Until Quit** under **Operations & Safety**. It stays in Nigate’s memory, never in Keychain. Click **Forget Password**, turn off the option, or quit Nigate completely to clear it. Closing the window leaves Nigate running in the menu bar and doesn’t clear the password.
 
-System authorization requires a protected installation in Applications, signed with a valid Developer ID certificate and bundled with the dedicated driver and **Authorization Helper**. Install and manage the helper in **Settings → Advanced & Experimental Features**. After macOS approves the helper, go to **Authorization Method** in the same section and select **System Authorization (Experimental)** again. Switching clears any remembered password.
+System authorization requires a protected installation in Applications, signed with a valid Developer ID certificate and bundled with the dedicated driver and **Authorization Helper**. Install and manage the helper in **Settings → Experimental**. After macOS approves the helper, go to **Authorization Method** in the same section and select **System Authorization** again. Switching clears any remembered password.
 
 This mode only supports external NTFS partitions with verifiable identifiers. With `ntfs-3g`, you can mount them for reading and writing, unmount them, or restore read-only mode. Nigate never switches to password authorization automatically.
 
@@ -330,7 +330,7 @@ Under **Operations & Safety → Sleep Mode**, choose **Allow Sleep**, **Smart Sl
 
 Turning off just that option leaves the current lock in place. Turning off **Status Lock** or unlocking with the shield in the main window’s title bar or the menu bar panel also turns off automatic locking at launch.
 
-**Mount Backend** defaults to `ntfs-3g` (Compatibility). **FSKit (Experimental)** is grayed out in the current release. You can switch to FSKit manually only on macOS 15.4 or later, once the build has the required signing entitlement and the extension is ready.
+**Mount Backend** defaults to `ntfs-3g` (Compatibility). **FSKit (Unavailable)** is grayed out in the current release. You can switch to FSKit manually only on macOS 15.4 or later, once the build has the required signing entitlement and the extension is ready.
 
 **Command Line Tool: the built-in `nigate` launcher**
 
@@ -362,7 +362,7 @@ Eject all FUSE volumes before removing dependencies. Run `nigate -u` without `su
 
 On first launch from its standard location, Nigate tries to create the symlink at `/usr/local/bin/nigate` if the launcher is executable and the path is free. Opening the app from a disk image doesn’t count. If installing the command-line tool requires administrator approval, macOS asks separately. Nigate doesn’t receive your password for this installation.
 
-In **Settings** → **Advanced & Experimental Features** → **Command Line Tool**, choose **Install** to add the command. If it’s already installed, you can remove it there too. Dragging the app out of its standard location leaves a broken link. After reinstalling Nigate, you can repair a broken link left by the other edition in the same settings pane. Nigate never overwrites other commands.
+In **Settings** → **Operations & Safety** → **Command Line Tool**, choose **Install** to add the command. If it’s already installed, you can remove it there too. Dragging the app out of its standard location leaves a broken link. After reinstalling Nigate, you can repair a broken link left by the other edition in the same settings pane. Nigate never overwrites other commands.
 
 For an old alias, choose **Install and Repair** or **Repair Alias**. Repair comments out the old alias pointing to `nigate.shortcut` in `~/.zshrc`. Reopen Terminal afterward.
 
@@ -394,7 +394,7 @@ macOS mounts NTFS read-only by default. Check that the selected backend is ready
 
 ### Mount fails or times out
 
-Let transfers finish, select **Refresh**, then **Check Dependencies**. Check for apps using the volume and any pending authorization requests. If FSKit is unavailable, verify that macFUSE and `ntfs-3g` are ready, then manually choose **Settings → Advanced & Experimental Features → Mount Backend → ntfs-3g (Compatibility)**.
+Let transfers finish, select **Refresh**, then **Check Dependencies**. Check for apps using the volume and any pending authorization requests. If FSKit is unavailable, verify that macFUSE and `ntfs-3g` are ready, then manually choose **Settings → Experimental → Mount Backend → ntfs-3g (Compatibility)**.
 
 ### Why can’t I select FSKit?
 
