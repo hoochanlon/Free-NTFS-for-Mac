@@ -117,17 +117,27 @@ swift test                       # 執行測試
 
 完整版 DMG 中的應用程式為 `Nigate.app`，精簡版則為 `Nigate-Lite.app`。兩個版本共用設定。選取第二張內建桌布時，完整版會播放「iPhone 11 Green」，精簡版則顯示「Anthem of the Heart」靜態圖片。封裝指令稿預設使用臨時簽章，不會送交 Apple 公證。
 
-## 在本機預覽網頁
+## `nigate` 命令列工具
 
-安裝 Python 3.9 以上版本後，在專案根目錄執行：
+將 Nigate 拖入「應用程式」檔案夾後第一次開啟時，App 會嘗試在 `/usr/local/bin/nigate` 建立符號連結。如果「終端機」提示找不到 `nigate`，請在 Nigate 的「設定」→「命令列工具」中按一下「安裝」。
 
-```sh
-./preview.sh
-```
+在「終端機」執行 `nigate -d` 即可開啟「NTFS 卷宗」。若要將卷宗切換為讀寫模式，請在該卷宗旁按一下「讀寫」。命令列工具不會直接掛載卷宗。
 
-第一次執行時，指令稿會在 `.cache/preview-venv` 建立虛擬環境，並連上網路安裝 `Markdown` 和 `PyYAML`。之後只要執行相同的指令即可，不必手動啟用虛擬環境。
+| 指令 | 用途 |
+| --- | --- |
+| `nigate` | 開啟主視窗 |
+| `nigate -d` 或 `nigate --devices` | 開啟「NTFS 卷宗」 |
+| `nigate -s` 或 `nigate --settings` | 開啟「設定」 |
+| `nigate -i` 或 `nigate --install-deps` | 在目前的終端機視窗中安裝 NTFS 讀寫所需的相依項目 |
+| `nigate -u` 或 `nigate --uninstall-deps` | 移除 `ntfs-3g`、macFUSE 和 `fswatch`，預設保留 Homebrew 和 Xcode 命令列工具 |
+| `nigate -h` 或 `nigate --help` | 查看使用說明 |
+| `nigate -v` 或 `nigate --version` | 查看版本號碼 |
+| `nigate --uninstall-cli` | 僅移除指向目前版本的指令連結，保留 App、設定和相依項目 |
+| `nigate --uninstall` | 請先完全結束 Nigate 再執行。確認後，工具會將對應的 App 移到垃圾桶並移除指令連結 |
 
-用瀏覽器開啟 `http://127.0.0.1:4173/`，即可在頁面頂端切換簡體中文、正體中文、英文和日文。儲存 `README*.md`、`assets/css/theme.css` 或 `assets/js/theme.js` 後，頁面會自動重新整理。在「終端機」按下 `Ctrl+C` 即可停止預覽。
+安裝或移除相依項目時，**請勿加上 `sudo`**。移除前，請先退出所有 FUSE 卷宗。
+
+使用 `nigate --uninstall` 移除最後一份 Nigate 時，工具也會清除目前使用者的 Nigate 設定、自訂背景、快取和登入項目。「終端機」會另外詢問是否移除讀寫所需的相依項目，直接按 Return 即可保留。
 
 ## 意見回饋與支持
 

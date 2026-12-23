@@ -115,6 +115,28 @@ Both `build.sh` and `package-dmg.sh` build the Full edition by default. Use `lit
 
 The Full DMG contains `Nigate.app`, and the Lite DMG contains `Nigate-Lite.app`. Both editions share the same settings. Install one edition at a time. By default, the packaging scripts use ad hoc signing and skip notarization.
 
+## The `nigate` command-line tool
+
+The first time you open Nigate after dragging it into Applications, it tries to create a symbolic link at `/usr/local/bin/nigate`. If Terminal can’t find `nigate`, open **Settings** → **Command Line Tool** in Nigate and click **Install**.
+
+Run `nigate -d` in Terminal to open **NTFS Devices**. To enable writing, click **Read-Write** next to the volume. The command-line tool doesn’t mount volumes directly.
+
+| Command | What it does |
+| --- | --- |
+| `nigate` | Opens the main window |
+| `nigate -d` or `nigate --devices` | Opens **NTFS Devices** |
+| `nigate -s` or `nigate --settings` | Opens **Settings** |
+| `nigate -i` or `nigate --install-deps` | Installs the dependencies for NTFS read-write access in the current Terminal session |
+| `nigate -u` or `nigate --uninstall-deps` | Removes `ntfs-3g`, macFUSE, and `fswatch`. Keeps Homebrew and Xcode Command Line Tools by default |
+| `nigate -h` or `nigate --help` | Shows usage information |
+| `nigate -v` or `nigate --version` | Shows the version number |
+| `nigate --uninstall-cli` | Removes only the symbolic link to the current edition. Keeps the app, settings, and dependencies |
+| `nigate --uninstall` | Quit Nigate completely before running this command. Once you confirm, it moves the linked app to the Trash and removes the symbolic link |
+
+**Don’t use `sudo`** when installing or removing dependencies. Eject all FUSE volumes before removing dependencies.
+
+When you use `nigate --uninstall` to remove the last copy of Nigate, it also clears your Nigate settings, custom backgrounds, caches, and login items. Terminal asks separately whether to remove the dependencies for NTFS read-write access. Press Return to keep them.
+
 ## Feedback and support
 
 <div align="center" markdown="1">

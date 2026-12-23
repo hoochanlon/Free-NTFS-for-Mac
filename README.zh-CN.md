@@ -117,17 +117,27 @@ swift test                       # 运行测试
 
 完整版 DMG 中的应用为 `Nigate.app`，精简版为 `Nigate-Lite.app`。两版共用设置。选择第二张内置壁纸时，完整版播放「iPhone 11 Green」，精简版则显示「Anthem of the Heart」静态图片。打包脚本默认使用临时签名，不提交公证。
 
-## 本地预览网页
+## `nigate` 命令行工具
 
-安装 Python 3.9 或更高版本后，在仓库根目录运行：
+将 Nigate 拖入「应用程序」文件夹后首次打开时，应用会尝试在 `/usr/local/bin/nigate` 创建软链接。如果终端提示找不到 `nigate`，请在 Nigate 的「设置 → 命令行工具」中点击「安装」。
 
-```sh
-./preview.sh
-```
+在终端运行 `nigate -d` 可打开「NTFS 卷」页面。要将卷切换为读写模式，请在页面中点击「读写」；命令行工具不直接挂载卷。
 
-首次运行时，脚本会在 `.cache/preview-venv` 创建虚拟环境并联网安装 `Markdown`。之后运行同一条命令即可，无需手动激活环境。
+| 命令 | 用途 |
+| --- | --- |
+| `nigate` | 打开主窗口 |
+| `nigate -d` 或 `nigate --devices` | 打开「NTFS 卷」 |
+| `nigate -s` 或 `nigate --settings` | 打开「设置」 |
+| `nigate -i` 或 `nigate --install-deps` | 在当前终端安装 NTFS 读写依赖 |
+| `nigate -u` 或 `nigate --uninstall-deps` | 卸载 `ntfs-3g`、macFUSE 和 `fswatch`，默认保留 Homebrew 和 Xcode 命令行工具 |
+| `nigate -h` 或 `nigate --help` | 查看用法 |
+| `nigate -v` 或 `nigate --version` | 查看版本号 |
+| `nigate --uninstall-cli` | 仅移除当前版本的命令链接，保留应用、设置和依赖 |
+| `nigate --uninstall` | 完全退出 Nigate 后运行，确认后将对应的应用移入废纸篓并移除命令链接 |
 
-用浏览器打开 `http://127.0.0.1:4173/`，可在页面顶部切换简体中文、正体中文、英文和日文。保存 `README*.md`、`assets/css/theme.css` 或 `assets/js/theme.js` 后，页面会自动刷新。在终端按 `Ctrl+C` 停止预览。
+安装或卸载依赖时**不要加 `sudo`**。卸载依赖前，请先推出所有 FUSE 卷。
+
+使用 `nigate --uninstall` 卸载最后一份 Nigate 时，还会清除当前用户的设置、自定义背景、缓存和登录项。终端会另行询问是否卸载读写依赖，直接回车即可保留。
 
 ## 反馈与支持
 
