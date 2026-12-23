@@ -329,6 +329,8 @@ O **Método de montagem** padrão é o `ntfs-3g` (compatibilidade) com o macFUSE
 
 **Ferramenta de linha de comando: iniciador integrado `nigate`**
 
+Ao executar o Nigate a partir do código-fonte, use `swift run nigate --help` na raiz do projeto para ver os comandos disponíveis. Não é preciso criar um link global. `-i` e `-u` alteram dependências compartilhadas do sistema. As opções `--uninstall-cli` e `--uninstall` da tabela exigem que o app esteja instalado.
+
 Execute os comandos no Terminal. O comando `nigate` não monta volumes.
 
 | Comando | Resultado |
@@ -355,7 +357,7 @@ Ejete todos os volumes FUSE antes de remover dependências. Execute `nigate -u` 
 
 Na primeira vez que você abre o app no local padrão, o Nigate tenta criar um link simbólico em `/usr/local/bin/nigate` se o iniciador for executável e o caminho estiver livre. Abrir o app a partir de uma imagem de disco não conta como primeira tentativa. O Nigate pede autorização de administrador se necessário.
 
-Em **Ajustes** → **Ferramenta de linha de comando**, escolha **Instalar**. Se a ferramenta já estiver instalada, você também pode desinstalá-la ali. Arrastar o app para fora do local padrão deixa um link quebrado. Depois de reinstalar o Nigate, você pode corrigir nessa mesma tela um link quebrado deixado pela outra edição. O Nigate não sobrescreve outros comandos.
+Em **Ajustes** → **Avançado** → **Ferramenta de linha de comando**, escolha **Instalar**. Se a ferramenta já estiver instalada, você também pode desinstalá-la ali. Arrastar o app para fora do local padrão deixa um link quebrado. Depois de reinstalar o Nigate, você pode corrigir nessa mesma tela um link quebrado deixado pela outra edição. O Nigate não sobrescreve outros comandos.
 
 Se houver um alias antigo, escolha **Instalar e reparar** ou **Reparar alias**. O reparo transforma em comentário a linha de `~/.zshrc` com o alias antigo que aponta para `nigate.shortcut`. Depois, feche e reabra o Terminal.
 

@@ -324,6 +324,8 @@ Als **Methode zum Aktivieren von Volumes** ist `ntfs-3g` (Kompatibilität) mit m
 
 **Befehlszeilenwerkzeug: das integrierte Startprogramm `nigate`**
 
+Wenn du Nigate aus dem Quellcode startest, zeigt `swift run nigate --help` im Projektstammverzeichnis die verfügbaren Befehle an. Ein globaler Link ist nicht nötig. `-i` und `-u` ändern systemweite Abhängigkeiten. Die Optionen `--uninstall-cli` und `--uninstall` in der Tabelle erfordern eine installierte App.
+
 Führen Sie die Befehle im Terminal aus. `nigate` hängt keine Volumes ein.
 
 | Befehl | Funktion |
@@ -350,7 +352,7 @@ Werfen Sie vor dem Entfernen von Abhängigkeiten alle FUSE-Volumes aus. Führen 
 
 Beim ersten Start vom Standardinstallationsort versucht Nigate, unter `/usr/local/bin/nigate` einen symbolischen Link anzulegen, sofern das Startprogramm ausführbar und der Pfad frei ist. Ein Start vom Disk-Image zählt nicht. Nigate fragt bei Bedarf nach Administratorrechten.
 
-Wählen Sie unter **Einstellungen** → **Befehlszeilenwerkzeug** die Option **Installieren**. Ein bereits installiertes Werkzeug können Sie dort auch deinstallieren. Wenn Sie die App im Finder verschieben, bleibt ein ungültiger Link zurück. Nach der Neuinstallation können Sie in den **Einstellungen** auch einen ungültigen Link der anderen Ausgabe reparieren. Nigate überschreibt keine anderen Befehle.
+Wählen Sie unter **Einstellungen** → **Erweitert** → **Befehlszeilenwerkzeug** die Option **Installieren**. Ein bereits installiertes Werkzeug können Sie dort auch deinstallieren. Wenn Sie die App im Finder verschieben, bleibt ein ungültiger Link zurück. Nach der Neuinstallation können Sie in den **Einstellungen** auch einen ungültigen Link der anderen Ausgabe reparieren. Nigate überschreibt keine anderen Befehle.
 
 Bei einem alten Alias wählen Sie **Installieren und reparieren** oder **Alias reparieren**. Die Reparatur kommentiert den alten Alias für `nigate.shortcut` in `~/.zshrc` aus. Öffnen Sie danach das Terminal neu.
 

@@ -111,21 +111,39 @@ final class CommandLineToolUI: ObservableObject {
     @Published private var isWorking = false
     private var didCheckFirstLaunch = false
 
-    static func shouldShowSettings(status: CommandLineTool.Status) -> Bool {
-        status != .unavailable
+    let sourceHelpCommand: String?
+
+    init(isSwiftPM: Bool = NigateBuildConfig.isSwiftPM) {
+        sourceHelpCommand = isSwiftPM ? SwiftPMCommand.helpCommand : nil
     }
 
-    var showsSettingsSection: Bool {
-        Self.shouldShowSettings(status: status)
-    }
-
-    var summary: String {
+    var statusLabel: String {
         switch status {
-        case .available: L10n.t("settings.commandLineTool.description")
+        case .unavailable:
+            L10n.t(sourceHelpCommand == nil ? "settings.commandLineTool.unavailableStatus" : "settings.commandLineTool.sourceStatus")
+        case .available: L10n.t("dependencies.missing")
         case .installed: L10n.t("dependencies.installed")
+        case .stale: L10n.t("settings.commandLineTool.staleStatus")
+        case .conflict: L10n.t("settings.commandLineTool.conflictStatus")
+        }
+    }
+
+    var detail: String {
+        switch status {
+        case .available, .installed:
+            L10n.t("settings.commandLineTool.description", ["command": "nigate", "help": "nigate --help"])
         case .stale: L10n.t("settings.commandLineTool.stale")
         case .conflict: L10n.t("settings.commandLineTool.conflict")
-        case .unavailable: L10n.t("settings.commandLineTool.unavailable")
+        case .unavailable:
+            L10n.t(sourceHelpCommand == nil ? "settings.commandLineTool.unavailable" : "settings.commandLineTool.sourceDescription")
+        }
+    }
+
+    var commandOrPath: String? {
+        switch status {
+        case .unavailable: sourceHelpCommand
+        case .available: nil
+        case .installed, .stale, .conflict: path
         }
     }
 
@@ -162,7 +180,7 @@ final class CommandLineToolUI: ObservableObject {
             refresh()
             guard status == .available, model.windowConfirm == nil, model.passwordSheet == nil,
                   model.renameDevice == nil, model.alert == nil, !model.aboutOpen, !model.supportOpen else { return }
-            var message = "\(summary)\n\(path)\n\n\(L10n.t("devices.restoreConfirmNote"))"
+            var message = "\(detail)\n\(path)\n\n\(L10n.t("devices.restoreConfirmNote"))"
             if let aliasNotice { message += "\n\n\(aliasNotice)" }
             // 固定用户看到的操作，避免等待确认时刷新别名状态导致额外修复。
             let button = installButton
@@ -243,45 +261,63 @@ private struct CommandLineToolRow: View {
 
     var body: some View {
         LabeledContent {
-            if tool.status == .available {
-                let button = tool.installButton
-                Button(button.title) { tool.performAction(button.action, model: model) }
-                    .modifier(WindowActionChrome())
-                    .disabled(!tool.canPerformAction)
-            } else if tool.status == .stale {
-                Button(L10n.t("settings.commandLineTool.repairLink")) { tool.performAction(.repairLink, model: model) }
-                    .modifier(WindowActionChrome())
-                    .disabled(!tool.canPerformAction)
-            } else if tool.status == .installed {
-                VStack(alignment: .trailing) {
-                    if tool.aliasStatus == .detected {
-                        Button(L10n.t("settings.commandLineTool.repairAlias")) { tool.performAction(.repairAlias, model: model) }
-                            .modifier(WindowActionChrome())
-                    }
-                    Button(L10n.t("settings.commandLineTool.uninstall")) {
-                        model.presentWindowConfirm(
-                            title: L10n.t("settings.commandLineTool.title"),
-                            message: "\(L10n.t("settings.commandLineTool.uninstallConfirm"))\n\(tool.path)",
-                            symbol: "terminal", critical: true,
-                            confirmTitle: L10n.t("settings.commandLineTool.uninstall")
-                        ) { tool.performAction(.uninstall, model: model) }
-                    }
-                    .modifier(WindowActionChrome())
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(tool.statusLabel)
+                    .font(.callout)
+                    .foregroundStyle(tool.status == .stale || tool.status == .conflict ? Color.orange : Color.secondary)
+                if let command = tool.sourceHelpCommand {
+                    CopyCommandButton(command: command)
+                } else {
+                    actions.disabled(!tool.canPerformAction)
                 }
-                .disabled(!tool.canPerformAction)
             }
+            .fixedSize()
         } label: {
             VStack(alignment: .leading, spacing: 2) {
-                Text(tool.summary)
-                Text(verbatim: tool.path)
-                    .font(.system(.callout, design: .monospaced))
+                Text(L10n.t("settings.commandLineTool.title"))
+                Text(tool.detail)
+                    .font(.callout)
                     .foregroundStyle(.secondary)
+                if let commandOrPath = tool.commandOrPath {
+                    Text(verbatim: commandOrPath)
+                        .font(.system(.callout, design: .monospaced))
+                        .foregroundStyle(.secondary)
+                        .textSelection(.enabled)
+                }
                 if let notice = tool.aliasNotice {
                     Text(notice).font(.callout)
                 }
             }
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    @ViewBuilder
+    private var actions: some View {
+        if tool.status == .available {
+            let button = tool.installButton
+            Button(button.title) { tool.performAction(button.action, model: model) }
+                .modifier(WindowActionChrome())
+        } else if tool.status == .stale {
+            Button(L10n.t("settings.commandLineTool.repairLink")) { tool.performAction(.repairLink, model: model) }
+                .modifier(WindowActionChrome())
+        } else if tool.status == .installed {
+            VStack(alignment: .trailing) {
+                if tool.aliasStatus == .detected {
+                    Button(L10n.t("settings.commandLineTool.repairAlias")) { tool.performAction(.repairAlias, model: model) }
+                        .modifier(WindowActionChrome())
+                }
+                Button(L10n.t("settings.commandLineTool.uninstall")) {
+                    model.presentWindowConfirm(
+                        title: L10n.t("settings.commandLineTool.title"),
+                        message: "\(L10n.t("settings.commandLineTool.uninstallConfirm"))\n\(tool.path)",
+                        symbol: "terminal", critical: true,
+                        confirmTitle: L10n.t("settings.commandLineTool.uninstall")
+                    ) { tool.performAction(.uninstall, model: model) }
+                }
+                .modifier(WindowActionChrome())
+            }
         }
     }
 }
@@ -298,7 +334,7 @@ struct SettingsPane: View {
 
     var body: some View {
         settingsForm
-            // 即使命令行区段已隐藏，也要能发现外部删除的链接或新增的旧别名。
+            // 重新激活时检查在终端中改动的链接和旧别名。
             .onAppear { tool.refresh() }
             .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
                 tool.refresh()
@@ -390,14 +426,9 @@ struct SettingsPane: View {
                 .disabled(!model.protectLocked)
             }
             .listRowBackground(rowBackground)
-            if tool.showsSettingsSection {
-                Section(L10n.t("settings.commandLineTool.title")) {
-                    CommandLineToolRow()
-                }
-                .listRowBackground(rowBackground)
-            }
             Section(L10n.t("settings.advanced")) {
-                advancedSettings
+                mountBackendRow
+                CommandLineToolRow()
             }
             .listRowBackground(rowBackground)
         }
@@ -465,7 +496,7 @@ struct SettingsPane: View {
         }
     }
 
-    private var advancedSettings: some View {
+    private var mountBackendRow: some View {
         LabeledContent {
             // macOS 的 Picker 不一定会把选项上的 disabled 传给菜单项。
             Menu {

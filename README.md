@@ -119,7 +119,9 @@ swift test                       # 執行測試
 
 ## `nigate` 命令列工具
 
-將 Nigate 拖入「應用程式」檔案夾後第一次開啟時，App 會嘗試在 `/usr/local/bin/nigate` 建立符號連結。如果「終端機」提示找不到 `nigate`，請在 Nigate 的「設定」→「命令列工具」中按一下「安裝」。
+**從原始碼執行**：在專案根目錄執行 `swift run nigate --help` 查看用法，或執行 `swift run nigate -s` 開啟設定。無須安裝全域指令。原始碼版不支援 `--uninstall-cli` 和 `--uninstall`，但 `-i` 和 `-u` 會變更系統共用的讀寫相依項目。
+
+將 Nigate 拖入「應用程式」檔案夾後第一次開啟時，App 會嘗試在 `/usr/local/bin/nigate` 建立符號連結。如果「終端機」提示找不到 `nigate`，請在 Nigate 的「設定」→「進階」→「命令列工具」中按一下「安裝」。
 
 在「終端機」執行 `nigate -d` 即可開啟「NTFS 卷宗」。若要將卷宗切換為讀寫模式，請在該卷宗旁按一下「讀寫」。命令列工具不會直接掛載卷宗。
 

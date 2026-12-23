@@ -26,6 +26,35 @@ final class CommandLineOptionsTests: XCTestCase {
         }
     }
 
+    func testSwiftPMCommandsAndEditionFlags() {
+        for (flag, expected) in [("-d", SwiftPMCommand.open(.devices)), ("--devices", .open(.devices)),
+                                 ("-s", .open(.settings)), ("--settings", .open(.settings)),
+                                 ("-h", .help), ("--help", .help), ("-v", .version), ("--version", .version)] {
+            XCTAssertEqual(SwiftPMCommand(arguments: ["nigate", flag]), expected)
+            XCTAssertEqual(SwiftPMCommand(arguments: ["nigate", "--LITE", flag, "--fresh"]), expected)
+        }
+        XCTAssertEqual(SwiftPMCommand(arguments: ["nigate", "--lite", "--fresh"]), .open(nil))
+        XCTAssertEqual(SwiftPMCommand(arguments: ["nigate", "-d"]).tab, .devices)
+        XCTAssertEqual(SwiftPMCommand(arguments: ["nigate", "--settings"]).tab, .settings)
+    }
+
+    func testSwiftPMDependencyCommandsAreExplicitAndCannotTargetTheInstalledApp() {
+        for flag in ["-i", "--install-deps"] {
+            XCTAssertEqual(SwiftPMCommand(arguments: ["nigate", flag]), .installDependencies)
+        }
+        for flag in ["-u", "--uninstall-deps"] {
+            XCTAssertEqual(SwiftPMCommand(arguments: ["nigate", flag]), .uninstallDependencies(UninstallOptions()))
+            let command = SwiftPMCommand(arguments: ["nigate", flag, "--with-clt", "--with-homebrew"])
+            guard case .uninstallDependencies(let options) = command else { return XCTFail(flag) }
+            XCTAssertTrue(options.clt && options.homebrew)
+        }
+        for flags in [["--uninstall-cli"], ["--uninstall"], ["--fresh", "-i"], ["--install-deps", "--lite"],
+                      ["-u", "--fresh"], ["-u", "--with-clt", "--with-clt"], ["--uninstall-deps", "--uninstall"],
+                      ["-d", "-s"], ["nigate://install-deps"], ["--unknown"]] {
+            XCTAssertEqual(SwiftPMCommand(arguments: ["nigate"] + flags), .invalid, flags.description)
+        }
+    }
+
     func testSwiftRunFreshIsIndependentOfEdition() {
         for (args, full) in [(["nigate", "--fresh"], true),
                              (["nigate", "--lite", "--fresh"], false),

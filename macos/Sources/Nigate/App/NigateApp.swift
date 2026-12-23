@@ -32,10 +32,86 @@ enum NigateBuildConfig {
         return flags
     }()
 
+    // 打包时会移除 BuildConfig.plist；即使误带了它，也不能把 .app 当成源码版。
+    static let isSwiftPM = Bundle.main.bundleURL.pathExtension.lowercased() != "app" && swiftPMFlags != nil
+
     static let highlightNigateTextOnUpdate: Bool = {
         let key = "HighlightNigateTextOnUpdate"
         return Bundle.main.object(forInfoDictionaryKey: key) as? Bool ?? swiftPMFlags?[key] as? Bool ?? false
     }()
+}
+
+/// SwiftPM 直接运行可执行文件，不经过打包版的 shell 启动器，也不管理全局命令链接。
+enum SwiftPMCommand: Equatable {
+    case open(AppTab?), help, version, installDependencies, uninstallDependencies(UninstallOptions), invalid
+
+    static let helpCommand = "swift run nigate --help"
+    @MainActor static let current = NigateBuildConfig.isSwiftPM ? SwiftPMCommand(arguments: CommandLine.arguments) : nil
+
+    init(arguments: [String]) {
+        // 依赖修改只允许独立命令，不能通过剥离 --lite / --fresh 等参数变成有效请求。
+        var args = arguments
+        if args.count > 1 {
+            switch args[1] {
+            case "-i": args[1] = "--install-deps"
+            case "-u": args[1] = "--uninstall-deps"
+            default: break
+            }
+        }
+        if NigateLaunchOptions.installsDependencies(arguments: args) {
+            self = .installDependencies
+        } else if let options = UninstallOptions(arguments: args) {
+            self = .uninstallDependencies(options)
+        } else {
+            let flags = args.dropFirst().filter { !["--lite", "--fresh"].contains($0.lowercased()) }
+            switch flags {
+            case []: self = .open(nil)
+            case ["--devices"], ["-d"]: self = .open(.devices)
+            case ["--settings"], ["-s"]: self = .open(.settings)
+            case ["--help"], ["-h"]: self = .help
+            case ["--version"], ["-v"]: self = .version
+            default: self = .invalid
+            }
+        }
+    }
+
+    var tab: AppTab? {
+        if case .open(let tab) = self { return tab }
+        return nil
+    }
+
+    static var usage: String {
+        """
+        swift run nigate [--lite] [--fresh]
+          -d, --devices          \(L10n.t("tabs.devices"))
+          -s, --settings         \(L10n.t("tabs.settings"))
+          -i, --install-deps     \(L10n.t("dependencies.autoInstall"))
+          -u, --uninstall-deps   \(L10n.t("settings.commandLineTool.uninstall")): ntfs-3g, macFUSE, fswatch
+                                 [--with-homebrew] [--with-clt]
+          -h, --help             \(L10n.t("menu.help"))
+          -v, --version          \(L10n.t("about.version")) \(appVersion)
+        """
+    }
+
+    @MainActor
+    func handleBeforeLaunch() {
+        switch self {
+        case .open: return
+        case .installDependencies: Installer.runInCurrentTerminal()
+        case .uninstallDependencies(let options): Uninstaller.runInCurrentTerminal(.dependencies(options))
+        case .version:
+            print("Nigate \(appVersion)")
+            exit(0)
+        case .help, .invalid:
+            L10n.apply(Installer.terminalLanguage(environment: ProcessInfo.processInfo.environment))
+            if self == .invalid {
+                FileHandle.standardError.write(Data("\(Self.usage)\n".utf8))
+                exit(64)
+            }
+            print(Self.usage)
+            exit(0)
+        }
+    }
 }
 
 // swift run 直接启动 SwiftPM 的可执行文件。系统文件选择器还会检查主程序旁的
@@ -44,10 +120,11 @@ enum NigateBuildConfig {
 enum NigateLauncher {
     @MainActor
     static func main() {
-        if NigateLaunchOptions.installsDependencies(arguments: CommandLine.arguments) {
+        if let command = SwiftPMCommand.current {
+            command.handleBeforeLaunch()
+        } else if NigateLaunchOptions.installsDependencies(arguments: CommandLine.arguments) {
             Installer.runInCurrentTerminal()
-        }
-        if let flag = CommandLine.arguments.dropFirst().first, UninstallRequest.flags.contains(flag) {
+        } else if let flag = CommandLine.arguments.dropFirst().first, UninstallRequest.flags.contains(flag) {
             guard let request = UninstallRequest(arguments: CommandLine.arguments) else { exit(64) }
             Uninstaller.runInCurrentTerminal(request)
         }

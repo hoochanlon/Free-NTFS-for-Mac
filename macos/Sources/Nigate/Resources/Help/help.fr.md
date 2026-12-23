@@ -324,6 +324,8 @@ Le **Moteur de montage** par défaut est `ntfs-3g` (compatibilité) avec macFUSE
 
 **Outil en ligne de commande : le lanceur intégré `nigate`**
 
+Si vous exécutez Nigate depuis les sources, lancez `swift run nigate --help` à la racine du projet pour afficher les commandes disponibles. Aucun lien global n’est nécessaire. `-i` et `-u` modifient les dépendances partagées du système. Les options `--uninstall-cli` et `--uninstall` du tableau nécessitent une app installée.
+
 Exécutez les commandes dans Terminal. `nigate` ne monte pas de volumes.
 
 | Commande | Effet |
@@ -350,7 +352,7 @@ Si l’autre édition reste installée, `nigate --uninstall` conserve les donné
 
 Au premier lancement depuis l’emplacement standard, Nigate tente de créer un lien symbolique à l’emplacement `/usr/local/bin/nigate` si celui-ci est libre et si le lanceur est exécutable. Un lancement depuis une image disque ne compte pas. Nigate demande une autorisation d’administrateur si nécessaire.
 
-Dans **Réglages** → **Outil en ligne de commande**, cliquez sur **Installer**. Si l’outil est déjà installé, vous pouvez aussi le désinstaller ici. Déplacer l’app dans le Finder laisse un lien brisé. Après avoir réinstallé Nigate, vous pouvez réparer ici un lien brisé laissé par l’autre édition. Nigate n’écrase aucune autre commande.
+Dans **Réglages** → **Avancé** → **Outil en ligne de commande**, cliquez sur **Installer**. Si l’outil est déjà installé, vous pouvez aussi le désinstaller ici. Déplacer l’app dans le Finder laisse un lien brisé. Après avoir réinstallé Nigate, vous pouvez réparer ici un lien brisé laissé par l’autre édition. Nigate n’écrase aucune autre commande.
 
 En présence d’un ancien alias, cliquez sur **Installer et réparer** ou **Réparer l’alias**. La réparation met en commentaire l’ancien alias qui pointe vers `nigate.shortcut` dans `~/.zshrc`. Rouvrez ensuite Terminal.
 

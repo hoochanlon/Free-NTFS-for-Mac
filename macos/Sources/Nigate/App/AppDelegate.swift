@@ -22,7 +22,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     var model: AppModel? {
         didSet { applyPendingRoute() }
     }
-    private var pendingTab: AppTab?
+    private var pendingTab = SwiftPMCommand.current?.tab
     let menuLocalization = MainMenuLocalization()
 
     func application(_ application: NSApplication, open urls: [URL]) {
@@ -63,7 +63,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 .activate(options: [.activateAllWindows])
             DistributedNotificationCenter.default().postNotificationName(
                 .nigateReveal,
-                object: nil,
+                object: SwiftPMCommand.current?.tab?.rawValue,
                 userInfo: nil,
                 deliverImmediately: true
             )
@@ -71,7 +71,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         DistributedNotificationCenter.default().addObserver(
             self,
-            selector: #selector(revealFromSecondLaunch),
+            selector: #selector(revealFromSecondLaunch(_:)),
             name: .nigateReveal,
             object: nil
         )
@@ -201,8 +201,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    @objc private func revealFromSecondLaunch() {
-        model?.revealMainWindow()
+    @objc private func revealFromSecondLaunch(_ notification: Notification) {
+        // SwiftPM 不走 Launch Services。只转交页面，不执行来自通知的命令。
+        guard NigateBuildConfig.isSwiftPM, let target = notification.object as? String,
+              let tab = AppTab(rawValue: target), tab == .devices || tab == .settings else {
+            model?.revealMainWindow()
+            return
+        }
+        pendingTab = tab
+        applyPendingRoute()
     }
 }
 

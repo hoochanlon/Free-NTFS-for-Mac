@@ -39,11 +39,32 @@ final class CommandLineToolTests: XCTestCase {
         return defaults
     }
 
-    func testSettingsKeepsUninstallAndRepairAccessible() async {
-        XCTAssertFalse(CommandLineToolUI.shouldShowSettings(status: .unavailable))
-        for status in [CommandLineTool.Status.available, .installed, .stale, .conflict] {
-            XCTAssertTrue(CommandLineToolUI.shouldShowSettings(status: status))
-        }
+    func testSourceAndUnavailableSettingsAreInformativeWithoutLinkActions() async {
+        let source = CommandLineToolUI(isSwiftPM: true)
+        XCTAssertEqual(source.statusLabel, L10n.t("settings.commandLineTool.sourceStatus"))
+        XCTAssertEqual(source.detail, L10n.t("settings.commandLineTool.sourceDescription"))
+        XCTAssertEqual(source.commandOrPath, "swift run nigate --help")
+        XCTAssertFalse(source.canPerformAction)
+
+        let unavailable = CommandLineToolUI(isSwiftPM: false)
+        XCTAssertEqual(unavailable.statusLabel, L10n.t("settings.commandLineTool.unavailableStatus"))
+        XCTAssertEqual(unavailable.detail, L10n.t("settings.commandLineTool.unavailable"))
+        XCTAssertNil(unavailable.commandOrPath)
+        XCTAssertFalse(unavailable.canPerformAction)
+    }
+
+    func testSourceBuildCannotReplaceOrRemoveInstalledLink() async throws {
+        let f = try fixture()
+        try await f.tool.install()
+        let dev = CommandLineTool(bundleURL: f.root.appendingPathComponent(".build/debug"), root: f.root)
+        let defaults = try firstLaunchDefaults()
+        XCTAssertEqual(dev.status(), .unavailable)
+        XCTAssertEqual(dev.installOnFirstLaunch(defaults: defaults), .skipped)
+        XCTAssertThrowsError(try dev.installLink())
+        XCTAssertThrowsError(try dev.uninstall())
+        XCTAssertThrowsError(try dev.repairLink())
+        XCTAssertEqual(f.tool.status(), .installed)
+        XCTAssertEqual(f.tool.installOnFirstLaunch(defaults: defaults), .installed)
     }
 
     func testUninstallLeavesAppAndRespectsFirstLaunchOptOut() async throws {

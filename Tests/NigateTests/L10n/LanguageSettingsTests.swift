@@ -151,6 +151,30 @@ final class LanguageSettingsTests: XCTestCase {
         }
     }
 
+    func testCommandLineToolHintAndGuidePathInEveryLanguage() throws {
+        for language in AppLanguage.allCases where language != .system {
+            let code = language.rawValue
+            let url = try XCTUnwrap(L10n.resource("Locales/\(code).json"))
+            let json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+            let settings = try XCTUnwrap(json["settings"] as? [String: Any])
+            let advanced = try XCTUnwrap(settings["advanced"] as? String, code)
+            let tool = try XCTUnwrap(settings["commandLineTool"] as? [String: String], code)
+            let title = try XCTUnwrap(tool["title"], code)
+            let description = try XCTUnwrap(tool["description"], code)
+            XCTAssertTrue(description.contains("{command}") && description.contains("{help}"), code)
+            for key in ["staleStatus", "conflictStatus", "sourceStatus", "sourceDescription", "unavailableStatus", "unavailable"] {
+                XCTAssertFalse(try XCTUnwrap(tool[key], code).isEmpty, "\(code): \(key)")
+            }
+
+            let guideURL = try XCTUnwrap(L10n.resource("Help/help.\(code).md"))
+            let guide = try String(contentsOf: guideURL, encoding: .utf8)
+            XCTAssertTrue(guide.contains("`\(SwiftPMCommand.helpCommand)`"), code)
+            XCTAssertTrue(guide.split(whereSeparator: \.isNewline).contains { line in
+                line.contains(advanced) && line.contains(title)
+            }, code)
+        }
+    }
+
     func testConfirmEjectUsesLocalizedButtonNameInEveryLanguage() throws {
         for language in AppLanguage.allCases where language != .system {
             let url = try XCTUnwrap(L10n.resource("Locales/\(language.rawValue).json"))

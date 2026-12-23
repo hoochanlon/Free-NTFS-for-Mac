@@ -326,6 +326,8 @@ Turning off just that option leaves the current lock in place. Turning off **Sta
 
 **Command Line Tool: the built-in `nigate` launcher**
 
+When running from source, run `swift run nigate --help` from the project root to see available commands. No global link is needed. `-i` and `-u` affect system-wide dependencies. The `--uninstall-cli` and `--uninstall` options below require an installed app.
+
 Run one command at a time in Terminal. `nigate` doesn’t mount volumes.
 
 | Command | Action |
@@ -352,7 +354,7 @@ Eject all FUSE volumes before removing dependencies. Run `nigate -u` without `su
 
 On first launch from its standard location, Nigate tries to create the symlink at `/usr/local/bin/nigate` if the launcher is executable and the path is free. Opening the app from a disk image doesn’t count. Nigate asks for administrator approval if needed.
 
-In **Settings** → **Command Line Tool**, choose **Install** to add the command. If it’s already installed, you can remove it there too. Dragging the app out of its standard location leaves a broken link. After reinstalling Nigate, you can repair a broken link left by the other edition in the same settings pane. Nigate never overwrites other commands.
+In **Settings** → **Advanced** → **Command Line Tool**, choose **Install** to add the command. If it’s already installed, you can remove it there too. Dragging the app out of its standard location leaves a broken link. After reinstalling Nigate, you can repair a broken link left by the other edition in the same settings pane. Nigate never overwrites other commands.
 
 For an old alias, choose **Install and Repair** or **Repair Alias**. Repair comments out the old alias pointing to `nigate.shortcut` in `~/.zshrc`. Reopen Terminal afterward.
 
