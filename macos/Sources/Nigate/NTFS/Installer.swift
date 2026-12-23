@@ -300,15 +300,41 @@ enum Installer {
         try process.run()
     }
 
-    static func dependencyScript(language: AppLanguage) -> String {
+    static func terminalLanguage(environment: [String: String]) -> AppLanguage {
+        let locale = ["LC_ALL", "LC_MESSAGES", "LANG"].compactMap { environment[$0] }
+            .first { !$0.isEmpty } ?? "C"
+        let identifier = String(locale.prefix { $0 != "." }).replacingOccurrences(of: "_", with: "-")
+        let language = L10n.systemLanguage(for: identifier)
+        // 命令行帮助对 C 和未支持的语言默认使用英文。
+        return language == .zhCN && !identifier.hasPrefix("zh") ? .en : language
+    }
+
+    static func runInCurrentTerminal() -> Never {
+        guard isatty(STDIN_FILENO) == 1, geteuid() != 0 else {
+            FileHandle.standardError.write(Data("nigate: run --install-deps in a terminal without sudo.\n".utf8))
+            exit(1)
+        }
+        let language = terminalLanguage(environment: ProcessInfo.processInfo.environment)
+        let script = dependencyScript(language: language, inCurrentTerminal: true)
+        // 替换当前进程，让安装器直接接收终端输入、Ctrl+C，并将退出状态返回给调用方。
+        var argv = ["/bin/bash", "-c", script, "nigate"].map { strdup($0) } + [nil]
+        execv("/bin/bash", &argv)
+        perror("nigate: /bin/bash")
+        exit(1)
+    }
+
+    static func dependencyScript(language: AppLanguage, inCurrentTerminal: Bool = false) -> String {
         let copy = InstallerCopy.resolve(language)
+        // 只有 GUI 会生成临时文件、另开窗口。bash -c 的 $0 不是脚本路径。
+        let removeScript = inCurrentTerminal ? "" : #"rm -f "$0""#
+        let pause = inCurrentTerminal ? "" : "echo \(shellQuote(copy.pressEnter)); read -r"
         return """
         #!/bin/bash
         set -u
         export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/usr/local/sbin:/usr/bin:/bin:/usr/sbin:/sbin"
         BREW_INSTALLER=""
         cleanup() {
-          rm -f "$0"
+          \(removeScript)
           if [[ -n "$BREW_INSTALLER" ]]; then rm -f "$BREW_INSTALLER"; fi
         }
         trap cleanup EXIT
@@ -320,8 +346,7 @@ enum Installer {
         echo
         if [[ "$(/usr/bin/sw_vers -productVersion 2>/dev/null)" < "14.0" ]]; then
           echo "\(copy.macosTooOld)"
-          echo "\(copy.pressEnter)"
-          read -r
+          \(pause)
           exit 1
         fi
         clt_ready() {
@@ -343,8 +368,7 @@ enum Installer {
             fi
             if [ "$WAITED" -ge 1800 ]; then
               echo "\(copy.cltTimeout)"
-              echo "\(copy.pressEnter)"
-              read -r
+              \(pause)
               exit 1
             fi
           done
@@ -391,26 +415,23 @@ enum Installer {
           fi
           if [[ "$FETCH_OK" -ne 1 ]]; then
             echo "\(copy.brewFailed)"
-            echo "\(copy.pressEnter)"
-            read -r
+            \(pause)
             exit 1
           fi
-          NONINTERACTIVE=1 /bin/bash "$BREW_INSTALLER"
+          \(inCurrentTerminal ? "" : "NONINTERACTIVE=1 ")/bin/bash "$BREW_INSTALLER"
           BREW_STATUS=$?
           rm -f "$BREW_INSTALLER"
           BREW_INSTALLER=""
           if [[ "$BREW_STATUS" -ne 0 ]]; then
             echo "\(copy.brewFailed)"
-            echo "\(copy.pressEnter)"
-            read -r
+            \(pause)
             exit 1
           fi
           activate_brew
           BREW="$(find_brew || true)"
           if [[ -z "$BREW" ]]; then
             echo "\(copy.brewFailed)"
-            echo "\(copy.pressEnter)"
-            read -r
+            \(pause)
             exit 1
           fi
         fi
@@ -432,8 +453,7 @@ enum Installer {
         echo "\(copy.installingFswatch)"
         "$BREW" install fswatch || true
         echo "\(copy.done)"
-        echo "\(copy.pressEnter)"
-        read -r
+        \(pause)
         """
     }
 

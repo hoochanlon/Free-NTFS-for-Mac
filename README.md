@@ -6,14 +6,6 @@
 
 <p align="center">免費開源的 NTFS 讀寫工具，適用於 macOS 14 以上版本。</p>
 
-<p align="center">
-  <a href="./LICENSE"><img src="./assets/images/license/mit-license.svg" alt="MIT 授權條款" width="56" height="56" align="middle" /></a>
-  &emsp;
-  <a href="mailto:hoochanlon@outlook.com"><img src="./assets/images/badges/hwuchenglung.svg" alt="作者胡成龍的簽名（點此寄信給作者）" width="88" align="middle" /></a>
-  &emsp;
-  <img src="./assets/images/badges/madewithlove-2.svg" alt="用愛製作" width="100" align="middle" />
-</p>
-
 <div class="language-switcher" align="center" markdown="1">
 
 **國家／語言：** [<img src="./assets/images/flags/tw.svg" alt="" width="18" height="18" align="texttop" />&nbsp;正體中文](README.md) &nbsp;·&nbsp;
@@ -31,6 +23,16 @@
   <span class="download-note">Full 完整版與 Lite 精簡版都支援 NTFS 讀寫和換膚。只有完整版提供內建指南手冊。</span><br />
   <a href="https://github.com/hoochanlon/Free-NTFS-for-Mac/releases/latest">更新說明</a> &nbsp;·&nbsp; <a href="https://github.com/hoochanlon/Free-NTFS-for-Mac/releases">歷代版本</a>
 </p>
+
+<p class="author-badges" align="center">
+  <a href="./LICENSE"><img src="./assets/images/license/mit-license.svg" alt="MIT 授權條款" width="56" height="56" align="middle" /></a>
+  &emsp;
+  <a href="mailto:hoochanlon@outlook.com"><img src="./assets/images/badges/hwuchenglung.svg" alt="作者胡成龍的簽名（點此寄信給作者）" width="88" align="middle" /></a>
+  &emsp;
+  <img src="./assets/images/badges/madewithlove-2.svg" alt="用愛製作" width="100" align="middle" />
+</p>
+
+<p class="special-thanks" align="center"><strong>特別感謝</strong>那位在課程網頁上留下台語歌曲《海海人生》的中教大朋友。</p>
 
 ## 快速入門
 
@@ -127,23 +129,6 @@ swift test                       # 執行測試
 
 用瀏覽器開啟 `http://127.0.0.1:4173/`，即可在頁面頂端切換簡體中文、正體中文、英文和日文。儲存 `README*.md`、`assets/css/theme.css` 或 `assets/js/theme.js` 後，頁面會自動重新整理。在「終端機」按下 `Ctrl+C` 即可停止預覽。
 
-## ninja 命令列指令稿
-
-`ninja/` 目錄下的 Bash 指令稿可以獨立執行，不需要開啟 Nigate。詳情請參閱 [Ninja 使用說明（簡體中文）](ninja/README.md)。
-
-| 指令稿 | 用途 |
-| --- | --- |
-| [`nigate.sh`](ninja/nigate.sh) | 持續偵測新接上的 NTFS 卷宗，透過 macFUSE 和 `ntfs-3g` 重新掛載為可讀寫模式。 |
-| [`kamui.sh`](ninja/kamui.sh) | 透過 `anylinuxfs` 掛載或卸載 Linux 分割區，查看掛載狀態。 |
-| [`kunai.sh`](ninja/kunai.sh) | 安裝 macFUSE、`ntfs-3g-mac` 等 NTFS 讀寫所需的相依項目。 |
-| [`ninpo.sh`](ninja/ninpo.sh) | 移除 NTFS 相關的相依項目，可選擇保留 Homebrew。 |
-| [`shuriken.sh`](ninja/shuriken.sh) | 查看 Gatekeeper 和系統完整性保護（SIP）的狀態，管理應用程式的執行權限。 |
-
-`kamui-lang.sh` 和 `shuriken-lang.sh` 分別為對應的主指令稿提供簡體中文和英文提示。請將兩者與各自的主指令稿放在同一個目錄，不必單獨執行。
-
-> [!WARNING]
-> `nigate.sh` 和 `kunai.sh` 會嘗試停用整個系統的 Gatekeeper。執行前請先檢查指令稿內容。
-
 ## 意見回饋與支持
 
 <div align="center" markdown="1">
@@ -154,5 +139,4 @@ swift test                       # 執行測試
 
 </div>
 
-<p align="center">感謝所有<a href="ACKNOWLEDGMENTS.md">貢獻者</a>。<br>
-也謝謝那位在課程網頁上留下《海海人生》的中教大朋友。</p>
+<p align="center">感謝所有<a href="ACKNOWLEDGMENTS.md">貢獻者</a>。</p>

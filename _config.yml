@@ -29,11 +29,11 @@ wallpapers:
 # wallpaper 填入 assets/wallpapers/ 下的圖片檔名（含副檔名）。
 # 多首歌可以共用一張圖；留空或找不到檔案時使用網頁預設背景。
 music_playlist:
-  - path: "空氣中的視聽與幻覺/蘇打綠 - 空氣中的視聽與幻覺.mp3"
-    wallpaper: "空氣中的視聽與幻覺.jpg"
-    enabled: true
   - path: "海海人生/王傑 - 海海人生.mp3"
     wallpaper: "臺中火車站（舊）.jpg"
+    enabled: true
+  - path: "空氣中的視聽與幻覺/蘇打綠 - 空氣中的視聽與幻覺.mp3"
+    wallpaper: "空氣中的視聽與幻覺.jpg"
     enabled: true
   - path: "我愛台妹/熱狗&張震嶽 - 我愛台妹.mp3"
     wallpaper: "我愛台妹.jpg"

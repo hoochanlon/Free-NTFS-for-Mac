@@ -324,15 +324,23 @@ Als **Methode zum Aktivieren von Volumes** ist `ntfs-3g` (Kompatibilität) mit m
 
 **Befehlszeilenwerkzeug: das integrierte Startprogramm `nigate`**
 
-Verwenden Sie im Terminal höchstens eine Option pro Aufruf. Das Startprogramm öffnet nur die App oder eine Ansicht oder gibt Informationen aus. Es hängt keine Volumes ein und ist nicht das eigenständige Skript in `ninja/`.
+Führen Sie die Befehle im Terminal aus. `nigate` hängt keine Volumes ein.
 
 | Befehl | Funktion |
 | --- | --- |
 | `nigate` | Hauptfenster öffnen. |
 | `nigate -d` oder `nigate --devices` | **NTFS-Geräte** öffnen. |
 | `nigate -s` oder `nigate --settings` | **Einstellungen** öffnen. |
+| `nigate -i` oder `nigate --install-deps` | Abhängigkeiten für den NTFS-Lese- und Schreibzugriff im aktuellen Terminal installieren. |
+| `nigate -u` oder `nigate --uninstall-deps` | `ntfs-3g`, macFUSE und `fswatch` entfernen. Homebrew und die Xcode Command Line Tools bleiben erhalten. |
 | `nigate -h` oder `nigate --help` | Hilfe im Terminal anzeigen. |
 | `nigate -v` oder `nigate --version` | Version anzeigen. |
+
+Werfen Sie alle FUSE-Volumes aus und führen Sie `nigate -u` ohne `sudo` aus. Mit `--with-homebrew` entfernen Sie zusätzlich Homebrew, mit `--with-clt` die separat installierten Xcode Command Line Tools. Sie können beide Optionen kombinieren: `nigate -u --with-homebrew --with-clt`. Bestätigen Sie jede Entfernung einzeln mit `y` oder drücken Sie die Eingabetaste, um die Komponente zu behalten.
+
+**Achtung:** Beim Entfernen von Homebrew werden auch andere darüber installierte Pakete gelöscht. Das Entfernen der Befehlszeilentools kann Homebrew, Git und Builds beeinträchtigen. Xcode selbst bleibt erhalten.
+
+`nigate -i` verwendet das Installationsprogramm der App und installiert bei Bedarf die Xcode Command Line Tools, Homebrew, macFUSE und `ntfs-3g`. Es versucht auch, das optionale Tool `fswatch` zu installieren. Führen Sie den Befehl ohne `sudo` aus, folgen Sie den Systemhinweisen und prüfen Sie anschließend die Abhängigkeiten erneut in Nigate.
 
 Beim ersten Start aus `/Applications/Nigate.app` versucht Nigate, unter `/usr/local/bin/nigate` einen Link anzulegen, sofern das Startprogramm ausführbar und der Pfad frei ist. Ein Start vom Disk-Image zählt nicht. Nigate fragt bei Bedarf nach Administratorrechten und überschreibt keinen vorhandenen Befehl.
 

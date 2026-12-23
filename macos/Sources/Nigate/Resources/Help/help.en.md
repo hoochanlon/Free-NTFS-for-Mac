@@ -326,15 +326,23 @@ Turning off just that option leaves the current lock in place. Turning off **Sta
 
 **Command Line Tool: the built-in `nigate` launcher**
 
-In Terminal, use at most one option at a time. The launcher only opens the app, navigates to a page, or prints information. It doesn’t mount volumes and isn’t the standalone script in `ninja/`.
+Run one command at a time in Terminal. `nigate` doesn’t mount volumes.
 
 | Command | Action |
 | --- | --- |
 | `nigate` | Open the main window. |
 | `nigate -d` or `nigate --devices` | Open **NTFS Devices**. |
 | `nigate -s` or `nigate --settings` | Open **Settings**. |
+| `nigate -i` or `nigate --install-deps` | Install NTFS read/write dependencies in the current terminal. |
+| `nigate -u` or `nigate --uninstall-deps` | Remove `ntfs-3g`, macFUSE and `fswatch`. Keep Homebrew and Xcode Command Line Tools. |
 | `nigate -h` or `nigate --help` | Print usage in Terminal. |
 | `nigate -v` or `nigate --version` | Print the version. |
+
+Eject all FUSE volumes, then run `nigate -u` without `sudo`. Add `--with-homebrew` to remove Homebrew or `--with-clt` to remove standalone Xcode Command Line Tools. You can combine them: `nigate -u --with-homebrew --with-clt`. At each separate prompt, type `y` to remove that item or press Return to keep it.
+
+**Warning:** Removing Homebrew also deletes other packages it installed. Removing Command Line Tools may affect Homebrew, Git and builds, but doesn’t remove Xcode itself.
+
+`nigate -i` uses the app’s installer to set up Xcode Command Line Tools, Homebrew, macFUSE, and `ntfs-3g` as needed. It also tries to install the optional `fswatch` utility. Run it without `sudo`, follow the system prompts, then check dependencies again in Nigate.
 
 On first launch from `/Applications/Nigate.app`, Nigate tries to create a link at `/usr/local/bin/nigate` if the launcher is executable and the path is free. Opening the app from a disk image doesn’t count. Nigate asks for administrator approval if needed and never overwrites an existing command.
 

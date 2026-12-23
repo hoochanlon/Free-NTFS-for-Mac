@@ -324,15 +324,23 @@ Le **Moteur de montage** par défaut est `ntfs-3g` (compatibilité) avec macFUSE
 
 **Outil en ligne de commande : le lanceur intégré `nigate`**
 
-Dans Terminal, utilisez au plus une option par commande. Le lanceur sert uniquement à ouvrir l’app, à accéder à une page ou à afficher des informations. Il ne monte pas de volumes et se distingue du script autonome du dossier `ninja/`.
+Exécutez les commandes dans Terminal. `nigate` ne monte pas de volumes.
 
 | Commande | Effet |
 | --- | --- |
 | `nigate` | Ouvre la fenêtre principale. |
 | `nigate -d` ou `nigate --devices` | Ouvre **Périphériques NTFS**. |
 | `nigate -s` ou `nigate --settings` | Ouvre **Réglages**. |
+| `nigate -i` ou `nigate --install-deps` | Installe les dépendances de lecture et d’écriture NTFS dans le terminal actuel. |
+| `nigate -u` ou `nigate --uninstall-deps` | Supprimer `ntfs-3g`, macFUSE et `fswatch`. Conserver Homebrew et les outils en ligne de commande Xcode. |
 | `nigate -h` ou `nigate --help` | Affiche l’aide dans Terminal. |
 | `nigate -v` ou `nigate --version` | Affiche la version. |
+
+Éjectez tous les volumes FUSE, puis exécutez `nigate -u` sans `sudo`. Ajoutez `--with-homebrew` pour supprimer aussi Homebrew ou `--with-clt` pour supprimer les outils en ligne de commande Xcode installés séparément. Vous pouvez combiner les deux : `nigate -u --with-homebrew --with-clt`. Pour chaque élément, tapez `y` pour confirmer ou appuyez sur Retour pour le conserver.
+
+**Attention :** la suppression de Homebrew efface aussi les autres paquets qu’il a installés. Celle des outils en ligne de commande peut affecter Homebrew, Git et la compilation, mais ne supprime pas Xcode.
+
+`nigate -i` utilise le programme d’installation de l’app pour installer au besoin les outils en ligne de commande Xcode, Homebrew, macFUSE et `ntfs-3g`. Il tente aussi d’installer l’utilitaire facultatif `fswatch`. Exécutez la commande sans `sudo`, suivez les instructions du système, puis vérifiez à nouveau les dépendances dans Nigate.
 
 Au premier lancement depuis `/Applications/Nigate.app`, Nigate tente de créer un lien à l’emplacement `/usr/local/bin/nigate` si celui-ci est libre et si le lanceur est exécutable. Un lancement depuis une image disque ne compte pas. Nigate demande une autorisation d’administrateur si nécessaire et n’écrase aucune commande existante.
 

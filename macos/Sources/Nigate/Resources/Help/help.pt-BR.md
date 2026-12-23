@@ -329,15 +329,23 @@ O **Método de montagem** padrão é o `ntfs-3g` (compatibilidade) com o macFUSE
 
 **Ferramenta de linha de comando: iniciador integrado `nigate`**
 
-No Terminal, use no máximo uma opção por vez. O iniciador só abre o app, leva você a uma seção ou exibe informações. Ele não monta volumes e não é o script independente da pasta `ninja/`.
+Execute os comandos no Terminal. O comando `nigate` não monta volumes.
 
 | Comando | Resultado |
 | --- | --- |
 | `nigate` | Abre a janela principal. |
 | `nigate -d` ou `nigate --devices` | Abre **Dispositivos NTFS**. |
 | `nigate -s` ou `nigate --settings` | Abre **Ajustes**. |
+| `nigate -i` ou `nigate --install-deps` | Instala as dependências de leitura e gravação em NTFS no terminal atual. |
+| `nigate -u` ou `nigate --uninstall-deps` | Remove `ntfs-3g`, macFUSE e `fswatch`. Mantém o Homebrew e as ferramentas de linha de comando do Xcode. |
 | `nigate -h` ou `nigate --help` | Mostra como usar o comando no Terminal. |
 | `nigate -v` ou `nigate --version` | Mostra a versão. |
+
+Ejete todos os volumes FUSE e execute `nigate -u` sem `sudo`. Adicione `--with-homebrew` para remover também o Homebrew ou `--with-clt` para remover as ferramentas de linha de comando instaladas separadamente. Você pode combinar as opções: `nigate -u --with-homebrew --with-clt`. Para cada item, digite `y` para confirmar ou pressione Return para mantê-lo.
+
+**Atenção:** remover o Homebrew também apaga os demais pacotes instalados por ele. Remover as ferramentas pode afetar o Homebrew, o Git e a compilação, mas não remove o Xcode.
+
+`nigate -i` usa o instalador do app para instalar as ferramentas de linha de comando do Xcode, o Homebrew, o macFUSE e o `ntfs-3g` conforme necessário. Também tenta instalar o utilitário opcional `fswatch`. Execute o comando sem `sudo`, siga as instruções do sistema e verifique as dependências novamente no Nigate.
 
 Na primeira vez que você abre o app em `/Applications/Nigate.app`, o Nigate tenta criar um link em `/usr/local/bin/nigate` se o iniciador for executável e o caminho estiver livre. Abrir o app a partir de uma imagem de disco não conta como primeira tentativa. O Nigate pede autorização de administrador se necessário e não sobrescreve comandos existentes.
 

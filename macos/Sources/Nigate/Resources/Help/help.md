@@ -328,15 +328,23 @@ Nigate 扫描卷时会尝试自动读写，主窗口不必打开。如系统要�
 
 **命令行工具：内置启动器 `nigate`**
 
-在终端中使用，每次最多带一个选项。它不是挂载命令，也不是项目 `ninja/` 目录中的独立脚本。
+在终端中使用，每次执行一个命令。`nigate` 不直接挂载卷。
 
 | 命令 | 用途 |
 | --- | --- |
 | `nigate` | 打开 Nigate 主窗口。 |
 | `nigate -d` 或 `nigate --devices` | 打开「NTFS 卷」。 |
 | `nigate -s` 或 `nigate --settings` | 打开「设置」。 |
+| `nigate -i` 或 `nigate --install-deps` | 在当前终端一键安装 NTFS 读写依赖。 |
+| `nigate -u` 或 `nigate --uninstall-deps` | 一键卸载 `ntfs-3g`、macFUSE 和 `fswatch`，保留 Homebrew 和 Xcode 命令行工具。 |
 | `nigate -h` 或 `nigate --help` | 在终端显示用法。 |
 | `nigate -v` 或 `nigate --version` | 显示版本。 |
+
+卸载前请先弹出所有 FUSE 卷，直接运行 `nigate -u`，不要加 `sudo`。如需同时卸载 Homebrew，可追加 `--with-homebrew`；如需卸载独立的 Xcode 命令行工具，可追加 `--with-clt`。两项可以合用：`nigate -u --with-homebrew --with-clt`。终端会逐项询问，输入 `y` 确认，直接回车保留该项。
+
+**注意：**卸载 Homebrew 也会删除它安装的其他软件包。卸载命令行工具可能影响 Homebrew、Git 和编译，但不会删除 Xcode 本身。
+
+`nigate -i` 与「系统依赖」中的「一键安装依赖」使用同一套安装流程。它会按需安装 Xcode 命令行工具、Homebrew、macFUSE 和 `ntfs-3g`，并尝试安装可选的 `fswatch`。请直接运行，不要加 `sudo`。按系统提示完成授权后，回到「系统依赖」点「检查依赖」。
 
 将应用放到 `/Applications/Nigate.app` 后首次启动时，若内置启动器可执行且路径空闲，应用会尝试在 `/usr/local/bin/nigate` 创建链接。直接从磁盘映像启动不计入这次尝试。需要管理员权限时由你确认，不会覆盖同名命令。
 

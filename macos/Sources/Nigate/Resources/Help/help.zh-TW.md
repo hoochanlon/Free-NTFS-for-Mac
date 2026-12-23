@@ -328,15 +328,23 @@ Nigate 掃描卷宗時會嘗試自動讀寫，不必開著主視窗。如需管�
 
 **命令列工具：內建啟動器 `nigate`**
 
-在「終端機」中使用，每次最多指定一個選項。這不是掛載指令，也不是專案 `ninja/` 目錄中的獨立指令稿。
+在「終端機」中使用，每次執行一個指令。`nigate` 不會直接掛載卷宗。
 
 | 指令 | 用途 |
 | --- | --- |
 | `nigate` | 開啟 Nigate 主視窗。 |
 | `nigate -d` 或 `nigate --devices` | 開啟「NTFS 卷宗」。 |
 | `nigate -s` 或 `nigate --settings` | 開啟「設定」。 |
+| `nigate -i` 或 `nigate --install-deps` | 在目前的終端機一鍵安裝 NTFS 讀寫所需的相依項目。 |
+| `nigate -u` 或 `nigate --uninstall-deps` | 一鍵移除 `ntfs-3g`、macFUSE 和 `fswatch`，保留 Homebrew 和 Xcode 命令列工具。 |
 | `nigate -h` 或 `nigate --help` | 在「終端機」顯示使用方式。 |
 | `nigate -v` 或 `nigate --version` | 顯示版本。 |
+
+移除前請先退出所有 FUSE 卷宗，直接執行 `nigate -u`，不要加上 `sudo`。若要一併移除 Homebrew，請加上 `--with-homebrew`；若要移除獨立的 Xcode 命令列工具，請加上 `--with-clt`。兩者可合用：`nigate -u --with-homebrew --with-clt`。終端機會逐一詢問，輸入 `y` 確認，直接按 Return 保留該項。
+
+**注意：**移除 Homebrew 也會刪除它安裝的其他套件。移除命令列工具可能影響 Homebrew、Git 和編譯，但不會刪除 Xcode 本身。
+
+`nigate -i` 使用與應用程式相同的安裝流程，視需要安裝 Xcode 命令列工具、Homebrew、macFUSE 和 `ntfs-3g`，並嘗試安裝選用的 `fswatch`。請直接執行，不要加上 `sudo`。依照系統提示完成授權後，請回到應用程式重新檢查相依項目。
 
 首次從 `/Applications/Nigate.app` 啟動時，如果內建啟動器可以執行，且 `/usr/local/bin/nigate` 尚未被占用，App 會嘗試在此建立連結。從磁碟映像檔開啟不算首次啟動。需要管理者權限時會先請你確認，不會覆寫同名指令。
 

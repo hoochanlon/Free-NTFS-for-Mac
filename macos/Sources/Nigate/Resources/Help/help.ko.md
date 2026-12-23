@@ -331,15 +331,23 @@ Nigate 볼륨 카드에 표시되는 사용 가능한 공간은 Mac에 남은 �
 
 **명령줄 도구: 내장 실행기 `nigate`**
 
-`nigate`는 앱이나 특정 탭을 여는 명령어이며, 볼륨을 마운트하지 않습니다. 옵션은 한 번에 하나만 사용하십시오. 프로젝트의 `ninja/` 폴더에 있는 독립 실행형 스크립트와는 별개입니다.
+터미널에서 실행하십시오. `nigate`는 볼륨을 마운트하지 않습니다.
 
 | 명령어 | 기능 |
 | --- | --- |
 | `nigate` | Nigate 메인 윈도우를 엽니다. |
 | `nigate -d` 또는 `nigate --devices` | **NTFS 기기** 탭을 엽니다. |
 | `nigate -s` 또는 `nigate --settings` | **설정** 탭을 엽니다. |
+| `nigate -i` 또는 `nigate --install-deps` | 현재 터미널에서 NTFS 읽기 및 쓰기에 필요한 종속 항목을 설치합니다. |
+| `nigate -u` 또는 `nigate --uninstall-deps` | `ntfs-3g`, macFUSE, `fswatch`를 제거하고 Homebrew와 Xcode Command Line Tools는 유지합니다. |
 | `nigate -h` 또는 `nigate --help` | 터미널에 사용법을 표시합니다. |
 | `nigate -v` 또는 `nigate --version` | 버전을 표시합니다. |
+
+모든 FUSE 볼륨을 추출한 후 `sudo` 없이 `nigate -u`를 실행하십시오. Homebrew도 제거하려면 `--with-homebrew`를, 독립형 Xcode Command Line Tools도 제거하려면 `--with-clt`를 추가하십시오. `nigate -u --with-homebrew --with-clt`처럼 함께 사용할 수 있습니다. 각 항목의 확인 메시지에서 `y`를 입력하면 제거하고 Return만 누르면 유지합니다.
+
+**주의:** Homebrew를 제거하면 다른 패키지도 삭제됩니다. 명령줄 도구를 제거하면 Homebrew, Git, 빌드에 영향을 줄 수 있지만 Xcode 자체는 유지됩니다.
+
+`nigate -i`는 앱과 동일한 설치 프로그램으로 필요에 따라 Xcode Command Line Tools, Homebrew, macFUSE, `ntfs-3g`를 설치합니다. 선택 사항인 `fswatch` 설치도 시도합니다. `sudo` 없이 실행하고 시스템 안내에 따라 승인한 다음 앱에서 종속 항목을 다시 확인하십시오.
 
 `/Applications/Nigate.app`에서 처음 앱을 열면 내장 실행기를 실행할 수 있고 `/usr/local/bin/nigate` 경로가 비어 있는 경우에만 해당 경로에 링크 생성을 시도합니다. 디스크 이미지에서 직접 연 경우는 첫 실행으로 계산하지 않습니다. 관리자 권한이 필요하면 승인을 요청하며, 같은 이름의 기존 명령어를 덮어쓰지 않습니다.
 

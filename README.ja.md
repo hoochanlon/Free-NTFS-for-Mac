@@ -6,14 +6,6 @@
 
 <p align="center">macOS 14 以降で NTFS ドライブを読み書きできる、無料のオープンソースアプリです。</p>
 
-<p align="center">
-  <a href="./LICENSE"><img src="./assets/images/license/mit-license.svg" alt="MIT ライセンス" width="56" height="56" align="middle" /></a>
-  &emsp;
-  <a href="mailto:hoochanlon@outlook.com"><img src="./assets/images/badges/hwuchenglung.svg" alt="作者・胡成龍の署名（クリックして作者にメールを送る）" width="88" align="middle" /></a>
-  &emsp;
-  <img src="./assets/images/badges/madewithlove-2.svg" alt="愛を込めて制作" width="100" align="middle" />
-</p>
-
 <div class="language-switcher" align="center" markdown="1">
 
 **国／言語：** [<img src="./assets/images/flags/tw.svg" alt="" width="18" height="18" align="texttop" />&nbsp;正體中文](README.md) &nbsp;·&nbsp;
@@ -31,6 +23,16 @@
   <span class="download-note">通常版（Full）と軽量版（Lite）はどちらも NTFS の読み書きとスキン変更に対応しています。内蔵ガイドは通常版のみです。</span><br />
   <a href="https://github.com/hoochanlon/Free-NTFS-for-Mac/releases/latest">リリースノート</a> &nbsp;·&nbsp; <a href="https://github.com/hoochanlon/Free-NTFS-for-Mac/releases">過去のバージョン</a>
 </p>
+
+<p class="author-badges" align="center">
+  <a href="./LICENSE"><img src="./assets/images/license/mit-license.svg" alt="MIT ライセンス" width="56" height="56" align="middle" /></a>
+  &emsp;
+  <a href="mailto:hoochanlon@outlook.com"><img src="./assets/images/badges/hwuchenglung.svg" alt="作者・胡成龍の署名（クリックして作者にメールを送る）" width="88" align="middle" /></a>
+  &emsp;
+  <img src="./assets/images/badges/madewithlove-2.svg" alt="愛を込めて制作" width="100" align="middle" />
+</p>
+
+<p class="special-thanks" align="center">講義のページに台湾語の歌「海海人生」を載せてくださった国立台中教育大学の方に、<strong>心より感謝します。</strong></p>
 
 ## クイックスタート
 
@@ -114,23 +116,6 @@ swift test                       # テストを実行
 
 通常版の DMG には `Nigate.app`、軽量版の DMG には `Nigate-Lite.app` が含まれます。入れ替えても設定は引き継がれます。いずれか一方をインストールしてください。標準ではアドホック署名を使用し、公証には提出しません。
 
-## ninja のコマンドラインスクリプト
-
-`ninja/` 内の Bash スクリプトは Nigate アプリとは独立して実行できます。使い方は [Ninja ガイド（英語）](ninja/README.md) を参照してください。
-
-| スクリプト | 用途 |
-| --- | --- |
-| [`nigate.sh`](ninja/nigate.sh) | 新たに接続された NTFS ボリュームを自動検出し、macFUSE と `ntfs-3g` で読み書き可能な状態に再マウントします。 |
-| [`kamui.sh`](ninja/kamui.sh) | `anylinuxfs` を使って Linux パーティションのマウント、アンマウント、マウント状態の確認を行います。 |
-| [`kunai.sh`](ninja/kunai.sh) | macFUSE や `ntfs-3g-mac` など、NTFS の読み書きに必要なソフトウェアをインストールします。 |
-| [`ninpo.sh`](ninja/ninpo.sh) | NTFS 関連の依存ソフトウェアをアンインストールします。Homebrew は残すこともできます。 |
-| [`shuriken.sh`](ninja/shuriken.sh) | Gatekeeper とシステム整合性保護（SIP）の状態を確認し、アプリの実行許可を管理します。 |
-
-`kamui-lang.sh` と `shuriken-lang.sh` は、簡体字中国語と英語のメッセージを表示するための言語ファイルです。それぞれ対応するスクリプトと同じディレクトリに置いてください。個別に実行する必要はありません。
-
-> [!WARNING]
-> `nigate.sh` と `kunai.sh` はシステム全体で Gatekeeper の無効化を試みます。実行前にスクリプトの内容を確認してください。
-
 ## お問い合わせと支援
 
 <div align="center" markdown="1">
@@ -141,5 +126,4 @@ swift test                       # テストを実行
 
 </div>
 
-<p align="center"><a href="ACKNOWLEDGMENTS.md">ご協力いただいた皆さま</a>に感謝します。<br>
-そして、講義のページに「海海人生」を載せてくださった国立台中教育大学の方にも。</p>
+<p align="center"><a href="ACKNOWLEDGMENTS.md">ご協力いただいた皆さま</a>に感謝します。</p>

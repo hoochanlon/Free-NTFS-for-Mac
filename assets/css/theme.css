@@ -384,6 +384,12 @@ html[data-wallpaper-tone='dark'] .markdown-body:is(main, .main-content) :is(pre,
   box-shadow: 0 3px 10px rgb(0 0 0 / 20%);
 }
 
+.markdown-body p.author-badges {
+  margin-top: 24px;
+  margin-bottom: 8px;
+}
+
+.markdown-body p.special-thanks,
 .markdown-body .download-note {
   font-size: 0.875em;
   text-wrap: balance;

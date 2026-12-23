@@ -18,6 +18,14 @@ final class CommandLineOptionsTests: XCTestCase {
         ))
     }
 
+    func testDependencyInstallRequiresAnExplicitStandaloneFlag() {
+        XCTAssertTrue(NigateLaunchOptions.installsDependencies(arguments: ["Nigate", "--install-deps"]))
+        for arguments in [["Nigate"], ["Nigate", "--install-deps", "--fresh"], ["Nigate", "--install-deps=true"],
+                          ["Nigate", "nigate://install-deps"], ["--install-deps"]] {
+            XCTAssertFalse(NigateLaunchOptions.installsDependencies(arguments: arguments))
+        }
+    }
+
     func testSwiftRunFreshIsIndependentOfEdition() {
         for (args, full) in [(["nigate", "--fresh"], true),
                              (["nigate", "--lite", "--fresh"], false),
@@ -50,6 +58,12 @@ final class CommandLineOptionsTests: XCTestCase {
             try fm.createDirectory(at: executable.deletingLastPathComponent(), withIntermediateDirectories: true)
             try stubbed.write(to: executable, atomically: true, encoding: .utf8)
             try fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: executable.path)
+            let binary = app.appendingPathComponent("Contents/MacOS/Nigate")
+            try fm.createDirectory(at: binary.deletingLastPathComponent(), withIntermediateDirectories: true)
+            // Stub the bundled binary too: this must never invoke a real dependency installer.
+            let stub = "#!/bin/sh\n/usr/bin/printf '%s\\n' \"$@\"\n"
+            try stub.write(to: binary, atomically: true, encoding: .utf8)
+            try fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: binary.path)
             try fm.createSymbolicLink(at: command, withDestinationURL: executable)
             let plist = try PropertyListSerialization.data(
                 fromPropertyList: ["CFBundleShortVersionString": "9.8.7"], format: .binary, options: 0
@@ -103,7 +117,8 @@ final class CommandLineOptionsTests: XCTestCase {
     func testShortOptionsMatchLongOptionsAndAppearInHelp() throws {
         let launcher = try makeLauncher()
         let help = try launcher.run(["-h"])
-        for (short, long) in [("-d", "--devices"), ("-s", "--settings"), ("-h", "--help"), ("-v", "--version")] {
+        for (short, long) in [("-d", "--devices"), ("-s", "--settings"), ("-i", "--install-deps"),
+                              ("-u", "--uninstall-deps"), ("-h", "--help"), ("-v", "--version")] {
             XCTAssertTrue(help.out.contains("nigate \(long), \(short)"), short)
             let actual = try launcher.run([short])
             let expected = try launcher.run([long])
@@ -111,7 +126,8 @@ final class CommandLineOptionsTests: XCTestCase {
             XCTAssertEqual(actual.out, expected.out, short)
             XCTAssertEqual(actual.err, "", short)
         }
-        for arguments in [["-x"], ["-ds"], ["-d", "-s"], ["-h", "extra"]] {
+        XCTAssertEqual(try launcher.run(["-i"]).out, "--install-deps\n")
+        for arguments in [["-x"], ["-ds"], ["-d", "-s"], ["-h", "extra"], ["-i", "extra"], ["--install-deps", "--devices"]] {
             let result = try launcher.run(arguments)
             XCTAssertEqual(result.status, 64)
             XCTAssertEqual(result.out, "")
@@ -119,13 +135,41 @@ final class CommandLineOptionsTests: XCTestCase {
         }
     }
 
+    func testUninstallPassesOnlyExplicitModifiersToTheBinary() throws {
+        let launcher = try makeLauncher()
+        for extra in [[], ["--with-homebrew"], ["--with-clt"], ["--with-clt", "--with-homebrew"],
+                      ["--with-homebrew", "--with-clt"]] {
+            let args = ["--uninstall-deps"] + extra
+            let options = try XCTUnwrap(UninstallOptions(arguments: ["Nigate"] + args))
+            XCTAssertEqual(options.homebrew, extra.contains("--with-homebrew"))
+            XCTAssertEqual(options.clt, extra.contains("--with-clt"))
+            for flag in ["-u", "--uninstall-deps"] {
+                let result = try launcher.run([flag] + extra)
+                XCTAssertEqual(result.status, 0)
+                XCTAssertEqual(result.out, args.joined(separator: "\n") + "\n")
+                XCTAssertEqual(result.err, "")
+            }
+        }
+        for args in [["--with-clt"], ["--with-homebrew"], ["--devices", "--with-clt"], ["--install-deps", "--with-clt"],
+                     ["--uninstall-deps", "--yes"], ["--uninstall-deps", "--with-clt", "--with-clt"],
+                     ["--uninstall-deps", "--with-homebrew", "--with-homebrew"], ["--uninstall-deps", "--install-deps"],
+                     ["--uninstall-deps", "--with-homebrew", "--with-clt", "extra"], ["nigate://uninstall-deps"]] {
+            XCTAssertNil(UninstallOptions(arguments: ["Nigate"] + args))
+            let result = try launcher.run(args)
+            XCTAssertEqual(result.status, 64)
+            XCTAssertTrue(result.out.isEmpty)
+        }
+        XCTAssertNil(CommandLineRoute.tab(for: try XCTUnwrap(URL(string: "nigate://uninstall-deps"))))
+    }
+
     func testHelpAndVersionOnlyWriteToTerminal() throws {
         let launcher = try makeLauncher()
         let help = try launcher.run(["--help"])
         XCTAssertEqual(help.status, 0)
         XCTAssertEqual(help.err, "")
-        XCTAssertEqual(help.out.split(separator: "\n").count, 5)
-        for command in ["nigate ", "nigate --devices", "nigate --settings", "nigate --help", "nigate --version"] {
+        XCTAssertEqual(help.out.split(separator: "\n").count, 9)
+        for command in ["nigate ", "nigate --devices", "nigate --settings", "nigate --install-deps", "nigate --uninstall-deps",
+                        "nigate -u --with-homebrew", "nigate -u --with-clt", "nigate --help", "nigate --version"] {
             XCTAssertTrue(help.out.contains(command))
         }
         XCTAssertTrue(help.out.contains("Open the main window"))
@@ -152,7 +196,7 @@ final class CommandLineOptionsTests: XCTestCase {
         let plist = try PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any]
         let types = try XCTUnwrap(plist?["CFBundleURLTypes"] as? [[String: Any]])
         XCTAssertTrue(types.contains { ($0["CFBundleURLSchemes"] as? [String])?.contains("nigate") == true })
-        for address in ["https://devices", "nigate://unknown", "nigate://settings/", "nigate://devices?",
+        for address in ["https://devices", "nigate://unknown", "nigate://install-deps", "nigate://settings/", "nigate://devices?",
                         "nigate://devices?tab=settings", "nigate://settings#extra", "nigate://user@devices"] {
             let url = try XCTUnwrap(URL(string: address))
             XCTAssertNil(CommandLineRoute.tab(for: url), address)

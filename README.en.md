@@ -6,14 +6,6 @@
 
 <p align="center">A free, open-source app for reading and writing NTFS drives on macOS 14 or later.</p>
 
-<p align="center">
-  <a href="./LICENSE"><img src="./assets/images/license/mit-license.svg" alt="MIT License" width="56" height="56" align="middle" /></a>
-  &emsp;
-  <a href="mailto:hoochanlon@outlook.com"><img src="./assets/images/badges/hwuchenglung.svg" alt="Signature of Hwu Cheng-lung (click to email the author)" width="88" align="middle" /></a>
-  &emsp;
-  <img src="./assets/images/badges/madewithlove-2.svg" alt="Made with Love" width="100" align="middle" />
-</p>
-
 <div class="language-switcher" align="center" markdown="1">
 
 **Country / Language:** [<img src="./assets/images/flags/tw.svg" alt="" width="18" height="18" align="texttop" />&nbsp;正體中文](README.md) &nbsp;·&nbsp;
@@ -31,6 +23,16 @@
   <span class="download-note">Full and Lite both support NTFS read/write and custom skins. Only Full includes the built-in guide.</span><br />
   <a href="https://github.com/hoochanlon/Free-NTFS-for-Mac/releases/latest">Release notes</a> &nbsp;·&nbsp; <a href="https://github.com/hoochanlon/Free-NTFS-for-Mac/releases">All releases</a>
 </p>
+
+<p class="author-badges" align="center">
+  <a href="./LICENSE"><img src="./assets/images/license/mit-license.svg" alt="MIT License" width="56" height="56" align="middle" /></a>
+  &emsp;
+  <a href="mailto:hoochanlon@outlook.com"><img src="./assets/images/badges/hwuchenglung.svg" alt="Signature of Hwu Cheng-lung (click to email the author)" width="88" align="middle" /></a>
+  &emsp;
+  <img src="./assets/images/badges/madewithlove-2.svg" alt="Made with Love" width="100" align="middle" />
+</p>
+
+<p class="special-thanks" align="center"><strong>Special thanks</strong> to the person at National Taichung University of Education who shared the Taiwanese Hokkien song “海海人生” on a course page.</p>
 
 ## Quick start
 
@@ -113,23 +115,6 @@ Both `build.sh` and `package-dmg.sh` build the Full edition by default. Use `lit
 
 The Full DMG contains `Nigate.app`, and the Lite DMG contains `Nigate-Lite.app`. Both editions share the same settings. Install one edition at a time. By default, the packaging scripts use ad hoc signing and skip notarization.
 
-## ninja command-line scripts
-
-The Bash scripts in `ninja/` run independently of the Nigate app. See the [Ninja guide](ninja/README.md) for usage examples.
-
-| Script | Purpose |
-| --- | --- |
-| [`nigate.sh`](ninja/nigate.sh) | Watches for newly connected NTFS volumes and remounts them for read/write access using macFUSE and `ntfs-3g`. |
-| [`kamui.sh`](ninja/kamui.sh) | Uses `anylinuxfs` to mount and unmount Linux partitions and check their mount status. |
-| [`kunai.sh`](ninja/kunai.sh) | Installs dependencies for NTFS read/write access, including macFUSE and `ntfs-3g-mac`. |
-| [`ninpo.sh`](ninja/ninpo.sh) | Removes NTFS dependencies and lets you keep Homebrew. |
-| [`shuriken.sh`](ninja/shuriken.sh) | Checks the status of Gatekeeper and System Integrity Protection (SIP) and manages app launch permissions. |
-
-`kamui-lang.sh` and `shuriken-lang.sh` provide Simplified Chinese and English prompts. Keep each file alongside its main script. You don’t need to run it separately.
-
-> [!WARNING]
-> `nigate.sh` and `kunai.sh` attempt to disable Gatekeeper system-wide. Review these scripts before running them.
-
 ## Feedback and support
 
 <div align="center" markdown="1">
@@ -140,5 +125,4 @@ The Bash scripts in `ninja/` run independently of the Nigate app. See the [Ninja
 
 </div>
 
-<p align="center">Thanks to all our <a href="ACKNOWLEDGMENTS.md">contributors</a>.<br>
-And thanks to the person at National Taichung University of Education who shared “海海人生” on a course page.</p>
+<p align="center">Thanks to all our <a href="ACKNOWLEDGMENTS.md">contributors</a>.</p>

@@ -330,15 +330,23 @@ NTFS ドライブを接続すると、Nigate はスキャンして「NTFS デバ
 
 **コマンドラインツール：内蔵ランチャー `nigate`**
 
-ターミナルで使用します。オプションは一度に 1 つだけ指定できます。マウント用のコマンドではなく、プロジェクトの `ninja/` にある単独で動作するスクリプトとも別のものです。
+ターミナルで使用します。マウント用のコマンドではありません。
 
 | コマンド | 動作 |
 | --- | --- |
 | `nigate` | Nigate のメインウインドウを開きます。 |
 | `nigate -d` または `nigate --devices` | 「NTFS デバイス」を開きます。 |
 | `nigate -s` または `nigate --settings` | 「設定」を開きます。 |
+| `nigate -i` または `nigate --install-deps` | 現在のターミナルで NTFS の読み書きに必要なソフトウェアをインストールします。 |
+| `nigate -u` または `nigate --uninstall-deps` | `ntfs-3g`、macFUSE、`fswatch` を削除し、Homebrew と Xcode Command Line Tools は残します。 |
 | `nigate -h` または `nigate --help` | ターミナルに使い方を表示します。 |
 | `nigate -v` または `nigate --version` | バージョンを表示します。 |
+
+すべての FUSE ボリュームを取り出し、`sudo` を付けずに `nigate -u` を実行します。Homebrew も削除するには `--with-homebrew`、単体の Xcode Command Line Tools も削除するには `--with-clt` を追加します。`nigate -u --with-homebrew --with-clt` のように併用できます。項目ごとに確認されるので、削除する場合は `y` を入力し、残す場合はそのまま Return キーを押してください。
+
+**注意：** Homebrew を削除すると、ほかのパッケージも削除されます。コマンドラインツールの削除は Homebrew、Git、ビルドに影響することがあります。Xcode 本体は残ります。
+
+`nigate -i` はアプリと同じインストーラを使用し、必要に応じて Xcode Command Line Tools、Homebrew、macFUSE、`ntfs-3g` をインストールします。オプションの `fswatch` のインストールも試みます。`sudo` を付けずに実行し、システムの指示に従って承認した後、アプリで依存関係を再確認してください。
 
 `/Applications/Nigate.app` から初めて起動したときに、内蔵ランチャーが実行可能で、`/usr/local/bin/nigate` が未使用なら、そこにリンクの作成を試みます。ディスクイメージからの起動は初回に数えません。管理者権限が必要な場合は確認を求めます。同名のコマンドを上書きすることはありません。
 

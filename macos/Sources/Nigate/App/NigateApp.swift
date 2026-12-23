@@ -11,6 +11,11 @@ enum NigateLaunchOptions {
         guideResourceAvailable && !hasFlag("--lite", in: arguments)
     }
 
+    // 只接受启动器规范化后的单独选项；安装不经过可由网页打开的 URL 路由。
+    static func installsDependencies(arguments: [String]) -> Bool {
+        arguments.count == 2 && arguments[1] == "--install-deps"
+    }
+
     static func usesFreshProfile(arguments: [String]) -> Bool {
         hasFlag("--fresh", in: arguments)
     }
@@ -39,6 +44,13 @@ enum NigateBuildConfig {
 enum NigateLauncher {
     @MainActor
     static func main() {
+        if NigateLaunchOptions.installsDependencies(arguments: CommandLine.arguments) {
+            Installer.runInCurrentTerminal()
+        }
+        if CommandLine.arguments.dropFirst().first == "--uninstall-deps" {
+            guard let options = UninstallOptions(arguments: CommandLine.arguments) else { exit(64) }
+            Uninstaller.runInCurrentTerminal(options)
+        }
         prepareSwiftPMLocalizations()
         NigateApp.main()
     }
