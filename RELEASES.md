@@ -1,10 +1,7 @@
-# Nigate v5.6.7
+# Nigate v5.6.8
 
-### Fixes since v5.0.5
+### What’s new since v5.6.7
 
-- Fixed ejection conflicts between the menu bar panel and main window. You can retry without remounting.
-- Batch operations, auto-mounting, and background scans no longer interrupt manual mounts, unmounts, or access mode changes.
-- Fixed disconnected drives reappearing and false connection animations. Failed scans no longer mark volumes as unmounted.
-- Fixed hangs during parallel commands, false success reports, and immediate retries after timeouts.
-- Prevented simultaneous disk access by multiple app instances and duplicate processes when switching sleep prevention modes.
-- Fixed duplicate Dynamic Island alerts, flickering or disappearing progress indicators, and unexpected text wrapping and resizing in the menu bar panel.
+- **Password storage:** Nigate now encrypts remembered passwords in memory until you quit. You can also save your password in macOS Keychain across restarts or uncheck “Remember password” to use it just once.
+- **Command-line tools:** Use `nigate -i` to install NTFS dependencies or `nigate -u` to remove them. You can also remove just the command-line link (`--uninstall-cli`) or uninstall the app (`--uninstall`).
+- **Experimental features:** The new Experimental section in Settings explains why FSKit and system authorization are unavailable in this release. You can still read and write NTFS volumes with `ntfs-3g` and macFUSE.

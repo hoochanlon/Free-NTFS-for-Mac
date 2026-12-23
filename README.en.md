@@ -36,11 +36,20 @@
 
 ## Quick start
 
-1. Click **Full** or **Lite** above to download the latest DMG. Open it and drag `Nigate.app` (Full) or `Nigate-Lite.app` (Lite) to Applications.
-2. In Nigate, open **System Dependencies** and click **Check Dependencies**. The default backend requires macFUSE and `ntfs-3g`. If either is missing, click **Install Missing Dependencies**, approve the extension when macOS prompts you, then check again.
-3. Connect your NTFS drive. Under **NTFS Devices**, click **Read-Write** for the volume you want to use and provide administrator credentials when prompted. Once the volume is mounted, you can write files in Finder.
+1. Download **Full** or **Lite**, open the DMG, and drag the app to **Applications**.
+2. In Nigate, go to **System Dependencies** and click **Install Missing Dependencies**.
+3. Connect your NTFS drive. Under **NTFS Devices**, click **Read-Write** and authorize when prompted.
 
-Nigate can also mount volumes automatically, switch multiple volumes between read-only and read-write modes, and keep your Mac awake during transfers. The interface and the [built-in guide](macos/Sources/Nigate/Resources/Help/help.en.md) in Nigate Full support 11 languages. Nigate uses your system language by default. To change it, go to **Settings → Language**.
+Need help installing dependencies or approving the macFUSE extension? See the [user guide](macos/Sources/Nigate/Resources/Help/help.en.md).
+
+## Features
+
+- **NTFS in Finder**: Create, edit, and delete files on NTFS drives without reformatting them.
+- **Automatic mounting and batch actions**: Mount drives on connection or switch several volumes between read-only and read-write at once.
+- **Menu bar controls**: Check disk activity and eject drives without opening the main window.
+- **Smart sleep prevention**: Keep your Mac awake during file transfers and let it sleep normally afterward.
+- **Password storage**: Use your password once, keep it encrypted in memory until you quit, or save it in macOS Keychain.
+- **Customization**: Choose from 11 languages and set your own image or video as the background.
 
 <details>
 <summary><strong>Lite skins Easter egg — Final Showdown Secret Art: Mu Shiki</strong></summary>

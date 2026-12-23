@@ -32,15 +32,24 @@
   <img src="./assets/images/badges/madewithlove-2.svg" alt="用愛製作" width="100" align="middle" />
 </p>
 
-<p class="special-thanks" align="center"><strong>特別感謝</strong>那位在課程網頁上留下台語歌曲《海海人生》的中教大朋友。</p>
+<p class="special-thanks" align="center"><strong>特別感謝</strong>國立臺中教育大學那位在課程網頁上留下台語歌曲《海海人生》的朋友。</p>
 
 ## 快速入門
 
-1. 按一下上方的 Full 或 Lite 按鈕，下載最新版 DMG。打開後，將 `Nigate.app`（完整版）或 `Nigate-Lite.app`（精簡版）拖移到「應用程式」檔案夾。
-2. 開啟 Nigate，在「系統相依項目」中按一下「檢查相依項目」。預設的讀寫方式需要 macFUSE 和 `ntfs-3g`。若有缺少的元件，請按一下「一鍵安裝相依項目」，依照系統提示核准延伸功能後再檢查一次。
-3. 接上 NTFS 磁碟，在「NTFS 卷宗」中找到要使用的卷宗，按一下「讀寫」，再依提示以管理者身分授權。掛載成功後，就能在 Finder 中寫入檔案。
+1. 下載 **Full** 或 **Lite**，打開 DMG，將 App 拖到「應用程式」檔案夾。
+2. 開啟 Nigate，在「系統相依項目」中按一下「一鍵安裝相依項目」。
+3. 接上 NTFS 磁碟，在「NTFS 卷宗」中按一下「讀寫」，依提示授權。
 
-Nigate 也能自動掛載磁碟、一次切換多個卷宗的讀寫模式，並在傳輸檔案時防止 Mac 進入睡眠。應用程式介面和[完整版內建指南](macos/Sources/Nigate/Resources/Help/help.zh-TW.md)支援正體中文等 11 種語言。預設會跟隨系統語言，也可以在「設定 → 語言」中切換。
+安裝相依項目或核准 macFUSE 延伸功能時遇到問題？請參閱[使用指南](macos/Sources/Nigate/Resources/Help/help.zh-TW.md)。
+
+## 軟體特色
+
+- **Finder 讀寫**：直接在 NTFS 磁碟上新增、修改及刪除檔案，無須重新格式化。
+- **自動掛載與批次操作**：接上磁碟後可自動掛載，也能一次切換多個卷宗的讀寫模式。
+- **選單列管理**：不必開啟主視窗，就能查看磁碟讀寫狀態或退出磁碟。
+- **智慧防止睡眠**：傳輸檔案時讓 Mac 保持喚醒，傳輸結束後便可正常進入睡眠。
+- **密碼管理**：密碼可只用一次、加密保留至結束 Nigate，或儲存到 macOS 鑰匙圈。
+- **自訂介面**：支援 11 種語言，可用自己的圖片或影片當背景。
 
 <details>
 <summary><strong>Lite 換膚彩蛋：最終決戰奧義·無式</strong></summary>

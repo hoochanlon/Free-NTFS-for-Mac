@@ -36,11 +36,20 @@
 
 ## 快速开始
 
-1. 点击上方的 Full 或 Lite 按钮下载最新版 DMG。打开后，将 `Nigate.app`（完整版）或 `Nigate-Lite.app`（精简版）拖到「应用程序」。
-2. 打开 Nigate，在「系统依赖」中点击「检查依赖」。默认读写方式需要 macFUSE 和 `ntfs-3g`。如有缺失，点击「一键安装依赖」，按系统提示批准扩展后重新检查。
-3. 接入 NTFS 磁盘，在「NTFS 卷」中找到目标卷，点击「读写」，按提示进行管理员授权。挂载成功后即可在 Finder 中写入文件。
+1. 下载 **Full** 或 **Lite**，打开 DMG，将应用拖到「应用程序」。
+2. 打开 Nigate，在「系统依赖」中点「一键安装依赖」。
+3. 接入 NTFS 磁盘，在「NTFS 卷」中点「读写」并按提示授权。
 
-Nigate 也支持自动挂载、批量切换读写模式，并可在传输文件时防止 Mac 休眠。应用界面和[完整版内置指南](macos/Sources/Nigate/Resources/Help/help.zh-CN.md)支持简体中文、[正体中文](macos/Sources/Nigate/Resources/Help/help.zh-TW.md)等 11 种语言，默认跟随系统，可在「设置 → 语言」中切换。
+安装依赖或批准 macFUSE 扩展时遇到问题？查看使用指南（[简体中文](macos/Sources/Nigate/Resources/Help/help.zh-CN.md) · [正体中文](macos/Sources/Nigate/Resources/Help/help.zh-TW.md)）。
+
+## 软件特性
+
+- **Finder 读写**：直接在 NTFS 磁盘上新建、修改和删除文件，无需重新格式化。
+- **自动挂载与批量操作**：接入磁盘后可自动挂载，也能一次切换多个卷的读写模式。
+- **菜单栏管理**：无需打开主窗口，即可查看磁盘读写状态或推出磁盘。
+- **智能防休眠**：传输文件时让 Mac 保持唤醒，传输结束后自动允许休眠。
+- **密码管理**：密码可只用一次、加密保留到退出，或存入 macOS 钥匙串。
+- **界面定制**：支持 11 种语言，可用自己的图片或视频作为背景。
 
 <details>
 <summary><strong>Lite 换肤彩蛋：最终决战奥义·无式</strong></summary>
