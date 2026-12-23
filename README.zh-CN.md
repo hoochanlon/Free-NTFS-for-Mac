@@ -117,6 +117,14 @@ swift test                       # 运行测试
 
 完整版 DMG 中的应用为 `Nigate.app`，精简版为 `Nigate-Lite.app`。两版共用设置。选择第二张内置壁纸时，完整版播放「iPhone 11 Green」，精简版则显示「Anthem of the Heart」静态图片。打包脚本默认使用临时签名，不提交公证。
 
+## NTFS 读写授权
+
+在「设置 → 操作与安全」选择授权方式。默认使用**密码授权**：Nigate 接收密码并交给 macOS 验证。开启「本次运行记住密码」后，密码只在 Nigate 进程内存中复用。关闭开关、点击「忘记当前密码」或完全退出即可清除；关闭窗口驻留菜单栏不算退出。
+
+**系统授权（实验性）**由 macOS 验证身份，Nigate 不接收密码。请在「设置 → 高级」安装授权辅助服务，经系统批准后再选择此模式。仅支持用 `ntfs-3g` 对标识可核验的外置 NTFS 分区进行读写挂载、卸载和恢复只读。可保持授权至完全退出、服务断开或手动撤销，系统仍可能要求重新验证。失败时不会自动改用密码授权。
+
+`swift run` 和默认临时签名版不支持系统授权。实验构建须配置 `DEVELOPER_ID_APPLICATION`、`DEVELOPMENT_TEAM` 和 `NIGATE_SIGNED_NTFS_DRIVER`（另行提供、经审查且由同一团队签名的独立驱动，标识为 `io.hoochanlon.github.NTFSDriver`）。需以受保护的方式安装到 `/Applications`，应用及相关组件须由 root 拥有，普通用户不可写。请勿直接使用 Homebrew 可执行文件作为辅助服务驱动。
+
 ## `nigate` 命令行工具
 
 **从源码运行**：在项目根目录执行 `swift run nigate --help` 查看用法，或执行 `swift run nigate -s` 打开设置。无需安装全局命令。源码版不支持 `--uninstall-cli` 和 `--uninstall`，但 `-i` 和 `-u` 操作的是系统共享的读写依赖。

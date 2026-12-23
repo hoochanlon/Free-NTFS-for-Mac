@@ -12,6 +12,7 @@ extension AppModel {
         if switched || (previous.savePassword && !settings.savePassword) {
             AdminPassword.forget()
         }
+        if switched { updateStatus() }
         if switched || (previous.keepAuthorization && !settings.keepAuthorization) {
             mountAuthorization.revoke()
         }
@@ -86,9 +87,53 @@ extension AppModel {
         persist()
     }
 
+    var canChangeAuthorization: Bool {
+        quitPhase == .idle && busyDisks.isEmpty && deviceReservations.isEmpty &&
+            passwordSheet == nil && !passwordValidationInProgress
+    }
+
+    func selectAuthorization(_ mode: MountAuthorizationMode) {
+        guard canChangeAuthorization, settings.authorizationMode != mode else { return }
+        if mode == .password {
+            settings.authorizationMode = .password
+            persist()
+            return
+        }
+        guard mountAuthorization.status != .unavailable else { return }
+        guard settings.mountBackend == .ntfs3gCompatibility else {
+            alert = AppAlert(title: L10n.t("settings.authorization.title"),
+                             message: L10n.t("settings.authorization.unsupported"), kind: .error)
+            return
+        }
+        let ready = mountAuthorization.status == .enabled
+        presentWindowConfirm(
+            title: L10n.t("settings.authorization.enableTitle"),
+            message: L10n.t(ready ? "settings.authorization.systemNote" : "settings.authorization.enableNote"),
+            symbol: "lock.shield", confirmTitle: L10n.t("dialog.confirm")
+        ) { [weak self] in
+            // 审批期间保持原模式。只有用户明确选择且系统已经批准才提交偏好。
+            self?.manageMountHelper(install: true, switchMode: true, requireEnabled: ready)
+        }
+    }
+
+    func manageMountHelper(install: Bool, switchMode: Bool = false, requireEnabled: Bool = false) {
+        guard canChangeAuthorization, install || settings.authorizationMode == .password else { return }
+        do {
+            try mountAuthorization.updateRegistration(install: install, requireEnabled: requireEnabled)
+            if install, switchMode, mountAuthorization.status == .enabled, settings.mountBackend == .ntfs3gCompatibility {
+                settings.authorizationMode = .system
+                persist()
+            }
+        } catch {
+            alert = AppAlert(title: L10n.t("settings.authorization.helper"),
+                             message: L10n.t("settings.authorization.failed"), kind: .error)
+        }
+    }
+
     /// 可用性只限制新选择，不改写已保存的 FSKit 偏好。
     func selectMountBackend(_ backend: NigateMountBackend) {
-        guard backend != settings.mountBackend else { return }
+        guard canChangeAuthorization, backend != settings.mountBackend else { return }
+        guard settings.authorizationMode != .system || backend != .fsKit else { return }
         guard backend != .fsKit || MountBackendPolicy.canUseFSKit() else { return }
         settings.mountBackend = backend
         persist()

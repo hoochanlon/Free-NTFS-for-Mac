@@ -37,12 +37,20 @@ extension AppModel {
         return mixed.isEmpty ? [(text, fleetActivity.kind)] : mixed
     }
 
+    // 使用随包驱动时不依赖用户安装的 Homebrew ntfs-3g；依赖页仍如实显示探测结果。
+    var missingMountDependencies: Bool {
+        if settings.authorizationMode == .system {
+            return dependencies.isProbed && (!dependencies.macosVersion || !dependencies.macfuse)
+        }
+        return dependencies.missingCore
+    }
+
     func updateStatus() {
         if !dependencies.isProbed {
             statusText = L10n.t("status.checking")
             return
         }
-        if dependencies.missingCore {
+        if missingMountDependencies {
             statusText = L10n.t("status.missingDeps")
             return
         }

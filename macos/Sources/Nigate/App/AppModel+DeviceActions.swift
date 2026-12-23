@@ -273,6 +273,11 @@ extension AppModel {
             let outcome = await runLocked(
                 batch.action, targets[index], remaining: targets[(index + 1)...], owner: owner, batch: notice
             )
+            // 取消整批的系统认证后，不要对后面的每个卷重复弹出认证窗口。
+            if settings.authorizationMode == .system, outcome == .cancelled {
+                cancelled += targets.count - index
+                break
+            }
             switch outcome {
             case .succeeded: succeeded += 1
             case .cancelled: cancelled += 1

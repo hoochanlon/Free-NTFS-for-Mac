@@ -363,6 +363,135 @@ private struct CommandLineToolRow: View {
     }
 }
 
+private struct AuthorizationModeRows: View {
+    @EnvironmentObject private var model: AppModel
+    @ObservedObject var authorization: MountAuthorization
+
+    private var system: Bool { model.settings.authorizationMode == .system }
+    private var modeNote: String {
+        if !system { return L10n.t("settings.authorization.passwordNote") }
+        if authorization.status != .enabled { return L10n.t("settings.authorization.failed") }
+        return L10n.t("settings.authorization.systemNote")
+    }
+
+    var body: some View {
+        LabeledContent {
+            Menu {
+                option(.password)
+                option(.system).disabled(authorization.status == .unavailable)
+            } label: {
+                Text(L10n.t("settings.authorization.\(model.settings.authorizationMode.rawValue)"))
+            }
+            .fixedSize()
+            .disabled(!model.canChangeAuthorization)
+        } label: {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(L10n.t("settings.authorization.title"))
+                Text(modeNote)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        if system {
+            Toggle(isOn: Binding(get: { model.settings.keepAuthorization }, set: { value in
+                guard model.canChangeAuthorization else { return }
+                model.settings.keepAuthorization = value
+                model.persist()
+            })) {
+                Text(L10n.t("settings.authorization.keep"))
+                Text(L10n.t("settings.authorization.keepNote"))
+            }
+            .disabled(!model.canChangeAuthorization)
+            LabeledContent(L10n.t("settings.authorization.current")) {
+                HStack(spacing: 8) {
+                    Text(L10n.t(authorization.active ? "settings.authorization.active" : "settings.authorization.inactive"))
+                        .foregroundStyle(.secondary)
+                    Button(L10n.t("settings.authorization.revoke")) { authorization.revoke() }
+                        .modifier(WindowActionChrome())
+                        .disabled(!authorization.active || !model.canChangeAuthorization)
+                }
+            }
+        }
+    }
+
+    private func option(_ mode: MountAuthorizationMode) -> some View {
+        Button { model.selectAuthorization(mode) } label: {
+            let title = L10n.t("settings.authorization.\(mode.rawValue)")
+            if model.settings.authorizationMode == mode {
+                Label(title, systemImage: "checkmark")
+            } else {
+                Text(title)
+            }
+        }
+    }
+}
+
+private struct AuthorizationHelperRow: View {
+    @EnvironmentObject private var model: AppModel
+    @ObservedObject var authorization: MountAuthorization
+
+    private var note: String {
+        switch authorization.status {
+        case .unavailable: return L10n.t("settings.authorization.unavailableNote")
+        case .enabled where model.settings.authorizationMode == .system:
+            return L10n.t("settings.authorization.switchFirst")
+        default: return L10n.t("settings.authorization.helperNote")
+        }
+    }
+
+    var body: some View {
+        LabeledContent {
+            HStack(spacing: 8) {
+                let status = authorization.status
+                Text(L10n.t(status == .broken ? "dialog.error" : "settings.authorization.\(status.rawValue)"))
+                    .font(.callout)
+                    .foregroundStyle(status == .broken || status == .pending ? Color.orange : Color.secondary)
+                if status != .unavailable {
+                    Button(actionTitle) { perform() }
+                        .modifier(WindowActionChrome())
+                        .disabled(!model.canChangeAuthorization || (status == .enabled && model.settings.authorizationMode == .system))
+                }
+            }
+            .fixedSize()
+        } label: {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(L10n.t("settings.authorization.helper"))
+                Text(note)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .task { await authorization.refresh() }
+    }
+
+    private var actionTitle: String {
+        switch authorization.status {
+        case .enabled: L10n.t("settings.authorization.remove")
+        case .pending: L10n.t("settings.authorization.open")
+        case .broken: L10n.t("devices.repair")
+        case .missing, .unavailable: L10n.t("settings.authorization.install")
+        }
+    }
+
+    private func perform() {
+        guard model.canChangeAuthorization, authorization.status != .unavailable else { return }
+        if authorization.status == .pending {
+            authorization.openApprovalSettings()
+            return
+        }
+        let install = authorization.status != .enabled
+        model.presentWindowConfirm(
+            title: L10n.t("settings.authorization.helper"),
+            message: L10n.t(install ? "settings.authorization.helperNote" : "settings.authorization.removeNote"),
+            symbol: "lock.shield", confirmTitle: actionTitle
+        ) { [weak model] in
+            model?.manageMountHelper(install: install)
+        }
+    }
+}
+
 struct SettingsPane: View {
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var tool: CommandLineToolUI
@@ -423,23 +552,9 @@ struct SettingsPane: View {
             }
             .listRowBackground(rowBackground)
             Section(L10n.t("settings.operationsAndSafety")) {
-                Toggle(isOn: bind(\.savePassword)) {
-                    Text(L10n.t("settings.savePassword"))
-                    Text(L10n.t("settings.savePasswordDesc"))
-                }
-                LabeledContent(L10n.t("settings.currentPassword")) {
-                    Button(L10n.t("settings.deletePassword")) { [model] in
-                        model.presentWindowConfirm(
-                            title: L10n.t("settings.deletePasswordConfirm"),
-                            symbol: "key.slash",
-                            confirmTitle: L10n.t("dialog.confirm")
-                        ) { [weak model] in
-                            model?.deleteSavedPassword()
-                        }
-                    }
-                    .modifier(WindowActionChrome())
-                    .controlSize(.large)
-                    .disabled(!model.hasRememberedPassword)
+                AuthorizationModeRows(authorization: model.mountAuthorization)
+                if model.settings.authorizationMode == .password {
+                    passwordRows
                 }
                 Toggle(isOn: bind(\.confirmBatchActions)) {
                     Text(L10n.t("settings.confirmBatchActions"))
@@ -469,6 +584,8 @@ struct SettingsPane: View {
             .listRowBackground(rowBackground)
             Section(L10n.t("settings.advanced")) {
                 mountBackendRow
+                    .disabled(!model.canChangeAuthorization)
+                AuthorizationHelperRow(authorization: model.mountAuthorization)
                 CommandLineToolRow()
             }
             .listRowBackground(rowBackground)
@@ -477,6 +594,28 @@ struct SettingsPane: View {
         .scrollContentBackground(model.activeSkinID != nil ? .hidden : .automatic)
         .contentMargins(.bottom, 40, for: .scrollContent)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }
+
+    @ViewBuilder
+    private var passwordRows: some View {
+        Toggle(isOn: bind(\.savePassword)) {
+            Text(L10n.t("settings.savePassword"))
+            Text(L10n.t("settings.savePasswordDesc"))
+        }
+        LabeledContent(L10n.t("settings.currentPassword")) {
+            Button(L10n.t("settings.deletePassword")) { [model] in
+                model.presentWindowConfirm(
+                    title: L10n.t("settings.deletePasswordConfirm"),
+                    symbol: "key.slash",
+                    confirmTitle: L10n.t("dialog.confirm")
+                ) { [weak model] in
+                    model?.deleteSavedPassword()
+                }
+            }
+            .modifier(WindowActionChrome())
+            .controlSize(.large)
+            .disabled(!model.hasRememberedPassword)
+        }
     }
 
     private var protectInteractionRow: some View {
@@ -543,7 +682,7 @@ struct SettingsPane: View {
             Menu {
                 backendOption(.ntfs3gCompatibility, title: L10n.t("settings.ntfs3gCompatibilityBackend"))
                 backendOption(.fsKit, title: fsKitLabel)
-                    .disabled(!fsKitSelectable)
+                    .disabled(!fsKitSelectable || model.settings.authorizationMode == .system)
             } label: {
                 Text(model.settings.mountBackend == .fsKit ? fsKitLabel : L10n.t("settings.ntfs3gCompatibilityBackend"))
             }

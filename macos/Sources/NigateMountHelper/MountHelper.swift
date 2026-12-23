@@ -64,8 +64,14 @@ private final class Listener: NSObject, NSXPCListenerDelegate {
 @main
 struct MountHelper {
     static func main() {
-        guard geteuid() == 0, let executable = Bundle.main.executableURL,
-              let team = MountInstallation.currentTeam(),
+        // BundleProgram can be relative to its owning application. Resolve the running
+        // image rather than trusting argv[0] or the host returned by Bundle.main.
+        var buffer = [CChar](repeating: 0, count: Int(PATH_MAX))
+        var size = UInt32(buffer.count)
+        guard geteuid() == 0, _NSGetExecutablePath(&buffer, &size) == 0 else { exit(EXIT_FAILURE) }
+        let path = String(decoding: buffer.prefix { $0 != 0 }.map(UInt8.init(bitPattern:)), as: UTF8.self)
+        let executable = URL(fileURLWithPath: path).resolvingSymlinksInPath()
+        guard let team = MountInstallation.currentTeam(),
               let installation = MountInstallation(app: executable.deletingLastPathComponent()
                 .deletingLastPathComponent().deletingLastPathComponent(), team: team),
               installation.helper.path == executable.path, installation.installed else { exit(EXIT_FAILURE) }

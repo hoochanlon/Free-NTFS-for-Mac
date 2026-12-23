@@ -117,6 +117,14 @@ swift test                       # 執行測試
 
 完整版 DMG 中的應用程式為 `Nigate.app`，精簡版則為 `Nigate-Lite.app`。兩個版本共用設定。選取第二張內建桌布時，完整版會播放「iPhone 11 Green」，精簡版則顯示「Anthem of the Heart」靜態圖片。封裝指令稿預設使用臨時簽章，不會送交 Apple 公證。
 
+## NTFS 讀寫授權
+
+在「設定 → 操作與安全」選擇授權方式。預設使用**密碼授權**：Nigate 接收密碼並交由 macOS 驗證。啟用記住密碼後，密碼只會暫存在 Nigate 的執行記憶體中。關閉選項、要求忘記密碼或完全結束應用程式即可清除；關閉視窗而常駐選單列並不會清除密碼。
+
+**系統授權（實驗性）**由 macOS 驗證身分，Nigate 不會收到密碼。請在「設定 → 進階」安裝授權輔助服務，經系統核准後再選取此模式。僅支援透過 `ntfs-3g` 對可驗證識別碼的外接 NTFS 分割區進行讀寫掛載、卸載和還原唯讀。授權可維持到完全結束、服務中斷或手動撤銷為止，系統仍可能要求重新驗證。失敗時不會自動改用密碼授權。
+
+`swift run` 和預設的臨時簽章版不支援系統授權。實驗版建置須設定 `DEVELOPER_ID_APPLICATION`、`DEVELOPMENT_TEAM` 和 `NIGATE_SIGNED_NTFS_DRIVER`（另行提供、經審查且由同一團隊簽署的獨立驅動程式，識別碼為 `io.hoochanlon.github.NTFSDriver`）。須安裝至 `/Applications`，應用程式與相關元件須由 root 擁有，且一般使用者不得寫入。請勿直接使用 Homebrew 執行檔作為輔助服務的驅動程式。
+
 ## `nigate` 命令列工具
 
 **從原始碼執行**：在專案根目錄執行 `swift run nigate --help` 查看用法，或執行 `swift run nigate -s` 開啟設定。無須安裝全域指令。原始碼版不支援 `--uninstall-cli` 和 `--uninstall`，但 `-i` 和 `-u` 會變更系統共用的讀寫相依項目。

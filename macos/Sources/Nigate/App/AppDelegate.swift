@@ -95,6 +95,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    func applicationDidBecomeActive(_ notification: Notification) {
+        guard let model, model.settings.authorizationMode == .system || model.tab == .settings else { return }
+        Task { await model.mountAuthorization.refresh() }
+    }
+
     func applicationWillUpdate(_ notification: Notification) {
         menuLocalization.refreshIfNeeded()
     }

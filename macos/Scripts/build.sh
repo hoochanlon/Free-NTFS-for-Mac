@@ -67,7 +67,9 @@ if [[ -n "$MOUNT_DRIVER" ]]; then
     printf '%s\n' 'Native authorization requires Developer ID, DEVELOPMENT_TEAM and a signed standalone NTFS driver.' >&2
     exit 1
   fi
-  MOUNT_REQUIREMENT="anchor apple generic and certificate leaf[subject.OU] = \"$DEVELOPMENT_TEAM\" and certificate leaf[field.1.2.840.113635.100.6.1.13] exists"
+  require_command python3
+  require_command otool
+  MOUNT_REQUIREMENT="anchor apple generic and certificate leaf[subject.OU] = \"$DEVELOPMENT_TEAM\" and certificate leaf[field.1.2.840.113635.100.6.1.13] exists and !(entitlement[\"com.apple.security.get-task-allow\"] exists)"
   codesign --verify --strict --all-architectures -R="$MOUNT_REQUIREMENT and identifier \"io.hoochanlon.github.NTFSDriver\"" "$MOUNT_DRIVER"
   # No runtime dependency resolution from the user's prefix, rpaths or relative paths.
   python3 - "$MOUNT_DRIVER" <<'PY'
@@ -333,6 +335,10 @@ build_app() (
   # 正式扩展已由 Xcode 签名；不要用 --deep 重签。通过 mount -F 挂载无需宿主声明 fskit.mount。
   codesign "${SIGNING_ARGS[@]}" "$APP"
   codesign --verify --deep --strict "$APP"
+  if [[ -n "$MOUNT_DRIVER" ]]; then
+    codesign --verify --strict --all-architectures -R="$MOUNT_REQUIREMENT and identifier \"io.hoochanlon.github\"" "$APP"
+    codesign --verify --strict --all-architectures -R="$MOUNT_REQUIREMENT and identifier \"io.hoochanlon.github.NTFSDriver\"" "$APP/Contents/MacOS/NigateNTFSDriver"
+  fi
   if codesign -d --entitlements - "$APP" 2>/dev/null | grep -Fq 'com.apple.developer.fskit.mount'; then
     printf '%s\n' '主应用签名不应包含 com.apple.developer.fskit.mount。' >&2
     exit 1

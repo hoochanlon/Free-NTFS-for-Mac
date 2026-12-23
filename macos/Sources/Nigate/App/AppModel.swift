@@ -338,6 +338,7 @@ final class AppModel: ObservableObject {
         dependencyWatch.stop()
         sleepGuard.stop()
         TrayController.shared.tearDown()
+        PasswordMemory.forget()
         mountAuthorization.revoke()
         // quitImmediately 使用 _exit，不能依赖 applicationWillTerminate 或析构清理。
         NigateProfile.current.discardIfTemporary()

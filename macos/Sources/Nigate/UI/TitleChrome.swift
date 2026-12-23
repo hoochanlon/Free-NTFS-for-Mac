@@ -432,7 +432,7 @@ struct ChromeStatus: View {
     let compact: Bool
 
     var body: some View {
-        if model.dependencies.isProbed, !model.dependencies.missingCore, model.deviceListAppearance == .cards {
+        if model.dependencies.isProbed, !model.missingMountDependencies, model.deviceListAppearance == .cards {
             ChromeStatusRows(
                 counts: .tally(model.devices),
                 activity: model.fleetActivity,
@@ -442,7 +442,7 @@ struct ChromeStatus: View {
         } else {
             HStack(spacing: 6) {
                 Circle()
-                    .fill(model.dependencies.isProbed && model.dependencies.missingCore ? Palette.error : Color.secondary)
+                    .fill(model.dependencies.isProbed && model.missingMountDependencies ? Palette.error : Color.secondary)
                     .frame(width: 8, height: 8)
                 Text(model.statusText)
                     .font(.caption)

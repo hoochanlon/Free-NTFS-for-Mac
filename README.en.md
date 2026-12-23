@@ -115,6 +115,14 @@ Both `build.sh` and `package-dmg.sh` build the Full edition by default. Use `lit
 
 The Full DMG contains `Nigate.app`, and the Lite DMG contains `Nigate-Lite.app`. Both editions share the same settings. Install one edition at a time. By default, the packaging scripts use ad hoc signing and skip notarization.
 
+## NTFS authorization
+
+Under **Settings → Operations & Safety**, the default is **Password Authorization (Compatibility)**. Nigate receives the password and passes it to macOS for verification. If you choose to remember it, Nigate reuses it only in its own process memory. Turn off that option, forget the password, or quit the app to clear it. Closing the window leaves the menu bar app running.
+
+With **system authorization (experimental)**, macOS verifies your identity and Nigate never receives the password. Install the helper under **Settings → Advanced**, approve it in macOS, then select this mode. It supports only read-write mounting, unmounting and restoring read-only access to identifiable external NTFS partitions with `ntfs-3g`. You can keep authorization until you quit, disconnect from the helper or revoke it. macOS may ask again. Failures never trigger an automatic switch to password authorization.
+
+`swift run` and default ad hoc builds do not support system authorization. Experimental builds require `DEVELOPER_ID_APPLICATION`, `DEVELOPMENT_TEAM` and `NIGATE_SIGNED_NTFS_DRIVER` (a separately supplied, audited standalone driver signed by the same team as `io.hoochanlon.github.NTFSDriver`). Install in `/Applications` with the app and relevant components owned by root and not writable by ordinary users. Do not use a Homebrew executable as the helper's driver.
+
 ## The `nigate` command-line tool
 
 **Running from source:** From the project root, run `swift run nigate --help` for usage or `swift run nigate -s` to open Settings. No global command is needed. Source builds do not support `--uninstall-cli` or `--uninstall`, but `-i` and `-u` affect system-wide read-write dependencies.

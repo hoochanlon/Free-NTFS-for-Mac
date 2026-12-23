@@ -14,13 +14,14 @@ struct ExternalVolume {
     func perform() -> MountReply {
         guard let before = inspect() else { return .unsupported }
         if request.operation == .mount {
-            guard before["WritableMedia"] as? Bool == true,
+            guard before["WritableMedia"] as? Bool == true || before["MediaReadOnly"] as? Bool == false,
                   FileManager.default.isExecutableFile(atPath: installation.driver.path) else { return .unsupported }
         }
-        if before["MountPoint"] as? String != nil {
-            guard run(diskutil, ["unmount", node]) != nil else { return .failed }
+        if let point = before["MountPoint"] as? String, !point.isEmpty {
+            guard point.hasPrefix("/Volumes/"), run(diskutil, ["unmount", node]) != nil else { return .failed }
         }
-        guard let after = inspect(), after["MountPoint"] == nil else { return .failed }
+        guard let after = inspect(), (after["MountPoint"] as? String ?? "").isEmpty,
+              !isMounted() else { return .failed }
         switch request.operation {
         case .unmount: return .success
         case .restore:
@@ -29,7 +30,7 @@ struct ExternalVolume {
             // Allocate an empty, unique, root-owned directory. Do not follow existing paths.
             var path = Array("/Volumes/Nigate-\(request.disk)-XXXXXX".utf8CString)
             guard mkdtemp(&path) != nil else { return .failed }
-            let point = String(cString: path)
+            let point = String(decoding: path.dropLast().map(UInt8.init(bitPattern:)), as: UTF8.self)
             let args = ["-olocal", "-oallow_other", "-oauto_xattr", "-ouid=\(uid)", "-ogid=\(gid)",
                         "-oumask=077", "-onosuid", "-onodev", "-onoatime", node, point]
             guard run(installation.driver, args) != nil else {
@@ -38,6 +39,21 @@ struct ExternalVolume {
             }
             return .success
         }
+    }
+
+    // diskutil 可能没有报告 FUSE 挂载点。内核挂载表无法读取时拒绝再次挂载。
+    private func isMounted() -> Bool {
+        var entries: UnsafeMutablePointer<statfs>?
+        let count = getmntinfo_r_np(&entries, MNT_NOWAIT)
+        guard count > 0, let entries else { return true }
+        defer { free(entries) }
+        for index in 0..<Int(count) {
+            let matches = withUnsafeBytes(of: entries[index].f_mntfromname) { bytes in
+                bytes.prefix(while: { $0 != 0 }).elementsEqual(node.utf8)
+            }
+            if matches { return true }
+        }
+        return false
     }
 
     private func inspect() -> [String: Any]? {

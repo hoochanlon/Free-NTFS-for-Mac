@@ -7,7 +7,7 @@ import NigateMountIPC
 /// One connection represents one grant. Only the decision to keep a grant is persisted.
 @MainActor
 final class MountAuthorization: ObservableObject {
-    enum Status: String { case unavailable, missing, pending, enabled }
+    enum Status: String { case unavailable, missing, pending, enabled, broken }
     @Published private(set) var status: Status = .unavailable
     @Published private(set) var active = false
     private var connection: NSXPCConnection?
@@ -28,7 +28,7 @@ final class MountAuthorization: ObservableObject {
         case .notRegistered: return .missing
         case .requiresApproval: return .pending
         case .enabled: return .enabled
-        default: return .unavailable
+        default: return .broken
         }
     }
 
@@ -41,13 +41,18 @@ final class MountAuthorization: ObservableObject {
         verifying = false
     }
 
-    func updateRegistration(install: Bool) throws {
-        guard let current = Self.installation() else { throw Self.unavailable }
+    func updateRegistration(install: Bool, requireEnabled: Bool = false) throws {
+        guard let current = Self.installation() else { revoke(); status = .unavailable; throw Self.unavailable }
         let service = SMAppService.daemon(plistName: current.plist)
-        defer { status = Self.serviceStatus(current) }
+        defer {
+            status = Self.serviceStatus(current)
+            if status != .enabled { revoke() }
+        }
+        if requireEnabled && service.status != .enabled { throw Self.unavailable }
         if install {
-            if service.status == .notRegistered { try service.register() }
+            if service.status == .notRegistered || service.status == .notFound { try service.register() }
             if service.status == .requiresApproval { SMAppService.openSystemSettingsLoginItems() }
+            guard service.status == .enabled || service.status == .requiresApproval else { throw Self.unavailable }
         } else {
             revoke()
             try service.unregister()
@@ -62,6 +67,11 @@ final class MountAuthorization: ObservableObject {
         guard service.status == .enabled || service.status == .requiresApproval else { return nil }
         try service.unregister()
         return { try service.register() }
+    }
+
+    func openApprovalSettings() {
+        guard status == .pending else { return }
+        SMAppService.openSystemSettingsLoginItems()
     }
 
     func revoke() {
