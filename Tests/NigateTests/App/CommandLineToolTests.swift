@@ -39,14 +39,46 @@ final class CommandLineToolTests: XCTestCase {
         return defaults
     }
 
-    func testShowsSettingsOnlyWhenRegistrationOrAliasNeedsAttention() async {
-        XCTAssertFalse(CommandLineToolUI.shouldShowSettings(status: .unavailable, aliasStatus: .absent))
-        XCTAssertFalse(CommandLineToolUI.shouldShowSettings(status: .installed, aliasStatus: .absent))
-        XCTAssertTrue(CommandLineToolUI.shouldShowSettings(status: .available, aliasStatus: .absent))
-        XCTAssertTrue(CommandLineToolUI.shouldShowSettings(status: .available, aliasStatus: .detected))
-        XCTAssertTrue(CommandLineToolUI.shouldShowSettings(status: .conflict, aliasStatus: .absent))
-        XCTAssertTrue(CommandLineToolUI.shouldShowSettings(status: .installed, aliasStatus: .detected))
-        XCTAssertTrue(CommandLineToolUI.shouldShowSettings(status: .installed, aliasStatus: .manual))
+    func testSettingsKeepsUninstallAndRepairAccessible() async {
+        XCTAssertFalse(CommandLineToolUI.shouldShowSettings(status: .unavailable))
+        for status in [CommandLineTool.Status.available, .installed, .stale, .conflict] {
+            XCTAssertTrue(CommandLineToolUI.shouldShowSettings(status: status))
+        }
+    }
+
+    func testUninstallLeavesAppAndRespectsFirstLaunchOptOut() async throws {
+        let f = try fixture()
+        let defaults = try firstLaunchDefaults()
+        XCTAssertEqual(f.tool.installOnFirstLaunch(defaults: defaults), .installed)
+        try f.tool.uninstall()
+        try f.tool.uninstall()
+        XCTAssertEqual(f.tool.status(), .available)
+        XCTAssertTrue(FileManager.default.isExecutableFile(atPath: f.launcher.path))
+        XCTAssertEqual(f.tool.installOnFirstLaunch(defaults: defaults), .skipped)
+        try await f.tool.install()
+        XCTAssertEqual(f.tool.status(), .installed)
+    }
+
+    func testRepairOnlyRecognizesMissingStandardBundles() async throws {
+        for name in ["Nigate.app", "Nigate-Lite.app"] {
+            let f = try fixture()
+            let fm = FileManager.default
+            let old = f.app.deletingLastPathComponent().appendingPathComponent(name)
+            let target = old.appendingPathComponent("Contents/Resources/bin/nigate")
+            try fm.createDirectory(at: f.link.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try fm.createSymbolicLink(at: f.link, withDestinationURL: target)
+            XCTAssertEqual(f.tool.status(), .stale)
+            XCTAssertThrowsError(try f.tool.uninstall())
+            try fm.createDirectory(at: old, withIntermediateDirectories: true)
+            try await verifyConflict(f.tool)
+            try fm.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try fm.copyItem(at: f.launcher, to: target)
+            try await verifyConflict(f.tool)
+            try fm.removeItem(at: old)
+            try f.tool.repairLink()
+            XCTAssertEqual(f.tool.status(), .installed)
+            XCTAssertEqual(try fm.destinationOfSymbolicLink(atPath: f.link.path), f.launcher.path)
+        }
     }
 
     func testFirstLaunchInstallsOnceAndRespectsExternalRemoval() async throws {
@@ -176,6 +208,8 @@ final class CommandLineToolTests: XCTestCase {
 
     private func verifyConflict(_ tool: CommandLineTool) async throws {
         XCTAssertEqual(tool.status(), .conflict)
+        XCTAssertThrowsError(try tool.uninstall())
+        XCTAssertThrowsError(try tool.repairLink())
         do {
             try await tool.install()
             XCTFail("Installation must reject conflicts")

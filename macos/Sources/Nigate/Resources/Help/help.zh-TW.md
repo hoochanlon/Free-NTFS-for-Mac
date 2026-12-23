@@ -337,18 +337,26 @@ Nigate 掃描卷宗時會嘗試自動讀寫，不必開著主視窗。如需管�
 | `nigate -s` 或 `nigate --settings` | 開啟「設定」。 |
 | `nigate -i` 或 `nigate --install-deps` | 在目前的終端機一鍵安裝 NTFS 讀寫所需的相依項目。 |
 | `nigate -u` 或 `nigate --uninstall-deps` | 一鍵移除 `ntfs-3g`、macFUSE 和 `fswatch`，保留 Homebrew 和 Xcode 命令列工具。 |
+| `nigate --uninstall-cli` | 只有在 `/usr/local/bin/nigate` 是指向目前版本的符號連結時，才會刪除該連結。App、設定和相依項目都會保留。 |
+| `nigate --uninstall` | 請先從選單列完全結束 Nigate。在「終端機」確認後，會將指令所指向的 App 從標準位置移到「垃圾桶」，並移除其指令連結。 |
 | `nigate -h` 或 `nigate --help` | 在「終端機」顯示使用方式。 |
 | `nigate -v` 或 `nigate --version` | 顯示版本。 |
 
-移除前請先退出所有 FUSE 卷宗，直接執行 `nigate -u`，不要加上 `sudo`。若要一併移除 Homebrew，請加上 `--with-homebrew`；若要移除獨立的 Xcode 命令列工具，請加上 `--with-clt`。兩者可合用：`nigate -u --with-homebrew --with-clt`。終端機會逐一詢問，輸入 `y` 確認，直接按 Return 保留該項。
+Full 和 Lite 都支援上述指令。標準安裝位置分別為 `/Applications/Nigate.app` 和 `/Applications/Nigate-Lite.app`。
 
-**注意：**移除 Homebrew 也會刪除它安裝的其他套件。移除命令列工具可能影響 Homebrew、Git 和編譯，但不會刪除 Xcode 本身。
+執行 `nigate --uninstall` 時，若仍安裝了另一個版本，會保留共用資料和相依項目。移除最後一份 Nigate 時，會清除目前使用者的 Nigate 設定、自訂背景、快取和登入項目，並另行詢問是否移除 `ntfs-3g`、macFUSE 和 `fswatch`。直接按 Return 即可保留這些相依項目。
+
+移除相依項目前請先退出所有 FUSE 卷宗，執行 `nigate -u` 時不要加上 `sudo`。`--uninstall` 不會移除 Homebrew 或獨立安裝的 Xcode 命令列工具。若要移除，請在移除 App 前執行 `nigate -u` 並加上對應選項：`--with-homebrew` 或 `--with-clt`。兩者可合用：`nigate -u --with-homebrew --with-clt`。終端機會逐一詢問，輸入 `y` 確認，直接按 Return 保留該項。
+
+**注意：**移除 Homebrew 也會刪除它安裝的其他套件。移除 Xcode 命令列工具可能影響 Homebrew、Git 和編譯，但不會刪除 Xcode 本身。
 
 `nigate -i` 使用與應用程式相同的安裝流程，視需要安裝 Xcode 命令列工具、Homebrew、macFUSE 和 `ntfs-3g`，並嘗試安裝選用的 `fswatch`。請直接執行，不要加上 `sudo`。依照系統提示完成授權後，請回到應用程式重新檢查相依項目。
 
-首次從 `/Applications/Nigate.app` 啟動時，如果內建啟動器可以執行，且 `/usr/local/bin/nigate` 尚未被占用，App 會嘗試在此建立連結。從磁碟映像檔開啟不算首次啟動。需要管理者權限時會先請你確認，不會覆寫同名指令。
+首次從標準位置啟動時，如果內建啟動器可以執行，且 `/usr/local/bin/nigate` 尚未被占用，App 會嘗試在此建立符號連結。從磁碟映像檔開啟不算首次啟動。需要管理者權限時會先請你確認。
 
-只有需要安裝、處理衝突或檢查舊別名時，「設定」才會顯示「命令列工具」。請視情況選擇「安裝」、「安裝並修復」或「修復別名」。修復時會將 `~/.zshrc` 中指向 `nigate.shortcut` 的舊別名改為註解。完成後請重新開啟「終端機」。
+在「設定」→「命令列工具」中可按一下「安裝」，安裝後也能在這裡移除命令列工具。直接拖移 App 會留下失效的連結。重新安裝後，可在這裡修復另一個版本留下的失效連結，不會覆寫其他指令。
+
+如有舊別名，請視情況選擇「安裝並修復」或「修復別名」。修復時會將 `~/.zshrc` 中指向 `nigate.shortcut` 的舊別名改為註解。完成後請重新開啟「終端機」。
 
 關閉視窗時應用程式會留在選單列，不會結束。可透過選單列圖示開啟主視窗或管理 NTFS 裝置。語言與外觀設定會自動儲存。防止睡眠也可由標題列控制。
 

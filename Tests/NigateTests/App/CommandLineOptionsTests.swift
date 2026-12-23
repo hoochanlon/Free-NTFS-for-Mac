@@ -162,13 +162,30 @@ final class CommandLineOptionsTests: XCTestCase {
         XCTAssertNil(CommandLineRoute.tab(for: try XCTUnwrap(URL(string: "nigate://uninstall-deps"))))
     }
 
+    func testAppAndCLIUninstallAreSeparateTerminalOnlyRequests() throws {
+        let launcher = try makeLauncher()
+        for (flag, expected) in [("--uninstall-cli", UninstallRequest.cli), ("--uninstall", .application)] {
+            XCTAssertEqual(UninstallRequest(arguments: ["Nigate", flag]), expected)
+            let result = try launcher.run([flag])
+            XCTAssertEqual(result.status, 0)
+            XCTAssertEqual(result.out, flag + "\n")
+            let url = try XCTUnwrap(URL(string: "nigate://\(flag.dropFirst(2))"))
+            XCTAssertNil(CommandLineRoute.tab(for: url))
+            for extra in ["--yes", "--with-homebrew", "--with-clt", "--uninstall-deps", "--fresh"] {
+                XCTAssertNil(UninstallRequest(arguments: ["Nigate", flag, extra]))
+                XCTAssertEqual(try launcher.run([flag, extra]).status, 64)
+            }
+        }
+    }
+
     func testHelpAndVersionOnlyWriteToTerminal() throws {
         let launcher = try makeLauncher()
         let help = try launcher.run(["--help"])
         XCTAssertEqual(help.status, 0)
         XCTAssertEqual(help.err, "")
-        XCTAssertEqual(help.out.split(separator: "\n").count, 9)
-        for command in ["nigate ", "nigate --devices", "nigate --settings", "nigate --install-deps", "nigate --uninstall-deps",
+        XCTAssertEqual(help.out.split(separator: "\n").count, 11)
+        for command in ["nigate --uninstall-cli ", "nigate --uninstall ",
+                        "nigate ", "nigate --devices", "nigate --settings", "nigate --install-deps", "nigate --uninstall-deps",
                         "nigate -u --with-homebrew", "nigate -u --with-clt", "nigate --help", "nigate --version"] {
             XCTAssertTrue(help.out.contains(command))
         }

@@ -47,9 +47,9 @@ enum NigateLauncher {
         if NigateLaunchOptions.installsDependencies(arguments: CommandLine.arguments) {
             Installer.runInCurrentTerminal()
         }
-        if CommandLine.arguments.dropFirst().first == "--uninstall-deps" {
-            guard let options = UninstallOptions(arguments: CommandLine.arguments) else { exit(64) }
-            Uninstaller.runInCurrentTerminal(options)
+        if let flag = CommandLine.arguments.dropFirst().first, UninstallRequest.flags.contains(flag) {
+            guard let request = UninstallRequest(arguments: CommandLine.arguments) else { exit(64) }
+            Uninstaller.runInCurrentTerminal(request)
         }
         prepareSwiftPMLocalizations()
         NigateApp.main()

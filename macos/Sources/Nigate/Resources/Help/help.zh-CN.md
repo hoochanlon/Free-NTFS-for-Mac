@@ -337,18 +337,26 @@ Nigate 扫描卷时会尝试自动读写，主窗口不必打开。如系统要�
 | `nigate -s` 或 `nigate --settings` | 打开「设置」。 |
 | `nigate -i` 或 `nigate --install-deps` | 在当前终端一键安装 NTFS 读写依赖。 |
 | `nigate -u` 或 `nigate --uninstall-deps` | 一键卸载 `ntfs-3g`、macFUSE 和 `fswatch`，保留 Homebrew 和 Xcode 命令行工具。 |
+| `nigate --uninstall-cli` | 仅当 `/usr/local/bin/nigate` 是指向当前版本的软链接时才删除它。应用、设置和依赖均保留。 |
+| `nigate --uninstall` | 请先从菜单栏完全退出 Nigate。在终端确认后，将命令指向的应用从标准位置移入废纸篓，并移除其命令链接。 |
 | `nigate -h` 或 `nigate --help` | 在终端显示用法。 |
 | `nigate -v` 或 `nigate --version` | 显示版本。 |
 
-卸载前请先弹出所有 FUSE 卷，直接运行 `nigate -u`，不要加 `sudo`。如需同时卸载 Homebrew，可追加 `--with-homebrew`；如需卸载独立的 Xcode 命令行工具，可追加 `--with-clt`。两项可以合用：`nigate -u --with-homebrew --with-clt`。终端会逐项询问，输入 `y` 确认，直接回车保留该项。
+Full 和 Lite 均支持上述命令。标准安装位置分别为 `/Applications/Nigate.app` 和 `/Applications/Nigate-Lite.app`。
 
-**注意：**卸载 Homebrew 也会删除它安装的其他软件包。卸载命令行工具可能影响 Homebrew、Git 和编译，但不会删除 Xcode 本身。
+运行 `nigate --uninstall` 时，若另一版本仍在，共享数据和依赖都会保留。卸载最后一份 Nigate 时，会清理当前用户的 Nigate 设置、自定义背景、缓存和登录项，并另行询问是否卸载 `ntfs-3g`、macFUSE 和 `fswatch`。直接回车即可保留这些依赖。
+
+卸载依赖前请先弹出所有 FUSE 卷，运行 `nigate -u` 时不要加 `sudo`。`--uninstall` 不会卸载 Homebrew 或独立的 Xcode 命令行工具。如需卸载，请在移除应用前给 `nigate -u` 加上对应选项：`--with-homebrew` 或 `--with-clt`。两项可以合用：`nigate -u --with-homebrew --with-clt`。终端会逐项询问，输入 `y` 确认，直接回车保留该项。
+
+**注意：**卸载 Homebrew 也会删除它安装的其他软件包。卸载 Xcode 命令行工具可能影响 Homebrew、Git 和编译，但不会删除 Xcode 本身。
 
 `nigate -i` 与「系统依赖」中的「一键安装依赖」使用同一套安装流程。它会按需安装 Xcode 命令行工具、Homebrew、macFUSE 和 `ntfs-3g`，并尝试安装可选的 `fswatch`。请直接运行，不要加 `sudo`。按系统提示完成授权后，回到「系统依赖」点「检查依赖」。
 
-将应用放到 `/Applications/Nigate.app` 后首次启动时，若内置启动器可执行且路径空闲，应用会尝试在 `/usr/local/bin/nigate` 创建链接。直接从磁盘映像启动不计入这次尝试。需要管理员权限时由你确认，不会覆盖同名命令。
+首次从标准位置启动时，若内置启动器可执行且 `/usr/local/bin/nigate` 未被占用，应用会尝试创建软链接。从磁盘映像启动不计入这次尝试。需要管理员权限时会请你确认。
 
-只有需要安装、处理冲突或检查旧别名时，「设置」里才会出现「命令行工具」。按需点「安装」「安装并修复」或「修复别名」。修复会将 `~/.zshrc` 中指向 `nigate.shortcut` 的旧别名注释掉。完成后请重新打开终端。
+在「设置」→「命令行工具」中可点「安装」，已安装时也可在这里卸载命令行工具。直接拖走应用会留下失效链接。重新安装后，可在这里修复另一版本遗留的失效链接，不会覆盖其他命令。
+
+如有旧别名，请按需点「安装并修复」或「修复别名」。修复会将 `~/.zshrc` 中指向 `nigate.shortcut` 的旧别名注释掉。完成后请重新打开终端。
 
 关闭窗口时应用会留在菜单栏，不会退出。可通过菜单栏图标打开主窗口或管理 NTFS 设备。语言或主题设置会自动保存。防止休眠也可从标题栏开关控制。
 

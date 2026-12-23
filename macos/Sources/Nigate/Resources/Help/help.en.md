@@ -335,18 +335,26 @@ Run one command at a time in Terminal. `nigate` doesn’t mount volumes.
 | `nigate -s` or `nigate --settings` | Open **Settings**. |
 | `nigate -i` or `nigate --install-deps` | Install NTFS read/write dependencies in the current terminal. |
 | `nigate -u` or `nigate --uninstall-deps` | Remove `ntfs-3g`, macFUSE and `fswatch`. Keep Homebrew and Xcode Command Line Tools. |
+| `nigate --uninstall-cli` | Remove only the `/usr/local/bin/nigate` symlink, and only if it points to this edition. Keep the app, settings and dependencies. |
+| `nigate --uninstall` | First quit Nigate completely from the menu bar. Confirm in Terminal to move the current edition from its standard location to the Trash and remove its command symlink. |
 | `nigate -h` or `nigate --help` | Print usage in Terminal. |
 | `nigate -v` or `nigate --version` | Print the version. |
 
-Eject all FUSE volumes, then run `nigate -u` without `sudo`. Add `--with-homebrew` to remove Homebrew or `--with-clt` to remove standalone Xcode Command Line Tools. You can combine them: `nigate -u --with-homebrew --with-clt`. At each separate prompt, type `y` to remove that item or press Return to keep it.
+Both Full and Lite support these commands. Their standard locations are `/Applications/Nigate.app` (Full) and `/Applications/Nigate-Lite.app` (Lite).
 
-**Warning:** Removing Homebrew also deletes other packages it installed. Removing Command Line Tools may affect Homebrew, Git and builds, but doesn’t remove Xcode itself.
+If the other edition is still installed, `nigate --uninstall` keeps shared data and dependencies. Removing the last copy clears the current user’s Nigate settings, custom backgrounds, caches and login item. A separate prompt asks whether to remove `ntfs-3g`, macFUSE and `fswatch`. Press Return to keep them.
+
+Eject all FUSE volumes before removing dependencies. Run `nigate -u` without `sudo`. `--uninstall` keeps Homebrew and standalone Xcode Command Line Tools. To remove them, run `nigate -u` before uninstalling the app, adding `--with-homebrew` for Homebrew or `--with-clt` for the tools. You can combine them: `nigate -u --with-homebrew --with-clt`. At each prompt, type `y` to remove that item or press Return to keep it.
+
+**Warning:** Removing Homebrew also deletes other packages it installed. Removing Xcode Command Line Tools may affect Homebrew, Git and builds, but doesn’t remove Xcode itself.
 
 `nigate -i` uses the app’s installer to set up Xcode Command Line Tools, Homebrew, macFUSE, and `ntfs-3g` as needed. It also tries to install the optional `fswatch` utility. Run it without `sudo`, follow the system prompts, then check dependencies again in Nigate.
 
-On first launch from `/Applications/Nigate.app`, Nigate tries to create a link at `/usr/local/bin/nigate` if the launcher is executable and the path is free. Opening the app from a disk image doesn’t count. Nigate asks for administrator approval if needed and never overwrites an existing command.
+On first launch from its standard location, Nigate tries to create the symlink at `/usr/local/bin/nigate` if the launcher is executable and the path is free. Opening the app from a disk image doesn’t count. Nigate asks for administrator approval if needed.
 
-**Command Line Tool** appears in **Settings** only if installation, a conflict, or an old alias needs attention. Choose **Install**, **Install and Repair**, or **Repair Alias** as appropriate. Repair comments out the old alias pointing to `nigate.shortcut` in `~/.zshrc`. Reopen Terminal afterward.
+In **Settings** → **Command Line Tool**, choose **Install** to add the command. If it’s already installed, you can remove it there too. Dragging the app out of its standard location leaves a broken link. After reinstalling Nigate, you can repair a broken link left by the other edition in the same settings pane. Nigate never overwrites other commands.
+
+For an old alias, choose **Install and Repair** or **Repair Alias**. Repair comments out the old alias pointing to `nigate.shortcut` in `~/.zshrc`. Reopen Terminal afterward.
 
 Closing the window keeps Nigate in the menu bar instead of quitting. Use the menu-bar icon to reopen the window or manage NTFS devices. Language and appearance choices are saved automatically. Sleep prevention can also be controlled from the title bar.
 

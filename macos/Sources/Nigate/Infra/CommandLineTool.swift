@@ -4,8 +4,12 @@ import Foundation
 /// The link itself is the source of truth, including after an app update.
 struct CommandLineTool: Sendable {
     enum Status: Equatable, Sendable {
-        case available, installed, conflict, unavailable
+        case available, installed, stale, conflict, unavailable
     }
+
+    static let appNames = ["Nigate.app", "Nigate-Lite.app"]
+    private static let launcherPath = "Contents/Resources/bin/nigate"
+    private static let firstLaunchKey = "commandLineTool.didCheckFirstLaunch"
 
     private let bundleURL: URL
     private let root: URL
@@ -15,7 +19,7 @@ struct CommandLineTool: Sendable {
     init(bundleURL: URL = Bundle.main.bundleURL, root: URL = URL(fileURLWithPath: "/")) {
         self.bundleURL = bundleURL
         self.root = root
-        launcher = bundleURL.appendingPathComponent("Contents/Resources/bin/nigate")
+        launcher = bundleURL.appendingPathComponent(Self.launcherPath)
         link = root.appendingPathComponent("usr/local/bin/nigate")
     }
 
@@ -33,6 +37,7 @@ struct CommandLineTool: Sendable {
     func status() -> Status {
         guard bundleURL.pathExtension.lowercased() == "app",
               bundleURL.deletingLastPathComponent().path == root.appendingPathComponent("Applications").path,
+              (try? fileType(bundleURL)) == mode_t(S_IFDIR),
               (try? fileType(launcher)) == mode_t(S_IFREG),
               FileManager.default.isExecutableFile(atPath: launcher.path) else { return .unavailable }
         do {
@@ -40,10 +45,16 @@ struct CommandLineTool: Sendable {
                 if let type = try fileType(directory), type != mode_t(S_IFDIR) { return .conflict }
             }
             guard let type = try fileType(link) else { return .available }
-            guard type == mode_t(S_IFLNK),
-                  try FileManager.default.destinationOfSymbolicLink(atPath: link.path) == launcher.path
-            else { return .conflict }
-            return .installed
+            guard type == mode_t(S_IFLNK) else { return .conflict }
+            let target = try FileManager.default.destinationOfSymbolicLink(atPath: link.path)
+            if target == launcher.path { return .installed }
+            // Missing permissions or an incomplete installation are not proof of removal.
+            for name in Self.appNames {
+                let app = root.appendingPathComponent("Applications/\(name)")
+                if target == app.appendingPathComponent(Self.launcherPath).path,
+                   try fileType(app) == nil { return .stale }
+            }
+            return .conflict
         } catch {
             return .conflict
         }
@@ -57,7 +68,7 @@ struct CommandLineTool: Sendable {
     /// refusal or recreate a removed link. A development/DMG launch doesn't count.
     @MainActor
     func installOnFirstLaunch(defaults: UserDefaults = .standard) -> FirstLaunchResult {
-        let key = "commandLineTool.didCheckFirstLaunch"
+        let key = Self.firstLaunchKey
         guard !defaults.bool(forKey: key) else { return .skipped }
         let current = status()
         guard current != .unavailable else { return .skipped }
@@ -90,9 +101,14 @@ struct CommandLineTool: Sendable {
 
     /// Only called after an explicit user action.
     func install() async throws {
+        try await Task.detached(priority: .userInitiated) { try installLink() }.value
+    }
+
+    /// Also used to restore an existing link if moving the application to Trash fails.
+    func installLink() throws {
         switch status() {
         case .installed: return
-        case .conflict, .unavailable: throw POSIXError(.EEXIST)
+        case .stale, .conflict, .unavailable: throw POSIXError(.EEXIST)
         case .available: break
         }
 
@@ -101,11 +117,60 @@ struct CommandLineTool: Sendable {
         } catch let error as POSIXError where error.code == .EACCES || error.code == .EPERM {
             // Never elevate for alternate roots (including test fixtures).
             guard root.path == "/", status() == .available else { throw error }
-            try await Task.detached(priority: .userInitiated) {
-                try Self.authorizeInstall(target: launcher.path)
-            }.value
+            try Self.authorizeInstall(target: launcher.path)
         }
         guard status() == .installed else { throw POSIXError(.EIO) }
+    }
+
+    /// Only uninstall the current launcher's exact link, never another edition's.
+    func uninstall() throws {
+        if status() != .available { try removeLink() }
+        // A CLI invocation can precede the first GUI launch on this account.
+        if root.path == "/" { UserDefaults.standard.set(true, forKey: Self.firstLaunchKey) }
+    }
+
+    /// Removing the app must not opt another installation out of its first launch.
+    func removeLink() throws {
+        try changeLink(repair: false)
+    }
+
+    func repairLink() throws {
+        try changeLink(repair: true)
+    }
+
+    private func changeLink(repair: Bool) throws {
+        let required: Status = repair ? .stale : .installed
+        guard status() == required else { throw POSIXError(.EEXIST) }
+        if unlink(link.path) == 0 {
+            if repair { try createLink() }
+        } else {
+            let code = errno
+            guard root.path == "/", code == EACCES || code == EPERM, status() == required else {
+                throw POSIXError(POSIXErrorCode(rawValue: code) ?? .EIO)
+            }
+            // After authorization the link and the old app may both have changed.
+            let check = #"""
+            set -e
+            [ ! -L /usr/local ] && [ ! -L /usr/local/bin ] || exit 1
+            cd /usr/local/bin
+            [ -L nigate ] || exit 1
+            old=$(/usr/bin/readlink -n nigate && printf .)
+            old=${old%.}
+            """#
+            let replace = #"""
+            case "$old" in
+                /Applications/Nigate.app/Contents/Resources/bin/nigate|/Applications/Nigate-Lite.app/Contents/Resources/bin/nigate) ;;
+                *) exit 1 ;;
+            esac
+            app=${old%/Contents/Resources/bin/nigate}
+            [ ! -e "$app" ] && [ ! -L "$app" ] && [ -x "$target" ] || exit 1
+            /bin/rm nigate
+            /bin/ln -sh "$target" nigate
+            """#
+            let remove = #"[ "$old" = "$target" ] && /bin/rm nigate"#
+            try Self.authorize(target: launcher.path, command: check + "\n" + (repair ? replace : remove))
+        }
+        guard status() == (repair ? .installed : .available) else { throw POSIXError(.EIO) }
     }
 
     /// Ask macOS for authorization only on permission errors. No password enters the app.
@@ -120,6 +185,10 @@ struct CommandLineTool: Sendable {
         [ ! -e nigate ] && [ ! -L nigate ] || exit 1
         /bin/ln -sh "$target" nigate
         """#
+        try authorize(target: target, command: install)
+    }
+
+    private static func authorize(target: String, command: String) throws {
         let script = """
         on run argv
             set cmd to "target=" & quoted form of (item 1 of argv) & "; " & (item 2 of argv)
@@ -133,7 +202,7 @@ struct CommandLineTool: Sendable {
         """
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
-        process.arguments = ["-e", script, target, install]
+        process.arguments = ["-e", script, target, command]
         let output = Pipe()
         process.standardOutput = output
         try process.run()

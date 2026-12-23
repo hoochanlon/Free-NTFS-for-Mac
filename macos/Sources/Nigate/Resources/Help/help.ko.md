@@ -340,18 +340,26 @@ Nigate 볼륨 카드에 표시되는 사용 가능한 공간은 Mac에 남은 �
 | `nigate -s` 또는 `nigate --settings` | **설정** 탭을 엽니다. |
 | `nigate -i` 또는 `nigate --install-deps` | 현재 터미널에서 NTFS 읽기 및 쓰기에 필요한 종속 항목을 설치합니다. |
 | `nigate -u` 또는 `nigate --uninstall-deps` | `ntfs-3g`, macFUSE, `fswatch`를 제거하고 Homebrew와 Xcode Command Line Tools는 유지합니다. |
+| `nigate --uninstall-cli` | `/usr/local/bin/nigate`가 현재 버전을 가리키는 심볼릭 링크인 경우에만 해당 링크를 삭제합니다. 앱, 설정, 종속 항목은 유지합니다. |
+| `nigate --uninstall` | 먼저 메뉴 막대에서 Nigate를 완전히 종료하십시오. 터미널에서 확인하면 명령어가 가리키는 앱을 표준 설치 위치에서 휴지통으로 옮기고 명령어 링크를 제거합니다. |
 | `nigate -h` 또는 `nigate --help` | 터미널에 사용법을 표시합니다. |
 | `nigate -v` 또는 `nigate --version` | 버전을 표시합니다. |
 
-모든 FUSE 볼륨을 추출한 후 `sudo` 없이 `nigate -u`를 실행하십시오. Homebrew도 제거하려면 `--with-homebrew`를, 독립형 Xcode Command Line Tools도 제거하려면 `--with-clt`를 추가하십시오. `nigate -u --with-homebrew --with-clt`처럼 함께 사용할 수 있습니다. 각 항목의 확인 메시지에서 `y`를 입력하면 제거하고 Return만 누르면 유지합니다.
+Full과 Lite 모두 위 명령어를 지원합니다. 표준 설치 위치는 Full의 경우 `/Applications/Nigate.app`, Lite의 경우 `/Applications/Nigate-Lite.app`입니다.
 
-**주의:** Homebrew를 제거하면 다른 패키지도 삭제됩니다. 명령줄 도구를 제거하면 Homebrew, Git, 빌드에 영향을 줄 수 있지만 Xcode 자체는 유지됩니다.
+다른 버전이 설치되어 있으면 `nigate --uninstall`은 공유 데이터와 종속 항목을 유지합니다. 마지막으로 남은 버전을 제거하면 현재 사용자의 Nigate 설정, 사용자 설정 배경, 캐시 및 로그인 항목을 삭제합니다. `ntfs-3g`, macFUSE, `fswatch`를 제거할지는 별도로 묻습니다. 그대로 두려면 Return만 누르십시오.
+
+종속 항목을 제거하기 전에 모든 FUSE 볼륨을 추출하십시오. `nigate -u`는 `sudo` 없이 실행하십시오. `--uninstall`은 Homebrew와 독립형 Xcode Command Line Tools를 제거하지 않습니다. 제거하려면 앱을 삭제하기 전에 `nigate -u`에 각각 `--with-homebrew` 또는 `--with-clt`를 추가해 실행하십시오. `nigate -u --with-homebrew --with-clt`처럼 함께 사용할 수 있습니다. 각 항목의 확인 메시지에서 `y`를 입력하면 제거하고 Return만 누르면 유지합니다.
+
+**주의:** Homebrew를 제거하면 다른 패키지도 삭제됩니다. Xcode Command Line Tools를 제거하면 Homebrew, Git, 빌드에 영향을 줄 수 있지만 Xcode 자체는 유지됩니다.
 
 `nigate -i`는 앱과 동일한 설치 프로그램으로 필요에 따라 Xcode Command Line Tools, Homebrew, macFUSE, `ntfs-3g`를 설치합니다. 선택 사항인 `fswatch` 설치도 시도합니다. `sudo` 없이 실행하고 시스템 안내에 따라 승인한 다음 앱에서 종속 항목을 다시 확인하십시오.
 
-`/Applications/Nigate.app`에서 처음 앱을 열면 내장 실행기를 실행할 수 있고 `/usr/local/bin/nigate` 경로가 비어 있는 경우에만 해당 경로에 링크 생성을 시도합니다. 디스크 이미지에서 직접 연 경우는 첫 실행으로 계산하지 않습니다. 관리자 권한이 필요하면 승인을 요청하며, 같은 이름의 기존 명령어를 덮어쓰지 않습니다.
+표준 설치 위치에서 처음 앱을 열면 내장 실행기를 실행할 수 있고 `/usr/local/bin/nigate` 경로가 비어 있는 경우에만 해당 경로에 심볼릭 링크 생성을 시도합니다. 디스크 이미지에서 직접 연 경우는 첫 실행으로 계산하지 않습니다. 관리자 권한이 필요하면 승인을 요청합니다.
 
-명령어를 설치하거나 이름 충돌 또는 이전 별칭을 확인해야 할 때만 **설정**에 **명령줄 도구**가 표시됩니다. 상황에 따라 **설치**, **설치 및 복구** 또는 **별칭 복구**를 클릭하십시오. 별칭을 복구하면 `~/.zshrc`에서 `nigate.shortcut`을 실행하던 이전 별칭이 주석 처리됩니다. 완료되면 터미널을 다시 여십시오.
+**설정** → **명령줄 도구**에서 **설치**를 클릭하십시오. 이미 설치한 도구도 여기에서 제거할 수 있습니다. 앱을 다른 위치로 드래그하면 연결이 끊긴 링크가 남습니다. 앱을 다시 설치하면 다른 버전이 남긴 끊어진 링크도 여기에서 복구할 수 있습니다. 다른 명령어는 덮어쓰지 않습니다.
+
+이전 별칭이 있으면 **설치 및 복구** 또는 **별칭 복구**를 클릭하십시오. 별칭을 복구하면 `~/.zshrc`에서 `nigate.shortcut`을 실행하던 이전 별칭이 주석 처리됩니다. 완료되면 터미널을 다시 여십시오.
 
 윈도우를 닫아도 Nigate는 종료되지 않고 메뉴 막대에 남아 있습니다. 메뉴 막대 아이콘을 사용하여 윈도우를 다시 열거나 NTFS 기기를 관리하십시오. 선택한 언어와 화면 모드는 자동으로 저장됩니다. 제목 막대에서도 잠자기 방지 기능을 제어할 수 있습니다.
 

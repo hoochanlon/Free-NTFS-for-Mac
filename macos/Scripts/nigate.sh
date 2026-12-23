@@ -17,21 +17,22 @@ usage() {
         *) set -- 'Open the main window' 'Show NTFS volumes' 'Open Settings' 'Install missing dependencies in this terminal' 'Show this help' 'Show the app version' ;;
     esac
     case ${LC_ALL:-${LC_MESSAGES:-${LANG:-}}} in
-        zh_TW*|zh_HK*|zh_Hant*) set -- "$@" '移除' '另行確認移除' ;;
-        zh*) set -- "$@" '一键卸载' '单独确认后卸载' ;;
-        de*) set -- "$@" 'Entfernen:' 'Nach Bestätigung entfernen:' ;;
-        fr*) set -- "$@" 'Désinstaller :' 'Désinstaller après confirmation :' ;;
-        es*) set -- "$@" 'Desinstalar:' 'Desinstalar tras confirmar:' ;;
-        pt*) set -- "$@" 'Desinstalar:' 'Desinstalar após confirmação:' ;;
-        ja*) set -- "$@" '削除：' '個別に確認して削除：' ;;
-        ko*) set -- "$@" '제거:' '별도 확인 후 제거:' ;;
-        ru*) set -- "$@" 'Удалить:' 'Удалить после подтверждения:' ;;
-        uk*) set -- "$@" 'Видалити:' 'Видалити після підтвердження:' ;;
-        *) set -- "$@" 'Uninstall' 'Uninstall after confirmation:' ;;
+        zh_TW*|zh_HK*|zh_Hant*) set -- "$@" '移除' '另行確認移除' '僅移除 nigate 命令連結' '確認後將應用程式移至垃圾桶，另詢問是否移除相依項目' ;;
+        zh*) set -- "$@" '一键卸载' '单独确认后卸载' '只移除 nigate 命令链接' '确认后将应用移入废纸篓，另行询问是否卸载依赖' ;;
+        de*) set -- "$@" 'Entfernen:' 'Nach Bestätigung entfernen:' 'Nur den Link zum Befehl nigate entfernen' 'App nach Bestätigung in den Papierkorb legen, Abhängigkeiten optional entfernen' ;;
+        fr*) set -- "$@" 'Désinstaller :' 'Désinstaller après confirmation :' 'Supprimer uniquement le lien de la commande nigate' 'Confirmer la mise à la corbeille de l’app, puis choisir si les dépendances sont à supprimer' ;;
+        es*) set -- "$@" 'Desinstalar:' 'Desinstalar tras confirmar:' 'Quitar solo el enlace al comando nigate' 'Confirmar el traslado de la app a la Papelera y elegir si se quitan las dependencias' ;;
+        pt*) set -- "$@" 'Desinstalar:' 'Desinstalar após confirmação:' 'Remover apenas o link do comando nigate' 'Confirmar o envio do app ao Lixo e escolher se deseja remover as dependências' ;;
+        ja*) set -- "$@" '削除：' '個別に確認して削除：' 'nigate コマンドのリンクのみ削除' '確認後にアプリをゴミ箱に移し、依存ソフトウェアの削除は別途確認' ;;
+        ko*) set -- "$@" '제거:' '별도 확인 후 제거:' 'nigate 명령 링크만 제거' '확인 후 앱을 휴지통으로 이동하고 종속 항목 제거 여부를 별도로 확인' ;;
+        ru*) set -- "$@" 'Удалить:' 'Удалить после подтверждения:' 'Удалить только ссылку на команду nigate' 'Переместить приложение в Корзину после подтверждения, отдельно спросить об удалении зависимостей' ;;
+        uk*) set -- "$@" 'Видалити:' 'Видалити після підтвердження:' 'Видалити лише посилання на команду nigate' 'Після підтвердження перемістити програму в Смітник, окремо запитати про залежності' ;;
+        *) set -- "$@" 'Uninstall' 'Uninstall after confirmation:' 'Remove only the nigate command link' 'Confirm moving the app to Trash; optionally remove dependencies' ;;
     esac
     printf '  %-28s %s\n' 'nigate' "$1" 'nigate --devices, -d' "$2" 'nigate --settings, -s' "$3" \
         'nigate --install-deps, -i' "$4" 'nigate --uninstall-deps, -u' "$7 ntfs-3g, macFUSE, fswatch" \
         'nigate -u --with-homebrew' "$8 Homebrew" 'nigate -u --with-clt' "$8 Xcode Command Line Tools" \
+        'nigate --uninstall-cli' "$9" 'nigate --uninstall' "${10}" \
         'nigate --help, -h' "$5" 'nigate --version, -v' "$6"
 }
 
@@ -41,6 +42,7 @@ case "$#:${1-}" in
     1:--devices|1:-d) set -- --devices ;;
     1:--settings|1:-s) set -- --settings ;;
     1:--install-deps|1:-i) set -- --install-deps ;;
+    1:--uninstall-cli|1:--uninstall) ;;
     [123]:--uninstall-deps|[123]:-u)
         shift
         for option do
@@ -77,7 +79,7 @@ case ${1-} in
         fi
         printf 'Nigate %s\n' "$version"
         ;;
-    --install-deps|--uninstall-deps)
+    --install-deps|--uninstall-deps|--uninstall-cli|--uninstall)
         if [ "$app" = "Nigate" ]; then
             printf 'nigate: %s requires the launcher inside an installed app bundle\n' "$1" >&2
             exit 1

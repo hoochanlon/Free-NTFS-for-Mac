@@ -2,9 +2,32 @@ import CryptoKit
 import Darwin
 import Foundation
 
-struct UninstallOptions {
+enum UninstallRequest: Equatable {
+    case dependencies(UninstallOptions), cli, application
+
+    static let flags = ["--uninstall-deps", "--uninstall-cli", "--uninstall"]
+
+    init?(arguments: [String]) {
+        if let options = UninstallOptions(arguments: arguments) {
+            self = .dependencies(options)
+        } else if arguments.count == 2, arguments[1] == "--uninstall-cli" {
+            self = .cli
+        } else if arguments.count == 2, arguments[1] == "--uninstall" {
+            self = .application
+        } else {
+            return nil
+        }
+    }
+}
+
+struct UninstallOptions: Equatable {
     let homebrew: Bool
     let clt: Bool
+
+    init() {
+        homebrew = false
+        clt = false
+    }
 
     init?(arguments: [String]) {
         guard arguments.dropFirst().first == "--uninstall-deps" else { return nil }
@@ -25,9 +48,10 @@ struct Uninstaller {
     let loadHomebrewScript: () throws -> String
     let command: (_ path: String, _ args: [String], _ capture: Bool) throws -> String
 
-    static func runInCurrentTerminal(_ options: UninstallOptions) -> Never {
+    @MainActor
+    static func runInCurrentTerminal(_ request: UninstallRequest) -> Never {
         guard isatty(STDIN_FILENO) == 1, isatty(STDERR_FILENO) == 1, geteuid() != 0 else {
-            FileHandle.standardError.write(Data("nigate: run --uninstall-deps in a terminal without sudo.\n".utf8))
+            FileHandle.standardError.write(Data("nigate: run the uninstall command in a terminal without sudo.\n".utf8))
             exit(1)
         }
         let uninstaller = Uninstaller(
@@ -38,9 +62,23 @@ struct Uninstaller {
                 return readLine()
             }, loadHomebrewScript: downloadHomebrewScript, command: execute
         )
+        L10n.apply(uninstaller.language)
         do {
-            try uninstaller.run(options)
+            switch request {
+            case let .dependencies(options):
+                try uninstaller.run(options)
+                print(uninstaller.messages.done)
+            case .cli:
+                try CommandLineTool().uninstall()
+                print(L10n.t("settings.commandLineTool.removed"))
+            case .application:
+                let removed = try ApplicationUninstaller.current().run(using: uninstaller)
+                print(L10n.t(removed ? "settings.commandLineTool.removed" : "settings.commandLineTool.cancelled"))
+            }
             exit(0)
+        } catch is CancellationError {
+            print(L10n.t("settings.commandLineTool.cancelled"))
+            exit(1)
         } catch {
             FileHandle.standardError.write(Data("nigate: \(error.localizedDescription)\n".utf8))
             exit(1)
@@ -59,13 +97,13 @@ struct Uninstaller {
         }
     }
 
-    private func checkVolumes() throws {
+    func checkVolumes() throws {
         if try drivers().contains(where: DiskSafety.isFuseDriver) {
             throw AppError.failed(messages.busy)
         }
     }
 
-    private func confirm(_ prompt: String) -> Bool {
+    func confirm(_ prompt: String) -> Bool {
         guard let input = answer(prompt) else { return false }
         return ["y", "yes"].contains(input.trimmingCharacters(in: .whitespaces).lowercased())
     }
@@ -100,7 +138,6 @@ struct Uninstaller {
         if options.clt, exists(clt), confirm("\(clt): \(messages.clt)") {
             _ = try command("/usr/bin/sudo", ["/bin/rm", "-rf", clt], false)
         }
-        print(messages.done)
     }
 
     private func removeStandaloneFuse() throws {

@@ -103,7 +103,7 @@ struct LanguagePicker: NSViewRepresentable {
 
 @MainActor
 final class CommandLineToolUI: ObservableObject {
-    enum Action { case install, installAndRepair, repairAlias }
+    enum Action: Equatable { case install, installAndRepair, repairAlias, repairLink, uninstall }
 
     let path = "/usr/local/bin/nigate"
     @Published private(set) var status: CommandLineTool.Status = .unavailable
@@ -111,22 +111,19 @@ final class CommandLineToolUI: ObservableObject {
     @Published private var isWorking = false
     private var didCheckFirstLaunch = false
 
-    static func shouldShowSettings(status: CommandLineTool.Status, aliasStatus: LegacyNigateAlias.Status) -> Bool {
-        switch status {
-        case .available, .conflict: true
-        case .installed: aliasStatus != .absent
-        case .unavailable: false
-        }
+    static func shouldShowSettings(status: CommandLineTool.Status) -> Bool {
+        status != .unavailable
     }
 
     var showsSettingsSection: Bool {
-        Self.shouldShowSettings(status: status, aliasStatus: aliasStatus)
+        Self.shouldShowSettings(status: status)
     }
 
     var summary: String {
         switch status {
         case .available: L10n.t("settings.commandLineTool.description")
         case .installed: L10n.t("dependencies.installed")
+        case .stale: L10n.t("settings.commandLineTool.stale")
         case .conflict: L10n.t("settings.commandLineTool.conflict")
         case .unavailable: L10n.t("settings.commandLineTool.unavailable")
         }
@@ -141,7 +138,7 @@ final class CommandLineToolUI: ObservableObject {
     }
 
     var canPerformAction: Bool {
-        !isWorking && (status == .available || (status == .installed && aliasStatus == .detected))
+        !isWorking && (status == .available || status == .installed || status == .stale)
     }
 
     var installButton: (title: String, action: Action) {
@@ -204,13 +201,18 @@ final class CommandLineToolUI: ObservableObject {
                     }
                 case .repairAlias:
                     repairAlias(model: model)
+                case .repairLink, .uninstall:
+                    try await Task.detached(priority: .userInitiated) {
+                        let tool = CommandLineTool()
+                        if action == .repairLink { try tool.repairLink() } else { try tool.uninstall() }
+                    }.value
                 }
             } catch is CancellationError {
                 return
             } catch {
                 model.alert = AppAlert(
                     title: L10n.t("dialog.error"),
-                    message: L10n.t("settings.commandLineTool.installFailed"),
+                    message: L10n.t(action == .uninstall ? "settings.commandLineTool.uninstallFailed" : "settings.commandLineTool.installFailed"),
                     kind: .error
                 )
             }
@@ -246,10 +248,27 @@ private struct CommandLineToolRow: View {
                 Button(button.title) { tool.performAction(button.action, model: model) }
                     .modifier(WindowActionChrome())
                     .disabled(!tool.canPerformAction)
-            } else if tool.status == .installed && tool.aliasStatus == .detected {
-                Button(L10n.t("settings.commandLineTool.repairAlias")) { tool.performAction(.repairAlias, model: model) }
+            } else if tool.status == .stale {
+                Button(L10n.t("settings.commandLineTool.repairLink")) { tool.performAction(.repairLink, model: model) }
                     .modifier(WindowActionChrome())
                     .disabled(!tool.canPerformAction)
+            } else if tool.status == .installed {
+                VStack(alignment: .trailing) {
+                    if tool.aliasStatus == .detected {
+                        Button(L10n.t("settings.commandLineTool.repairAlias")) { tool.performAction(.repairAlias, model: model) }
+                            .modifier(WindowActionChrome())
+                    }
+                    Button(L10n.t("settings.commandLineTool.uninstall")) {
+                        model.presentWindowConfirm(
+                            title: L10n.t("settings.commandLineTool.title"),
+                            message: "\(L10n.t("settings.commandLineTool.uninstallConfirm"))\n\(tool.path)",
+                            symbol: "terminal", critical: true,
+                            confirmTitle: L10n.t("settings.commandLineTool.uninstall")
+                        ) { tool.performAction(.uninstall, model: model) }
+                    }
+                    .modifier(WindowActionChrome())
+                }
+                .disabled(!tool.canPerformAction)
             }
         } label: {
             VStack(alignment: .leading, spacing: 2) {

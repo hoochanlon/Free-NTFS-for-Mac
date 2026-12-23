@@ -338,18 +338,26 @@ Ejecuta los comandos en Terminal. `nigate` no monta volúmenes.
 | `nigate -s` o `nigate --settings` | Abre **Configuración**. |
 | `nigate -i` o `nigate --install-deps` | Instala las dependencias de lectura y escritura NTFS en la terminal actual. |
 | `nigate -u` o `nigate --uninstall-deps` | Desinstala `ntfs-3g`, macFUSE y `fswatch`. Conserva Homebrew y las herramientas de línea de comandos de Xcode. |
+| `nigate --uninstall-cli` | Elimina únicamente el enlace simbólico `/usr/local/bin/nigate` si apunta a esta edición. Conserva la app, la configuración y las dependencias. |
+| `nigate --uninstall` | Primero sal por completo de Nigate desde la barra de menús. Confirma en Terminal para mover la edición actual de su ubicación estándar al Basurero y eliminar el enlace del comando. |
 | `nigate -h` o `nigate --help` | Muestra cómo usar el comando en Terminal. |
 | `nigate -v` o `nigate --version` | Muestra la versión. |
 
-Expulsa todos los volúmenes FUSE y ejecuta `nigate -u` sin `sudo`. Agrega `--with-homebrew` para desinstalar también Homebrew o `--with-clt` para quitar las herramientas de línea de comandos instaladas por separado. Puedes combinar ambas opciones: `nigate -u --with-homebrew --with-clt`. Para cada elemento, escribe `y` para confirmar o presiona Retorno para conservarlo.
+Estos comandos funcionan tanto en Full como en Lite. Las ubicaciones estándar son `/Applications/Nigate.app` (Full) y `/Applications/Nigate-Lite.app` (Lite).
 
-**Advertencia:** al desinstalar Homebrew también se eliminan los demás paquetes que instaló. Quitar las herramientas puede afectar a Homebrew, Git y la compilación, pero no elimina Xcode.
+Si la otra edición sigue instalada, `nigate --uninstall` conserva los datos compartidos y las dependencias. Al desinstalar la última copia, se eliminan la configuración de Nigate, los fondos personalizados, la caché y el elemento de inicio de sesión del usuario actual. Por separado, se te pregunta si quieres desinstalar `ntfs-3g`, macFUSE y `fswatch`. Presiona Retorno para conservarlos.
+
+Expulsa todos los volúmenes FUSE antes de quitar dependencias. Ejecuta `nigate -u` sin `sudo`. La opción `--uninstall` no elimina Homebrew ni las herramientas de línea de comandos de Xcode instaladas por separado. Para quitarlos, ejecuta `nigate -u` antes de desinstalar la app y agrega `--with-homebrew` para Homebrew o `--with-clt` para las herramientas. Puedes combinar ambas opciones: `nigate -u --with-homebrew --with-clt`. Para cada elemento, escribe `y` para confirmar o presiona Retorno para conservarlo.
+
+**Advertencia:** al desinstalar Homebrew también se eliminan los demás paquetes que instaló. Quitar las herramientas de línea de comandos de Xcode puede afectar a Homebrew, Git y la compilación, pero no elimina Xcode.
 
 `nigate -i` usa el instalador de la app para instalar las herramientas de línea de comandos de Xcode, Homebrew, macFUSE y `ntfs-3g` cuando hagan falta. También intenta instalar la herramienta opcional `fswatch`. Ejecuta el comando sin `sudo`, sigue las indicaciones del sistema y vuelve a verificar las dependencias en Nigate.
 
-La primera vez que abres la app desde `/Applications/Nigate.app`, Nigate intenta crear un enlace en `/usr/local/bin/nigate` si el iniciador es ejecutable y la ruta está libre. Abrir la app desde una imagen de disco no cuenta como primer intento. Si se requiere autorización de administrador, Nigate te la pide. No sobrescribe ningún comando existente.
+La primera vez que abres la app desde su ubicación estándar, Nigate intenta crear un enlace simbólico en `/usr/local/bin/nigate` si el iniciador es ejecutable y la ruta está libre. Abrir la app desde una imagen de disco no cuenta como primer intento. Si se requiere autorización de administrador, Nigate te la pide.
 
-**Herramienta de línea de comandos** solo aparece en **Configuración** si hace falta instalar el iniciador, resolver un conflicto o revisar un alias anterior. Elige **Instalar**, **Instalar y reparar** o **Reparar alias**, según corresponda. La reparación convierte en comentario la línea de `~/.zshrc` con el alias que apunta a `nigate.shortcut`. Cierra y vuelve a abrir Terminal.
+En **Configuración** → **Herramienta de línea de comandos**, elige **Instalar**. Si la herramienta ya está instalada, también puedes desinstalarla ahí. Si arrastras la app fuera de su ubicación estándar, el enlace deja de funcionar. Después de reinstalar Nigate, puedes reparar ahí el enlace roto que dejó la otra edición. Nigate no sobrescribe otros comandos.
+
+Si tienes un alias anterior, elige **Instalar y reparar** o **Reparar alias**. La reparación convierte en comentario la línea de `~/.zshrc` con el alias que apunta a `nigate.shortcut`. Cierra y vuelve a abrir Terminal.
 
 Al cerrar la ventana, Nigate sigue en la barra de menús. Usa su ícono para volver a abrir la ventana o administrar los dispositivos NTFS. Tus preferencias de idioma y apariencia se guardan automáticamente. También puedes controlar la prevención del reposo desde la barra de título.
 
