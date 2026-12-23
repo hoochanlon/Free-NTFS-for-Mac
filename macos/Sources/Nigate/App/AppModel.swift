@@ -100,8 +100,11 @@ final class AppModel: ObservableObject {
     var appDisplayName: String { hasGuide ? "Nigate" : "Nigate Lite" }
     @Published private(set) var tab: AppTab = .dependencies
 
-    func setTab(_ next: AppTab) {
+    var pendingHelpAnchor: String?
+
+    func setTab(_ next: AppTab, helpAnchor: String? = nil) {
         guard next != .help || hasGuide, next != .skins || hasSkins else { return }
+        pendingHelpAnchor = next == .help ? helpAnchor : nil
         tab = next
     }
     @Published var statusText = ""

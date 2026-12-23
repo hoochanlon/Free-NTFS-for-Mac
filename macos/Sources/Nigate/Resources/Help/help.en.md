@@ -90,7 +90,7 @@ If macOS blocks the extension during installation, check the installer’s sourc
 Follow these steps only on macOS 15.4 or later with a Nigate build signed with the required FSKit module entitlement:
 
 1. Go to **System Settings → General → Login Items & Extensions → File System Extensions** and enable **Nigate**.
-2. Return to Nigate and select **System Dependencies → Check Dependencies**. Once you see **FSKit available**, you can switch manually under **Settings → Experimental → Mount Backend → FSKit**.
+2. Return to Nigate and select **System Dependencies → Check Dependencies**. Once the FSKit status shows **Available**, you can switch manually under **Settings → Experimental → Mount Backend → FSKit**.
 
 ![](images/5.jpg)
 
@@ -400,15 +400,25 @@ Let transfers finish, select **Refresh**, then **Check Dependencies**. Check for
 
 The current release lacks the signing entitlement for the FSKit module. Enabling the extension alone won’t fix that. You don’t need a paid developer account. For everyday use, stick with `ntfs-3g` and macFUSE.
 
-The author is on a tight budget and can’t afford the annual Apple Developer Program fee right now. [FSKit signing discussion (xntfs #8)](https://github.com/HuanchuanTech/xntfs/issues/8#issuecomment-6810632539)
+#### FSKit developer notes
 
-If you’re a member of the Apple Developer Program and have been granted the FSKit module entitlement, you can modify and build Nigate yourself, then sign the app and extension with your own developer certificate.
+The project budget doesn’t currently cover the annual Apple Developer Program fee. [FSKit signing discussion (xntfs #8)](https://github.com/HuanchuanTech/xntfs/issues/8#issuecomment-6810632539)
 
-Check the extension only if you’re running macOS 15.4 or later and your Nigate build was signed with the required entitlement:
+The build script omits the FSKit extension by default. To include it, you need Apple Developer Program membership, a Developer ID signing certificate, and an installed provisioning profile with the FSKit module entitlement. Ad-hoc signing is not sufficient.
 
-- **Extension not detected:** Check that the Nigate FSKit extension is installed and registered with macOS.
-- **Disabled:** Enable Nigate in **File System Extensions** (Chapter 2).
-- **Enabled but not ready:** Return to Nigate and select **Check Dependencies** again.
+1. Set `DEVELOPER_ID_APPLICATION`, `DEVELOPMENT_TEAM`, and `FSKIT_PROVISIONING_PROFILE_SPECIFIER` to the signing identity, team ID, and profile name or UUID, respectively.
+2. Run `FSKIT_RESTRICTED_ENTITLEMENTS=1 macos/Scripts/build.sh` from the repository root. Install the resulting `Nigate.app` in `/Applications`. The extension is in `Contents/Extensions` inside the app bundle.
+3. Check macOS registration records in Terminal:
+
+```sh
+pluginkit -m -v -p com.apple.fskit.fsmodule | grep -i nigate
+```
+
+No registration record doesn’t mean the extension is missing from the bundle. Registration alone doesn’t verify signing, entitlements, or whether the extension is enabled. On macOS 15.4 or later, return to Nigate and select **System Dependencies → Check Dependencies**.
+
+- **Extension not detected:** Check the bundled extension, its signature, and its registration.
+- **Not enabled:** Enable Nigate in **File System Extensions** (Chapter 2).
+- **Missing signing entitlement:** Check the FSKit module entitlement in the profile and the extension’s signature. Enabling the extension won’t add it.
 
 ### `Resource busy` or `umount: Operation not permitted`
 

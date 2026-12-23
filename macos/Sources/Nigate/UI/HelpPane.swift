@@ -40,6 +40,12 @@ struct HelpPane: View {
         headingIDs = Self.headingIDs(in: content)
         navigation = HelpOutlineNavigation(outline: HelpMarkdownIndex.outline(in: content))
         anchors = HelpHeadingAnchors(blocks: content)
+        if let reference = model.pendingHelpAnchor {
+            model.pendingHelpAnchor = nil
+            if let target = anchors.resolve(reference) {
+                navigation.jump(to: target.blockID)
+            }
+        }
         searchIndex = nil
         results = HelpSearchResults()
         selectedMatch = 0

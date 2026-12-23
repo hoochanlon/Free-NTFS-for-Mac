@@ -18,6 +18,54 @@ enum DependencyHeaderLayout: Equatable, Sendable {
     }
 }
 
+struct FSKitDependencyPresentation {
+    let status: String
+    let note: String
+
+    init(_ d: DependencyStatus) {
+        let defaultNote = L10n.t("dependencies.fsKit.defaultNote")
+        var details: [String] = []
+        if !d.isProbed {
+            status = L10n.t("dependencies.detecting")
+        } else if d.fsKitControlPlaneAvailable {
+            status = L10n.t("dependencies.fsKit.statusReady")
+        } else if !d.fsKitSupported {
+            status = L10n.t("dependencies.fsKit.statusUnsupported")
+        } else {
+            switch d.fsKitDiagnostic {
+            case .unsupportedSystem:
+                status = L10n.t("dependencies.fsKit.statusUnsupported")
+            case .extensionNotBundled:
+                status = L10n.t("dependencies.fsKit.statusNotBundled")
+                details = [L10n.t("dependencies.fsKit.notBundledNote"), L10n.t("dependencies.fsKit.buildNote")]
+            case .extensionNotRegistered:
+                // 没有注册记录不能证明此版本未打包扩展。
+                status = L10n.t("dependencies.fsKit.statusNotDetected")
+                details = [L10n.t("dependencies.fsKit.buildNote")]
+            case .moduleEntitlementMissing:
+                status = L10n.t("dependencies.fsKit.statusMissingEntitlement")
+                details = [L10n.t("dependencies.fsKit.buildNote")]
+            case .extensionDisabled:
+                status = L10n.t("dependencies.fsKit.statusDisabled")
+                details = [L10n.t("dependencies.fsKit.disabledNote")]
+            case .moduleSignatureUnverified:
+                status = L10n.t("dependencies.fsKit.statusUnavailable")
+                details = [L10n.t("settings.fsKitUnverified")]
+            case .controlPlaneUnavailable, nil:
+                status = L10n.t("dependencies.fsKit.statusUnavailable")
+            }
+        }
+        note = (details + [defaultNote]).joined(separator: " ")
+    }
+
+    static var onlineGuideURL: URL? {
+        let path = "macos/Sources/Nigate/Resources/Help/help.\(L10n.language.rawValue).md"
+        var components = URLComponents(string: "\(githubRepo)/blob/main/\(path)")
+        components?.fragment = String(L10n.t("dependencies.fsKit.developerAnchor").dropFirst())
+        return components?.url
+    }
+}
+
 struct DependenciesPane: View {
     @EnvironmentObject private var model: AppModel
     @State private var expandedDependencies: Set<String> = []
@@ -176,6 +224,7 @@ struct DependenciesPane: View {
 
     private var dependencyItems: [DependencyItem] {
         let d = model.dependencies
+        let fsKit = FSKitDependencyPresentation(d)
         return [
             DependencyItem(
                 id: "macos-version",
@@ -279,12 +328,11 @@ struct DependenciesPane: View {
                 id: "fsKit",
                 icon: "externaldrive.badge.timemachine",
                 name: L10n.t("dependencies.fsKit.name"),
-                status: fsKitStatusText,
+                status: fsKit.status,
                 tone: rowTone(d.fsKitControlPlaneAvailable, isOptional: true),
                 description: L10n.t("dependencies.fsKit.description"),
-                guide: fsKitGuide,
-                note: fsKitDiagnosticNote,
-                discussion: fsKitSigningDiscussion
+                guide: fsKit.note,
+                isExperimental: true
             )
         ]
     }
@@ -311,50 +359,21 @@ struct DependenciesPane: View {
         return isOptional ? .optional : .error
     }
 
-    private var fsKitStatusText: String {
-        guard model.dependencies.isProbed else { return L10n.t("dependencies.detecting") }
-        let d = model.dependencies
-        if d.fsKitControlPlaneAvailable {
-            return L10n.t("dependencies.fsKit.statusReady")
+    private var fsKitDeveloperLink: some View {
+        Button {
+            if model.hasGuide {
+                model.setTab(.help, helpAnchor: L10n.t("dependencies.fsKit.developerAnchor"))
+            } else if let url = FSKitDependencyPresentation.onlineGuideURL {
+                NSWorkspace.shared.open(url)
+            }
+        } label: {
+            HStack(spacing: 4) {
+                Text(L10n.t("dependencies.fsKit.developerGuide"))
+                Image(systemName: "arrow.up.right").accessibilityHidden(true)
+            }
         }
-        if !d.fsKitSupported {
-            return L10n.t("dependencies.unsupported")
-        }
-        if d.fsKitDiagnostic == .extensionNotBundled || d.fsKitDiagnostic == .moduleEntitlementMissing {
-            return L10n.t("dependencies.fsKit.statusUnavailable")
-        }
-        if !d.fsKitExtensionInstalled {
-            return L10n.t("dependencies.fsKit.statusNotDetected")
-        }
-        if !d.fsKitExtensionEnabled {
-            return L10n.t("dependencies.fsKit.statusDisabled")
-        }
-        return L10n.t("dependencies.fsKit.statusUnavailable")
-    }
-
-    private var fsKitGuide: String {
-        let d = model.dependencies
-        guard d.isProbed else { return L10n.t("dependencies.detecting") }
-        switch d.fsKitDiagnostic {
-        case .extensionDisabled, .extensionNotRegistered, nil:
-            return L10n.t("dependencies.fsKit.installGuide")
-        case let diagnostic?:
-            return L10n.fsKitDiagnosticText(diagnostic)
-        }
-    }
-
-    private var fsKitSigningDiscussion: String? {
-        let d = model.dependencies
-        guard d.isProbed, d.fsKitDiagnostic == .extensionNotBundled || d.fsKitDiagnostic == .moduleEntitlementMissing else { return nil }
-        return L10n.t("dependencies.fsKit.signingDiscussion")
-    }
-
-    /// 只有展示启用步骤时，才需要单独补充探测结果。
-    private var fsKitDiagnosticNote: String? {
-        let d = model.dependencies
-        guard d.isProbed, let diagnostic = d.fsKitDiagnostic,
-              diagnostic == .extensionDisabled || diagnostic == .extensionNotRegistered else { return nil }
-        return L10n.fsKitDiagnosticText(diagnostic)
+        .buttonStyle(.link)
+        .font(.callout)
     }
 
     private func dependencyRow(index: Int, item: DependencyItem) -> some View {
@@ -382,9 +401,16 @@ struct DependenciesPane: View {
                         .rotationEffect(.degrees(isExpanded ? 0 : -90))
                     Image(systemName: item.icon)
                         .foregroundStyle(.secondary)
-                    Text(item.name)
-                        .font(.headline)
-                        .foregroundStyle(.primary)
+                    HStack(spacing: 6) {
+                        Text(item.name)
+                            .font(.headline)
+                            .foregroundStyle(.primary)
+                        if item.isExperimental {
+                            ExperimentalBadge()
+                        }
+                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityLabel(item.isExperimental ? "\(item.name), \(L10n.t("settings.experimental"))" : item.name)
                     Spacer(minLength: 8)
                     statusBadge(item)
                 }
@@ -402,7 +428,9 @@ struct DependenciesPane: View {
             if isExpanded {
                 VStack(alignment: .leading, spacing: 10) {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(item.name).font(.headline)
+                        if !item.isExperimental {
+                            Text(item.name).font(.headline)
+                        }
                         Text(item.description)
                             .font(.body)
                             .foregroundStyle(.secondary)
@@ -411,7 +439,10 @@ struct DependenciesPane: View {
                     if let command = item.command {
                         commandCard(command, label: L10n.t("dependencies.installCommandLabel"))
                     }
-                    guideCallout(item.guide)
+                    guideCallout(item.guide, markdown: item.isExperimental)
+                    if item.isExperimental {
+                        fsKitDeveloperLink
+                    }
                     if let mirrorCommand = item.mirrorCommand {
                         commandCard(
                             mirrorCommand,
@@ -436,16 +467,8 @@ struct DependenciesPane: View {
                     if let note = item.note {
                         guideCallout(note)
                     }
-                    if let discussion = item.discussion {
-                        HelpMarkdownText(
-                            source: discussion,
-                            font: .preferredFont(forTextStyle: .body),
-                            color: .secondaryLabelColor,
-                            lineSpacing: 3
-                        )
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(14)
                 .background(Color.primary.opacity(0.035), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).stroke(Color.primary.opacity(0.07)))
@@ -495,12 +518,13 @@ struct DependenciesPane: View {
         }
     }
 
-    private func guideCallout(_ text: String) -> some View {
-        HStack(alignment: .top, spacing: 9) {
+    private func guideCallout(_ text: String, markdown: Bool = false) -> some View {
+        let formatted = markdown ? (try? AttributedString(markdown: text)) : nil
+        return HStack(alignment: .top, spacing: 9) {
             RoundedRectangle(cornerRadius: 2)
                 .fill(Palette.accent)
                 .frame(width: 3)
-            Text(text)
+            Text(formatted ?? AttributedString(text))
                 // 安装步骤/说明是主阅读内容，caption 过小；与描述同级 body。
                 .font(.body)
                 .foregroundStyle(.secondary)
@@ -542,7 +566,7 @@ private struct DependencyItem: Identifiable {
     var mirrorCommand: String? = nil
     var instructions: [DependencyInstruction] = []
     var note: String? = nil
-    var discussion: String? = nil
+    var isExperimental = false
 
     var statusColor: Color {
         switch tone {

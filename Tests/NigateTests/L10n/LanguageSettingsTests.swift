@@ -474,8 +474,42 @@ final class LanguageSettingsTests: XCTestCase {
         }
     }
 
+    func testFSKitDependencyCardReflectsOnlyConfirmedStatus() {
+        let previous = L10n.language
+        defer { L10n.apply(previous) }
+        L10n.apply(.zhCN)
+        var d = DependencyStatus()
+        XCTAssertEqual(FSKitDependencyPresentation(d).status, L10n.t("dependencies.detecting"))
+        d.isProbed = true
+        XCTAssertEqual(FSKitDependencyPresentation(d).status, "系统不支持")
+        d.fsKitSupported = true
+        let states: [(NigateFSKitControlPlaneDiagnostic, String)] = [
+            (.extensionNotBundled, "此版本未提供"), (.extensionNotRegistered, "未检测到扩展"),
+            (.moduleEntitlementMissing, "缺少签名授权"), (.extensionDisabled, "尚未启用"),
+            (.moduleSignatureUnverified, "暂不可用"), (.controlPlaneUnavailable, "暂不可用")
+        ]
+        for (diagnostic, label) in states {
+            d.fsKitDiagnostic = diagnostic
+            let card = FSKitDependencyPresentation(d)
+            XCTAssertEqual(card.status, label)
+            XCTAssertTrue(card.note.hasSuffix(L10n.t("dependencies.fsKit.defaultNote")))
+            XCTAssertEqual(card.note.contains(L10n.t("dependencies.fsKit.notBundledNote")), diagnostic == .extensionNotBundled)
+            XCTAssertEqual(card.note.contains(L10n.t("dependencies.fsKit.disabledNote")), diagnostic == .extensionDisabled)
+            XCTAssertEqual(card.note.contains(L10n.t("dependencies.fsKit.buildNote")),
+                           [.extensionNotBundled, .extensionNotRegistered, .moduleEntitlementMissing].contains(diagnostic))
+        }
+        d.fsKitDiagnostic = nil
+        d.fsKitControlPlaneAvailable = true
+        let ready = FSKitDependencyPresentation(d)
+        XCTAssertEqual(ready.status, "可用")
+        XCTAssertEqual(ready.note, L10n.t("dependencies.fsKit.defaultNote"))
+    }
+
     func testFSKitSigningNoticesInEveryLanguage() throws {
+        let previous = L10n.language
+        defer { L10n.apply(previous) }
         for language in AppLanguage.allCases where language != .system {
+            L10n.apply(language)
             let name = language.rawValue
             let url = try XCTUnwrap(L10n.resource("Locales/\(name).json"))
             let json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
@@ -483,7 +517,33 @@ final class LanguageSettingsTests: XCTestCase {
             let dependencies = try XCTUnwrap(json["dependencies"] as? [String: Any], name)
             let fsKit = try XCTUnwrap(dependencies["fsKit"] as? [String: Any], name)
             let hint = try XCTUnwrap(settings["fsKitSigningUnavailable"] as? String, name)
-            let discussion = try XCTUnwrap(fsKit["signingDiscussion"] as? String, "\(name) dependencies.fsKit.signingDiscussion")
+            for key in ["developerGuide", "notBundledNote", "disabledNote", "statusNotBundled", "statusUnsupported",
+                        "statusReady", "statusNotDetected", "statusDisabled", "statusMissingEntitlement", "statusUnavailable"] {
+                XCTAssertFalse(try XCTUnwrap(fsKit[key] as? String, "\(name) \(key)").isEmpty, name)
+            }
+            let buildNote = try XCTUnwrap(fsKit["buildNote"] as? String, name)
+            XCTAssertTrue(buildNote.contains("Apple") && buildNote.contains("FSKit"), name)
+            let defaultNote = try XCTUnwrap(fsKit["defaultNote"] as? String, name)
+            let emphasis = try AttributedString(markdown: defaultNote)
+            XCTAssertTrue(emphasis.runs.contains { run in
+                run.inlinePresentationIntent?.contains(.stronglyEmphasized) == true &&
+                    String(emphasis[run.range].characters).contains("NTFS")
+            }, name)
+            let anchor = try XCTUnwrap(fsKit["developerAnchor"] as? String, name)
+            let online = try XCTUnwrap(FSKitDependencyPresentation.onlineGuideURL, name)
+            XCTAssertEqual(online.lastPathComponent, "help.\(name).md", name)
+            XCTAssertEqual(online.fragment(percentEncoded: false), String(anchor.dropFirst()), name)
+            let guide = L10n.helpMarkdown()
+            let blocks = HelpMarkdownParser.parse(guide)
+            let target = try XCTUnwrap(HelpHeadingAnchors(blocks: blocks).resolve(anchor), name)
+            let heading = try XCTUnwrap(HelpMarkdownIndex.headings(in: blocks).first { $0.blockID == target.blockID }, name)
+            XCTAssertEqual(heading.level, 4, name)
+            XCTAssertTrue(heading.title.contains("FSKit"), name)
+            let discussion = try XCTUnwrap(guide.components(separatedBy: heading.title).last, name)
+            for term in ["FSKIT_RESTRICTED_ENTITLEMENTS=1 macos/Scripts/build.sh", "/Applications", "Contents/Extensions",
+                         "pluginkit -m -v -p com.apple.fskit.fsmodule | grep -i nigate", "Developer ID"] {
+                XCTAssertTrue(discussion.contains(term), "\(name) \(term)")
+            }
             let excluded = try XCTUnwrap(fsKit["diagnosticExtensionNotBundled"] as? String, name)
             let diagnostic = try XCTUnwrap(fsKit["diagnosticModuleEntitlementMissing"] as? String, name)
             for product in ["FSKit", "ntfs-3g", "macFUSE"] {

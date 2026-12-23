@@ -87,7 +87,7 @@ Si macOS bloque l’extension à l’installation, vérifiez que la source du pr
 
 Ignorez cette étape dans la version actuelle. FSKit reste indisponible même si vous activez l’extension.
 
-Si votre version de Nigate est signée avec le droit requis par FSKit et que vous utilisez macOS 15.4 ou une version ultérieure, ouvrez **Réglages Système → Général → Ouverture et extensions → Extensions de système de fichiers**. Activez **Nigate**, revenez dans l’app et cliquez sur **Vérifier les dépendances**. Attendez que **FSKit disponible** s’affiche, puis choisissez **Réglages → Expérimental → Moteur de montage → FSKit**.
+Si votre version de Nigate est signée avec le droit requis par FSKit et que vous utilisez macOS 15.4 ou une version ultérieure, ouvrez **Réglages Système → Général → Ouverture et extensions → Extensions de système de fichiers**. Activez **Nigate**, revenez dans l’app et cliquez sur **Vérifier les dépendances**. Attendez que l’état de FSKit passe à **Disponible**, puis choisissez **Réglages → Expérimental → Moteur de montage → FSKit**.
 
 ![](images/5.jpg)
 
@@ -398,15 +398,35 @@ Attendez la fin des transferts, cliquez sur **Actualiser**, puis sur **Vérifier
 
 La signature de la version actuelle de Nigate ne contient pas le droit requis par FSKit. L’option reste donc grisée même si vous activez l’extension. Vous n’avez pas besoin d’un compte développeur Apple payant. Utilisez le moteur par défaut, `ntfs-3g` avec macFUSE.
 
+#### FSKit pour les développeurs
+
 L’auteur dispose d’un budget limité et ne peut pas payer la cotisation annuelle à l’Apple Developer Program pour le moment. [Discussion sur la signature pour FSKit (xntfs #8)](https://github.com/HuanchuanTech/xntfs/issues/8#issuecomment-6810632539)
 
-Si vous êtes membre de l’Apple Developer Program et que vous avez obtenu l’autorisation requise pour le module FSKit, vous pouvez modifier et compiler Nigate vous-même, puis signer l’application et l’extension avec votre propre certificat de développeur.
+Par défaut, le script de compilation n’inclut pas l’extension FSKit dans l’app. Pour l’inclure, vous devez être membre de l’Apple Developer Program et signer l’app et l’extension avec votre certificat Developer ID. Une signature ad hoc ne suffit pas. Installez un profil d’approvisionnement pour l’extension qui inclut l’autorisation requise pour le module FSKit (`com.apple.developer.fskit.fsmodule`).
 
-Uniquement pour les versions signées avec le droit requis par FSKit :
+Dans Terminal, exportez les variables d’environnement suivantes :
 
-- **Extension non détectée** : vérifiez que vous utilisez macOS 15.4 ou une version ultérieure et que l’extension de Nigate est installée et enregistrée auprès du système.
-- **Extension désactivée** : activez Nigate dans Réglages Système (chapitre 2).
-- **Extension activée mais pas prête** : cliquez de nouveau sur **Vérifier les dépendances** et attendez que **FSKit disponible** s’affiche.
+- `DEVELOPER_ID_APPLICATION` : nom de votre identité de signature « Developer ID Application »
+- `DEVELOPMENT_TEAM` : identifiant de votre équipe de développement Apple
+- `FSKIT_PROVISIONING_PROFILE_SPECIFIER` : nom du profil installé pour l’extension
+
+À la racine du dépôt, exécutez la commande suivante :
+
+```sh
+FSKIT_RESTRICTED_ENTITLEMENTS=1 macos/Scripts/build.sh
+```
+
+Copiez l’app `Nigate.app` ainsi créée dans `/Applications`. Vérifiez que l’extension se trouve dans `Contents/Extensions` à l’intérieur du paquet de l’app. Pour savoir si macOS l’a enregistrée, exécutez :
+
+```sh
+pluginkit -m -v -p com.apple.fskit.fsmodule | grep -i nigate
+```
+
+Si la commande ne renvoie rien, l’extension peut tout de même être présente dans le paquet. Un résultat confirme son enregistrement, mais ne garantit pas qu’elle soit utilisable. Consultez l’état de FSKit dans Nigate :
+
+- **Extension non détectée** : vérifiez que vous utilisez macOS 15.4 ou une version ultérieure et que l’extension installée est correctement signée.
+- **Pas encore activé** : activez Nigate dans Réglages Système (chapitre 2).
+- **Temporairement indisponible** : cliquez de nouveau sur **Vérifier les dépendances**. Ne choisissez FSKit que lorsque son état passe à **Disponible**.
 
 ### `Resource busy` ou `umount: Operation not permitted`
 

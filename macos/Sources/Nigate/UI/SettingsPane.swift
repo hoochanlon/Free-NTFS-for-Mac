@@ -508,7 +508,7 @@ private struct ExperimentalSettingLabel: View {
     }
 }
 
-private struct ExperimentalBadge: View {
+struct ExperimentalBadge: View {
     @Environment(\.colorScheme) private var colorScheme
 
     static let flask: NSImage? = {
@@ -531,6 +531,31 @@ private struct ExperimentalBadge: View {
                                                       : Color(red: 0.60, green: 0.27, blue: 0.02))
                 .background(Color.orange.opacity(0.15), in: Circle())
                 .accessibilityHidden(true)
+        }
+    }
+}
+
+struct ExperimentalNote: View {
+    let source: String
+
+    var body: some View {
+        let text = (try? AttributedString(markdown: source)) ?? AttributedString(source)
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Image(systemName: "info.circle.fill")
+                .foregroundStyle(.blue)
+                .accessibilityHidden(true)
+            Text(text)
+                .foregroundStyle(.secondary)
+                .lineLimit(nil)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .font(.callout.weight(.regular))
+        .textCase(nil)
+        .multilineTextAlignment(.leading)
+        .padding(.leading, 10)
+        .padding(.vertical, 2)
+        .overlay(alignment: .leading) {
+            Capsule().fill(.blue).frame(width: 3).accessibilityHidden(true)
         }
     }
 }
@@ -877,31 +902,9 @@ private struct ExperimentalSettingsSection: View {
                     ExperimentalBadge()
                 }
                 if showSigningNote {
-                    signingNote
+                    ExperimentalNote(source: L10n.t("settings.developerIDNote"))
                 }
             }
-        }
-    }
-
-    private var signingNote: some View {
-        let source = L10n.t("settings.developerIDNote")
-        let text = (try? AttributedString(markdown: source)) ?? AttributedString(source)
-        return HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Image(systemName: "info.circle.fill")
-                .foregroundStyle(.blue)
-                .accessibilityHidden(true)
-            Text(text)
-                .foregroundStyle(.secondary)
-                .lineLimit(nil)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .font(.callout.weight(.regular))
-        .textCase(nil)
-        .multilineTextAlignment(.leading)
-        .padding(.leading, 10)
-        .padding(.vertical, 2)
-        .overlay(alignment: .leading) {
-            Capsule().fill(.blue).frame(width: 3).accessibilityHidden(true)
         }
     }
 

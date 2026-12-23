@@ -90,7 +90,7 @@ macFUSE 설치 중 확장 프로그램이 차단되면 설치 파일의 출처�
 다음 절차는 macOS 15.4 이상에서 FSKit 모듈에 필요한 권한을 포함해 서명한 Nigate 빌드를 사용하는 경우에만 해당합니다.
 
 1. **시스템 설정 → 일반 → 로그인 항목 및 확장 프로그램 → 파일 시스템 확장 프로그램**에서 **Nigate**를 켜십시오.
-2. Nigate로 돌아와 **시스템 종속 항목**에서 **종속 항목 확인**을 클릭하십시오. **FSKit 사용 가능**이 표시되면 **설정 → 실험적 기능 → 마운트 백엔드**에서 **FSKit**을 직접 선택하십시오.
+2. Nigate로 돌아와 **시스템 종속 항목**에서 **종속 항목 확인**을 클릭하십시오. FSKit 상태가 **사용 가능**으로 표시되면 **설정 → 실험적 기능 → 마운트 백엔드**에서 **FSKit**을 직접 선택하십시오.
 
 ![](images/5.jpg)
 
@@ -405,15 +405,35 @@ macOS는 기본적으로 NTFS 볼륨을 읽기 전용으로 마운트합니다. 
 
 현재 배포 버전의 코드 서명에는 FSKit 모듈에 필요한 권한이 없어 확장 프로그램을 켜도 FSKit을 사용할 수 없습니다. 사용자가 유료 개발자 계정을 만들 필요는 없습니다. 평소에는 `ntfs-3g`와 macFUSE를 함께 사용하십시오.
 
+#### FSKit 개발자 안내
+
 작성자의 현재 예산으로는 Apple Developer Program 연회비를 감당할 수 없습니다. [FSKit 서명 관련 논의(xntfs #8)](https://github.com/HuanchuanTech/xntfs/issues/8#issuecomment-6810632539)
 
-Apple Developer Program에 가입하고 FSKit 모듈 권한을 부여받았다면 Nigate를 직접 수정하고 빌드한 다음 본인의 개발자 인증서로 앱과 확장 프로그램에 서명할 수 있습니다.
+빌드 스크립트는 기본적으로 FSKit 확장 프로그램을 앱에 포함하지 않습니다. 확장 프로그램을 포함하려면 Apple Developer Program에 가입하고 FSKit 모듈 권한(`com.apple.developer.fskit.fsmodule`)이 포함된 프로비저닝 프로파일을 Mac에 설치하십시오. 앱과 확장 프로그램은 모두 Developer ID로 서명해야 합니다. `ad-hoc` 서명으로는 이 요건을 충족할 수 없습니다.
 
-macOS 15.4 이상에서 필요한 권한을 포함해 서명한 빌드를 사용하는 경우에만 다음 항목을 확인하십시오.
+터미널에서 `export` 명령으로 다음 환경 변수를 설정하십시오.
 
-- **확장 프로그램이 감지되지 않음**: Nigate FSKit 확장 프로그램이 설치되어 시스템에 등록되었는지 확인하십시오.
-- **확장 프로그램 비활성화됨**: 제2장을 참고하여 시스템 설정에서 Nigate 확장 프로그램을 켜십시오.
-- **활성화했지만 준비되지 않음**: Nigate로 돌아와 **종속 항목 확인**을 다시 클릭하십시오.
+- `DEVELOPER_ID_APPLICATION`: 서명에 사용할 Developer ID Application 인증서 이름
+- `DEVELOPMENT_TEAM`: 개발 팀 ID
+- `FSKIT_PROVISIONING_PROFILE_SPECIFIER`: Mac에 설치한 확장 프로그램용 프로비저닝 프로파일 이름
+
+같은 터미널에서 저장소의 루트 디렉터리로 이동한 후 다음 명령을 실행하십시오.
+
+```sh
+FSKIT_RESTRICTED_ENTITLEMENTS=1 macos/Scripts/build.sh
+```
+
+빌드한 `Nigate.app`을 `/Applications`에 설치하십시오. 확장 프로그램은 앱 내부의 `Contents/Extensions`에 있습니다. 다음 명령으로 확장 프로그램이 macOS에 등록되었는지 확인하십시오.
+
+```sh
+pluginkit -m -v -p com.apple.fskit.fsmodule | grep -i nigate
+```
+
+결과가 없어도 확장 프로그램이 앱에 포함되지 않았다고 단정할 수 없습니다. 반대로 등록되어 있어도 실제로 사용할 수 있다는 보장은 없습니다. macOS 15.4 이상에서 Nigate에 표시되는 FSKit 상태를 확인하십시오.
+
+- **확장 프로그램이 감지되지 않음**: 설치한 앱에 확장 프로그램이 있는지, 서명이 올바른지 확인하십시오.
+- **아직 활성화되지 않음**: 제2장을 참고하여 시스템 설정에서 Nigate 확장 프로그램을 켜십시오.
+- **일시적으로 사용 불가**: Nigate로 돌아와 **종속 항목 확인**을 다시 클릭하십시오.
 
 ### `Resource busy` 또는 `umount: Operation not permitted`가 표시되는 경우
 

@@ -87,7 +87,7 @@ Se o macOS bloquear a extensão durante a instalação do macFUSE, confira a ori
 
 Pule esta etapa na versão atual. Mesmo que você ative a extensão, o FSKit continuará indisponível.
 
-Se a sua versão do Nigate foi assinada com a permissão do FSKit e você usa o macOS 15.4 ou posterior, acesse **Ajustes do Sistema → Geral → Itens de Início de Sessão e Extensões → Extensões do Sistema de Arquivos**. Ative **Nigate**, volte ao app e clique em **Verificar dependências**. Aguarde a indicação **FSKit disponível** e só então escolha **Ajustes → Experimental → Método de montagem → FSKit**.
+Se a sua versão do Nigate foi assinada com a permissão do FSKit e você usa o macOS 15.4 ou posterior, acesse **Ajustes do Sistema → Geral → Itens de Início de Sessão e Extensões → Extensões do Sistema de Arquivos**. Ative **Nigate**, volte ao app e clique em **Verificar dependências**. Aguarde até que o status do FSKit mude para **Disponível** e só então escolha **Ajustes → Experimental → Método de montagem → FSKit**.
 
 ![](images/5.jpg)
 
@@ -403,15 +403,35 @@ Aguarde o fim das transferências, clique em **Atualizar** e depois em **Verific
 
 A assinatura da versão atual do Nigate não inclui a permissão exigida pelo FSKit. Por isso, a opção continua em cinza mesmo que você ative a extensão. Você não precisa pagar por uma conta de desenvolvedor da Apple. Use o método padrão, `ntfs-3g` com macFUSE.
 
+#### FSKit para desenvolvedores
+
 O autor tem um orçamento limitado e, por enquanto, não consegue pagar a anuidade do Apple Developer Program. [Discussão sobre assinatura de código para o FSKit (xntfs #8)](https://github.com/HuanchuanTech/xntfs/issues/8#issuecomment-6810632539)
 
-Se você já faz parte do Apple Developer Program e obteve a autorização para o módulo do FSKit, pode modificar e compilar o Nigate por conta própria e depois assinar o app e a extensão com seu próprio certificado de desenvolvedor.
+Por padrão, o script de compilação não inclui a extensão do FSKit no pacote do app. Para incluí-la, você precisa participar do Apple Developer Program e assinar o app e a extensão com seu certificado Developer ID. Uma assinatura ad hoc não é suficiente. Instale um perfil de provisionamento para a extensão que inclua a autorização para o módulo do FSKit (`com.apple.developer.fskit.fsmodule`).
 
-Somente para versões assinadas com a permissão do FSKit:
+No Terminal, exporte as seguintes variáveis de ambiente:
 
-- **Extensão não detectada:** confirme se o Mac usa o macOS 15.4 ou posterior e se a extensão do Nigate está instalada e registrada no sistema.
-- **Extensão desativada:** ative-a nos Ajustes do Sistema (capítulo 2).
-- **Extensão ativada, mas não pronta:** clique de novo em **Verificar dependências** e aguarde a indicação **FSKit disponível**.
+- `DEVELOPER_ID_APPLICATION`: nome da sua identidade de assinatura “Developer ID Application”
+- `DEVELOPMENT_TEAM`: ID da sua equipe de desenvolvimento da Apple
+- `FSKIT_PROVISIONING_PROFILE_SPECIFIER`: nome do perfil instalado para a extensão
+
+Na raiz do repositório, execute o seguinte comando:
+
+```sh
+FSKIT_RESTRICTED_ENTITLEMENTS=1 macos/Scripts/build.sh
+```
+
+Copie o app `Nigate.app` que você acabou de compilar para `/Applications`. Confira se a extensão está em `Contents/Extensions` dentro do pacote do app. Para verificar se o macOS registrou a extensão, execute:
+
+```sh
+pluginkit -m -v -p com.apple.fskit.fsmodule | grep -i nigate
+```
+
+Mesmo que o comando não retorne nenhum resultado, a extensão pode estar no pacote. O registro, por si só, não garante que ela esteja pronta para uso. Confira o status do FSKit no Nigate:
+
+- **Extensão não detectada**: confirme se o Mac usa o macOS 15.4 ou posterior e se a extensão instalada foi assinada corretamente.
+- **Ainda não ativado**: ative o Nigate nos Ajustes do Sistema (capítulo 2).
+- **Temporariamente indisponível**: clique de novo em **Verificar dependências**. Só escolha o FSKit quando o status mudar para **Disponível**.
 
 ### Erro `Resource busy` ou `umount: Operation not permitted`
 

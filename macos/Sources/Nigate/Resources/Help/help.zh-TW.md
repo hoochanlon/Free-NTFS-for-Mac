@@ -90,7 +90,7 @@ Nigate 不會停用 Gatekeeper，也不會更改全域安全性設定。安裝 m
 以下步驟僅適用於具備 FSKit 模組簽署權限的 Nigate 版本，且系統須為 macOS 15.4 或更新版本：
 
 1. 前往「系統設定」>「一般」>「登入項目與延伸功能」>「檔案系統延伸功能」，啟用 **Nigate**。
-2. 回到 Nigate，在「系統相依項目」按一下「檢查相依項目」。看到「FSKit 可用」後，才可在「設定」>「實驗性」>「掛載後端」手動選取「FSKit」。
+2. 回到 Nigate，在「系統相依項目」按一下「檢查相依項目」。FSKit 狀態顯示「可用」後，才可在「設定」>「實驗性」>「掛載後端」手動選取「FSKit」。
 
 ![](images/5.jpg)
 
@@ -402,15 +402,25 @@ macOS 預設以唯讀方式掛載 NTFS。確認所選後端就緒後，請按一
 
 目前發布的版本缺少 FSKit 模組所需的簽署權限，即使啟用延伸功能也無法選取 FSKit。你不必付費申請開發者帳號，平常讀寫檔案請使用 `ntfs-3g` 搭配 macFUSE。
 
-預算有限，作者暫時無法負擔 Apple Developer Program 年費。[FSKit 簽署討論（xntfs #8）](https://github.com/HuanchuanTech/xntfs/issues/8#issuecomment-6810632539)
+#### FSKit 開發者說明
 
-如果你已加入 Apple Developer Program 並取得 FSKit 模組授權，可以自行修改及編譯 Nigate，再用自己的開發者憑證簽署應用程式和延伸功能。
+受經費限制，Nigate 目前無法負擔 Apple Developer Program 年費。[FSKit 簽署討論（xntfs #8）](https://github.com/HuanchuanTech/xntfs/issues/8#issuecomment-6810632539)
 
-只有在 macOS 15.4 或更新版本上使用具備相應簽署權限的 Nigate 版本時，才需要檢查延伸功能的狀態：
+建置指令碼預設不會打包 FSKit 延伸功能。自行建置須加入 Apple Developer Program、使用 Developer ID 簽署，並安裝具備 FSKit 模組授權的延伸功能描述檔。臨時簽章（ad-hoc）不符合要求。
 
-- **未偵測到延伸功能**：確認 Nigate FSKit 延伸功能已安裝並向系統註冊。
-- **延伸功能已停用**：依第 2 章在「檔案系統延伸功能」啟用 Nigate。
-- **已啟用但尚未就緒**：回到 Nigate，再按一下「檢查相依項目」確認狀態。
+1. 設定環境變數 `DEVELOPER_ID_APPLICATION`、`DEVELOPMENT_TEAM` 和 `FSKIT_PROVISIONING_PROFILE_SPECIFIER`，分別指定簽署憑證、團隊 ID 和描述檔名稱或 UUID。
+2. 在儲存庫根目錄執行 `FSKIT_RESTRICTED_ENTITLEMENTS=1 macos/Scripts/build.sh`，將產生的 `Nigate.app` 安裝到 `/Applications`。延伸功能位於應用程式套件的 `Contents/Extensions`。
+3. 在「終端機」查看 macOS 的延伸功能註冊紀錄：
+
+```sh
+pluginkit -m -v -p com.apple.fskit.fsmodule | grep -i nigate
+```
+
+沒有註冊紀錄不代表套件內沒有延伸功能；已註冊也不代表簽章、授權及啟用狀態都符合要求。在 macOS 15.4 或更新版本上，請回到「系統相依項目」按一下「檢查相依項目」。
+
+- **未偵測到延伸功能**：檢查套件內的延伸功能、簽章及註冊狀態。
+- **尚未啟用**：依第 2 章在「檔案系統延伸功能」啟用 Nigate。
+- **缺少簽署權限**：檢查描述檔及延伸功能簽章中的 FSKit 模組授權。光是啟用延伸功能，無法取得缺少的授權。
 
 ### 出現 `Resource busy` 或 `umount: Operation not permitted` 怎麼辦？
 

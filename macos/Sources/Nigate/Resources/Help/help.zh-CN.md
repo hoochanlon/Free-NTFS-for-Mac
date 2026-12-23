@@ -90,7 +90,7 @@ FSKit 只改变挂载方式。修复、格式化等操作仍可能需要外部�
 以下步骤仅适用于具备 FSKit 模块签名授权的 Nigate 构建，且系统须为 macOS 15.4 或更高版本：
 
 1. 前往「系统设置」>「通用」>「登录项与扩展」>「文件系统扩展」，启用 **Nigate**。
-2. 返回 Nigate，在「系统依赖」中点「检查依赖」。显示「FSKit 可用」后，才可在「设置」>「实验性」>「挂载后端」中手动选择「FSKit」。
+2. 返回 Nigate，在「系统依赖」中点「检查依赖」。FSKit 状态显示「可用」后，才可在「设置」>「实验性」>「挂载后端」中手动选择「FSKit」。
 
 ![](images/5.jpg)
 
@@ -402,15 +402,25 @@ macOS 默认以只读方式挂载 NTFS。确认所选后端就绪后点「读写
 
 当前发布版缺少 FSKit 所需的签名授权，启用扩展也无法使用 FSKit。你无需购买开发者账号，日常读写请使用 `ntfs-3g` 和 macFUSE。
 
-预算有限，作者暂时无法承担 Apple Developer Program 年费。[FSKit 签名讨论（xntfs #8）](https://github.com/HuanchuanTech/xntfs/issues/8#issuecomment-6810632539)
+#### FSKit 开发者说明
 
-如果你已加入 Apple Developer Program 并获得 FSKit 模块授权，可以自行修改和编译 Nigate，再用自己的开发者证书为应用和扩展签名。
+受经费限制，Nigate 目前无法承担 Apple Developer Program 年费。[FSKit 签名讨论（xntfs #8）](https://github.com/HuanchuanTech/xntfs/issues/8#issuecomment-6810632539)
 
-仅在 macOS 15.4 或更高版本上使用具备相应签名授权的构建时，才需要排查扩展状态：
+构建脚本默认不打包 FSKit 扩展。自行构建需加入 Apple Developer Program，使用 Developer ID 签名，并安装含 FSKit 模块授权的扩展描述文件。临时签名（ad-hoc）不满足要求。
 
-- **未检测到扩展**：确认 Nigate FSKit 扩展已安装并在系统中注册。
-- **扩展已禁用**：按第 2 章在「文件系统扩展」中启用 Nigate。
-- **已启用但未就绪**：返回 Nigate，再点「检查依赖」确认状态。
+1. 设置环境变量 `DEVELOPER_ID_APPLICATION`、`DEVELOPMENT_TEAM` 和 `FSKIT_PROVISIONING_PROFILE_SPECIFIER`，分别指定签名证书、团队 ID 和描述文件名称或 UUID。
+2. 在仓库根目录执行 `FSKIT_RESTRICTED_ENTITLEMENTS=1 macos/Scripts/build.sh`，将生成的 `Nigate.app` 安装到 `/Applications`。扩展位于应用包的 `Contents/Extensions`。
+3. 在终端查看 macOS 的扩展注册记录：
+
+```sh
+pluginkit -m -v -p com.apple.fskit.fsmodule | grep -i nigate
+```
+
+没有注册记录不代表应用包里没有扩展；已注册也不代表签名、授权和启用状态都符合要求。在 macOS 15.4 或更高版本上，请回到「系统依赖」点「检查依赖」。
+
+- **未检测到扩展**：检查应用包内的扩展、签名和注册状态。
+- **尚未启用**：按第 2 章在「文件系统扩展」中启用 Nigate。
+- **缺少签名授权**：检查描述文件和扩展签名中的 FSKit 模块授权，仅启用扩展无法补齐授权。
 
 ### 出现 `Resource busy` 或 `umount: Operation not permitted` 怎么办？
 

@@ -90,7 +90,7 @@ macFUSE のインストール中に機能拡張がブロックされたら、イ
 以下の手順は、macOS 15.4 以降で、FSKit モジュールに必要な権限を付けて署名された Nigate ビルドを使う場合に限ります。
 
 1. 「システム設定」>「一般」>「ログイン項目と機能拡張」>「ファイルシステム機能拡張」で **Nigate** を有効にします。
-2. Nigate に戻り、「システムの依存関係」で「依存関係を確認」をクリックします。「FSKit が利用可能」と表示されたら、「設定」>「試験的機能」>「マウントバックエンド」で「FSKit」に手動で切り替えます。
+2. Nigate に戻り、「システムの依存関係」で「依存関係を確認」をクリックします。FSKit の状態が「利用可能」になったら、「設定」>「試験的機能」>「マウントバックエンド」で「FSKit」に手動で切り替えます。
 
 ![](images/5.jpg)
 
@@ -404,15 +404,35 @@ macOS は通常、NTFS を読み取り専用でマウントします。選択し
 
 現在の配布版の署名には FSKit モジュールに必要な権限がないため、機能拡張を有効にしても FSKit は使えません。利用者が有料の開発者アカウントを取得する必要はありません。普段の読み書きには `ntfs-3g` と macFUSE をお使いください。
 
+#### FSKit 開発者向けガイド
+
 作者の現在の予算では、Apple Developer Program の年会費を賄えません。[FSKit の署名に関する議論（xntfs #8）](https://github.com/HuanchuanTech/xntfs/issues/8#issuecomment-6810632539)
 
-Apple Developer Program に加入し、FSKit モジュールの権限を付与されている場合は、Nigate を自分で変更してビルドした後、ご自身の開発者証明書でアプリと機能拡張に署名できます。
+ビルドスクリプトはデフォルトでは FSKit 機能拡張をアプリに同梱しません。同梱するには、Apple Developer Program に加入し、FSKit モジュールの権限（`com.apple.developer.fskit.fsmodule`）を含むプロビジョニングプロファイルを Mac にインストールしてください。アプリと機能拡張には Developer ID での署名が必要です。`ad-hoc` 署名では要件を満たせません。
 
-以下の確認が必要なのは、macOS 15.4 以降で、必要な権限を付けて署名されたビルドを使っている場合だけです。
+ターミナルで次の環境変数を `export` します。
 
-- **機能拡張を未検出**：Nigate の FSKit 機能拡張がインストールされ、システムに登録されているか確認します。
-- **機能拡張が無効**：第 2 章を参照し、「ファイルシステム機能拡張」で Nigate を有効にします。
-- **有効だが準備が整っていない**：Nigate に戻り、「依存関係を確認」をもう一度クリックします。
+- `DEVELOPER_ID_APPLICATION`：署名に使う Developer ID Application 証明書の名前
+- `DEVELOPMENT_TEAM`：開発チームの ID
+- `FSKIT_PROVISIONING_PROFILE_SPECIFIER`：インストールした機能拡張用プロファイルの名前
+
+同じターミナルでリポジトリのルートに移動し、次のコマンドを実行します。
+
+```sh
+FSKIT_RESTRICTED_ENTITLEMENTS=1 macos/Scripts/build.sh
+```
+
+ビルドした `Nigate.app` を `/Applications` にインストールします。機能拡張はアプリ内の `Contents/Extensions` にあります。次のコマンドで macOS への登録状況を確認します。
+
+```sh
+pluginkit -m -v -p com.apple.fskit.fsmodule | grep -i nigate
+```
+
+何も表示されなくても、機能拡張が同梱されていないとは限りません。また、登録されていても、実際に使えるとは限りません。macOS 15.4 以降で、Nigate に表示される FSKit の状態を確認してください。
+
+- **機能拡張を未検出**：インストールしたアプリに機能拡張があるか、署名が正しいかを確認します。
+- **まだ有効になっていません**：第 2 章を参照し、「ファイルシステム機能拡張」で Nigate を有効にします。
+- **一時的に利用できません**：Nigate に戻り、「依存関係を確認」をもう一度クリックします。
 
 ### `Resource busy` または `umount: Operation not permitted` と表示される
 

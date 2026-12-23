@@ -87,7 +87,7 @@ Si macOS bloquea la extensión al instalar macFUSE, comprueba que el instalador 
 
 Omite este paso en la versión actual. Aunque actives la extensión, FSKit seguirá sin estar disponible.
 
-Si tu versión de Nigate está firmada con el permiso de FSKit y usas macOS 15.4 o posterior, ve a **Configuración del Sistema → General → Ítems de inicio y extensiones → Extensiones del sistema de archivos**. Activa **Nigate**, regresa a la app y selecciona **Verificar dependencias**. Espera a que aparezca **FSKit disponible** y luego elige **Configuración → Experimental → Motor de montaje → FSKit**.
+Si tu versión de Nigate está firmada con el permiso de FSKit y usas macOS 15.4 o posterior, ve a **Configuración del Sistema → General → Ítems de inicio y extensiones → Extensiones del sistema de archivos**. Activa **Nigate**, regresa a la app y selecciona **Verificar dependencias**. Espera a que el estado de FSKit cambie a **Disponible** y luego elige **Configuración → Experimental → Motor de montaje → FSKit**.
 
 ![](images/5.jpg)
 
@@ -403,15 +403,35 @@ Espera a que terminen las transferencias, selecciona **Actualizar** y luego **Ve
 
 La firma de la versión actual de Nigate no incluye el permiso que requiere FSKit. Por eso la opción sigue en gris aunque actives la extensión. No necesitas pagar por una cuenta de desarrollador de Apple. Usa `ntfs-3g` con macFUSE, la opción predeterminada.
 
+#### FSKit para desarrolladores
+
 El autor tiene un presupuesto limitado y por ahora no puede cubrir la cuota anual del Apple Developer Program. [Discusión sobre la firma de código para FSKit (xntfs #8)](https://github.com/HuanchuanTech/xntfs/issues/8#issuecomment-6810632539)
 
-Si ya formas parte del Apple Developer Program y obtuviste el permiso para el módulo de FSKit, puedes modificar y compilar Nigate por tu cuenta y luego firmar la app y la extensión con tu propio certificado de desarrollador.
+De forma predeterminada, el script de compilación no incluye la extensión de FSKit en el paquete de la app. Para incluirla, necesitas formar parte del Apple Developer Program y firmar la app y la extensión con tu certificado Developer ID. Una firma ad hoc no es suficiente. Instala un perfil de aprovisionamiento para la extensión que incluya el permiso para el módulo de FSKit (`com.apple.developer.fskit.fsmodule`).
 
-Solo si la firma de tu versión incluye el permiso de FSKit:
+En Terminal, exporta las siguientes variables de entorno:
 
-- **No se detecta la extensión:** verifica que uses macOS 15.4 o posterior y que la extensión de Nigate esté instalada y registrada en el sistema.
-- **Está desactivada:** actívala en Configuración del Sistema (capítulo 2).
-- **Está activada pero no está lista:** selecciona **Verificar dependencias** otra vez y espera a que aparezca **FSKit disponible**.
+- `DEVELOPER_ID_APPLICATION`: nombre de tu identidad de firma «Developer ID Application»
+- `DEVELOPMENT_TEAM`: ID de tu equipo de desarrollo de Apple
+- `FSKIT_PROVISIONING_PROFILE_SPECIFIER`: nombre del perfil instalado para la extensión
+
+Desde la raíz del repositorio, ejecuta el siguiente comando:
+
+```sh
+FSKIT_RESTRICTED_ENTITLEMENTS=1 macos/Scripts/build.sh
+```
+
+Copia la app `Nigate.app` que acabas de compilar a `/Applications`. Verifica que la extensión esté en `Contents/Extensions` dentro del paquete de la app. Para comprobar si macOS la registró, ejecuta:
+
+```sh
+pluginkit -m -v -p com.apple.fskit.fsmodule | grep -i nigate
+```
+
+Si el comando no muestra resultados, la extensión podría estar incluida en el paquete de todos modos. Si aparece un registro, eso no garantiza que ya puedas usarla. Revisa el estado de FSKit en Nigate:
+
+- **Extensión no detectada**: verifica que uses macOS 15.4 o posterior y que la extensión instalada esté firmada correctamente.
+- **Aún sin activar**: activa Nigate en Configuración del Sistema (capítulo 2).
+- **No disponible por el momento**: selecciona **Verificar dependencias** otra vez. Elige FSKit solo cuando su estado cambie a **Disponible**.
 
 ### Aparece `Resource busy` o `umount: Operation not permitted`
 
