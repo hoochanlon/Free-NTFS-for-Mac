@@ -525,7 +525,6 @@ Homebrew 的安装记录不代表 macFUSE 运行库完整。请从官方来源�
 在夜之城没有活着的传奇。所有传奇的终点，名字会化作来生酒单上一杯特调，供路过的人点单、啜饮。
 
 <!-- image-grid -->
-![](images/cyberpunk2027/2027-11.jpg)
 ![](images/cyberpunk2027/2027-12.gif)
 ![](images/cyberpunk2027/2027-13.jpg)
 ![](images/cyberpunk2027/2027-14.jpg)
@@ -534,7 +533,8 @@ Homebrew 的安装记录不代表 macFUSE 运行库完整。请从官方来源�
 ![](images/cyberpunk2027/2027-22.jpg)
 ![](images/cyberpunk2027/2027-23.jpg)
 ![](images/cyberpunk2027/2027-24.jpg)
-<figcaption>左上图由 [@不寻轨迹的风](https://space.bilibili.com/1771250514) 分享 · 第二排中图诗作由 [@不世出的作词家](https://space.bilibili.com/398389415) 创作<br>均见于 [{icon:bilibili}《赛博朋克：大卫，你太依赖“使俺胃舒坦”了》评论区 ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)</figcaption>
+![](images/cyberpunk2027/2027-28.jpg)
+<figcaption>第二排左图中的诗由 [@不世出的作词家](https://space.bilibili.com/398389415) 创作<br>见于 [{icon:bilibili}《赛博朋克：大卫，你太依赖“使俺胃舒坦”了》评论区 ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)</figcaption>
 
 ### 功绩社会的赛博精神病
 <!-- glitch-heading: 赛博精神病; collapse: 功绩社会; heartbeat: 的 -->

@@ -525,7 +525,6 @@ Homebrew 有安裝紀錄，不代表 macFUSE 的執行階段程式庫完整。�
 在夜城，沒有活著的傳奇。每個傳奇走到最後，名字都會化作來生酒單上的一杯特調，供過客點來啜飲。
 
 <!-- image-grid -->
-![](images/cyberpunk2027/2027-11.jpg)
 ![](images/cyberpunk2027/2027-12.gif)
 ![](images/cyberpunk2027/2027-13.jpg)
 ![](images/cyberpunk2027/2027-14.jpg)
@@ -534,7 +533,8 @@ Homebrew 有安裝紀錄，不代表 macFUSE 的執行階段程式庫完整。�
 ![](images/cyberpunk2027/2027-22.jpg)
 ![](images/cyberpunk2027/2027-23.jpg)
 ![](images/cyberpunk2027/2027-24.jpg)
-<figcaption>左上圖由 [@不寻轨迹的风](https://space.bilibili.com/1771250514) 分享 · 第二排中圖詩作由 [@不世出的作词家](https://space.bilibili.com/398389415) 創作<br>均見於 [{icon:bilibili}《赛博朋克：大卫，你太依赖“使俺胃舒坦”了》評論區 ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)</figcaption>
+![](images/cyberpunk2027/2027-28.jpg)
+<figcaption>第二排左圖中的詩由 [@不世出的作词家](https://space.bilibili.com/398389415) 創作<br>見於 [{icon:bilibili}《赛博朋克：大卫，你太依赖“使俺胃舒坦”了》評論區 ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)</figcaption>
 
 ### 績效社會的神機錯亂
 <!-- glitch-heading: 神機錯亂; collapse: 績效社會; heartbeat: 的 -->

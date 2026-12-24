@@ -538,7 +538,6 @@ pluginkit -m -v -p com.apple.fskit.fsmodule | grep -i nigate
 나이트 시티에 살아 있는 전설은 없다. 모든 전설의 끝에서 그 이름은 애프터라이프 메뉴판에 오르는 칵테일 한 잔이 된다. 지나가다 들른 누군가가 주문해 한 모금씩 음미하는 한 잔이.
 
 <!-- image-grid -->
-![](images/cyberpunk2027/2027-11.jpg)
 ![](images/cyberpunk2027/2027-12.gif)
 ![](images/cyberpunk2027/2027-13.jpg)
 ![](images/cyberpunk2027/2027-14.jpg)
@@ -547,7 +546,8 @@ pluginkit -m -v -p com.apple.fskit.fsmodule | grep -i nigate
 ![](images/cyberpunk2027/2027-22.jpg)
 ![](images/cyberpunk2027/2027-23.jpg)
 ![](images/cyberpunk2027/2027-24.jpg)
-<figcaption>왼쪽 위 이미지는 [@不寻轨迹的风](https://space.bilibili.com/1771250514)이 공유했고, 둘째 줄 가운데 이미지의 시는 [@不世出的作词家](https://space.bilibili.com/398389415)가 썼습니다.<br>두 자료 모두 영상 [{icon:bilibili} ‘赛博朋克：大卫，你太依赖“使俺胃舒坦”了’ 댓글 ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)에서 확인했습니다.</figcaption>
+![](images/cyberpunk2027/2027-28.jpg)
+<figcaption>둘째 줄 왼쪽 이미지의 시는 [@不世出的作词家](https://space.bilibili.com/398389415)가 썼습니다.<br>영상 [{icon:bilibili} ‘赛博朋克：大卫，你太依赖“使俺胃舒坦”了’ 댓글 ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)에서 확인했습니다.</figcaption>
 
 ### 성과사회의 사이버사이코시스
 <!-- glitch-heading: 사이버사이코시스; collapse: 성과사회; heartbeat: 의 -->

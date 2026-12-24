@@ -37,7 +37,7 @@ extension HelpMarkdownParserTests {
         return "images/cyberpunk2027/2027-\(String(format: "%02d", number)).\(ext)"
     }
 
-    private static let davidLifeGrid = [11, 12, 13, 14, 15, 16, 22, 23, 24].map { cyberpunkImage($0) }
+    private static let davidLifeGrid = [12, 13, 14, 15, 16, 22, 23, 24, 28].map { cyberpunkImage($0) }
     private static let endingOneSlides = [20, 25, 26].map { cyberpunkImage($0) }
 
     func testImageGridRowsKeepReadingOrderAndAtMostThreeImagesPerRow() {
@@ -46,9 +46,10 @@ extension HelpMarkdownParserTests {
         XCTAssertEqual(HelpImageLayout.gridRows(for: 6), [0..<3, 3..<6])
         XCTAssertEqual(HelpImageLayout.gridRows(for: 7), [0..<3, 3..<5, 5..<7])
         XCTAssertEqual(HelpImageLayout.gridRows(for: 9), [0..<3, 3..<6, 6..<9])
+        XCTAssertEqual(HelpImageLayout.gridRows(for: 10), [0..<3, 3..<6, 6..<8, 8..<10])
     }
 
-    func testLocalizedGuidesUseOneNineImageGridAtTheEndOfDavidsLife() throws {
+    func testLocalizedGuidesUseOneImageGridAtTheEndOfDavidsLife() throws {
         let previousLanguage = L10n.language
         defer { L10n.apply(previousLanguage) }
 
@@ -75,7 +76,6 @@ extension HelpMarkdownParserTests {
         let previousLanguage = L10n.language
         defer { L10n.apply(previousLanguage) }
 
-        let sharer = "@不寻轨迹的风"
         let poet = "@不世出的作词家"
         let title = "赛博朋克：大卫，你太依赖“使俺胃舒坦”了"
         let video = "https://www.bilibili.com/video/BV1A3yNzjEVt"
@@ -90,14 +90,13 @@ extension HelpMarkdownParserTests {
             HelpInlineText.embedSymbols(in: text, font: .preferredFont(forTextStyle: .callout), color: .secondaryLabelColor)
             let lines = text.string.components(separatedBy: "\n")
             XCTAssertEqual(lines.count, 2, language.rawValue)
-            XCTAssertTrue(lines.first?.contains(sharer) == true, language.rawValue)
+            XCTAssertFalse(credit.contains("@不寻轨迹的风"), language.rawValue)
             XCTAssertTrue(lines.first?.contains(poet) == true, language.rawValue)
             XCTAssertTrue(lines.last?.contains(title) == true, language.rawValue)
 
             let index = HelpSearchIndex(blocks: [grid])
             let part = HelpTextPart.item(Self.davidLifeGrid.count)
-            for (label, destination) in [(sharer, "https://space.bilibili.com/1771250514"),
-                                         (poet, "https://space.bilibili.com/398389415"),
+            for (label, destination) in [(poet, "https://space.bilibili.com/398389415"),
                                          ("\u{FFFC}", video), (title, video)] {
                 let range = (text.string as NSString).range(of: label)
                 guard range.location != NSNotFound else {
@@ -713,7 +712,7 @@ extension HelpMarkdownParserTests {
                     continue
                 }
                 XCTAssertEqual(legend, "在夜之城没有活着的传奇。所有传奇的终点，名字会化作来生酒单上一杯特调，供路过的人点单、啜饮。")
-                XCTAssertTrue(david.last?.imageCaption?.contains("第二排中图") == true, language.rawValue)
+                XCTAssertTrue(david.last?.imageCaption?.contains("第二排左图") == true, language.rawValue)
             }
             guard let ending = finale.last, case let .flashbackCarousel(endingSlides) = ending.content else {
                 XCTFail("Expected a flashback carousel at the end of ending 1: \(language.rawValue)")

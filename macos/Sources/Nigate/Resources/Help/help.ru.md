@@ -536,7 +536,6 @@ pluginkit -m -v -p com.apple.fskit.fsmodule | grep -i nigate
 В Найт-Сити нет живых легенд. В конце концов от каждой легенды остаётся имя в барной карте «Посмертия» — коктейль, который кто-нибудь закажет, заглянув с улицы, и будет пить маленькими глотками.
 
 <!-- image-grid -->
-![](images/cyberpunk2027/2027-11.jpg)
 ![](images/cyberpunk2027/2027-12.gif)
 ![](images/cyberpunk2027/2027-13.jpg)
 ![](images/cyberpunk2027/2027-14.jpg)
@@ -545,7 +544,8 @@ pluginkit -m -v -p com.apple.fskit.fsmodule | grep -i nigate
 ![](images/cyberpunk2027/2027-22.jpg)
 ![](images/cyberpunk2027/2027-23.jpg)
 ![](images/cyberpunk2027/2027-24.jpg)
-<figcaption>Верхнее левое изображение опубликовал [@不寻轨迹的风](https://space.bilibili.com/1771250514) · стихотворение на центральном изображении второго ряда написал [@不世出的作词家](https://space.bilibili.com/398389415)<br>Оба материала найдены в комментариях к видео [{icon:bilibili} «赛博朋克：大卫，你太依赖“使俺胃舒坦”了» ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)</figcaption>
+![](images/cyberpunk2027/2027-28.jpg)
+<figcaption>Стихотворение на левом изображении второго ряда написал [@不世出的作词家](https://space.bilibili.com/398389415)<br>Его можно найти в комментариях к видео [{icon:bilibili} «赛博朋克：大卫，你太依赖“使俺胃舒坦”了» ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)</figcaption>
 
 ### Киберпсихоз в обществе достижений
 <!-- glitch-heading: Киберпсихоз; collapse: обществе достижений; heartbeat: в -->

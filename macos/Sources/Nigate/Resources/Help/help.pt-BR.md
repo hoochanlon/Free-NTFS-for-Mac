@@ -536,7 +536,6 @@ Mas foi só no fim, quando Adam Smasher o esmagou no topo da Torre Arasaka, que 
 Em Night City, não há lendas vivas. No fim, o nome de cada lenda vira um drinque no cardápio do Afterlife, pra quem passar por ali pedir e beber aos poucos, gole a gole.
 
 <!-- image-grid -->
-![](images/cyberpunk2027/2027-11.jpg)
 ![](images/cyberpunk2027/2027-12.gif)
 ![](images/cyberpunk2027/2027-13.jpg)
 ![](images/cyberpunk2027/2027-14.jpg)
@@ -545,7 +544,8 @@ Em Night City, não há lendas vivas. No fim, o nome de cada lenda vira um drinq
 ![](images/cyberpunk2027/2027-22.jpg)
 ![](images/cyberpunk2027/2027-23.jpg)
 ![](images/cyberpunk2027/2027-24.jpg)
-<figcaption>A imagem no canto superior esquerdo foi compartilhada por [@不寻轨迹的风](https://space.bilibili.com/1771250514) · o poema na imagem central da segunda fileira foi escrito por [@不世出的作词家](https://space.bilibili.com/398389415)<br>Ambos aparecem nos comentários do vídeo [{icon:bilibili} 《赛博朋克：大卫，你太依赖“使俺胃舒坦”了》 ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)</figcaption>
+![](images/cyberpunk2027/2027-28.jpg)
+<figcaption>O poema na imagem à esquerda da segunda fileira foi escrito por [@不世出的作词家](https://space.bilibili.com/398389415)<br>Ele aparece nos comentários do vídeo [{icon:bilibili} 《赛博朋克：大卫，你太依赖“使俺胃舒坦”了》 ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)</figcaption>
 
 ### A ciberpsicose na sociedade do desempenho
 <!-- glitch-heading: ciberpsicose; collapse: sociedade do desempenho; heartbeat: na -->

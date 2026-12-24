@@ -536,7 +536,6 @@ Pero no fue sino hasta el final, cuando Adam Smasher lo hizo pedazos en la azote
 En Night City no hay leyendas vivas. Al final, el nombre de cada leyenda se vuelve un coctel en la carta del Afterlife, para que cualquiera que pase por ahí lo pida y se lo tome a sorbos.
 
 <!-- image-grid -->
-![](images/cyberpunk2027/2027-11.jpg)
 ![](images/cyberpunk2027/2027-12.gif)
 ![](images/cyberpunk2027/2027-13.jpg)
 ![](images/cyberpunk2027/2027-14.jpg)
@@ -545,7 +544,8 @@ En Night City no hay leyendas vivas. Al final, el nombre de cada leyenda se vuel
 ![](images/cyberpunk2027/2027-22.jpg)
 ![](images/cyberpunk2027/2027-23.jpg)
 ![](images/cyberpunk2027/2027-24.jpg)
-<figcaption>La imagen de arriba a la izquierda fue compartida por [@不寻轨迹的风](https://space.bilibili.com/1771250514) · el poema de la imagen central de la segunda fila es de [@不世出的作词家](https://space.bilibili.com/398389415)<br>Ambos aparecen en los comentarios del video [{icon:bilibili} «赛博朋克：大卫，你太依赖“使俺胃舒坦”了» ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)</figcaption>
+![](images/cyberpunk2027/2027-28.jpg)
+<figcaption>El poema de la imagen de la izquierda de la segunda fila es de [@不世出的作词家](https://space.bilibili.com/398389415)<br>Aparece en los comentarios del video [{icon:bilibili} «赛博朋克：大卫，你太依赖“使俺胃舒坦”了» ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)</figcaption>
 
 ### La ciberpsicosis en la sociedad del rendimiento
 <!-- glitch-heading: ciberpsicosis; collapse: sociedad del rendimiento; heartbeat: en -->

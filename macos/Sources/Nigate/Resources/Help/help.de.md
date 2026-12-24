@@ -531,7 +531,6 @@ Doch erst ganz am Ende, als Adam Smasher ihn auf dem Dach des Arasaka Towers zer
 In Night City gibt es keine lebenden Legenden. Am Ende steht der Name jeder Legende auf der Getränkekarte des Afterlife. Ein Cocktail, den sich irgendwer auf der Durchreise bestellt und Schluck für Schluck trinkt.
 
 <!-- image-grid -->
-![](images/cyberpunk2027/2027-11.jpg)
 ![](images/cyberpunk2027/2027-12.gif)
 ![](images/cyberpunk2027/2027-13.jpg)
 ![](images/cyberpunk2027/2027-14.jpg)
@@ -540,7 +539,8 @@ In Night City gibt es keine lebenden Legenden. Am Ende steht der Name jeder Lege
 ![](images/cyberpunk2027/2027-22.jpg)
 ![](images/cyberpunk2027/2027-23.jpg)
 ![](images/cyberpunk2027/2027-24.jpg)
-<figcaption>Das Bild oben links wurde von [@不寻轨迹的风](https://space.bilibili.com/1771250514) geteilt · das Gedicht im mittleren Bild der zweiten Reihe stammt von [@不世出的作词家](https://space.bilibili.com/398389415)<br>Beide Materialien finden sich in den Kommentaren zum Video [{icon:bilibili} 《赛博朋克：大卫，你太依赖“使俺胃舒坦”了》 ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)</figcaption>
+![](images/cyberpunk2027/2027-28.jpg)
+<figcaption>Das Gedicht im linken Bild der zweiten Reihe stammt von [@不世出的作词家](https://space.bilibili.com/398389415)<br>Es findet sich in den Kommentaren zum Video [{icon:bilibili} 《赛博朋克：大卫，你太依赖“使俺胃舒坦”了》 ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)</figcaption>
 
 ### Cyberpsychose in der Leistungsgesellschaft
 <!-- glitch-heading: Cyberpsychose; collapse: Leistungsgesellschaft; heartbeat: in -->

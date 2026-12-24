@@ -536,7 +536,6 @@ pluginkit -m -v -p com.apple.fskit.fsmodule | grep -i nigate
 У Найт-Сіті немає живих легенд. Зрештою від кожної легенди лишається ім’я в барній карті «Потойбіччя» — коктейль, який хтось замовить, зазирнувши з вулиці, й питиме маленькими ковтками.
 
 <!-- image-grid -->
-![](images/cyberpunk2027/2027-11.jpg)
 ![](images/cyberpunk2027/2027-12.gif)
 ![](images/cyberpunk2027/2027-13.jpg)
 ![](images/cyberpunk2027/2027-14.jpg)
@@ -545,7 +544,8 @@ pluginkit -m -v -p com.apple.fskit.fsmodule | grep -i nigate
 ![](images/cyberpunk2027/2027-22.jpg)
 ![](images/cyberpunk2027/2027-23.jpg)
 ![](images/cyberpunk2027/2027-24.jpg)
-<figcaption>Верхнє ліве зображення поширив [@不寻轨迹的风](https://space.bilibili.com/1771250514) · вірш на центральному зображенні другого ряду написав [@不世出的作词家](https://space.bilibili.com/398389415)<br>Обидва матеріали знайдено в коментарях до відео [{icon:bilibili} «赛博朋克：大卫，你太依赖“使俺胃舒坦”了» ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)</figcaption>
+![](images/cyberpunk2027/2027-28.jpg)
+<figcaption>Вірш на лівому зображенні другого ряду написав [@不世出的作词家](https://space.bilibili.com/398389415)<br>Його можна знайти в коментарях до відео [{icon:bilibili} «赛博朋克：大卫，你太依赖“使俺胃舒坦”了» ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)</figcaption>
 
 ### Кіберпсихоз у суспільстві досягнень
 <!-- glitch-heading: Кіберпсихоз; collapse: суспільстві досягнень; heartbeat: у -->

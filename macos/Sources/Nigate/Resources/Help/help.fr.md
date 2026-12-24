@@ -531,7 +531,6 @@ Mais ce n’est qu’à la toute fin, quand Adam Smasher l’a broyé sur le toi
 À Night City, il n’y a pas de légendes vivantes. Au bout du compte, chaque légende donne son nom à un cocktail sur la carte de l’Afterlife, qu’un inconnu de passage commande et sirote.
 
 <!-- image-grid -->
-![](images/cyberpunk2027/2027-11.jpg)
 ![](images/cyberpunk2027/2027-12.gif)
 ![](images/cyberpunk2027/2027-13.jpg)
 ![](images/cyberpunk2027/2027-14.jpg)
@@ -540,7 +539,8 @@ Mais ce n’est qu’à la toute fin, quand Adam Smasher l’a broyé sur le toi
 ![](images/cyberpunk2027/2027-22.jpg)
 ![](images/cyberpunk2027/2027-23.jpg)
 ![](images/cyberpunk2027/2027-24.jpg)
-<figcaption>L’image en haut à gauche a été partagée par [@不寻轨迹的风](https://space.bilibili.com/1771250514) · le poème de l’image au centre de la deuxième rangée est de [@不世出的作词家](https://space.bilibili.com/398389415)<br>Les deux éléments apparaissent dans les commentaires de la vidéo [{icon:bilibili} «赛博朋克：大卫，你太依赖“使俺胃舒坦”了» ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)</figcaption>
+![](images/cyberpunk2027/2027-28.jpg)
+<figcaption>Le poème sur l’image de gauche de la deuxième rangée est de [@不世出的作词家](https://space.bilibili.com/398389415)<br>Il figure dans les commentaires de la vidéo [{icon:bilibili} «赛博朋克：大卫，你太依赖“使俺胃舒坦”了» ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)</figcaption>
 
 ### La cyberpsychose dans la société de la performance
 <!-- glitch-heading: cyberpsychose; collapse: société de la performance; heartbeat: dans -->

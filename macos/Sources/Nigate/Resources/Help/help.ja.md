@@ -537,7 +537,6 @@ Homebrew に記録があっても、macFUSE の実行に必要なライブラリ
 ナイトシティに生きた伝説はいない。どんな伝説も、最後にはその名がアフターライフのメニューに並ぶ一杯のカクテルになる。ふらりと立ち寄った誰かが、それを注文し、ひと口ずつ味わう。
 
 <!-- image-grid -->
-![](images/cyberpunk2027/2027-11.jpg)
 ![](images/cyberpunk2027/2027-12.gif)
 ![](images/cyberpunk2027/2027-13.jpg)
 ![](images/cyberpunk2027/2027-14.jpg)
@@ -546,7 +545,8 @@ Homebrew に記録があっても、macFUSE の実行に必要なライブラリ
 ![](images/cyberpunk2027/2027-22.jpg)
 ![](images/cyberpunk2027/2027-23.jpg)
 ![](images/cyberpunk2027/2027-24.jpg)
-<figcaption>左上の画像は [@不寻轨迹的风](https://space.bilibili.com/1771250514) が共有したもの、2段目中央の画像の詩作は [@不世出的作词家](https://space.bilibili.com/398389415) によるものです。<br>いずれも動画 [{icon:bilibili}「赛博朋克：大卫，你太依赖“使俺胃舒坦”了」のコメント欄 ↗](https://www.bilibili.com/video/BV1A3yNzjEVt) で確認できます。</figcaption>
+![](images/cyberpunk2027/2027-28.jpg)
+<figcaption>2段目左の画像にある詩は [@不世出的作词家](https://space.bilibili.com/398389415) によるものです。<br>動画 [{icon:bilibili}「赛博朋克：大卫，你太依赖“使俺胃舒坦”了」のコメント欄 ↗](https://www.bilibili.com/video/BV1A3yNzjEVt) で確認できます。</figcaption>
 
 ### 成果社会のサイバーサイコシス
 <!-- glitch-heading: サイバーサイコシス; collapse: 成果社会; heartbeat: の -->

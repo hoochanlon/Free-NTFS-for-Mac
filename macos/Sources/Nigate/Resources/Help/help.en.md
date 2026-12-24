@@ -523,7 +523,6 @@ But it wasn’t until the very end, when Adam Smasher crushed him on the roof of
 There are no living legends in Night City. In the end, every legend lends their name to a cocktail on the Afterlife’s menu, for anyone passing through to order and sip.
 
 <!-- image-grid -->
-![](images/cyberpunk2027/2027-11.jpg)
 ![](images/cyberpunk2027/2027-12.gif)
 ![](images/cyberpunk2027/2027-13.jpg)
 ![](images/cyberpunk2027/2027-14.jpg)
@@ -532,7 +531,8 @@ There are no living legends in Night City. In the end, every legend lends their 
 ![](images/cyberpunk2027/2027-22.jpg)
 ![](images/cyberpunk2027/2027-23.jpg)
 ![](images/cyberpunk2027/2027-24.jpg)
-<figcaption>The top-left image was shared by [@不寻轨迹的风](https://space.bilibili.com/1771250514) · the poem in the middle image of the second row was written by [@不世出的作词家](https://space.bilibili.com/398389415)<br>Both appear in the comments of the video [{icon:bilibili} 《赛博朋克：大卫，你太依赖“使俺胃舒坦”了》 ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)</figcaption>
+![](images/cyberpunk2027/2027-28.jpg)
+<figcaption>The poem in the leftmost image of the second row was written by [@不世出的作词家](https://space.bilibili.com/398389415)<br>It appears in the comments on the video [{icon:bilibili} 《赛博朋克：大卫，你太依赖“使俺胃舒坦”了》 ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)</figcaption>
 
 ### Cyberpsychosis in the Achievement Society
 <!-- glitch-heading: Cyberpsychosis; collapse: Achievement Society; heartbeat: in -->
