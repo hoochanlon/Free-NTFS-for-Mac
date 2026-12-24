@@ -428,6 +428,8 @@
     "deletePasswordError": "저장된 암호를 삭제할 수 없습니다. 다시 시도하십시오.",
     "startupTab": "시작 탭",
     "startupTabDesc": "Nigate를 시작할 때 열리는 탭을 선택하십시오.",
+    "trayMainWindowBehavior": "메뉴 막대에서 메인 윈도우를 열 때",
+    "rememberLastTab": "마지막 탭 기억",
     "language": "언어",
     "languageDesc": "앱에서 사용할 언어를 선택하십시오.",
     "languages": {

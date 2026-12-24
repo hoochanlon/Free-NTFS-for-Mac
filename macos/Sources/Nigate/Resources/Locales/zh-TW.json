@@ -428,6 +428,8 @@
     "deletePasswordError": "刪除密碼失敗，請再試一次",
     "startupTab": "啟動時開啟的分頁",
     "startupTabDesc": "選擇應用程式啟動時預設顯示的分頁",
+    "trayMainWindowBehavior": "從選單列開啟主視窗時",
+    "rememberLastTab": "記住上次的分頁",
     "language": "語言",
     "languageDesc": "選擇應用程式的顯示語言",
     "languages": {

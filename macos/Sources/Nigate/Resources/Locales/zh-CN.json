@@ -428,6 +428,8 @@
     "deletePasswordError": "删除密码失败，请重试",
     "startupTab": "启动时打开的标签页",
     "startupTabDesc": "选择应用启动时默认显示的标签页",
+    "trayMainWindowBehavior": "从托盘打开主界面时",
+    "rememberLastTab": "记住上次的标签页",
     "language": "语言",
     "languageDesc": "选择应用界面语言",
     "languages": {

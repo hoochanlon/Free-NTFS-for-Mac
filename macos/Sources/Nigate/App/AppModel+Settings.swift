@@ -52,6 +52,14 @@ extension AppModel {
         }
     }
 
+    /// 关窗不会销毁 AppModel，上次停留的标签页与冷启动偏好互相独立。
+    var trayMainWindowTab: AppTab {
+        switch settings.trayMainWindowBehavior {
+        case .openDevices: .devices
+        case .rememberLastTab: tab
+        }
+    }
+
     var sleepMode: SleepMode {
         get { settings.sleepMode }
         set {

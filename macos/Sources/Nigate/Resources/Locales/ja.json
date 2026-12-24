@@ -428,6 +428,8 @@
     "deletePasswordError": "パスワードを消去できませんでした。もう一度お試しください。",
     "startupTab": "起動時に開くタブ",
     "startupTabDesc": "アプリの起動時に最初に表示するタブを選択します",
+    "trayMainWindowBehavior": "メニューバーからメインウインドウを開くとき",
+    "rememberLastTab": "前回のタブを記憶",
     "language": "言語",
     "languageDesc": "アプリの表示言語を選択します",
     "languages": {

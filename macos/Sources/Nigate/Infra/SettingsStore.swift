@@ -54,6 +54,10 @@ enum SettingsStore {
         if let value = raw["startupTab"] as? String {
             settings.startupTab = AppTab(rawValue: value) ?? .dependencies
         }
+        if let value = raw[AppSettings.CodingKeys.trayMainWindowBehavior.rawValue] as? String,
+           let behavior = TrayMainWindowBehavior(rawValue: value) {
+            settings.trayMainWindowBehavior = behavior
+        }
         if let value = raw["language"] as? String {
             settings.language = AppLanguage(rawValue: value) ?? .system
         }

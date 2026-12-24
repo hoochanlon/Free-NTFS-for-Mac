@@ -624,6 +624,10 @@ struct SettingsPane: View {
                     }
                     Text(L10n.t("tabs.settings")).tag(AppTab.settings)
                 }
+                Picker(L10n.t("settings.trayMainWindowBehavior"), selection: bind(\.trayMainWindowBehavior)) {
+                    Text(L10n.t("tabs.devices")).tag(TrayMainWindowBehavior.openDevices)
+                    Text(L10n.t("settings.rememberLastTab")).tag(TrayMainWindowBehavior.rememberLastTab)
+                }
             }
             .listRowBackground(rowBackground)
             Section(L10n.t("settings.statusAndHints")) {

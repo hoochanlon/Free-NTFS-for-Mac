@@ -428,6 +428,8 @@
     "deletePasswordError": "Passwort konnte nicht gelöscht werden. Versuchen Sie es erneut.",
     "startupTab": "Tab beim Start",
     "startupTabDesc": "Wählen Sie den Tab, der beim Start der App angezeigt wird.",
+    "trayMainWindowBehavior": "Hauptfenster über die Menüleiste öffnen",
+    "rememberLastTab": "Letzten Tab merken",
     "language": "Sprache",
     "languageDesc": "Wählen Sie die Sprache der Benutzeroberfläche.",
     "languages": {

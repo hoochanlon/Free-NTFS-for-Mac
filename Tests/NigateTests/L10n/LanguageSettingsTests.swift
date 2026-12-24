@@ -112,6 +112,40 @@ final class LanguageSettingsTests: XCTestCase {
             }
         }
     }
+    func testTrayMainWindowBehaviorDefaultsToDevicesAndPersistsIndependently() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: url) }
+        XCTAssertEqual(SettingsStore.load(from: url).trayMainWindowBehavior, .openDevices)
+        for raw in [#"{"startupTab":"settings"}"#, #"{"trayMainWindowBehavior":"unknown"}"#] {
+            try Data(raw.utf8).write(to: url)
+            XCTAssertEqual(SettingsStore.load(from: url).trayMainWindowBehavior, .openDevices)
+        }
+        for behavior in TrayMainWindowBehavior.allCases {
+            let settings = AppSettings(startupTab: .settings, trayMainWindowBehavior: behavior)
+            SettingsStore.save(settings, to: url)
+            let loaded = SettingsStore.load(from: url)
+            XCTAssertEqual(loaded.trayMainWindowBehavior, behavior)
+            XCTAssertEqual(loaded.startupTab, .settings)
+        }
+    }
+
+    @MainActor
+    func testTrayMainWindowTabFollowsCurrentPageOnlyWhenRequested() {
+        let previous = L10n.language
+        defer { L10n.apply(previous) }
+        let settings = AppSettings(startupTab: .settings, trayMainWindowBehavior: .rememberLastTab)
+        let model = AppModel(settings: settings, hasGuide: true) { _ in }
+        XCTAssertEqual(model.tab, .settings)
+        for tab in AppTab.allCases {
+            model.setTab(tab)
+            model.settings.trayMainWindowBehavior = .openDevices
+            XCTAssertEqual(model.trayMainWindowTab, .devices)
+            model.settings.trayMainWindowBehavior = .rememberLastTab
+            XCTAssertEqual(model.trayMainWindowTab, tab)
+            XCTAssertEqual(model.startupTab, .settings)
+        }
+    }
+
     func testConfirmBatchActionsDefaultsOnForLegacySettingsAndPersistsFalse() throws {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).json")
         defer { try? FileManager.default.removeItem(at: url) }

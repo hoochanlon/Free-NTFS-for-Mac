@@ -333,7 +333,7 @@ struct TrayPopoverView: View {
                 active: mainWindowVisible,
                 tint: .blue
             ) {
-                revealMainWindow(on: .devices)
+                revealMainWindow(on: model.trayMainWindowTab)
             }
             .onAppear { mainWindowVisible = model.isMainWindowVisible }
             // 托盘面板会复用，每次重新获取焦点时都要同步窗口状态。
@@ -368,7 +368,9 @@ struct TrayPopoverView: View {
     private func revealMainWindow(on tab: AppTab) {
         TrayController.shared.dismiss()
         // 唤出已有窗口和重建窗口都应首帧直达目标页，不播放窗口内的切页动画。
-        withTransaction(\.disablesAnimations, true) { model.setTab(tab) }
+        if tab != model.tab {
+            withTransaction(\.disablesAnimations, true) { model.setTab(tab) }
+        }
         model.revealMainWindow()
     }
 

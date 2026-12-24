@@ -428,6 +428,8 @@
     "deletePasswordError": "No se pudo eliminar la contraseña. Inténtalo de nuevo.",
     "startupTab": "Pestaña al iniciar",
     "startupTabDesc": "Elige la pestaña que se mostrará al abrir la app",
+    "trayMainWindowBehavior": "Al abrir la ventana principal desde la barra de menús",
+    "rememberLastTab": "Recordar la última pestaña",
     "language": "Idioma",
     "languageDesc": "Elige el idioma de la interfaz de la app",
     "languages": {

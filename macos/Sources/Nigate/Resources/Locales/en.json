@@ -428,6 +428,8 @@
     "deletePasswordError": "Couldn’t forget the password. Try again.",
     "startupTab": "Startup Tab",
     "startupTabDesc": "Choose which tab opens when Nigate starts.",
+    "trayMainWindowBehavior": "Open Main Window from Menu Bar",
+    "rememberLastTab": "Remember Last Tab",
     "language": "Language",
     "languageDesc": "Choose the language for the app.",
     "languages": {

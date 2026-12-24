@@ -6,6 +6,11 @@ enum AppTab: String, Codable, CaseIterable, Sendable {
     case skins
 }
 
+enum TrayMainWindowBehavior: String, Codable, Sendable, CaseIterable {
+    case openDevices
+    case rememberLastTab
+}
+
 enum AppLanguage: String, Codable, CaseIterable, Sendable {
     case system, zhCN = "zh-CN", zhTW = "zh-TW", ja, ko, en, de, ru, uk
     case esMX = "es-MX", ptBR = "pt-BR", fr
@@ -160,6 +165,7 @@ struct AppSettings: Codable, Sendable, Equatable {
             if startupTab == .skins { startupTab = oldValue }
         }
     }
+    var trayMainWindowBehavior: TrayMainWindowBehavior = .openDevices
     var language: AppLanguage = .system
     var autoStart: Bool = false
     var preventSleep: Bool = true
@@ -187,8 +193,8 @@ struct AppSettings: Codable, Sendable, Equatable {
 
     enum CodingKeys: String, CodingKey {
         case authorizationMode, keepAuthorization
-        case passwordRetention, rememberPassword, startupTab, language, autoStart, preventSleep, keepAwake, restoreStatusLock
-        case protectInteractionMode
+        case passwordRetention, rememberPassword, startupTab, trayMainWindowBehavior, language, autoStart
+        case preventSleep, keepAwake, restoreStatusLock, protectInteractionMode
         case manuallyReadOnlyDevices, mountBackend, themeIsLight, confirmBatchActions, confirmEject
         // 沿用旧版配置键，让新旧版本都能读取用户的选择。
         case trayActivityPulse = "trayTransferPulse"

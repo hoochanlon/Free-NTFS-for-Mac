@@ -428,6 +428,8 @@
     "deletePasswordError": "Impossible de supprimer le mot de passe. Réessayez.",
     "startupTab": "Onglet à ouvrir au lancement",
     "startupTabDesc": "Choisissez l’onglet à afficher par défaut au lancement de l’app.",
+    "trayMainWindowBehavior": "Ouverture depuis la barre des menus",
+    "rememberLastTab": "Mémoriser le dernier onglet",
     "language": "Langue",
     "languageDesc": "Choisissez la langue de l’interface de l’app.",
     "languages": {

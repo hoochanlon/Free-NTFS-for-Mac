@@ -428,6 +428,8 @@
     "deletePasswordError": "Falha ao apagar a senha. Tente novamente.",
     "startupTab": "Aba ao iniciar",
     "startupTabDesc": "Escolha a aba que será exibida ao abrir o app",
+    "trayMainWindowBehavior": "Ao abrir a janela principal pela barra de menus",
+    "rememberLastTab": "Lembrar a última aba",
     "language": "Idioma",
     "languageDesc": "Escolha o idioma da interface do app",
     "languages": {
