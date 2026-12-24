@@ -128,6 +128,7 @@ struct HelpShatterFrame: Equatable {
         static let tear = impact - 12        // 撞前 200 ms 错位、下压
         static let shatter = impact + 6      // 100 ms 裂纹贯穿「梦想」
         static let cleared = shatter + 15    // 250 ms 碎片飞散
+        static let cracksComplete = shatter + 72 // 「破灭的」从击碎「梦想」起逐渐开裂 1.2 s
         static let title = cleared + 66      // 「破灭的」独留 1.1 s
         static let assemble = title + 72     // 单行片名特写 1.2 s
         static let total = assemble + 18     // 合句 300 ms
@@ -143,7 +144,7 @@ struct HelpShatterFrame: Equatable {
 
         static func needsFrame(at tick: Int) -> Bool {
             if tick < tremor { return tick <= 8 || tick == word }
-            if tick > cleared && tick < title { return false }
+            if tick > cracksComplete && tick < title { return false }
             if tick <= title + 8 || tick >= assemble { return true }
             // 片名停稳后，裂口仍以 30 fps 颤动；换片脉冲也要准时换拍。
             return (tick - title).isMultiple(of: 2) || flashbackStep(at: tick) != flashbackStep(at: tick - 1)
@@ -381,7 +382,7 @@ struct HelpShatterFrame: Equatable {
         let glass = box.insetBy(dx: -box.height * 0.2, dy: -box.height * 0.08).integral
         if progress < at(Timing.shatter) {
             let amount = ramp(at(Timing.impact), at(Timing.shatter))
-            drawCrackingText(in: glass, seed: seed, amount: amount, context: context) { slices(in: context) }
+            drawCrackingText(in: glass, seed: seed, from: .top, amount: amount, context: context) { slices(in: context) }
             return
         }
         // 每帧只绘制一次扭曲后的字形，各碎片从原处取样，不再重画整词。
@@ -461,6 +462,12 @@ struct HelpShatterFrame: Equatable {
                 water.drawInk(in: box, upper: upper, radical: radical, context: context, paint: paint)
             } else if glyphs == words[1], progress >= at(Timing.tear) {
                 drawDream(in: box, bounds: bounds, seed: glyphs.location, context: context, paint: paint)
+            } else if glyphs == words[2], progress >= at(Timing.shatter) {
+                // 「梦想」炸开后，反震才让「破灭的」从中心开裂；闪回沿用最终的断口。
+                let elapsed = (progress - at(Timing.shatter)) / (at(Timing.cracksComplete) - at(Timing.shatter))
+                drawCrackingText(in: box, seed: glyphs.location, from: .center, amount: min(1, elapsed), context: context) {
+                    paint(in: context)
+                }
             } else {
                 paint(in: context)
             }
@@ -656,8 +663,11 @@ struct HelpShatterFrame: Equatable {
         }
     }
 
+    private enum CrackOrigin { case top, center }
+
     @MainActor
-    private func drawCrackingText(in rect: CGRect, seed: Int, amount: CGFloat, context: CGContext, drawText: () -> Void) {
+    private func drawCrackingText(in rect: CGRect, seed: Int, from origin: CrackOrigin, amount: CGFloat,
+                                  context: CGContext, drawText: () -> Void) {
         let cuts = CGMutablePath()
         func extend(from a: CGPoint, to b: CGPoint, startingAt delay: CGFloat) {
             let length = min(1, (amount - delay) / 0.4)
@@ -666,18 +676,26 @@ struct HelpShatterFrame: Equatable {
             cuts.addLine(to: CGPoint(x: a.x + (b.x - a.x) * length, y: a.y + (b.y - a.y) * length))
         }
         forEachGlassCell(in: rect, seed: seed) { column, corners, impact in
-            // 冲击从上方传入，先沿上沿劈入，再从同一组撞击点向下分叉。
-            let onset = abs(impact.x - rect.midX) / rect.width * 0.55
+            let distance = abs(impact.x - rect.midX) / rect.width
             for (side, corner) in corners.enumerated() {
-                let delay = onset + noise(seed + column * 4 + side) * 0.055
-                if side < 2 {
-                    extend(from: corner, to: impact, startingAt: delay - 0.12)
-                } else {
-                    extend(from: impact, to: corner, startingAt: delay + 0.26)
+                let jitter = noise(seed + column * 4 + side) * 0.055
+                switch origin {
+                case .top:
+                    // 「梦想」先从上沿劈入，再从撞击点向下分叉。
+                    let delay = distance * 0.55 + jitter
+                    if side < 2 {
+                        extend(from: corner, to: impact, startingAt: delay - 0.12)
+                    } else {
+                        extend(from: impact, to: corner, startingAt: delay + 0.26)
+                    }
+                case .center:
+                    // 「破灭的」从中间往两侧传递，每个撞击点依次裂向四角。
+                    let delay = distance * 0.9 - 0.22 + CGFloat(side) * 0.105 + jitter
+                    extend(from: impact, to: corner, startingAt: delay)
                 }
             }
             if column > 0 {
-                // 临近爆裂，沿相邻碎片共用的边把裂口连起来。
+                // 开裂后段，沿相邻碎片共用的边把裂口连起来。
                 extend(from: corners[0], to: corners[3], startingAt: 0.45 + noise(seed + column) * 0.15)
             }
         }

@@ -64,12 +64,13 @@ extension HelpMarkdownParserTests {
         XCTAssertEqual(Timing.offset(at: Timing.impact - Timing.word), .milliseconds(900))
         XCTAssertEqual(Timing.offset(at: Timing.shatter - Timing.impact), .milliseconds(100))
         XCTAssertEqual(Timing.offset(at: Timing.cleared - Timing.shatter), .milliseconds(250))
+        XCTAssertEqual(Timing.offset(at: Timing.cracksComplete - Timing.shatter), .milliseconds(1200))
         XCTAssertEqual(Timing.offset(at: Timing.title - Timing.cleared), .milliseconds(1100))
         XCTAssertEqual(Timing.offset(at: Timing.assemble - Timing.title), .milliseconds(1200))
         // 「梦想」先静止，再逐帧抖动；切到第三拍才允许裂口延伸至画面边缘。
         let dream = cue(Timing.word)
         XCTAssertTrue(dream == alpha(Timing.progress(at: Timing.tremor - 1), phase: .intro(intro)))
-        XCTAssertTrue((Timing.tremor...Timing.cleared).allSatisfy { Timing.needsFrame(at: $0) })
+        XCTAssertTrue((Timing.tremor...Timing.cracksComplete).allSatisfy { Timing.needsFrame(at: $0) })
         let trembling = cue(Timing.tremor + 2)
         let unstable = cue(Timing.impact - 1)
         // 错位前先出现 S 形扭曲，排除整字平移与中间的故障窄带。
@@ -109,6 +110,17 @@ extension HelpMarkdownParserTests {
         let cracked = cue(Timing.shatter - 1)
         let flying = cue(Timing.shatter + 3)
         let settled = cue(Timing.cleared)
+        // 落稳后「破灭的」不再移动，原本实心的笔画逐渐裂开，三个字都有断口。
+        let spreading = cue((Timing.cleared + Timing.cracksComplete) / 2)
+        let crackedWord = cue(Timing.cracksComplete)
+        let gaps = settled.indices.filter { settled[$0] > 230 && crackedWord[$0] < 40 }
+        XCTAssertTrue(gaps.contains { spreading[$0] < 80 })
+        XCTAssertTrue(gaps.contains { spreading[$0] > 200 })
+        for x in [midX - 65, midX, midX + 65] {
+            XCTAssertTrue(gaps.contains { abs($0 % context.width - x) < 30 })
+        }
+        XCTAssertFalse(Timing.needsFrame(at: Timing.title - 1))
+        XCTAssertTrue(crackedWord == alpha(Timing.progress(at: Timing.title - 1), phase: .intro(intro)))
         // 单行片名入场先撕裂两拍，再反向叠回「破灭的」。脉冲归零后，只有裂痕继续颤动。
         let entering = cue(Timing.title + 4)
         let echo = cue(Timing.title + 8)
@@ -126,7 +138,7 @@ extension HelpMarkdownParserTests {
         }
         XCTAssertTrue(echo.indices.contains { i in
             // 第三拍实心笔画向左偏移 8 pt，透过新片名的笔画间隙闪现，随后消失。
-            i % context.width < context.width / 2 - 80 && settled[i + 8] > 235 &&
+            i % context.width < context.width / 2 - 80 && crackedWord[i + 8] > 235 &&
                 entering[i] < 10 && echo[i] > 70 && echo[i] < 150 && singleLine[i] < 10
         })
         // 整框故障结束后，两端的裂口仍在各自颤动，不能只是整条线一起平移。
@@ -175,8 +187,6 @@ extension HelpMarkdownParserTests {
                     flying[i] > 180 && withoutDream[i] < 120 && settled[i] < 10
             })
         }
-        XCTAssertFalse(Timing.needsFrame(at: Timing.title - 1))
-        XCTAssertTrue(settled == alpha(Timing.progress(at: Timing.title - 1), phase: .intro(intro)))
         // 单行片名的首尾字应同时出现在中心两侧，避开中间裂口和边缘分叉。
         for columns in [(midX - 120)..<(midX - 80), (midX + 80)..<(midX + 120)] {
             for rows in [25..<40, 65..<80] {
