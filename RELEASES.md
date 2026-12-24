@@ -1,8 +1,10 @@
-# Nigate v5.6.8
+# Nigate v6.1.0
 
 ### What’s new since v5.6.7
 
-- **Password storage:** Nigate now encrypts remembered passwords in memory until you quit. You can also save your password in macOS Keychain across restarts or uncheck “Remember password” to use it just once.
-- **Command-line tools:** Use `nigate -i` to install NTFS dependencies or `nigate -u` to remove them. You can also remove just the command-line link (`--uninstall-cli`) or uninstall the app (`--uninstall`).
-- **Experimental features:** The new Experimental section in Settings explains why FSKit and system authorization are unavailable in this release. You can still read and write NTFS volumes with `ntfs-3g` and macFUSE.
-- **Dynamic Island notifications:** Device disconnection alerts now use the same mint green icon as other routine notifications. Only errors appear in red.
+- **Password storage:** Use your password once, keep it encrypted in memory until you quit, or save it in macOS Keychain.
+- **NTFS dependencies:** Run `nigate -i` to install them or `nigate -u` to remove them.
+- **Uninstall options:** Use `nigate --uninstall-cli` to remove only the CLI link or `nigate --uninstall` to remove the app.
+- **Experimental features:** Settings now explains why FSKit and system authorization are unavailable.
+- **Dynamic Island:** Device disconnection alerts now use mint green. Only errors appear in red.
+- **Cyberpunk: Edgerunners:** The in-app Help guide now features an illustrated tribute to David Martinez.
