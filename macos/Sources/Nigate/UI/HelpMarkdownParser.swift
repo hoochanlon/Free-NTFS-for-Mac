@@ -23,6 +23,7 @@ struct HelpBlock: Identifiable {
     var outlineTitle: String? = nil
     var headingEffect: HelpHeadingEffect? = nil
     var imageCaption: String? = nil
+    var footnoteGroups: [String] = []
     var radioCredit: String? = nil
     var poemNote: String? = nil
     enum ParagraphEffect: String {
@@ -215,6 +216,7 @@ enum HelpMarkdownParser {
     static func parse(_ markdown: String) -> [HelpBlock] {
         let lines = markdown.components(separatedBy: .newlines)
         var blocks: [HelpBlock] = []
+        var footnotes: [String: [String]] = [:]
         var index = 0
 
         func append(_ content: HelpBlock.Content) {
@@ -249,6 +251,10 @@ enum HelpMarkdownParser {
                 }
                 if index < lines.count { index += 1 }
                 append(.code(language: language, source: code.joined(separator: "\n")))
+            } else if let definition = footnoteDefinition(in: trimmed) {
+                index += 1
+                let groups = footnoteGroups(first: definition.text, at: &index, lines: lines)
+                if footnotes[definition.id] == nil { footnotes[definition.id] = groups }
             } else if let heading = heading(in: trimmed) {
                 // 可选的行尾注释只供目录使用，不进入标题正文和查找索引。
                 var title = heading.text
@@ -328,7 +334,49 @@ enum HelpMarkdownParser {
             }
         }
 
+        // <figcaption>短标题[^来源]</figcaption>：定义可在引用之前或之后，也可由多幅图共用。
+        for i in blocks.indices {
+            guard let caption = blocks[i].imageCaption, caption.hasSuffix("]"),
+                  let marker = caption.range(of: "[^", options: .backwards),
+                  let groups = footnotes[String(caption[marker.upperBound...].dropLast())] else { continue }
+            let title = caption[..<marker.lowerBound].trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !title.isEmpty else { continue }
+            blocks[i].imageCaption = title
+            blocks[i].footnoteGroups = groups
+        }
         return blocks
+    }
+
+    private static func footnoteDefinition(in line: String) -> (id: String, text: String)? {
+        guard line.hasPrefix("[^"), let end = line.range(of: "]:") else { return nil }
+        let id = line[..<end.lowerBound].dropFirst(2)
+        let text = line[end.upperBound...].trimmingCharacters(in: .whitespaces)
+        guard !id.isEmpty, !id.contains(where: \.isWhitespace), !id.contains("]"), !text.isEmpty else { return nil }
+        return (String(id), text)
+    }
+
+    // 缩进四格或一个制表符表示续行，空行分隔浮窗中的各组，不吞掉后面的正文。
+    private static func footnoteGroups(first: String, at index: inout Int, lines: [String]) -> [String] {
+        var groups = [first]
+        var newGroup = false
+        while index < lines.count {
+            let line = lines[index]
+            let text = line.trimmingCharacters(in: .whitespaces)
+            if text.isEmpty {
+                newGroup = true
+            } else if line.hasPrefix("    ") || line.hasPrefix("\t") {
+                if newGroup {
+                    groups.append(text)
+                } else {
+                    groups[groups.count - 1] += "\n" + text
+                }
+                newGroup = false
+            } else {
+                break
+            }
+            index += 1
+        }
+        return groups.map { $0.replacingOccurrences(of: "<br>", with: "\n") }
     }
 
     private static func heading(in line: String) -> (level: Int, text: String)? {
@@ -360,6 +408,7 @@ enum HelpMarkdownParser {
     private static func startsBlock(at index: Int, lines: [String]) -> Bool {
         let trimmed = lines[index].trimmingCharacters(in: .whitespaces)
         return trimmed.hasPrefix("```")
+            || footnoteDefinition(in: trimmed) != nil
             || heading(in: trimmed) != nil
             || trimmed.hasPrefix(">")
             || HelpBlock.ParagraphEffect(marker: trimmed) != nil
@@ -689,6 +738,14 @@ enum HelpTextPart: Hashable {
     case item(Int)
     case stanza(Int)
     case cell(Int, Int)
+    case footnoteTitle
+    case footnote(Int)
+
+    // 浮窗关闭时各组正文不在文档中，搜索统一滚到对应的入口。
+    var scrollPart: Self {
+        if case .footnote = self { return .footnoteTitle }
+        return self
+    }
 }
 
 /// 标题锚点基于正文而不是目录简称，插入普通段落不会改变已有链接。
@@ -765,6 +822,14 @@ struct HelpSearchIndex {
             func inline(_ text: String, part: HelpTextPart = .body) -> Fragment {
                 Fragment(blockID: block.id, part: part, text: HelpInlineText.searchableString(text))
             }
+            func figureCaption(at index: Int) -> [Fragment] {
+                guard let caption = block.imageCaption else { return [] }
+                guard !block.footnoteGroups.isEmpty else { return [inline(caption, part: .item(index))] }
+                let title = Fragment(blockID: block.id, part: .footnoteTitle, text: caption as NSString)
+                return [title] + block.footnoteGroups.enumerated().map { group, text in
+                    inline(text, part: .footnote(group))
+                }
+            }
             func literalQuote(_ text: String, attribution: String) -> [Fragment] {
                 [
                     Fragment(blockID: block.id, part: .body, text: text as NSString),
@@ -778,11 +843,7 @@ struct HelpSearchIndex {
             case let .heading(_, text), let .paragraph(text), let .callout(_, text):
                 return [inline(text)]
             case let .monologue(monologue):
-                var fragments = literalQuote(monologue.original, attribution: monologue.attribution)
-                if let caption = block.imageCaption {
-                    fragments.append(inline(caption, part: .item(1)))
-                }
-                return fragments
+                return literalQuote(monologue.original, attribution: monologue.attribution) + figureCaption(at: 1)
             case let .poem(text, attribution):
                 var fragments = HelpBlock.poemStanzas(text).map { stanza in
                     Fragment(blockID: block.id, part: stanza.part, text: stanza.text as NSString)
@@ -796,16 +857,12 @@ struct HelpSearchIndex {
                 return [Fragment(blockID: block.id, part: .body, text: text as NSString)]
             case let .image(_, alt):
                 let body = Fragment(blockID: block.id, part: .body, text: alt as NSString)
-                guard let caption = block.imageCaption else { return [body] }
-                return [body, inline(caption, part: .item(0))]
+                return [body] + figureCaption(at: 0)
             case let .carousel(slides), let .flashbackCarousel(slides), let .imageRow(slides), let .imageGrid(slides):
                 let imageFragments = slides.enumerated().map { index, slide in
                     Fragment(blockID: block.id, part: .item(index), text: slide.alt as NSString)
                 }
-                if let caption = block.imageCaption {
-                    return imageFragments + [inline(caption, part: .item(slides.count))]
-                }
-                return imageFragments
+                return imageFragments + figureCaption(at: slides.count)
             case let .list(items):
                 return items.map { inline($0.text, part: .item($0.id)) }
             case let .chat(messages):

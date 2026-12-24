@@ -527,6 +527,8 @@ pluginkit -m -v -p com.apple.fskit.fsmodule | grep -i nigate
 ![](images/cyberpunk2027/2027-09.jpg)
 ![](images/cyberpunk2027/2027-10.jpg)
 
+![](images/cyberpunk2027/2027-16.jpg)
+
 ### Життя Девіда
 
 Девід Мартінес жодного разу навіть не думав про те, щоб правити Найт-Сіті. Спершу він зціпив зуби й дав увігнати собі в хребет «Сандевістан» лише для того, щоб замість мами, яка запрацювалася до смерті, сповна заплатити за навчання й оренду житла. Потім він ризикував життям, беручись за одне небезпечне замовлення за іншим, лише для того, щоб назбирати грошей і купити коханій Люсі квиток на Місяць. Він вірив, що якщо бігтиме досить швидко, витримає будь-який удар і встановить собі найдорожче спорядження, то зможе власними силами вирватися з цього міста, що пожирає людей живцем.
@@ -540,12 +542,21 @@ pluginkit -m -v -p com.apple.fskit.fsmodule | grep -i nigate
 ![](images/cyberpunk2027/2027-13.jpg)
 ![](images/cyberpunk2027/2027-14.jpg)
 ![](images/cyberpunk2027/2027-15.jpg)
-![](images/cyberpunk2027/2027-16.jpg)
+![](images/cyberpunk2027/2027-29.jpg)
 ![](images/cyberpunk2027/2027-22.jpg)
 ![](images/cyberpunk2027/2027-23.jpg)
 ![](images/cyberpunk2027/2027-24.jpg)
 ![](images/cyberpunk2027/2027-28.jpg)
-<figcaption>Вірш на лівому зображенні другого ряду написав [@不世出的作词家](https://space.bilibili.com/398389415)<br>Його можна знайти в коментарях до відео [{icon:bilibili} «赛博朋克：大卫，你太依赖“使俺胃舒坦”了» ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)</figcaption>
+<figcaption>Джерела й автори[^david-grid]</figcaption>
+
+[^david-grid]: Ліворуч у другому ряду: вірш [@不世出的作词家](https://space.bilibili.com/398389415)
+    GIF-анімацією вгорі ліворуч і зображенням унизу праворуч поділився [@加把劲骑士Z](https://space.bilibili.com/7730132)
+    [{icon:bilibili} Коментарі до відео «赛博朋克：大卫，你太依赖“使俺胃舒坦”了» ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)
+
+    Зображенням у центрі поділився [@NTRXNTRX](https://space.bilibili.com/1320262293)
+    [{icon:bilibili} Коментарі до відео «夜之城没有活着的传奇单王» ↗](https://www.bilibili.com/video/BV1AEk6zrEiP)
+
+    Унизу по центру: зображення від [{icon:bilibili} @小克莱哟 ↗](https://space.bilibili.com/360245186)
 
 ### Кіберпсихоз у суспільстві досягнень
 <!-- glitch-heading: Кіберпсихоз; collapse: суспільстві досягнень; heartbeat: у -->

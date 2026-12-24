@@ -516,6 +516,8 @@ Homebrew 的安装记录不代表 macFUSE 运行库完整。请从官方来源�
 ![](images/cyberpunk2027/2027-09.jpg)
 ![](images/cyberpunk2027/2027-10.jpg)
 
+![](images/cyberpunk2027/2027-16.jpg)
+
 ### 大卫的一生
 
 大卫·马丁内斯从头到尾都没想过统治夜之城。他一开始咬着牙往脊椎里硬塞斯安威斯坦，只是想替累死的妈妈交齐学费和房租；后来拼命接高危单子，只是想攒够钱，带心爱的姑娘露西买一张去月球的船票。他以为只要自己跑得够快、扛得够狠、装上最贵的装备，就能靠个人努力逃出这座吃人的城市。
@@ -529,12 +531,21 @@ Homebrew 的安装记录不代表 macFUSE 运行库完整。请从官方来源�
 ![](images/cyberpunk2027/2027-13.jpg)
 ![](images/cyberpunk2027/2027-14.jpg)
 ![](images/cyberpunk2027/2027-15.jpg)
-![](images/cyberpunk2027/2027-16.jpg)
+![](images/cyberpunk2027/2027-29.jpg)
 ![](images/cyberpunk2027/2027-22.jpg)
 ![](images/cyberpunk2027/2027-23.jpg)
 ![](images/cyberpunk2027/2027-24.jpg)
 ![](images/cyberpunk2027/2027-28.jpg)
-<figcaption>第二排左图中的诗由 [@不世出的作词家](https://space.bilibili.com/398389415) 创作<br>见于 [{icon:bilibili}《赛博朋克：大卫，你太依赖“使俺胃舒坦”了》评论区 ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)</figcaption>
+<figcaption>图文来源与署名[^david-grid]</figcaption>
+
+[^david-grid]: 第二排左图的诗由 [@不世出的作词家](https://space.bilibili.com/398389415) 创作
+    左上动图和右下图由 [@加把劲骑士Z](https://space.bilibili.com/7730132) 分享
+    [{icon:bilibili}《赛博朋克：大卫，你太依赖“使俺胃舒坦”了》评论区 ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)
+
+    第二排中图由 [@NTRXNTRX](https://space.bilibili.com/1320262293) 分享
+    [{icon:bilibili}《夜之城没有活着的传奇单王》评论区 ↗](https://www.bilibili.com/video/BV1AEk6zrEiP)
+
+    第三排中图来自 [{icon:bilibili} @小克莱哟 ↗](https://space.bilibili.com/360245186)
 
 ### 功绩社会的赛博精神病
 <!-- glitch-heading: 赛博精神病; collapse: 功绩社会; heartbeat: 的 -->

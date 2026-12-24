@@ -514,6 +514,8 @@ May David and Lucy make it to the moon together in this world.
 ![](images/cyberpunk2027/2027-09.jpg)
 ![](images/cyberpunk2027/2027-10.jpg)
 
+![](images/cyberpunk2027/2027-16.jpg)
+
 ### The Life of David
 
 David Martinez never wanted to rule Night City. Not once. When he first gritted his teeth and had a Sandevistan jammed into his spine, all he wanted was to finish paying the tuition and rent his mom had worked herself to death trying to cover. Later, he took on one dangerous gig after another, risking his life just to save up enough to buy Lucy, the girl he loved, a ticket to the moon. He thought that if he ran fast enough, took enough punishment, and had the most expensive gear installed, he could claw his own way out of this city that ate people alive.
@@ -527,12 +529,21 @@ There are no living legends in Night City. In the end, every legend lends their 
 ![](images/cyberpunk2027/2027-13.jpg)
 ![](images/cyberpunk2027/2027-14.jpg)
 ![](images/cyberpunk2027/2027-15.jpg)
-![](images/cyberpunk2027/2027-16.jpg)
+![](images/cyberpunk2027/2027-29.jpg)
 ![](images/cyberpunk2027/2027-22.jpg)
 ![](images/cyberpunk2027/2027-23.jpg)
 ![](images/cyberpunk2027/2027-24.jpg)
 ![](images/cyberpunk2027/2027-28.jpg)
-<figcaption>The poem in the leftmost image of the second row was written by [@不世出的作词家](https://space.bilibili.com/398389415)<br>It appears in the comments on the video [{icon:bilibili} 《赛博朋克：大卫，你太依赖“使俺胃舒坦”了》 ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)</figcaption>
+<figcaption>Sources and credits[^david-grid]</figcaption>
+
+[^david-grid]: Middle left: poem by [@不世出的作词家](https://space.bilibili.com/398389415)
+    Top-left GIF and bottom-right image shared by [@加把劲骑士Z](https://space.bilibili.com/7730132)
+    [{icon:bilibili} Comments on 《赛博朋克：大卫，你太依赖“使俺胃舒坦”了》 ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)
+
+    Center image shared by [@NTRXNTRX](https://space.bilibili.com/1320262293)
+    [{icon:bilibili} Comments on 《夜之城没有活着的传奇单王》 ↗](https://www.bilibili.com/video/BV1AEk6zrEiP)
+
+    Bottom center: image from [{icon:bilibili} @小克莱哟 ↗](https://space.bilibili.com/360245186)
 
 ### Cyberpsychosis in the Achievement Society
 <!-- glitch-heading: Cyberpsychosis; collapse: Achievement Society; heartbeat: in -->

@@ -319,10 +319,30 @@ private struct HelpHoverReveal: ViewModifier {
     }
 }
 
+/// 每张图只注册一个 AppKit 光标区域，窗口重新获得焦点时由系统自动恢复。
+private struct HelpGridCursor: NSViewRepresentable {
+    func makeNSView(context: Context) -> CursorView { CursorView() }
+    func updateNSView(_ nsView: CursorView, context: Context) {
+        nsView.window?.invalidateCursorRects(for: nsView)
+    }
+
+    final class CursorView: NSView {
+        override func resetCursorRects() {
+            // SwiftUI 宿主未裁剪时，visibleRect 可能覆盖整个滚动视口。
+            let rect = bounds.intersection(visibleRect)
+            guard !rect.isEmpty else { return }
+            addCursorRect(rect, cursor: .pointingHand)
+        }
+
+        override func hitTest(_ point: NSPoint) -> NSView? { nil }
+    }
+}
+
 private struct HelpGridThumbnail<Content: View>: View {
     let image: Content
     let alt: String
     let preview: () -> Void
+    @Environment(\.isDialogBackgroundLocked) private var locked
     @State private var hovering = false
 
     var body: some View {
@@ -331,22 +351,116 @@ private struct HelpGridThumbnail<Content: View>: View {
             image
                 .allowsHitTesting(false) // GIF 的 NSImageView 也由外层按钮接收点击。
                 .overlay(alignment: .topTrailing) {
-                    if hovering {
-                        Image(systemName: "plus.magnifyingglass")
-                            .font(.system(size: 13, weight: .semibold))
-                            .foregroundStyle(.white)
-                            .frame(width: 24, height: 24)
-                            .background(.black.opacity(0.6), in: Circle())
-                            .padding(5)
-                    }
+                    Image(systemName: "plus.magnifyingglass")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .frame(width: 24, height: 24)
+                        .background(.black.opacity(0.6), in: Circle())
+                        .padding(5)
+                        .opacity(hovering ? 1 : 0)
+                        .allowsHitTesting(false) // 悬停提示不能抢走按钮的鼠标命中区域。
                 }
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .contentShape(Rectangle())
         .onHover { hovering = $0 }
-        .linkPointer()
+        .overlay {
+            if !locked {
+                HelpGridCursor().allowsHitTesting(false)
+            }
+        }
         .accessibilityLabel(zoomLabel)
         .accessibilityValue(Text(verbatim: alt))
+    }
+}
+
+/// 脚注只响应点击；搜索提示入口，不抢走查找框的焦点。
+private struct HelpFigureFootnote: View {
+    let title: String
+    let groups: [String]
+    let titleHighlights: HelpTextHighlights
+    let highlights: [HelpTextHighlights]
+    @State private var presented = false
+
+    private var activeGroup: Int? { highlights.firstIndex { $0.current != nil } }
+
+    var body: some View {
+        let current = titleHighlights.current != nil || activeGroup != nil
+        let matched = !titleHighlights.ranges.isEmpty || highlights.contains { !$0.ranges.isEmpty }
+        Button { presented.toggle() } label: {
+            HStack(spacing: 4) {
+                Text(verbatim: title)
+                Image(systemName: "info.circle").accessibilityHidden(true)
+            }
+            .padding(.horizontal, 4)
+            .padding(.vertical, 2)
+            .background {
+                if matched {
+                    RoundedRectangle(cornerRadius: 4)
+                        .fill(current ? Color.orange.opacity(0.68) : Color.yellow.opacity(0.33))
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.link)
+        .font(.callout)
+        .popover(isPresented: $presented) {
+            HelpFootnoteContent(groups: groups, highlights: highlights, activeGroup: activeGroup)
+        }
+    }
+}
+
+struct HelpFootnoteContent: View {
+    let groups: [String]
+    let highlights: [HelpTextHighlights]
+    let activeGroup: Int?
+
+    var body: some View {
+        FootnoteLayout {
+            ViewThatFits(in: .vertical) {
+                sections.fixedSize(horizontal: false, vertical: true)
+                ScrollViewReader { proxy in
+                    ScrollView { sections }
+                        .onChange(of: activeGroup, initial: true) { _, group in
+                            if let group { proxy.scrollTo(group, anchor: .center) }
+                        }
+                }
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .background(Color(nsColor: .textBackgroundColor), ignoresSafeAreaEdges: .all)
+        .presentationBackground(Color(nsColor: .textBackgroundColor))
+        .environment(\.helpSelectionBlock, nil)
+    }
+
+    // 浮窗会尝试撑满可用高度。先按最长一行限宽，再用换行后的实际高度决定是否滚动。
+    private struct FootnoteLayout: Layout {
+        func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+            guard let content = subviews.first else { return .zero }
+            let width = min(344, ceil(content.sizeThatFits(.unspecified).width))
+            let height = content.sizeThatFits(ProposedViewSize(width: width, height: nil)).height
+            return CGSize(width: width, height: min(240, ceil(height)))
+        }
+
+        func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+            subviews.first?.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(bounds.size))
+        }
+    }
+
+    private var sections: some View {
+        VStack(spacing: 6) {
+            ForEach(groups.indices, id: \.self) { i in
+                if i > 0 { Divider() }
+                HelpMarkdownText(
+                    source: groups[i], font: .preferredFont(forTextStyle: .body),
+                    lineSpacing: 2, alignment: .center, reportsIdealWidth: true,
+                    allowsSelection: false, highlights: highlights[i]
+                )
+                .id(i)
+            }
+        }
     }
 }
 
@@ -802,9 +916,18 @@ private struct HelpBlockView: View {
     @ViewBuilder
     private func figureCaption(at index: Int) -> some View {
         if let caption = block.imageCaption {
-            let part = HelpTextPart.item(index)
-            imageCaption(caption, part: part, isLiteral: false)
-                .id(HelpScrollTarget.fragment(block.id, part))
+            if block.footnoteGroups.isEmpty {
+                let part = HelpTextPart.item(index)
+                imageCaption(caption, part: part, isLiteral: false)
+                    .id(HelpScrollTarget.fragment(block.id, part))
+            } else {
+                HelpFigureFootnote(
+                    title: caption, groups: block.footnoteGroups,
+                    titleHighlights: highlights(.footnoteTitle),
+                    highlights: block.footnoteGroups.indices.map { highlights(.footnote($0)) }
+                )
+                .id(HelpScrollTarget.fragment(block.id, .footnoteTitle))
+            }
         }
     }
 

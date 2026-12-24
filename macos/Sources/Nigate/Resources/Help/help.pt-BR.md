@@ -527,6 +527,8 @@ Que neste mundo David e Lucy possam ir juntos à Lua.
 ![](images/cyberpunk2027/2027-09.jpg)
 ![](images/cyberpunk2027/2027-10.jpg)
 
+![](images/cyberpunk2027/2027-16.jpg)
+
 ### A vida de David
 
 Nunca passou pela cabeça de David Martinez dominar Night City. Nem por um segundo. No começo, quando cerrou os dentes e deixou que enfiassem à força um Sandevistan na sua coluna, ele só queria terminar de pagar as mensalidades da escola e o aluguel. A mãe dele tinha se matado de trabalhar pra dar conta dessas despesas. Mais tarde, se ele arriscava a vida pegando um serviço de alto risco atrás do outro, era só pra juntar dinheiro suficiente pra dar a Lucy, a garota que ele amava, uma passagem pra Lua. Achava que, se corresse rápido o bastante, aguentasse o tranco e instalasse no corpo o equipamento mais caro, conseguiria escapar por esforço próprio daquela cidade que devorava as pessoas vivas.
@@ -540,12 +542,21 @@ Em Night City, não há lendas vivas. No fim, o nome de cada lenda vira um drinq
 ![](images/cyberpunk2027/2027-13.jpg)
 ![](images/cyberpunk2027/2027-14.jpg)
 ![](images/cyberpunk2027/2027-15.jpg)
-![](images/cyberpunk2027/2027-16.jpg)
+![](images/cyberpunk2027/2027-29.jpg)
 ![](images/cyberpunk2027/2027-22.jpg)
 ![](images/cyberpunk2027/2027-23.jpg)
 ![](images/cyberpunk2027/2027-24.jpg)
 ![](images/cyberpunk2027/2027-28.jpg)
-<figcaption>O poema na imagem à esquerda da segunda fileira foi escrito por [@不世出的作词家](https://space.bilibili.com/398389415)<br>Ele aparece nos comentários do vídeo [{icon:bilibili} 《赛博朋克：大卫，你太依赖“使俺胃舒坦”了》 ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)</figcaption>
+<figcaption>Fontes e créditos[^david-grid]</figcaption>
+
+[^david-grid]: Segunda fileira, à esquerda: poema de [@不世出的作词家](https://space.bilibili.com/398389415)
+    [@加把劲骑士Z](https://space.bilibili.com/7730132) compartilhou o GIF no canto superior esquerdo e a imagem no canto inferior direito
+    [{icon:bilibili} Comentários em 《赛博朋克：大卫，你太依赖“使俺胃舒坦”了》 ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)
+
+    Imagem central compartilhada por [@NTRXNTRX](https://space.bilibili.com/1320262293)
+    [{icon:bilibili} Comentários em 《夜之城没有活着的传奇单王》 ↗](https://www.bilibili.com/video/BV1AEk6zrEiP)
+
+    Terceira fileira, ao centro: imagem de [{icon:bilibili} @小克莱哟 ↗](https://space.bilibili.com/360245186)
 
 ### A ciberpsicose na sociedade do desempenho
 <!-- glitch-heading: ciberpsicose; collapse: sociedade do desempenho; heartbeat: na -->

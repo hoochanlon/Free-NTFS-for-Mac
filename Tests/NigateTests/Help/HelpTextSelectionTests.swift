@@ -21,6 +21,53 @@ final class HelpTextSelectionTests: XCTestCase {
         return view.subviews.flatMap { texts(in: $0) }
     }
 
+    func testFootnoteOnlyHandlesLinksWithoutSelectingText() throws {
+        _ = NSApplication.shared
+        var opened: [String] = []
+        let group = "作者 [@名字](https://example.com/author)\n[{icon:bilibili}视频](https://example.com/video)"
+        let host = NSHostingView(rootView: HelpFootnoteContent(
+            groups: [group], highlights: [HelpTextHighlights()], activeGroup: nil
+        ).environment(\.openURL, OpenURLAction { opened.append($0.absoluteString); return .handled }))
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 320, height: 120),
+                              styleMask: .borderless, backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        defer { window.close() }
+        window.contentView = host
+        host.layoutSubtreeIfNeeded()
+        let text = try XCTUnwrap(texts(in: host).first)
+        XCTAssertFalse(text.isSelectable)
+        let layout = try XCTUnwrap(text.layoutManager)
+        let container = try XCTUnwrap(text.textContainer)
+        layout.ensureLayout(for: container)
+
+        func point(_ label: String) throws -> NSPoint {
+            let range = try XCTUnwrap(text.string.range(of: label), "未找到图文：\(label)")
+            let glyphs = layout.glyphRange(forCharacterRange: NSRange(range, in: text.string), actualCharacterRange: nil)
+            let rect = layout.boundingRect(forGlyphRange: glyphs, in: container)
+            return NSPoint(x: rect.midX + text.textContainerOrigin.x, y: rect.midY + text.textContainerOrigin.y)
+        }
+        func event(_ type: NSEvent.EventType, _ point: NSPoint) throws -> NSEvent {
+            try XCTUnwrap(NSEvent.mouseEvent(with: type, location: text.convert(point, to: nil), modifierFlags: [],
+                timestamp: 0, windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1))
+        }
+        let plain = try point("作")
+        XCTAssertNil(text.hitTest(text.convert(plain, to: text.superview)))
+        text.selectAll(nil)
+        XCTAssertEqual(text.selectedRange().length, 0)
+        for label in ["名", "\u{FFFC}", "视"] {
+            let link = try point(label)
+            XCTAssertTrue(text.hitTest(text.convert(link, to: text.superview)) === text)
+            text.mouseDown(with: try event(.leftMouseDown, link))
+            text.mouseUp(with: try event(.leftMouseUp, link))
+        }
+        let icon = try point("\u{FFFC}")
+        text.mouseDown(with: try event(.leftMouseDown, icon))
+        text.mouseDragged(with: try event(.leftMouseDragged, try point("视")))
+        text.mouseUp(with: try event(.leftMouseUp, icon))
+        XCTAssertEqual(text.selectedRange().length, 0)
+        XCTAssertEqual(opened, ["https://example.com/author", "https://example.com/video", "https://example.com/video"])
+    }
+
     func testDialogLocksGuideTextAndRestoresInteractionOnCancel() throws {
         _ = NSApplication.shared
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 400, height: 180),

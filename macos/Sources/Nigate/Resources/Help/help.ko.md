@@ -529,6 +529,8 @@ pluginkit -m -v -p com.apple.fskit.fsmodule | grep -i nigate
 ![](images/cyberpunk2027/2027-09.jpg)
 ![](images/cyberpunk2027/2027-10.jpg)
 
+![](images/cyberpunk2027/2027-16.jpg)
+
 ### 데이비드의 일생
 
 데이비드 마르티네즈는 처음부터 끝까지 단 한 번도 나이트 시티를 지배할 생각이 없었다. 처음에 이를 악물고 척추에 산데비스탄을 억지로 쑤셔 넣은 건 과로로 세상을 떠난 엄마를 대신해 학비와 월세를 다 내고 싶어서였을 뿐이다. 나중에 목숨을 걸고 위험한 의뢰를 닥치는 대로 맡은 것도 그저 돈을 모아 사랑하는 루시에게 달로 가는 우주선 표 한 장을 사 주고 싶어서였다. 더 빨리 달리고, 더 모질게 버티고, 가장 비싼 장비까지 몸에 달면 사람을 집어삼키는 이 도시에서 제 힘만으로 벗어날 수 있으리라 믿었다.
@@ -542,12 +544,21 @@ pluginkit -m -v -p com.apple.fskit.fsmodule | grep -i nigate
 ![](images/cyberpunk2027/2027-13.jpg)
 ![](images/cyberpunk2027/2027-14.jpg)
 ![](images/cyberpunk2027/2027-15.jpg)
-![](images/cyberpunk2027/2027-16.jpg)
+![](images/cyberpunk2027/2027-29.jpg)
 ![](images/cyberpunk2027/2027-22.jpg)
 ![](images/cyberpunk2027/2027-23.jpg)
 ![](images/cyberpunk2027/2027-24.jpg)
 ![](images/cyberpunk2027/2027-28.jpg)
-<figcaption>둘째 줄 왼쪽 이미지의 시는 [@不世出的作词家](https://space.bilibili.com/398389415)가 썼습니다.<br>영상 [{icon:bilibili} ‘赛博朋克：大卫，你太依赖“使俺胃舒坦”了’ 댓글 ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)에서 확인했습니다.</figcaption>
+<figcaption>출처 및 크레딧[^david-grid]</figcaption>
+
+[^david-grid]: 둘째 줄 왼쪽 시: [@不世出的作词家](https://space.bilibili.com/398389415) 지음
+    왼쪽 위 GIF와 오른쪽 아래 이미지: [@加把劲骑士Z](https://space.bilibili.com/7730132) 공유
+    [{icon:bilibili} ‘赛博朋克：大卫，你太依赖“使俺胃舒坦”了’ 댓글 ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)
+
+    중앙 이미지: [@NTRXNTRX](https://space.bilibili.com/1320262293) 공유
+    [{icon:bilibili} ‘夜之城没有活着的传奇单王’ 댓글 ↗](https://www.bilibili.com/video/BV1AEk6zrEiP)
+
+    셋째 줄 가운데 이미지 출처: [{icon:bilibili} @小克莱哟 ↗](https://space.bilibili.com/360245186)
 
 ### 성과사회의 사이버사이코시스
 <!-- glitch-heading: 사이버사이코시스; collapse: 성과사회; heartbeat: 의 -->

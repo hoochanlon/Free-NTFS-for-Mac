@@ -309,6 +309,52 @@ extension HelpMarkdownParserTests {
         XCTAssertEqual(HelpMarkdownIndex.matchingBlockIDs(query: "图源", in: blocks), [0])
     }
 
+    func testFigureFootnoteGroupsAreSharedAndSearchableAtEachCaption() {
+        let blocks = HelpMarkdownParser.parse("""
+        ![](a.jpg)
+        <figcaption>来源 [^shared]</figcaption>
+        Before
+        [^shared]: 📷 作品<br>说明
+            第一组
+
+            {icon:bilibili} [作者](https://example.org/profile)
+
+        After
+        ![](b.jpg)
+        <figcaption>署名[^shared]</figcaption>
+        """)
+        guard blocks.count == 4, case .paragraph("Before") = blocks[1].content,
+              case .paragraph("After") = blocks[2].content else {
+            return XCTFail("Footnotes should not consume surrounding paragraphs or create blocks")
+        }
+        XCTAssertEqual(blocks.map(\.imageCaption), ["来源", nil, nil, "署名"])
+        XCTAssertEqual(blocks[0].footnoteGroups, ["📷 作品\n说明\n第一组", "{icon:bilibili} [作者](https://example.org/profile)"])
+        XCTAssertEqual(blocks[0].footnoteGroups, blocks[3].footnoteGroups)
+        let index = HelpSearchIndex(blocks: blocks)
+        XCTAssertEqual(index.search("作者").matches, [0, 3].map {
+            HelpSearchMatch(blockID: $0, part: .footnote(1), range: NSRange(location: 2, length: 2))
+        })
+        XCTAssertEqual(index.search("作品").matches.first?.range, NSRange(location: 3, length: 2))
+        XCTAssertEqual(index.search("来源").matches.first?.part, .footnoteTitle)
+        XCTAssertTrue(index.search("shared").matches.isEmpty)
+        XCTAssertTrue(index.search("example.org").matches.isEmpty)
+    }
+
+    func testUnresolvedFootnotesAndCodeExamplesDoNotTurnCaptionsIntoButtons() {
+        let blocks = HelpMarkdownParser.parse("""
+        ```markdown
+        [^example]: Not a definition
+        ```
+        ![](a.jpg)
+        <figcaption>Caption[^example]</figcaption>
+        ![](b.jpg)
+        <figcaption>[Source](https://example.org)</figcaption>
+        """)
+        XCTAssertEqual(blocks.map(\.imageCaption), [nil, "Caption[^example]", "[Source](https://example.org)"])
+        XCTAssertTrue(blocks.allSatisfy { $0.footnoteGroups.isEmpty })
+        XCTAssertEqual(HelpSearchIndex(blocks: blocks).search("Source").matches.map(\.part), [.item(0)])
+    }
+
     func testStandaloneHTMLImagePreservesSpacesAndOnlyIndexesAltText() {
         let blocks = HelpMarkdownParser.parse("""
         <img src="images/fixtures/Silverhand portrait.jpg" alt="强尼·银手" />

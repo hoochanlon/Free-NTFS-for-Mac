@@ -9,6 +9,7 @@ struct HelpMarkdownText: NSViewRepresentable {
     var lineSpacing: CGFloat = 0
     var alignment: NSTextAlignment = .left
     var reportsIdealWidth = false
+    var allowsSelection = true
     var highlights = HelpTextHighlights()
     var isLiteral = false
     var glitchShift: CGFloat = 0
@@ -61,9 +62,10 @@ struct HelpMarkdownText: NSViewRepresentable {
     }
 
     func updateNSView(_ view: HelpLinkTextView, context: Context) {
-        view.setInteractionEnabled(!context.environment.isDialogBackgroundLocked)
-        view.openAnchor = context.environment.openURL
-        view.bindSelection(context.environment.helpSelectionBlock)
+        view.interaction = context.environment.isDialogBackgroundLocked ? .disabled
+            : (allowsSelection ? .selectable : .linksOnly)
+        view.openURL = context.environment.openURL
+        view.bindSelection(allowsSelection ? context.environment.helpSelectionBlock : nil)
         if view.glitchShift != glitchShift || view.glitchRange != glitchRange
             || view.headingTear != headingTear || view.headingHeartbeat != headingHeartbeat
             || view.glitchTyping != glitchTyping || view.shatter != shatter {
@@ -152,7 +154,6 @@ struct HelpMarkdownText: NSViewRepresentable {
         let result = NSMutableAttributedString(attributedString: parsed)
         let range = NSRange(location: 0, length: result.length)
         guard range.length > 0 else { return result }
-        result.addAttribute(.paragraphStyle, value: paragraph, range: range)
         result.enumerateAttributes(in: range, options: []) { attrs, subrange, _ in
             if attrs[.font] == nil {
                 result.addAttribute(.font, value: font, range: subrange)
@@ -162,8 +163,11 @@ struct HelpMarkdownText: NSViewRepresentable {
             }
         }
         HelpInlineText.embedSymbols(in: result, font: font, color: color)
+        // AppKit 按段首字符确定对齐方式，替换图标后再把段落样式应用到附件和正文。
+        let renderedRange = NSRange(location: 0, length: result.length)
+        result.addAttribute(.paragraphStyle, value: paragraph, range: renderedRange)
         // 显式的富文本提示优先于 displaysLinkToolTips；只移除气泡，保留链接和正文。
-        result.removeAttribute(.toolTip, range: NSRange(location: 0, length: result.length))
+        result.removeAttribute(.toolTip, range: renderedRange)
         return result
     }
 }
@@ -263,18 +267,31 @@ final class HelpLinkTextView: NigateTextView {
     fileprivate var blockID = 0
     private var trackingSelection = false
 
-    func setInteractionEnabled(_ enabled: Bool) {
-        guard isSelectable != enabled else { return }
-        if !enabled, let window, window.firstResponder === self {
-            // 让 resignFirstResponder 结束跨段拖选，避免弹窗接管后继续扩选。
-            window.makeFirstResponder(nil)
+    // NSTextView 关闭选择后也会停用原生链接；脚注仍需响应链接，但弹窗背后的正文不能响应。
+    enum Interaction { case selectable, linksOnly, disabled }
+    private var pressedLink: URL?
+    var interaction: Interaction = .selectable {
+        didSet {
+            guard interaction != oldValue else { return }
+            pressedLink = nil
+            if interaction != .selectable, let window, window.firstResponder === self {
+                // 让 resignFirstResponder 结束跨段拖选，避免弹窗接管后继续扩选。
+                window.makeFirstResponder(nil)
+            }
+            isSelectable = interaction == .selectable
+            window?.invalidateCursorRects(for: self)
         }
-        isSelectable = enabled
-        window?.invalidateCursorRects(for: self)
     }
 
     override func hitTest(_ point: NSPoint) -> NSView? {
-        isSelectable ? super.hitTest(point) : nil
+        switch interaction {
+        case .disabled: return nil
+        case .selectable: return super.hitTest(point)
+        case .linksOnly:
+            let local = convert(point, from: superview)
+            guard !isHiddenOrHasHiddenAncestor, visibleRect.contains(local), link(at: local) != nil else { return nil }
+            return self
+        }
     }
 
     override func cursorUpdate(with event: NSEvent) {
@@ -291,25 +308,35 @@ final class HelpLinkTextView: NigateTextView {
     }
 
     // 插入点在字符右半边时已指向下个字符，链接命中必须看实际字形。
-    private func hitsLink(at point: NSPoint) -> Bool {
-        guard let layout = layoutManager, let container = textContainer, let storage = textStorage else { return false }
+    private func link(at point: NSPoint) -> URL? {
+        guard let layout = layoutManager, let container = textContainer, let storage = textStorage else { return nil }
         let origin = textContainerOrigin
         let local = NSPoint(x: point.x - origin.x, y: point.y - origin.y)
         let glyph = layout.glyphIndex(for: local, in: container)
         guard glyph < layout.numberOfGlyphs,
               layout.boundingRect(forGlyphRange: NSRange(location: glyph, length: 1), in: container).contains(local)
-        else { return false }
+        else { return nil }
         let index = layout.characterIndexForGlyph(at: glyph)
-        return index < storage.length && storage.attribute(.link, at: index, effectiveRange: nil) != nil
+        guard index < storage.length, let value = storage.attribute(.link, at: index, effectiveRange: nil) else { return nil }
+        return Self.linkURL(value)
+    }
+
+    private static func linkURL(_ value: Any) -> URL? {
+        if let url = value as? URL { return url }
+        return (value as? String).flatMap { URL(string: $0) }
     }
 
     override func mouseDown(with event: NSEvent) {
+        let point = convert(event.locationInWindow, from: nil)
+        if interaction == .linksOnly {
+            pressedLink = event.clickCount == 1 ? link(at: point) : nil
+            return
+        }
         guard isSelectable else { return }
         guard let selection else { return super.mouseDown(with: event) }
-        let point = convert(event.locationInWindow, from: nil)
         // 保留原生的 Shift 扩选、双击选词和链接点击。
         if event.clickCount != 1 || !event.modifierFlags.intersection([.shift, .command, .control, .option]).isEmpty
-            || hitsLink(at: point) {
+            || link(at: point) != nil {
             if selection.text(for: self) != nil { selection.clear() }
             return super.mouseDown(with: event)
         }
@@ -321,6 +348,10 @@ final class HelpLinkTextView: NigateTextView {
     }
 
     override func mouseDragged(with event: NSEvent) {
+        if interaction == .linksOnly {
+            pressedLink = nil
+            return
+        }
         guard isSelectable else { return }
         guard trackingSelection else { return super.mouseDragged(with: event) }
         autoscroll(with: event)
@@ -328,6 +359,14 @@ final class HelpLinkTextView: NigateTextView {
     }
 
     override func mouseUp(with event: NSEvent) {
+        if interaction == .linksOnly {
+            defer { pressedLink = nil }
+            let point = convert(event.locationInWindow, from: nil)
+            if let pressedLink, visibleRect.contains(point), link(at: point) == pressedLink {
+                openURL?(pressedLink)
+            }
+            return
+        }
         guard isSelectable else { return }
         guard trackingSelection else { return super.mouseUp(with: event) }
         trackingSelection = false
@@ -341,6 +380,7 @@ final class HelpLinkTextView: NigateTextView {
     }
 
     override func selectAll(_ sender: Any?) {
+        guard isSelectable else { return }
         selection?.clear()
         super.selectAll(sender)
     }
@@ -356,7 +396,7 @@ final class HelpLinkTextView: NigateTextView {
         return super.validateUserInterfaceItem(item)
     }
 
-    var openAnchor: OpenURLAction?
+    var openURL: OpenURLAction?
     var glitchShift: CGFloat = 0
     var glitchRange: NSRange?
     var headingTear: HelpHeadingTear?
@@ -455,9 +495,8 @@ final class HelpLinkTextView: NigateTextView {
 
     override func clicked(onLink link: Any, at charIndex: Int) {
         guard isSelectable else { return }
-        let reference = (link as? URL)?.relativeString ?? (link as? String)
-        if let reference, reference.hasPrefix("#"), let url = URL(string: reference) {
-            openAnchor?(url)
+        if let url = Self.linkURL(link), url.relativeString.hasPrefix("#") {
+            openURL?(url)
             return
         }
         super.clicked(onLink: link, at: charIndex)
@@ -468,8 +507,8 @@ final class HelpLinkTextView: NigateTextView {
     }
 
     override func resetCursorRects() {
-        guard isSelectable else { return }
-        super.resetCursorRects()
+        guard interaction != .disabled else { return }
+        if isSelectable { super.resetCursorRects() }
         guard let storage = textStorage, let layout = layoutManager, let container = textContainer else { return }
         let full = NSRange(location: 0, length: storage.length)
         storage.enumerateAttribute(.link, in: full) { value, range, _ in

@@ -37,7 +37,7 @@ extension HelpMarkdownParserTests {
         return "images/cyberpunk2027/2027-\(String(format: "%02d", number)).\(ext)"
     }
 
-    private static let davidLifeGrid = [12, 13, 14, 15, 16, 22, 23, 24, 28].map { cyberpunkImage($0) }
+    private static let davidLifeGrid = [12, 13, 14, 15, 29, 22, 23, 24, 28].map { cyberpunkImage($0) }
     private static let endingOneSlides = [20, 25, 26].map { cyberpunkImage($0) }
 
     func testImageGridRowsKeepReadingOrderAndAtMostThreeImagesPerRow() {
@@ -77,40 +77,128 @@ extension HelpMarkdownParserTests {
         defer { L10n.apply(previousLanguage) }
 
         let poet = "@不世出的作词家"
+        let imageSharer = "@加把劲骑士Z"
+        let davidImageSharer = "@NTRXNTRX"
+        let imageSource = "@小克莱哟"
         let title = "赛博朋克：大卫，你太依赖“使俺胃舒坦”了"
         let video = "https://www.bilibili.com/video/BV1A3yNzjEVt"
+        let davidImageVideo = "https://www.bilibili.com/video/BV1AEk6zrEiP"
         for language in AppLanguage.allCases {
             let blocks = HelpMarkdownParser.parse(try loadGuide(language))
             let grid = try XCTUnwrap(blocks.first {
                 if case .imageGrid = $0.content { return true }
                 return false
             }, language.rawValue)
-            let credit = try XCTUnwrap(grid.imageCaption, language.rawValue)
-            let text = NSMutableAttributedString(attributedString: HelpInlineText.parse(credit))
-            HelpInlineText.embedSymbols(in: text, font: .preferredFont(forTextStyle: .callout), color: .secondaryLabelColor)
-            let lines = text.string.components(separatedBy: "\n")
-            XCTAssertEqual(lines.count, 2, language.rawValue)
-            XCTAssertFalse(credit.contains("@不寻轨迹的风"), language.rawValue)
-            XCTAssertTrue(lines.first?.contains(poet) == true, language.rawValue)
-            XCTAssertTrue(lines.last?.contains(title) == true, language.rawValue)
-
+            let caption = try XCTUnwrap(grid.imageCaption, language.rawValue)
+            XCTAssertFalse(caption.isEmpty || caption.contains("\n") || caption.contains("[") || caption.contains("@"), language.rawValue)
+            XCTAssertEqual(grid.footnoteGroups.count, 3, language.rawValue)
             let index = HelpSearchIndex(blocks: [grid])
-            let part = HelpTextPart.item(Self.davidLifeGrid.count)
-            for (label, destination) in [(poet, "https://space.bilibili.com/398389415"),
-                                         ("\u{FFFC}", video), (title, video)] {
-                let range = (text.string as NSString).range(of: label)
-                guard range.location != NSNotFound else {
-                    XCTFail("Missing \(label): \(language.rawValue)")
+            XCTAssertEqual(index.search(caption).matches.map(\.part), [.footnoteTitle], language.rawValue)
+            XCTAssertTrue(index.search("david-grid").matches.isEmpty, language.rawValue)
+            XCTAssertTrue(index.search("@不寻轨迹的风").matches.isEmpty, language.rawValue)
+
+            let expected: [[(String, String)]] = [
+                [(poet, "https://space.bilibili.com/398389415"),
+                 (imageSharer, "https://space.bilibili.com/7730132"),
+                 (title, video)],
+                [(davidImageSharer, "https://space.bilibili.com/1320262293"),
+                 ("夜之城没有活着的传奇单王", davidImageVideo)],
+                [(imageSource, "https://space.bilibili.com/360245186")]
+            ]
+            for (group, links) in expected.enumerated() {
+                let source = try XCTUnwrap(grid.footnoteGroups.dropFirst(group).first, language.rawValue)
+                let text = NSMutableAttributedString(attributedString: HelpInlineText.parse(source))
+                HelpInlineText.embedSymbols(in: text, font: .preferredFont(forTextStyle: .body), color: .labelColor)
+                let part = HelpTextPart.footnote(group)
+                let lines = text.string.components(separatedBy: "\n")
+                XCTAssertEqual(lines.count, links.count, language.rawValue)
+                for (line, link) in zip(lines, links) {
+                    let (label, destination) = link
+                    XCTAssertTrue(line.contains(label), "\(language.rawValue): \(label)")
+                    let range = (text.string as NSString).range(of: label)
+                    guard range.location != NSNotFound else { continue }
+                    let url = text.attribute(.link, at: range.location, effectiveRange: nil) as? URL
+                    XCTAssertEqual(url?.absoluteString, destination, language.rawValue)
+                    XCTAssertTrue(index.search(destination).matches.isEmpty, language.rawValue)
+                    let result = index.search(label)
+                    let match = HelpSearchMatch(blockID: grid.id, part: part, range: range)
+                    XCTAssertEqual(result.matches, [match], language.rawValue)
+                    XCTAssertEqual(result.highlights(blockID: grid.id, part: part, current: match).current, range, language.rawValue)
+                    XCTAssertEqual(part.scrollPart, .footnoteTitle)
+                }
+                let icon = (text.string as NSString).range(of: "\u{FFFC}")
+                guard icon.location != NSNotFound else {
+                    XCTFail("Missing link icon in group \(group): \(language.rawValue)")
                     continue
                 }
-                let link = text.attribute(.link, at: range.location, effectiveRange: nil) as? URL
-                XCTAssertEqual(link?.absoluteString, destination, language.rawValue)
-                XCTAssertTrue(index.search(destination).matches.isEmpty, language.rawValue)
-                if label == "\u{FFFC}" { continue }
-                let result = index.search(label)
-                let match = HelpSearchMatch(blockID: grid.id, part: part, range: range)
-                XCTAssertEqual(result.matches, [match], language.rawValue)
-                XCTAssertEqual(result.highlights(blockID: grid.id, part: part, current: match).current, range, language.rawValue)
+                let iconURL = text.attribute(.link, at: icon.location, effectiveRange: nil) as? URL
+                XCTAssertEqual(iconURL?.absoluteString, links.last?.1, language.rawValue)
+            }
+        }
+    }
+
+    @MainActor
+    func testFigureFootnoteFitsCreditsWithoutReservingScrollHeight() throws {
+        _ = NSApplication.shared
+        let previousLanguage = L10n.language
+        defer { L10n.apply(previousLanguage) }
+        let blocks = HelpMarkdownParser.parse(try loadGuide(.zhCN))
+        let groups = try XCTUnwrap(blocks.first { !$0.footnoteGroups.isEmpty }).footnoteGroups
+
+        func size(_ groups: [String]) -> CGSize {
+            let host = NSHostingController(rootView: HelpFootnoteContent(
+                groups: groups, highlights: groups.map { _ in HelpTextHighlights() }, activeGroup: nil
+            ))
+            return host.sizeThatFits(in: CGSize(width: 800, height: 600))
+        }
+
+        let short = size(["图文来源"])
+        let credits = size(groups)
+        let long = size([String(repeating: "图文来源与署名", count: 100)])
+        XCTAssertGreaterThan(short.height, 20)
+        XCTAssertLessThan(short.height, 60)
+        XCTAssertLessThan(short.width, credits.width)
+        XCTAssertGreaterThan(credits.height, short.height)
+        XCTAssertLessThan(credits.height, 210, "三组署名不应撑满滚动区")
+        XCTAssertGreaterThan(long.height, credits.height)
+        XCTAssertLessThanOrEqual(long.height, 260)
+        XCTAssertLessThanOrEqual(long.width, 368)
+    }
+
+    @MainActor
+    func testFigureFootnoteCentersLinesStartingWithLinkedIcons() throws {
+        _ = NSApplication.shared
+        let previousLanguage = L10n.language
+        defer { L10n.apply(previousLanguage) }
+        let blocks = HelpMarkdownParser.parse(try loadGuide(.zhCN))
+        let groups = try XCTUnwrap(blocks.first { $0.footnoteGroups.contains { $0.contains("@NTRXNTRX") } }).footnoteGroups
+        let host = NSHostingController(rootView: HelpFootnoteContent(
+            groups: groups, highlights: groups.map { _ in HelpTextHighlights() }, activeGroup: nil
+        ))
+        let size = host.sizeThatFits(in: CGSize(width: 800, height: 600))
+        let window = NSWindow(contentRect: NSRect(origin: .zero, size: size),
+                              styleMask: .borderless, backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        defer { window.close() }
+        window.contentView = host.view
+        host.view.layoutSubtreeIfNeeded()
+
+        func texts(in view: NSView) -> [NSTextView] {
+            if let text = view as? NSTextView { return [text] }
+            return view.subviews.flatMap { texts(in: $0) }
+        }
+        let views = texts(in: host.view)
+        XCTAssertEqual(views.count, groups.count)
+        for text in views {
+            let container = try XCTUnwrap(text.textContainer)
+            let layout = try XCTUnwrap(text.layoutManager)
+            layout.ensureLayout(for: container)
+            let origin = text.convert(text.textContainerOrigin, to: host.view).x
+            let center = host.view.bounds.midX
+            let glyphs = layout.glyphRange(for: container)
+            XCTAssertGreaterThan(glyphs.length, 0)
+            layout.enumerateLineFragments(forGlyphRange: glyphs) { _, used, _, _, _ in
+                XCTAssertEqual(origin + used.midX, center, accuracy: 1, text.string)
             }
         }
     }
@@ -712,7 +800,8 @@ extension HelpMarkdownParserTests {
                     continue
                 }
                 XCTAssertEqual(legend, "在夜之城没有活着的传奇。所有传奇的终点，名字会化作来生酒单上一杯特调，供路过的人点单、啜饮。")
-                XCTAssertTrue(david.last?.imageCaption?.contains("第二排左图") == true, language.rawValue)
+                XCTAssertEqual(david.last?.imageCaption, "图文来源与署名", language.rawValue)
+                XCTAssertTrue(david.last?.footnoteGroups.first?.contains("第二排左图") == true, language.rawValue)
             }
             guard let ending = finale.last, case let .flashbackCarousel(endingSlides) = ending.content else {
                 XCTFail("Expected a flashback carousel at the end of ending 1: \(language.rawValue)")
@@ -741,8 +830,13 @@ extension HelpMarkdownParserTests {
             let sourceIndex = NSRange(source, in: creditText.string).location
             let sourceURL = creditText.attribute(.link, at: sourceIndex, effectiveRange: nil) as? URL
             XCTAssertEqual(sourceURL?.absoluteString, "https://www.bilibili.com/video/BV1pSkmzYE1e", language.rawValue)
-            XCTAssertEqual(story.count, 2, language.rawValue)
+            XCTAssertEqual(story.count, 3, language.rawValue)
             XCTAssertEqual(storyImages.map(\.name), [Self.cyberpunkImage(9), Self.cyberpunkImage(10)], language.rawValue)
+            guard case let .image(cover, "")? = story.last?.content else {
+                XCTFail("Expected a standalone image immediately before David’s Life: \(language.rawValue)")
+                continue
+            }
+            XCTAssertEqual(cover, Self.cyberpunkImage(16), language.rawValue)
             XCTAssertTrue(storyImages.allSatisfy { $0.alt.isEmpty }, language.rawValue)
             XCTAssertEqual(messages.map(\.role), [.left, .right, .system], language.rawValue)
             XCTAssertTrue(messages.allSatisfy { !$0.text.isEmpty && !$0.text.contains("[!CHAT-") }, language.rawValue)
@@ -817,6 +911,7 @@ extension HelpMarkdownParserTests {
             "bc-1.jpg", "bc-2.jpg", "bc-3.jpg", "yp-1.jpg", "yp-2.jpg", "yp-3.jpg"
         ].map { "images/\($0)" }
         let specialImages = (1...10).map { Self.cyberpunkImage($0) }
+            + [Self.cyberpunkImage(16)]
             + Self.davidLifeGrid
             + (17...19).map { Self.cyberpunkImage($0) }
             + Self.endingOneSlides

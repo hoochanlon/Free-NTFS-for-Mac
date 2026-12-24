@@ -79,8 +79,14 @@ final class HelpImagePreview: NSPanel {
         select(index)
         let visible = (owner.screen ?? NSScreen.main)?.visibleFrame ?? owner.frame
         let size = image.image.size
-        let scale = min(visible.width * 0.9 / size.width, visible.height * 0.85 / size.height, 1)
-        setContentSize(NSSize(width: max(contentMinSize.width, size.width * scale), height: size.height * scale))
+        // 高分辨率图片按屏幕可视区域的 75% 和固定上限缩放，避免预览窗口初始占满屏幕。
+        let maxSize = NSSize(width: min(visible.width * 0.75, 1100),
+                             height: min(visible.height * 0.75, 760))
+        let scale = min(maxSize.width / size.width, maxSize.height / size.height, 1)
+        let minWidth = min(contentMinSize.width, maxSize.width)
+        let minHeight = min(contentMinSize.height, maxSize.height)
+        setContentSize(NSSize(width: min(max(minWidth, size.width * scale), maxSize.width),
+                              height: min(max(minHeight, size.height * scale), maxSize.height)))
         setFrameOrigin(NSPoint(x: visible.midX - frame.width / 2, y: visible.midY - frame.height / 2))
         owner.addChildWindow(self, ordered: .above)
         makeKeyAndOrderFront(nil)

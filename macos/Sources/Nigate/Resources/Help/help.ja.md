@@ -528,6 +528,8 @@ Homebrew に記録があっても、macFUSE の実行に必要なライブラリ
 ![](images/cyberpunk2027/2027-09.jpg)
 ![](images/cyberpunk2027/2027-10.jpg)
 
+![](images/cyberpunk2027/2027-16.jpg)
+
 ### デイビッドの生涯
 
 デイビッド・マルティネスは、ナイトシティを支配したいなんて、一度だって思ったことはなかった。最初に歯を食いしばって背骨にサンデヴィスタンを無理やりねじ込んでもらったのは、働き詰めで命を落とした母さんに代わって、学費と家賃を残らず払いたかっただけだ。その後、命懸けで危険な仕事を次々と引き受けたのも、金を貯めて、愛するルーシーに月行きのチケットを一枚買ってやりたかっただけだ。誰よりも速く走り、どんな痛みにも耐え、一番高い装備を身につければ、自分の力だけでこの人食いの街から抜け出せると信じていた。
@@ -541,12 +543,21 @@ Homebrew に記録があっても、macFUSE の実行に必要なライブラリ
 ![](images/cyberpunk2027/2027-13.jpg)
 ![](images/cyberpunk2027/2027-14.jpg)
 ![](images/cyberpunk2027/2027-15.jpg)
-![](images/cyberpunk2027/2027-16.jpg)
+![](images/cyberpunk2027/2027-29.jpg)
 ![](images/cyberpunk2027/2027-22.jpg)
 ![](images/cyberpunk2027/2027-23.jpg)
 ![](images/cyberpunk2027/2027-24.jpg)
 ![](images/cyberpunk2027/2027-28.jpg)
-<figcaption>2段目左の画像にある詩は [@不世出的作词家](https://space.bilibili.com/398389415) によるものです。<br>動画 [{icon:bilibili}「赛博朋克：大卫，你太依赖“使俺胃舒坦”了」のコメント欄 ↗](https://www.bilibili.com/video/BV1A3yNzjEVt) で確認できます。</figcaption>
+<figcaption>出典とクレジット[^david-grid]</figcaption>
+
+[^david-grid]: 中段左の詩：[@不世出的作词家](https://space.bilibili.com/398389415) 作
+    左上のGIFと右下の画像：[@加把劲骑士Z](https://space.bilibili.com/7730132) が投稿
+    [{icon:bilibili}「赛博朋克：大卫，你太依赖“使俺胃舒坦”了」のコメント欄 ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)
+
+    中央の画像：[@NTRXNTRX](https://space.bilibili.com/1320262293) が投稿
+    [{icon:bilibili}「夜之城没有活着的传奇单王」のコメント欄 ↗](https://www.bilibili.com/video/BV1AEk6zrEiP)
+
+    下段中央の画像の出典：[{icon:bilibili} @小克莱哟 ↗](https://space.bilibili.com/360245186)
 
 ### 成果社会のサイバーサイコシス
 <!-- glitch-heading: サイバーサイコシス; collapse: 成果社会; heartbeat: の -->

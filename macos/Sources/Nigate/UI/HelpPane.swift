@@ -224,7 +224,7 @@ struct HelpPane: View {
                 guard match.part != .body else { return }
                 await Task.yield()
                 guard !Task.isCancelled else { return }
-                proxy.scrollTo(HelpScrollTarget.fragment(match.blockID, match.part), anchor: .center)
+                proxy.scrollTo(HelpScrollTarget.fragment(match.blockID, match.part.scrollPart), anchor: .center)
             }
         }
     }

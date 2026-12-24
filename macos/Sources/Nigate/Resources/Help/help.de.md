@@ -522,6 +522,8 @@ Mögen David und Lucy es in dieser Welt gemeinsam bis zum Mond schaffen.
 ![](images/cyberpunk2027/2027-09.jpg)
 ![](images/cyberpunk2027/2027-10.jpg)
 
+![](images/cyberpunk2027/2027-16.jpg)
+
 ### Davids Leben
 
 David Martinez wollte nie über Night City herrschen. Nicht einen Augenblick lang. Als er anfangs die Zähne zusammenbiss und sich ein Sandevistan in die Wirbelsäule rammen ließ, wollte er nur den Rest des Schulgelds und der Miete bezahlen, für die sich seine Mom zu Tode geschuftet hatte. Später riskierte er bei einem gefährlichen Auftrag nach dem anderen sein Leben, nur um genug Geld für ein Ticket zum Mond zusammenzukratzen – für Lucy, das Mädchen, das er liebte. Er glaubte, wenn er nur schnell genug rannte, genug einsteckte und sich die teuerste Ausrüstung einbauen ließ, könnte er aus eigener Kraft dieser Stadt entkommen, die Menschen bei lebendigem Leib verschlang.
@@ -535,12 +537,21 @@ In Night City gibt es keine lebenden Legenden. Am Ende steht der Name jeder Lege
 ![](images/cyberpunk2027/2027-13.jpg)
 ![](images/cyberpunk2027/2027-14.jpg)
 ![](images/cyberpunk2027/2027-15.jpg)
-![](images/cyberpunk2027/2027-16.jpg)
+![](images/cyberpunk2027/2027-29.jpg)
 ![](images/cyberpunk2027/2027-22.jpg)
 ![](images/cyberpunk2027/2027-23.jpg)
 ![](images/cyberpunk2027/2027-24.jpg)
 ![](images/cyberpunk2027/2027-28.jpg)
-<figcaption>Das Gedicht im linken Bild der zweiten Reihe stammt von [@不世出的作词家](https://space.bilibili.com/398389415)<br>Es findet sich in den Kommentaren zum Video [{icon:bilibili} 《赛博朋克：大卫，你太依赖“使俺胃舒坦”了》 ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)</figcaption>
+<figcaption>Quellen und Mitwirkende[^david-grid]</figcaption>
+
+[^david-grid]: Mitte links: Gedicht von [@不世出的作词家](https://space.bilibili.com/398389415)
+    GIF oben links und Bild unten rechts geteilt von [@加把劲骑士Z](https://space.bilibili.com/7730132)
+    [{icon:bilibili} Kommentare zu 《赛博朋克：大卫，你太依赖“使俺胃舒坦”了》 ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)
+
+    Bild in der Mitte geteilt von [@NTRXNTRX](https://space.bilibili.com/1320262293)
+    [{icon:bilibili} Kommentare zu 《夜之城没有活着的传奇单王》 ↗](https://www.bilibili.com/video/BV1AEk6zrEiP)
+
+    Unten in der Mitte: Bild von [{icon:bilibili} @小克莱哟 ↗](https://space.bilibili.com/360245186)
 
 ### Cyberpsychose in der Leistungsgesellschaft
 <!-- glitch-heading: Cyberpsychose; collapse: Leistungsgesellschaft; heartbeat: in -->

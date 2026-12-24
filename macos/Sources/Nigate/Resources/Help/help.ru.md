@@ -527,6 +527,8 @@ pluginkit -m -v -p com.apple.fskit.fsmodule | grep -i nigate
 ![](images/cyberpunk2027/2027-09.jpg)
 ![](images/cyberpunk2027/2027-10.jpg)
 
+![](images/cyberpunk2027/2027-16.jpg)
+
 ### Жизнь Дэвида
 
 Дэвид Мартинес ни разу в жизни не думал о том, чтобы править Найт-Сити. Когда он, стиснув зубы, позволил вогнать себе в позвоночник «Сандевистан», он хотел только одного — до конца расплатиться за учёбу и квартиру вместо мамы, которая до смерти загнала себя на работе. Потом он рисковал жизнью, хватаясь за один опасный заказ за другим, лишь бы накопить денег и купить Люси, девушке, которую он любил, билет на Луну. Он верил, что если будет бежать достаточно быстро, выдержит любые удары и поставит себе самое дорогое снаряжение, то своими силами вырвется из этого города, который пожирает людей заживо.
@@ -540,12 +542,21 @@ pluginkit -m -v -p com.apple.fskit.fsmodule | grep -i nigate
 ![](images/cyberpunk2027/2027-13.jpg)
 ![](images/cyberpunk2027/2027-14.jpg)
 ![](images/cyberpunk2027/2027-15.jpg)
-![](images/cyberpunk2027/2027-16.jpg)
+![](images/cyberpunk2027/2027-29.jpg)
 ![](images/cyberpunk2027/2027-22.jpg)
 ![](images/cyberpunk2027/2027-23.jpg)
 ![](images/cyberpunk2027/2027-24.jpg)
 ![](images/cyberpunk2027/2027-28.jpg)
-<figcaption>Стихотворение на левом изображении второго ряда написал [@不世出的作词家](https://space.bilibili.com/398389415)<br>Его можно найти в комментариях к видео [{icon:bilibili} «赛博朋克：大卫，你太依赖“使俺胃舒坦”了» ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)</figcaption>
+<figcaption>Источники и авторы[^david-grid]</figcaption>
+
+[^david-grid]: Слева во втором ряду: стихотворение [@不世出的作词家](https://space.bilibili.com/398389415)
+    GIF вверху слева и изображением внизу справа поделился [@加把劲骑士Z](https://space.bilibili.com/7730132)
+    [{icon:bilibili} Комментарии к видео «赛博朋克：大卫，你太依赖“使俺胃舒坦”了» ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)
+
+    Изображением в центре поделился [@NTRXNTRX](https://space.bilibili.com/1320262293)
+    [{icon:bilibili} Комментарии к видео «夜之城没有活着的传奇单王» ↗](https://www.bilibili.com/video/BV1AEk6zrEiP)
+
+    Внизу по центру: изображение от [{icon:bilibili} @小克莱哟 ↗](https://space.bilibili.com/360245186)
 
 ### Киберпсихоз в обществе достижений
 <!-- glitch-heading: Киберпсихоз; collapse: обществе достижений; heartbeat: в -->
