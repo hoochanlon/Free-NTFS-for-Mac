@@ -525,7 +525,9 @@ Puissent David et Lucy, dans ce monde, aller ensemble sur la Lune.
 
 ![](images/cyberpunk2027/2027-11.jpg)
 
-### La vie de David
+### David Martinez
+
+#### La vie de David
 
 David Martinez n’a jamais songé à régner sur Night City. Pas une seule seconde. Au début, s’il a serré les dents pour se faire enfoncer un Sandevistan dans la colonne vertébrale, c’était juste pour finir de payer les frais de scolarité et le loyer à la place de sa mère, qui s’était tuée à la tâche. Plus tard, s’il a risqué sa peau en enchaînant les contrats les plus dangereux, c’était juste pour mettre assez d’argent de côté pour offrir à Lucy, la fille qu’il aimait, un billet pour la Lune. Il croyait qu’en courant assez vite, en encaissant assez de coups et en se faisant greffer le matériel le plus cher, il pourrait, à la seule force de ses bras, s’échapper de cette ville qui dévorait les gens tout crus.
 
@@ -553,6 +555,42 @@ Mais ce n’est qu’à la toute fin, quand Adam Smasher l’a broyé sur le toi
     [{icon:bilibili} Commentaires de « 夜之城没有活着的传奇单王 » ↗](https://www.bilibili.com/video/BV1AEk6zrEiP)
 
     En bas au centre : image provenant de [{icon:bilibili} @小克莱哟 ↗](https://space.bilibili.com/360245186)
+
+#### À la mémoire d’une légende
+
+David ne tenait pas l’alcool. Il n’aimait pas non plus les boissons gazeuses. Pourtant, dans le cocktail qui porte son nom à l’Afterlife, la vodka, c’était ce que préférait Maine. Et le soda, c’était le péché mignon de Lucy.
+
+Et David, dans tout ça ?
+
+David, c’était le verre. Toute sa courte vie, il a été rempli à ras bord des rêves des autres.
+
+<img src="images/cyberpunk2027/David Martinez/2076-1.jpg" alt="Hommage à David Martinez" />
+<figcaption>Le cocktail « David Martinez » (image générée par Manus)<br>[{icon:bilibili} 《赛博朋克：边缘行者》官方 MV ↗](https://www.bilibili.com/video/BV1LB4y1E7iD) (BGM: I Really Want to Stay At Your House)</figcaption>
+
+**Je lève mon verre à une légende de Night City. À David Martinez.**
+
+David Martinez
+
+Plus haut que le ciel, son rêve d’emmener Lucy sur la Lune.
+
+Fragile comme une feuille de papier, sa vie. C’est le sort de ceux qui naissent dans les bas-fonds de Night City : la chair et les os ne peuvent soutenir le poids des implants et d’Arasaka.
+
+Trop fier pour plier, trop obstiné pour s’avouer vaincu.
+
+Fugace comme un feu d’artifice, sa vie brève et ardente s’est consumée en un instant.
+
+De la grandeur dans la vie, de l’honneur dans la mort. Il en a donné la mesure lorsqu’il a barré la route à Adam Smasher pour tenir sa promesse, sachant pourtant comment tout finirait.
+
+Mais David, tu n’as réalisé le rêve de personne.
+
+Ta mère voulait seulement que tu puisses vivre en paix à Night City. Tu n’avais pas besoin de viser les sommets.
+
+Maine voulait seulement que tu vives ta propre vie, sans te laisser dévorer par ce qu’il t’avait légué ni par tes implants.
+
+Et Lucy, depuis longtemps déjà, ne rêvait plus de la Lune. Elle rêvait de toi, de jours paisibles à tes côtés.
+
+<img src="images/cyberpunk2027/Lucyna Kushinada/2076-1.jpg" alt="Lucy" />
+<figcaption>Image tirée de la scène sur la Lune à la fin de Cyberpunk: Edgerunners.<br>[{icon:bilibili} 重看《赛博朋克：边缘行者》｜瓶子君152 ↗](https://www.bilibili.com/video/BV1xpX5BEEE7)</figcaption>
 
 ### La cyberpsychose dans la société de la performance
 <!-- glitch-heading: cyberpsychose; collapse: société de la performance; heartbeat: dans -->

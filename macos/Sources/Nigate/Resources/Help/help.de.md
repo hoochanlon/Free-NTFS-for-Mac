@@ -525,7 +525,9 @@ Mögen David und Lucy es in dieser Welt gemeinsam bis zum Mond schaffen.
 
 ![](images/cyberpunk2027/2027-11.jpg)
 
-### Davids Leben
+### David Martinez
+
+#### Davids Leben
 
 David Martinez wollte nie über Night City herrschen. Nicht einen Augenblick lang. Als er anfangs die Zähne zusammenbiss und sich ein Sandevistan in die Wirbelsäule rammen ließ, wollte er nur den Rest des Schulgelds und der Miete bezahlen, für die sich seine Mom zu Tode geschuftet hatte. Später riskierte er bei einem gefährlichen Auftrag nach dem anderen sein Leben, nur um genug Geld für ein Ticket zum Mond zusammenzukratzen – für Lucy, das Mädchen, das er liebte. Er glaubte, wenn er nur schnell genug rannte, genug einsteckte und sich die teuerste Ausrüstung einbauen ließ, könnte er aus eigener Kraft dieser Stadt entkommen, die Menschen bei lebendigem Leib verschlang.
 
@@ -553,6 +555,42 @@ In Night City gibt es keine lebenden Legenden. Am Ende steht der Name jeder Lege
     [{icon:bilibili} Kommentare zu 《夜之城没有活着的传奇单王》 ↗](https://www.bilibili.com/video/BV1AEk6zrEiP)
 
     Unten in der Mitte: Bild von [{icon:bilibili} @小克莱哟 ↗](https://space.bilibili.com/360245186)
+
+#### Auf eine Legende
+
+David vertrug kaum Alkohol. Kohlensäure mochte er auch nicht. Und ausgerechnet in dem Cocktail, der im Afterlife seinen Namen trägt, steckt Wodka, wie Maine ihn liebte, und Limo, wie Lucy sie gern trank.
+
+Und wo bleibt David?
+
+David war das Glas. Sein ganzes kurzes Leben lang war es bis zum Rand mit den Träumen anderer gefüllt.
+
+<img src="images/cyberpunk2027/David Martinez/2076-1.jpg" alt="In Erinnerung an David Martinez" />
+<figcaption>Der Cocktail „David Martinez“ (Bild mit Manus erstellt)<br>[{icon:bilibili} 《赛博朋克：边缘行者》官方 MV ↗](https://www.bilibili.com/video/BV1LB4y1E7iD) (BGM: I Really Want to Stay At Your House)</figcaption>
+
+**Dieses Glas erhebe ich auf eine Legende von Night City. Auf David Martinez.**
+
+David Martinez
+
+Höher als der Himmel reichte sein Traum, Lucy mit zum Mond zu nehmen.
+
+Dünn wie Papier war sein Lebensfaden. So ergeht es denen, die in Night City ganz unten stehen. Fleisch und Blut tragen die Last von Chrom und Arasaka nicht.
+
+Stolz und eigensinnig, wie er war, wollte er weder den Kopf beugen noch sich geschlagen geben.
+
+Wie ein Feuerwerk verglühte sein Leben, kurz und glühend heiß, in einem einzigen Augenblick.
+
+Größe im Leben, Ehre im Tod. Was das heißt, zeigte er, als er sich Adam Smasher in den Weg stellte und sein Versprechen hielt, obwohl er wusste, wie es ausgehen würde.
+
+Aber David, du hast niemandem seinen Traum erfüllt.
+
+Deine Mutter wollte nur, dass du in Night City in Ruhe und Sicherheit weiterlebst. Du musstest gar nicht hoch hinaus.
+
+Maine wollte nur, dass du dein eigenes Leben führst, statt dich von seinem Vermächtnis und deinem Chrom verschlingen zu lassen.
+
+Und Lucy träumte längst nicht mehr vom Mond. Sie träumte von dir, von einem ruhigen Leben an deiner Seite.
+
+<img src="images/cyberpunk2027/Lucyna Kushinada/2076-1.jpg" alt="Lucy" />
+<figcaption>Standbild aus der Mondszene am Ende von Cyberpunk: Edgerunners.<br>[{icon:bilibili} 重看《赛博朋克：边缘行者》｜瓶子君152 ↗](https://www.bilibili.com/video/BV1xpX5BEEE7)</figcaption>
 
 ### Cyberpsychose in der Leistungsgesellschaft
 <!-- glitch-heading: Cyberpsychose; collapse: Leistungsgesellschaft; heartbeat: in -->

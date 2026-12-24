@@ -38,6 +38,8 @@ extension HelpMarkdownParserTests {
     }
 
     private static let davidLifeGrid = (12...20).map { cyberpunkImage($0) }
+    private static let davidTributeImage = "images/cyberpunk2027/David Martinez/2076-1.jpg"
+    private static let lucyTributeImage = "images/cyberpunk2027/Lucyna Kushinada/2076-1.jpg"
     private static let endingOneSlides = (24...26).map { cyberpunkImage($0) }
 
     func testImageGridRowsKeepReadingOrderAndAtMostThreeImagesPerRow() {
@@ -648,7 +650,7 @@ extension HelpMarkdownParserTests {
             if language == .zhCN || language == .system {
                 XCTAssertEqual(sections.map(\.title), [
                     "用「赛博义眼」换肤", "夜之城电台（ニガテ）", "武侍乐队（般若鬼面，边缘之怒）",
-                    "现实中的大卫与露西", "大卫的一生", "功绩社会的赛博精神病",
+                    "现实中的大卫与露西", "大卫·马丁内斯", "功绩社会的赛博精神病",
                     "摩登时代与赛博朋克", "结局1：烈焰燃烧荒坂塔", "结局2：雨中泪水独白",
                     "结局3：宿命，第一人称的既定事实", "结局4：我们都有光明的未来", "图像来源与致谢"
                 ], language.rawValue)
@@ -667,7 +669,47 @@ extension HelpMarkdownParserTests {
             let realLife = sectionBody(3)
             let outside = realLife.prefix(4)
             let story = realLife.dropFirst(4)
-            let david = sectionBody(4)
+            let davidHeadings = outline[7].children[4].children.map(\.heading)
+            XCTAssertEqual(davidHeadings.map(\.level), [4, 4], language.rawValue)
+            guard davidHeadings.count == 2 else { continue }
+            if language == .system || language == .zhCN {
+                XCTAssertEqual(davidHeadings.map(\.title), ["大卫的一生", "致敬传奇"], language.rawValue)
+            }
+            let david = blocks[(davidHeadings[0].blockID + 1)..<davidHeadings[1].blockID]
+            let tribute = blocks[(davidHeadings[1].blockID + 1)..<sections[5].blockID]
+            let tributeImage = try XCTUnwrap(tribute.first { block in
+                guard case let .image(name, _) = block.content else { return false }
+                return name == Self.davidTributeImage
+            }, language.rawValue)
+            let credit = HelpInlineText.parse(try XCTUnwrap(tributeImage.imageCaption, language.rawValue))
+            let video = "《赛博朋克：边缘行者》官方 MV"
+            let captionLines = credit.string.components(separatedBy: "\n")
+            XCTAssertEqual(captionLines.count, 2, language.rawValue)
+            XCTAssertTrue(captionLines.first?.contains("Manus") == true, language.rawValue)
+            XCTAssertTrue(captionLines.last?.contains(video) == true, language.rawValue)
+            let titleRange = try XCTUnwrap(credit.string.range(of: video), language.rawValue)
+            let link = credit.attribute(.link, at: NSRange(titleRange, in: credit.string).location, effectiveRange: nil) as? URL
+            let bgm = "(BGM: I Really Want to Stay At Your House)"
+            let bgmRange = try XCTUnwrap(credit.string.range(of: bgm), language.rawValue)
+            XCTAssertNil(credit.attribute(.link, at: NSRange(bgmRange, in: credit.string).location, effectiveRange: nil), language.rawValue)
+            XCTAssertEqual(link?.absoluteString, "https://www.bilibili.com/video/BV1LB4y1E7iD", language.rawValue)
+
+            guard let lucy = tribute.last, case let .image(path, alt) = lucy.content else {
+                XCTFail("Expected Lucy’s image to close the tribute: \(language.rawValue)")
+                continue
+            }
+            XCTAssertEqual(path, Self.lucyTributeImage, language.rawValue)
+            XCTAssertFalse(alt.isEmpty, language.rawValue)
+            let lucyCredit = HelpInlineText.parse(try XCTUnwrap(lucy.imageCaption, language.rawValue))
+            let lucyLines = lucyCredit.string.split(separator: "\n")
+            XCTAssertEqual(lucyLines.count, 2, language.rawValue)
+            XCTAssertTrue(lucyLines.last?.contains("瓶子君152") == true, language.rawValue)
+            let author = try XCTUnwrap(lucyCredit.string.range(of: "瓶子君152"), language.rawValue)
+            XCTAssertNil(lucyCredit.attribute(.link, at: 0, effectiveRange: nil), language.rawValue)
+            let authorIndex = NSRange(author, in: lucyCredit.string).location
+            let lucyLink = lucyCredit.attribute(.link, at: authorIndex, effectiveRange: nil) as? URL
+            XCTAssertEqual(lucyLink?.absoluteString, "https://www.bilibili.com/video/BV1xpX5BEEE7", language.rawValue)
+
             let cyberpsychosis = sectionBody(5)
             let broadcasts = blocks.compactMap { block -> Int? in
                 guard case let .callout(.radio, text) = block.content else { return nil }
@@ -906,7 +948,9 @@ extension HelpMarkdownParserTests {
 
         let standardImages = (1...22).map { $0 == 9 ? "images/9.gif" : "images/\($0).jpg" }
         let diskSlides = (19...22).map { "images/\($0).jpg" }
-        let specialImages = (1...28).map { Self.cyberpunkImage($0) }
+        let specialImages = (1...20).map { Self.cyberpunkImage($0) }
+            + [Self.davidTributeImage, Self.lucyTributeImage]
+            + (21...28).map { Self.cyberpunkImage($0) }
         let expected = standardImages + specialImages
 
         for language in AppLanguage.allCases {

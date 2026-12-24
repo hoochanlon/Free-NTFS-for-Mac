@@ -519,7 +519,9 @@ Homebrew 的安装记录不代表 macFUSE 运行库完整。请从官方来源�
 
 ![](images/cyberpunk2027/2027-11.jpg)
 
-### 大卫的一生
+### 大卫·马丁内斯
+
+#### 大卫的一生
 
 大卫·马丁内斯从头到尾都没想过统治夜之城。他一开始咬着牙往脊椎里硬塞斯安威斯坦，只是想替累死的妈妈交齐学费和房租；后来拼命接高危单子，只是想攒够钱，带心爱的姑娘露西买一张去月球的船票。他以为只要自己跑得够快、扛得够狠、装上最贵的装备，就能靠个人努力逃出这座吃人的城市。
 
@@ -547,6 +549,42 @@ Homebrew 的安装记录不代表 macFUSE 运行库完整。请从官方来源�
     [{icon:bilibili}《夜之城没有活着的传奇单王》评论区 ↗](https://www.bilibili.com/video/BV1AEk6zrEiP)
 
     第三排中图来自 [{icon:bilibili} @小克莱哟 ↗](https://space.bilibili.com/360245186)
+
+#### 致敬传奇
+
+大卫酒量不好，也不爱喝带气的饮料。偏偏来生酒吧那杯以他命名的特调里，伏特加是曼恩爱喝的，汽水是露西爱喝的。
+
+那大卫呢？
+
+大卫是那只玻璃杯。短短一生，盛满了别人的梦。
+
+<img src="images/cyberpunk2027/David Martinez/2076-1.jpg" alt="致敬大卫·马丁内斯" />
+<figcaption>「大卫·马丁内斯」鸡尾酒（图片由 Manus 生成）<br>[{icon:bilibili} 《赛博朋克：边缘行者》官方 MV ↗](https://www.bilibili.com/video/BV1LB4y1E7iD) (BGM: I Really Want to Stay At Your House)</figcaption>
+
+**这一杯，敬夜之城的传奇——大卫·马丁内斯。**
+
+大卫・马丁内斯
+
+志比天高，是他想带露西奔赴月球的念想；
+
+命比纸薄，是夜之城底层人的宿命，血肉扛不住义体与荒坂的重量；
+
+心高气傲，是他不肯低头、不愿认输的倔强；
+
+散如烟火，是他短暂炽热，一瞬燃尽的人生；
+
+生得伟大，死得光荣，正是他明知结局，仍站在亚当重锤身前，守住承诺的注脚。
+
+可大卫，你没有实现任何人的梦想。
+
+母亲只想你在夜之城安稳活下去，不必奔赴高处；
+
+曼恩只愿你拥有自己的人生，不要被遗志与义体吞没；
+
+露西后来的梦想早已不是月球，而是你，是安稳相伴的日子。
+
+<img src="images/cyberpunk2027/Lucyna Kushinada/2076-1.jpg" alt="露西" />
+<figcaption>画面截自《赛博朋克：边缘行者》结尾的月球场景。<br>[{icon:bilibili} 重看《赛博朋克：边缘行者》｜瓶子君152 ↗](https://www.bilibili.com/video/BV1xpX5BEEE7)</figcaption>
 
 ### 功绩社会的赛博精神病
 <!-- glitch-heading: 赛博精神病; collapse: 功绩社会; heartbeat: 的 -->

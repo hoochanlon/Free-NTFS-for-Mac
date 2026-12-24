@@ -530,7 +530,9 @@ Ojalá en este mundo David y Lucy puedan ir juntos a la Luna.
 
 ![](images/cyberpunk2027/2027-11.jpg)
 
-### La vida de David
+### David Martínez
+
+#### La vida de David
 
 A David Martínez nunca se le pasó por la cabeza gobernar Night City. Ni una sola vez. Al principio, si apretó los dientes y dejó que le metieran a la fuerza un Sandevistan en la columna, fue solo para terminar de pagar la colegiatura y la renta por las que su mamá se había matado trabajando. Después, si se jugó la vida aceptando un encargo de alto riesgo tras otro, fue solo para juntar lo suficiente para comprarle a Lucy, la chica que amaba, un boleto a la Luna. Creía que si corría lo bastante rápido, aguantaba lo que le echaran y se hacía instalar el equipo más caro, podría salir por su propio esfuerzo de esa ciudad que se comía viva a la gente.
 
@@ -558,6 +560,42 @@ En Night City no hay leyendas vivas. Al final, el nombre de cada leyenda se vuel
     [{icon:bilibili} Comentarios de «夜之城没有活着的传奇单王» ↗](https://www.bilibili.com/video/BV1AEk6zrEiP)
 
     Tercera fila, centro: imagen de [{icon:bilibili} @小克莱哟 ↗](https://space.bilibili.com/360245186)
+
+#### Un brindis por una leyenda
+
+A David se le subía muy rápido el alcohol. Tampoco le gustaban las bebidas con gas. Y resulta que en el coctel que lleva su nombre en el Afterlife, el vodka era lo que le gustaba tomar a Maine y el refresco, lo que le gustaba a Lucy.
+
+¿Y David?
+
+David era el vaso. Toda su corta vida estuvo lleno hasta el borde de sueños ajenos.
+
+<img src="images/cyberpunk2027/David Martinez/2076-1.jpg" alt="Homenaje a David Martínez" />
+<figcaption>Cóctel «David Martínez» (imagen generada por Manus)<br>[{icon:bilibili} 《赛博朋克：边缘行者》官方 MV ↗](https://www.bilibili.com/video/BV1LB4y1E7iD) (BGM: I Really Want to Stay At Your House)</figcaption>
+
+**Esta copa va por una leyenda de Night City. Por David Martínez.**
+
+David Martínez
+
+Más alto que el cielo llegaba su sueño de llevar a Lucy a la Luna.
+
+Frágil como el papel era su vida, destino de quienes viven en lo más bajo de Night City. La carne y los huesos no aguantan el peso del cromo y de Arasaka.
+
+Orgulloso y terco, se negaba a agachar la cabeza y a darse por vencido.
+
+Como los fuegos artificiales, su vida breve y ardiente se consumió en un instante.
+
+Vivió con grandeza y murió con honor. Así lo demostró cuando, aun sabiendo cómo acabaría todo, le cerró el paso a Adam Smasher y cumplió su promesa.
+
+Pero, David, no hiciste realidad el sueño de nadie.
+
+Tu mamá solo quería que siguieras viviendo tranquilo y a salvo en Night City. No tenías que llegar a la cima.
+
+Maine solo quería que vivieras tu propia vida, sin que te devoraran su legado y el cromo.
+
+Hacía tiempo que Lucy ya no soñaba con la Luna. Soñaba contigo, con una vida tranquila a tu lado.
+
+<img src="images/cyberpunk2027/Lucyna Kushinada/2076-1.jpg" alt="Lucy" />
+<figcaption>Fotograma de la escena en la Luna al final de Cyberpunk: Edgerunners.<br>[{icon:bilibili} 重看《赛博朋克：边缘行者》｜瓶子君152 ↗](https://www.bilibili.com/video/BV1xpX5BEEE7)</figcaption>
 
 ### La ciberpsicosis en la sociedad del rendimiento
 <!-- glitch-heading: ciberpsicosis; collapse: sociedad del rendimiento; heartbeat: en -->

@@ -519,7 +519,9 @@ Homebrew 有安裝紀錄，不代表 macFUSE 的執行階段程式庫完整。�
 
 ![](images/cyberpunk2027/2027-11.jpg)
 
-### 大衛的一生
+### 大衛・馬丁尼茲
+
+#### 大衛的一生
 
 大衛・馬丁尼茲從頭到尾都沒想過要統治夜城。起初，他咬緊牙關，讓人把斯安威斯坦硬塞進脊椎裡，只是想替累死的媽媽繳清學費和房租；後來，他拚了命地接下高風險的委託，也只是想存夠錢，幫心愛的露西買一張飛往月球的船票。他以為，只要自己跑得夠快、夠能扛，再裝上最貴的裝備，就能靠自己的努力逃出這座吃人的城市。
 
@@ -547,6 +549,42 @@ Homebrew 有安裝紀錄，不代表 macFUSE 的執行階段程式庫完整。�
     [{icon:bilibili}《夜之城没有活着的传奇单王》留言區 ↗](https://www.bilibili.com/video/BV1AEk6zrEiP)
 
     第三排中圖來自 [{icon:bilibili} @小克莱哟 ↗](https://space.bilibili.com/360245186)
+
+#### 致敬傳奇
+
+大衛酒量不好，也不愛喝有氣泡的飲料。偏偏來生酒吧那杯以他為名的特調裡，伏特加是曼恩愛喝的，汽水是露西愛喝的。
+
+那大衛呢？
+
+大衛是那只玻璃杯。短短一生，盛滿了別人的夢。
+
+<img src="images/cyberpunk2027/David Martinez/2076-1.jpg" alt="向大衛・馬丁尼茲致敬" />
+<figcaption>「大衛・馬丁尼茲」調酒（圖片由 Manus 生成）<br>[{icon:bilibili} 《赛博朋克：边缘行者》官方 MV ↗](https://www.bilibili.com/video/BV1LB4y1E7iD) (BGM: I Really Want to Stay At Your House)</figcaption>
+
+**這一杯，敬夜城的傳奇——大衛・馬丁尼茲。**
+
+大衛・馬丁尼茲
+
+志比天高，是他想帶露西奔赴月球的念想；
+
+命比紙薄，是夜城底層人的宿命，血肉之軀扛不住植入物與荒坂的重量；
+
+心高氣傲，是他不肯低頭、不願認輸的倔強；
+
+散如煙火，是他短暫熾熱、一瞬燃盡的人生；
+
+生得偉大，死得光榮，正是他明知結局，仍站在亞當碎骨面前，守住承諾的註腳。
+
+可大衛，你沒有實現任何人的夢想。
+
+母親只想你在夜城安穩地活下去，不必奔赴高處；
+
+曼恩只願你擁有自己的人生，別被遺志與植入物吞沒；
+
+露西後來的夢想早已不是月球，而是你，是安穩相伴的日子。
+
+<img src="images/cyberpunk2027/Lucyna Kushinada/2076-1.jpg" alt="露西" />
+<figcaption>畫面擷取自《電馭叛客：邊緣行者》結尾的月球場景。<br>[{icon:bilibili} 重看《赛博朋克：边缘行者》｜瓶子君152 ↗](https://www.bilibili.com/video/BV1xpX5BEEE7)</figcaption>
 
 ### 績效社會的神機錯亂
 <!-- glitch-heading: 神機錯亂; collapse: 績效社會; heartbeat: 的 -->
