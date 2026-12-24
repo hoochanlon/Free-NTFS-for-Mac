@@ -908,15 +908,16 @@ extension HelpMarkdownParserTests {
             "1.jpg", "2.jpg", "3.jpg", "4.jpg", "5.jpg",
             "6.jpg", "7.gif", "8.jpg", "9.jpg", "10.jpg",
             "11.jpg", "12.jpg", "13.jpg", "14.jpg", "15.jpg",
-            "bc-1.jpg", "bc-2.jpg", "bc-3.jpg", "yp-1.jpg", "yp-2.jpg", "yp-3.jpg"
+            "bc-1.jpg", "bc-2.jpg", "bc-3.jpg"
         ].map { "images/\($0)" }
+        let diskSlides = (16...19).map { "images/\($0).jpg" }
         let specialImages = (1...10).map { Self.cyberpunkImage($0) }
             + [Self.cyberpunkImage(16)]
             + Self.davidLifeGrid
             + (17...19).map { Self.cyberpunkImage($0) }
             + Self.endingOneSlides
             + [Self.cyberpunkImage(27), Self.cyberpunkImage(21)]
-        let expected = Set(standardImages + specialImages)
+        let expected = Set(standardImages + diskSlides + specialImages)
 
         for language in AppLanguage.allCases {
             let markdown = try loadGuide(language)
@@ -943,9 +944,9 @@ extension HelpMarkdownParserTests {
             }
             XCTAssertEqual(groups.count, 1, language.rawValue)
             let slides = try XCTUnwrap(groups.first, language.rawValue)
-            XCTAssertEqual(slides.map { $0.name }, ["images/yp-1.jpg", "images/yp-2.jpg", "images/yp-3.jpg"], language.rawValue)
+            XCTAssertEqual(slides.map(\.name), diskSlides, language.rawValue)
             XCTAssertTrue(slides.allSatisfy { !$0.alt.isEmpty }, language.rawValue)
-            XCTAssertEqual(names.filter { $0 == "images/yp-3.jpg" }.count, 1, language.rawValue)
+            XCTAssertEqual(names.filter { diskSlides.contains($0) }, diskSlides, language.rawValue)
             for key in ["help.previousImage", "help.nextImage", "help.zoomImage", "help.openInPreview"] {
                 XCTAssertNotEqual(L10n.t(key), key, language.rawValue)
             }

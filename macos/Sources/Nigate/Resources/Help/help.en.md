@@ -175,9 +175,10 @@ Switching to **Read-write** or choosing **Unmount** affects only SanDisk. **Ejec
 The available space on a Nigate volume card tells you **how much room is left on that volume for files**, not how much free memory your Mac has. When you open a photo, the app processes it in memory. Save your edits to an external drive, quit the app, then eject the drive. The next time you connect it, you can open the edited photo again.
 
 <!-- carousel -->
-![Memory (RAM) is a temporary workspace, while a drive stores files long term](images/yp-1.jpg)
-![Speed, capacity, and interface comparison for a hard disk drive (HDD), a SATA SSD, and an M.2 NVMe SSD](images/yp-2.jpg)
-![Common uses and typical transfer rates for WD Green, WD Blue, WD Black, WD Red, and WD Purple drives](images/yp-3.jpg)
+![Memory (RAM) is a temporary workspace, while a drive stores files long term](images/16.jpg)
+![Speed, capacity, and durability of HDDs, SATA SSDs, M.2 NVMe SSDs, and external drives](images/17.jpg)
+![Common uses and typical transfer rates for WD Green, WD Blue, WD Black, WD Red, and WD Purple drives](images/18.jpg)
+![SSD buying guide: brand tiers and NAND flash types compared](images/19.jpg)
 
 | Feature | Memory (RAM) | Storage (SSD / HDD) |
 | --- | --- | --- |

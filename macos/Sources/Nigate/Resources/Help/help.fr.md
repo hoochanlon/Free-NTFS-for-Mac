@@ -172,9 +172,10 @@ Passer en **Lecture et écriture** ou choisir **Démonter** n’affecte que SanD
 L’espace disponible indiqué sur la fiche d’un volume dans Nigate correspond à **la place qu’il reste sur ce volume pour vos fichiers**, et non à la mémoire vive disponible sur votre Mac. Lorsque vous ouvrez une photo, l’app la traite en mémoire vive. Enregistrez vos modifications sur un disque externe, quittez l’app, puis éjectez le disque. Vous pourrez rouvrir la photo modifiée la prochaine fois que vous brancherez le disque.
 
 <!-- carousel -->
-![La mémoire vive (RAM) sert d’espace de travail temporaire, tandis que le disque conserve les fichiers à long terme](images/yp-1.jpg)
-![Comparaison des vitesses, des capacités et des interfaces d’un disque dur mécanique (HDD), d’un SSD SATA et d’un SSD M.2 NVMe](images/yp-2.jpg)
-![Usages et débits typiques des disques WD Green, WD Blue, WD Black, WD Red et WD Purple](images/yp-3.jpg)
+![La mémoire vive (RAM) sert d’espace de travail temporaire, tandis que le disque conserve les fichiers à long terme](images/16.jpg)
+![Comparaison de la vitesse, de la capacité et de la durabilité des disques durs (HDD), des SSD SATA, des SSD M.2 NVMe et des disques externes](images/17.jpg)
+![Usages et débits typiques des disques WD Green, WD Blue, WD Black, WD Red et WD Purple](images/18.jpg)
+![Guide d’achat des SSD : classement des marques et comparaison des types de mémoire flash NAND](images/19.jpg)
 
 | Critère | Mémoire vive (RAM) | Stockage (SSD / HDD) |
 | --- | --- | --- |

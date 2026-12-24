@@ -172,9 +172,10 @@ Nur NTFS-Volumes erhalten Aktionskarten, daher hat hier nur SanDisk eine. Der ge
 Der freie Speicherplatz auf einer Volume-Karte in Nigate zeigt, **wie viel Platz auf diesem Volume noch für Dateien verfügbar ist**, nicht wie viel Arbeitsspeicher Ihr Mac noch frei hat. Wenn Sie ein Foto öffnen, verarbeitet die App das Bild im Arbeitsspeicher. Speichern Sie die Änderungen auf einem externen Laufwerk, beenden Sie die App und werfen Sie das Laufwerk aus. Beim nächsten Anschließen können Sie das bearbeitete Foto wieder öffnen.
 
 <!-- carousel -->
-![Der Arbeitsspeicher (RAM) dient als temporärer Arbeitsbereich, das Laufwerk speichert Dateien dauerhaft](images/yp-1.jpg)
-![Festplatte (HDD), SATA-SSD und M.2-NVMe-SSD im Vergleich: Geschwindigkeit, Kapazität und Schnittstelle](images/yp-2.jpg)
-![Einsatzbereiche und typische Übertragungsraten von WD Green, WD Blue, WD Black, WD Red und WD Purple](images/yp-3.jpg)
+![Der Arbeitsspeicher (RAM) dient als temporärer Arbeitsbereich, das Laufwerk speichert Dateien dauerhaft](images/16.jpg)
+![HDDs, SATA-SSDs, M.2-NVMe-SSDs und externe Laufwerke im Vergleich: Geschwindigkeit, Kapazität und Haltbarkeit](images/17.jpg)
+![Einsatzbereiche und typische Übertragungsraten von WD Green, WD Blue, WD Black, WD Red und WD Purple](images/18.jpg)
+![SSD-Kaufberatung: Markenklassen und NAND-Flash-Typen im Vergleich](images/19.jpg)
 
 | Merkmal | Arbeitsspeicher (RAM) | Laufwerk (SSD / HDD) |
 | --- | --- | --- |

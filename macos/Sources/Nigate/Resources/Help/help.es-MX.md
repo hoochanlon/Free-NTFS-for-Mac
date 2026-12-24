@@ -172,9 +172,10 @@ Pasar a **Lectura y escritura** o elegir **Desmontar** afecta solo a SanDisk. **
 El espacio disponible que muestra la tarjeta de Nigate indica **cuánto espacio queda en ese volumen para guardar archivos**, no cuánta memoria libre tiene tu Mac. Cuando abres una foto, la app la procesa en la memoria. Si guardas los cambios en un disco externo, cierras la app y expulsas el disco, podrás volver a abrir la foto con los cambios la próxima vez que lo conectes.
 
 <!-- carousel -->
-![La memoria RAM es un espacio de trabajo temporal y el disco guarda los archivos a largo plazo](images/yp-1.jpg)
-![Comparación de velocidad, capacidad e interfaces de un disco duro (HDD), un SSD SATA y un SSD M.2 NVMe](images/yp-2.jpg)
-![Usos y velocidades de transferencia típicas de los discos WD Green, WD Blue, WD Black, WD Red y WD Purple](images/yp-3.jpg)
+![La memoria RAM es un espacio de trabajo temporal y el disco guarda los archivos a largo plazo](images/16.jpg)
+![Comparación de velocidad, capacidad y durabilidad de discos duros (HDD), SSD SATA, SSD M.2 NVMe y unidades externas](images/17.jpg)
+![Usos y velocidades de transferencia típicas de los discos WD Green, WD Blue, WD Black, WD Red y WD Purple](images/18.jpg)
+![Guía de compra de SSD: clasificación de marcas y comparación de tipos de memoria flash NAND](images/19.jpg)
 
 | Característica | Memoria (RAM) | Almacenamiento (SSD / HDD) |
 | --- | --- | --- |

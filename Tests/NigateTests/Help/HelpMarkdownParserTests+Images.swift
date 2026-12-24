@@ -5,7 +5,7 @@ import XCTest
 
 extension HelpMarkdownParserTests {
     func testGuideImagePreviewsHideFilenamesAndKeepSelectionAndOrder() throws {
-        for filenames in [["yp-1.jpg", "yp-2.jpg"], ["2027-12.gif", "2027-13.jpg", "2027-28.jpg"]] {
+        for filenames in [["16.jpg", "17.jpg", "18.jpg", "19.jpg"], ["2027-12.gif", "2027-13.jpg", "2027-28.jpg"]] {
             let urls = filenames.map { URL(fileURLWithPath: "/images/\($0)") }
             for index in urls.indices {
                 let source = try XCTUnwrap(HelpImagePreviewSource(urls[index], in: urls))
@@ -25,7 +25,7 @@ extension HelpMarkdownParserTests {
     }
 
     func testGuidePreviewSkipsMissingImagesWithoutRenumberingSlides() throws {
-        let first = try XCTUnwrap(HelpImageLayout.url(for: "images/yp-1.jpg"))
+        let first = try XCTUnwrap(HelpImageLayout.url(for: "images/16.jpg"))
         let last = try XCTUnwrap(HelpImageLayout.url(for: "images/cyberpunk2027/2027-13.jpg"))
         let images = HelpImageLayout.previewImages([nil, first, nil, last])
         XCTAssertEqual(images.map(\.id), [1, 3])
@@ -132,10 +132,10 @@ extension HelpMarkdownParserTests {
         let blocks = HelpMarkdownParser.parse("""
         Intro
         <!-- carousel -->
-        ![RAM](images/yp-1.jpg)
-        ![NVMe SSD](images/yp-2.jpg)
+        ![RAM](images/16.jpg)
+        ![NVMe SSD](images/17.jpg)
 
-        ![WD](images/yp-3.jpg)
+        ![WD](images/18.jpg)
         ![More](images/1.jpg)
         <!-- carousel -->
         ![Single](images/2.jpg)
