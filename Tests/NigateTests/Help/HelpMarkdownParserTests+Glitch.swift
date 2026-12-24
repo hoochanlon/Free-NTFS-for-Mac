@@ -61,16 +61,42 @@ extension HelpMarkdownParserTests {
         }
         XCTAssertEqual(Timing.offset(at: Timing.word), .milliseconds(900))
         XCTAssertEqual(Timing.offset(at: Timing.tremor - Timing.word), .milliseconds(450))
-        XCTAssertEqual(Timing.offset(at: Timing.impact - Timing.crack), .milliseconds(1200))
-        XCTAssertEqual(Timing.offset(at: Timing.stack - Timing.impact), .milliseconds(250))
-        XCTAssertEqual(Timing.offset(at: Timing.assemble - Timing.stack), .milliseconds(1200))
+        XCTAssertEqual(Timing.offset(at: Timing.impact - Timing.word), .milliseconds(900))
+        XCTAssertEqual(Timing.offset(at: Timing.shatter - Timing.impact), .milliseconds(100))
+        XCTAssertEqual(Timing.offset(at: Timing.cleared - Timing.shatter), .milliseconds(250))
+        XCTAssertEqual(Timing.offset(at: Timing.title - Timing.cleared), .milliseconds(1100))
+        XCTAssertEqual(Timing.offset(at: Timing.assemble - Timing.title), .milliseconds(1200))
         // 「梦想」先静止，再逐帧抖动；切到第三拍才允许裂口延伸至画面边缘。
         let dream = cue(Timing.word)
         XCTAssertTrue(dream == alpha(Timing.progress(at: Timing.tremor - 1), phase: .intro(intro)))
-        XCTAssertTrue((Timing.tremor..<Timing.crack).allSatisfy { Timing.needsFrame(at: $0) })
+        XCTAssertTrue((Timing.tremor...Timing.cleared).allSatisfy { Timing.needsFrame(at: $0) })
         let trembling = cue(Timing.tremor + 2)
-        let unstable = cue(Timing.crack - 2)
-        let singles = [cue(8), dream, trembling, unstable]
+        let unstable = cue(Timing.impact - 1)
+        // 错位前先出现 S 形扭曲，排除整字平移与中间的故障窄带。
+        func bend(_ frame: [UInt8], at percent: Int) throws -> Int {
+            func center(around row: Int) throws -> Int {
+                let area = ((row - 4) * context.width)..<((row + 4) * context.width)
+                let columns = area.filter { frame[$0] > 128 }.map { $0 % context.width }
+                return try (XCTUnwrap(columns.min()) + XCTUnwrap(columns.max())) / 2
+            }
+            let y = context.height * percent / 100
+            return try center(around: y) - center(around: context.height - y)
+        }
+        let twisted = cue(Timing.tear - 1)
+        XCTAssertLessThan(try bend(twisted, at: 30), try bend(dream, at: 30) - 2)
+        // 「梦想」先错位但不散开；撞击前上方已出现「破灭的」，下方仍有连续的笔画。
+        let torn = cue(Timing.tear)
+        let descending = cue(Timing.impact - 4)
+        let roof = 0..<(context.width * context.height / 12)
+        let midX = context.width / 2
+        let seamY = Int((CGFloat(context.height) * 0.68).rounded())
+        let seam = (seamY - 1...seamY).flatMap { row in
+            ((midX - 55)..<(midX + 55)).map { row * context.width + $0 }
+        }
+        XCTAssertTrue(torn[roof].allSatisfy { $0 == 0 })
+        XCTAssertTrue(descending[roof].contains { $0 > 128 })
+        XCTAssertTrue(seam.contains { unstable[$0] > 128 })
+        let singles = [cue(8), dream, trembling, twisted, torn, descending, unstable]
         XCTAssertTrue(singles[0] != dream)
         XCTAssertTrue(trembling != dream)
         XCTAssertTrue(unstable != trembling)
@@ -79,79 +105,89 @@ extension HelpMarkdownParserTests {
             XCTAssertFalse(columns.isEmpty)
             XCTAssertTrue(columns.allSatisfy { abs($0 - context.width / 2) < 110 })
         }
-        let cracked = cue(Timing.crack)
-        let beforeImpact = cue(Timing.impact - 1)
-        let flying = cue(Timing.impact + 3)
-        let cleared = cue(Timing.stack - 1)
-        // 双行入场先撕裂两拍，再反向叠回「破灭的」。脉冲归零后，只有裂痕继续颤动。
-        let entering = cue(Timing.stack + 4)
-        let echo = cue(Timing.stack + 8)
+        let contact = cue(Timing.impact)
+        let cracked = cue(Timing.shatter - 1)
+        let flying = cue(Timing.shatter + 3)
+        let settled = cue(Timing.cleared)
+        // 单行片名入场先撕裂两拍，再反向叠回「破灭的」。脉冲归零后，只有裂痕继续颤动。
+        let entering = cue(Timing.title + 4)
+        let echo = cue(Timing.title + 8)
         XCTAssertTrue(echo.indices.contains { i in
             pixels[i * 4 + 1] > 32 && pixels[i * 4 + 1] > pixels[i * 4]
         })
-        let recoil = cue(Timing.stack + 12)
-        let stacked = cue(Timing.stack + 28)
-        XCTAssertTrue(echo != recoil && recoil != stacked)
+        let recoil = cue(Timing.title + 12)
+        let singleLine = cue(Timing.title + 28)
+        XCTAssertTrue(echo != recoil && recoil != singleLine)
         // 转场在没有文字的两侧也可见，定格后两端只有原本的玻璃裂痕。
         for x in [0, context.width - 1] {
-            let edge = stride(from: x, to: stacked.count, by: context.width)
-            XCTAssertTrue(edge.contains { stacked[$0] == 0 && echo[$0] > 20 && recoil[$0] < 10 })
-            XCTAssertTrue(edge.contains { stacked[$0] == 0 && recoil[$0] > 15 && echo[$0] < 10 })
+            let edge = stride(from: x, to: singleLine.count, by: context.width)
+            XCTAssertTrue(edge.contains { singleLine[$0] == 0 && echo[$0] > 20 && recoil[$0] < 10 })
+            XCTAssertTrue(edge.contains { singleLine[$0] == 0 && recoil[$0] > 15 && echo[$0] < 10 })
         }
         XCTAssertTrue(echo.indices.contains { i in
-            // 第三拍实心笔画向左偏移 8 pt，落在新片名以外，随后消失。
-            i % context.width < context.width / 2 - 80 && beforeImpact[i + 8] > 235 &&
-                entering[i] < 10 && echo[i] > 70 && echo[i] < 150 && stacked[i] < 10
+            // 第三拍实心笔画向左偏移 8 pt，透过新片名的笔画间隙闪现，随后消失。
+            i % context.width < context.width / 2 - 80 && settled[i + 8] > 235 &&
+                entering[i] < 10 && echo[i] > 70 && echo[i] < 150 && singleLine[i] < 10
         })
         // 整框故障结束后，两端的裂口仍在各自颤动，不能只是整条线一起平移。
-        let hold = stride(from: Timing.stack + 28, to: Timing.assemble, by: 2)
+        let hold = stride(from: Timing.title + 28, to: Timing.assemble, by: 2)
         XCTAssertTrue(hold.allSatisfy { Timing.needsFrame(at: $0) })
         var leftRows = Set<Int>(), rightRows = Set<Int>(), slopes = Set<Int>()
-        for tick in [Timing.stack + 28, Timing.stack + 30, Timing.stack + 46, Timing.assemble - 2] {
+        for tick in [Timing.title + 28, Timing.title + 30, Timing.title + 46, Timing.assemble - 2] {
             let frame = cue(tick)
             let leftRow = try XCTUnwrap((0..<context.height).first { frame[$0 * context.width] > 128 })
             let rightRow = try XCTUnwrap((0..<context.height).first { frame[($0 + 1) * context.width - 1] > 128 })
             leftRows.insert(leftRow)
             rightRows.insert(rightRow)
             slopes.insert(rightRow - leftRow)
-            // 上行的笔画不随裂缝抖动。
+            // 裂缝上方的笔画不随裂缝抖动。
             for y in 12..<30 {
                 let start = y * context.width + context.width / 2 - 45
-                XCTAssertTrue(frame[start..<(start + 90)] == stacked[start..<(start + 90)])
+                XCTAssertTrue(frame[start..<(start + 90)] == singleLine[start..<(start + 90)])
             }
         }
         XCTAssertGreaterThan(leftRows.count, 1)
         XCTAssertGreaterThan(rightRows.count, 1)
         XCTAssertGreaterThan(slopes.count, 1)
-        // 入场缩放结束后，排除贯穿画面的裂口，只统计原本实心的笔画中逐渐裂开的空隙。
-        let settled = cue(Timing.crack + 8)
-        let strokes = settled.indices.filter { settled[$0] > 240 && cleared[$0] < 10 }
-        func gaps(_ frame: [UInt8]) -> Int { strokes.filter { frame[$0] < 128 }.count }
-        let earlyGaps = gaps(cue(Timing.crack + 24))
-        let middleGaps = gaps(cue(Timing.crack + 48))
-        let finalGaps = gaps(beforeImpact)
-        XCTAssertGreaterThan(earlyGaps, 0)
-        XCTAssertGreaterThan(middleGaps, earlyGaps)
-        XCTAssertGreaterThan(finalGaps, middleGaps)
-        XCTAssertLessThan(finalGaps, strokes.count / 2)
-        // 第三拍一开始已有裂痕；随后实体碎片飞出原字形，消散后仍留有同一道裂口。
+        // 撞击瞬间裂痕才抵达两端。「梦想」先在下方断开，此时上方的「破灭的」仍完整。
         for x in [0, context.width - 1] {
-            let edge = stride(from: x, to: cleared.count, by: context.width)
-            XCTAssertTrue(edge.contains { cracked[$0] > 80 && cleared[$0] > 100 })
+            let edge = stride(from: x, to: contact.count, by: context.width)
+            XCTAssertTrue(edge.contains { contact[$0] > 80 && settled[$0] > 100 })
         }
-        XCTAssertTrue(flying.indices.contains {
-            flying[$0] > 128 && beforeImpact[$0] == 0 && cleared[$0] < 32
-        })
-        XCTAssertLessThan(cleared.filter { $0 > 128 }.count, beforeImpact.filter { $0 > 128 }.count / 2)
-        // 「泡影」和「之城」在画面上下两侧，中间裂口延伸至两侧边缘。
-        for rows in [5..<35, 65..<95] {
-            let count = rows.reduce(0) { sum, row in
-                sum + (180..<300).filter { stacked[row * context.width + $0] > 128 }.count
+        let pinned = cue(Timing.impact + 4)
+        for row in 0..<(context.height / 3) {
+            let start = row * context.width + midX - 65
+            let upper = start..<(start + 130)
+            XCTAssertTrue(contact[upper] == pinned[upper])
+        }
+        // 玻璃的斜向分支仍可能穿过断口，只统计撞击前后消失的实心笔画。
+        let connected = seam.filter { contact[$0] > 180 && settled[$0] < 32 }
+        XCTAssertFalse(connected.isEmpty)
+        XCTAssertGreaterThan(connected.filter { cracked[$0] < 60 }.count, connected.count / 2)
+        // 隐去「梦想」做对照：飞出的必须是它的实际笔画，落稳后的「破灭的」不受影响。
+        text.addAttribute(.foregroundColor, value: NSColor.clear, range: intro.words[1])
+        let withoutDream = cue(Timing.shatter + 3)
+        XCTAssertTrue(settled == cue(Timing.cleared))
+        text.addAttribute(.foregroundColor, value: HelpShatterFrame.blood, range: intro.words[1])
+        for side in [-1, 1] {
+            XCTAssertTrue(flying.indices.contains { i in
+                (i % context.width - context.width / 2) * side > 120 &&
+                    flying[i] > 180 && withoutDream[i] < 120 && settled[i] < 10
+            })
+        }
+        XCTAssertFalse(Timing.needsFrame(at: Timing.title - 1))
+        XCTAssertTrue(settled == alpha(Timing.progress(at: Timing.title - 1), phase: .intro(intro)))
+        // 单行片名的首尾字应同时出现在中心两侧，避开中间裂口和边缘分叉。
+        for columns in [(midX - 120)..<(midX - 80), (midX + 80)..<(midX + 120)] {
+            for rows in [25..<40, 65..<80] {
+                let count = rows.reduce(0) { sum, row in
+                    sum + columns.filter { singleLine[row * context.width + $0] > 180 }.count
+                }
+                XCTAssertGreaterThan(count, 40)
             }
-            XCTAssertGreaterThan(count, 400)
         }
         for x in [0, context.width - 1] {
-            XCTAssertTrue((35..<65).contains { stacked[$0 * context.width + x] > 100 })
+            XCTAssertTrue((35..<65).contains { singleLine[$0 * context.width + x] > 100 })
         }
         XCTAssertTrue(alpha(1, phase: .intro(intro)) == intact)
         // 撞击之前就有色差和错位，临界帧比刚入场时偏移更大。
@@ -243,17 +279,24 @@ extension HelpMarkdownParserTests {
         Presenting: Mirage City, Where Dreams Shatter
         <!-- shatter: 巨献 | 梦想 | 破灭的 | 泡影 | 之城 -->
         巨献梦想破灭的泡影之城
+        <!-- shatter: Представляем | мечты | разбиваются | город | мираж -->
+        Представляем город-мираж, где разбиваются мечты
         <!-- shatter: 巨献 | 梦想 | 破灭 | 泡影 | 泡影之城 -->
         巨献梦想破灭的泡影之城
         <!-- shatter -->
         旧版片名
         """)
-        XCTAssertEqual(blocks.count, 4)
-        for (block, expected) in zip(blocks, [["Presenting", "Dreams", "Shatter", "Mirage", "City"],
-                                              ["巨献", "梦想", "破灭的", "泡影", "之城"]]) {
+        XCTAssertEqual(blocks.count, 5)
+        let cases = [
+            (["Presenting", "Dreams", "Shatter", "Mirage", "City"], "Mirage City"),
+            (["巨献", "梦想", "破灭的", "泡影", "之城"], "泡影之城"),
+            (["Представляем", "мечты", "разбиваются", "город", "мираж"], "город-мираж")
+        ]
+        for (block, (words, name)) in zip(blocks, cases) {
             guard case let .paragraph(title) = block.content else { return XCTFail("Missing title") }
             let intro = try XCTUnwrap(block.shatterIntro)
-            XCTAssertEqual(intro.words.map { (title as NSString).substring(with: $0) }, expected)
+            XCTAssertEqual(intro.words.map { (title as NSString).substring(with: $0) }, words)
+            XCTAssertEqual(intro.cues.map { (title as NSString).substring(with: $0) }, Array(words.prefix(3)) + [name])
         }
         for block in blocks.suffix(2) {
             XCTAssertNil(block.shatterIntro)

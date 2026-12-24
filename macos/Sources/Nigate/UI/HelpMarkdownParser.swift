@@ -56,10 +56,12 @@ struct HelpBlock: Identifiable {
     }
 }
 
-/// 前三段各占一拍，最后两段上下叠放。按译文中的原词定位，不假定句子的语序。
+/// 前奏前三段各占一拍，最后两段合为一拍，只有水溶终幕才上下叠放。
 struct HelpShatterIntro: Equatable {
     static let prefix = "<!-- shatter:"
     let words: [NSRange]
+
+    let cues: [NSRange]
 
     init?(title: String, marker: String) {
         guard marker.hasPrefix(Self.prefix), marker.hasSuffix("-->") else { return nil }
@@ -76,6 +78,8 @@ struct HelpShatterIntro: Equatable {
             ranges.append(range)
         }
         words = ranges
+        // 前奏直接取原文中的完整片名，保留译文的空格或连字符。
+        cues = Array(ranges.prefix(3)) + [NSUnionRange(ranges[3], ranges[4])]
     }
 }
 
