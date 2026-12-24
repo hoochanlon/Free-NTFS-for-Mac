@@ -596,7 +596,7 @@ Mais ce n’est qu’à la toute fin, quand Adam Smasher l’a broyé sur le toi
 
     En bas au centre : image provenant de [{icon:bilibili} @小克莱哟 ↗](https://space.bilibili.com/360245186)
 
-#### À la mémoire d’une légende
+#### À la mémoire de la plus jeune légende de Night City
 
 David ne tenait pas l’alcool. Il n’aimait pas non plus les boissons gazeuses. Pourtant, dans le cocktail qui porte son nom à l’Afterlife, la vodka, c’était ce que préférait Maine. Et le soda, c’était le péché mignon de Lucy.
 

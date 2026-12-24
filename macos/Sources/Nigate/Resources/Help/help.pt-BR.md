@@ -601,7 +601,7 @@ Em Night City, não há lendas vivas. No fim, o nome de cada lenda vira um drinq
 
     Terceira fileira, ao centro: imagem de [{icon:bilibili} @小克莱哟 ↗](https://space.bilibili.com/360245186)
 
-#### Um brinde a uma lenda
+#### Um brinde à lenda mais jovem de Night City
 
 David era fraco pra bebida. Também não gostava de nada com gás. Mas, no drinque que leva o nome dele no Afterlife, a vodca era o que o Maine gostava de beber. E o refrigerante, a Lucy.
 

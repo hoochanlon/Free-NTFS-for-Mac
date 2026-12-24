@@ -673,7 +673,7 @@ extension HelpMarkdownParserTests {
             XCTAssertEqual(davidHeadings.map(\.level), [4, 4], language.rawValue)
             guard davidHeadings.count == 2 else { continue }
             if language == .system || language == .zhCN {
-                XCTAssertEqual(davidHeadings.map(\.title), ["大卫的一生", "致敬传奇"], language.rawValue)
+                XCTAssertEqual(davidHeadings.map(\.title), ["大卫的一生", "致敬夜之城最年轻的传奇"], language.rawValue)
             }
             let david = blocks[(davidHeadings[0].blockID + 1)..<davidHeadings[1].blockID]
             let tribute = blocks[(davidHeadings[1].blockID + 1)..<sections[7].blockID]

@@ -596,7 +596,7 @@ In Night City gibt es keine lebenden Legenden. Am Ende steht der Name jeder Lege
 
     Unten in der Mitte: Bild von [{icon:bilibili} @小克莱哟 ↗](https://space.bilibili.com/360245186)
 
-#### Auf eine Legende
+#### Auf die jüngste Legende von Night City
 
 David vertrug kaum Alkohol. Kohlensäure mochte er auch nicht. Und ausgerechnet in dem Cocktail, der im Afterlife seinen Namen trägt, steckt Wodka, wie Maine ihn liebte, und Limo, wie Lucy sie gern trank.
 

@@ -588,7 +588,7 @@ There are no living legends in Night City. In the end, every legend lends their 
 
     Bottom center: image from [{icon:bilibili} @小克莱哟 ↗](https://space.bilibili.com/360245186)
 
-#### A Toast to a Legend
+#### A Toast to Night City’s Youngest Legend
 
 David couldn’t hold his liquor. He didn’t like fizzy drinks, either. Yet in the cocktail that bears his name at the Afterlife, the vodka was Maine’s drink of choice. The soda was Lucy’s.
 

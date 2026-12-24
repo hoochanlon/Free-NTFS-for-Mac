@@ -601,7 +601,7 @@ En Night City no hay leyendas vivas. Al final, el nombre de cada leyenda se vuel
 
     Tercera fila, centro: imagen de [{icon:bilibili} @小克莱哟 ↗](https://space.bilibili.com/360245186)
 
-#### Un brindis por una leyenda
+#### Un brindis por la leyenda más joven de Night City
 
 A David se le subía muy rápido el alcohol. Tampoco le gustaban las bebidas con gas. Y resulta que en el coctel que lleva su nombre en el Afterlife, el vodka era lo que le gustaba tomar a Maine y el refresco, lo que le gustaba a Lucy.
 
