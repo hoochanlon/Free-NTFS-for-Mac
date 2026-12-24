@@ -51,37 +51,37 @@ Si macOS indique seulement qu’il ne peut pas vérifier le développeur et que 
 
 Si macOS bloque l’extension à l’installation, vérifiez que la source du programme d’installation et le développeur correspondent à ceux de la version officielle. Suivez alors les instructions actuelles de macOS pour autoriser cette extension. Enregistrez votre travail avant tout redémarrage demandé.
 
-![](images/bc-3.jpg)
+![](images/5.jpg)
 
-![](images/bc-1.jpg)
+![](images/6.jpg)
 
-![](images/bc-2.jpg)
+![](images/7.jpg)
 
 #### Sécurité au démarrage sur les Mac avec puce Apple
 
 **Le mode « Sécurité réduite » ne désactive pas la protection de l’intégrité du système (SIP) et ne fait pas partie de l’installation normale de Nigate.** Si votre version de macFUSE exige réellement le chargement d’une extension du noyau, consultez les consignes officielles d’Apple et de macFUSE pour déterminer s’il faut modifier la politique de sécurité au démarrage. Laissez la SIP activée.
 
-![](images/6.jpg)
-
-![](images/7.gif)
-
 ![](images/8.jpg)
 
-![](images/9.jpg)
+![](images/9.gif)
 
 ![](images/10.jpg)
 
 ![](images/11.jpg)
 
-**Ces anciens écrans de récupération de macOS servent uniquement de repères. Ne reproduisez pas ces réglages.**
-
 ![](images/12.jpg)
 
 ![](images/13.jpg)
 
+**Ces anciens écrans de récupération de macOS servent uniquement de repères. Ne reproduisez pas ces réglages.**
+
 ![](images/14.jpg)
 
 ![](images/15.jpg)
+
+![](images/16.jpg)
+
+![](images/17.jpg)
 
 ### Activer l’extension FSKit de Nigate (versions autorisées uniquement)
 
@@ -89,7 +89,7 @@ Ignorez cette étape dans la version actuelle. FSKit reste indisponible même si
 
 Si votre version de Nigate est signée avec le droit requis par FSKit et que vous utilisez macOS 15.4 ou une version ultérieure, ouvrez **Réglages Système → Général → Ouverture et extensions → Extensions de système de fichiers**. Activez **Nigate**, revenez dans l’app et cliquez sur **Vérifier les dépendances**. Attendez que l’état de FSKit passe à **Disponible**, puis choisissez **Réglages → Expérimental → Moteur de montage → FSKit**.
 
-![](images/5.jpg)
+![](images/18.jpg)
 
 ## Chapitre 3. Comprendre les disques
 
@@ -172,10 +172,10 @@ Passer en **Lecture et écriture** ou choisir **Démonter** n’affecte que SanD
 L’espace disponible indiqué sur la fiche d’un volume dans Nigate correspond à **la place qu’il reste sur ce volume pour vos fichiers**, et non à la mémoire vive disponible sur votre Mac. Lorsque vous ouvrez une photo, l’app la traite en mémoire vive. Enregistrez vos modifications sur un disque externe, quittez l’app, puis éjectez le disque. Vous pourrez rouvrir la photo modifiée la prochaine fois que vous brancherez le disque.
 
 <!-- carousel -->
-![La mémoire vive (RAM) sert d’espace de travail temporaire, tandis que le disque conserve les fichiers à long terme](images/16.jpg)
-![Comparaison de la vitesse, de la capacité et de la durabilité des disques durs (HDD), des SSD SATA, des SSD M.2 NVMe et des disques externes](images/17.jpg)
-![Usages et débits typiques des disques WD Green, WD Blue, WD Black, WD Red et WD Purple](images/18.jpg)
-![Guide d’achat des SSD : classement des marques et comparaison des types de mémoire flash NAND](images/19.jpg)
+![La mémoire vive (RAM) sert d’espace de travail temporaire, tandis que le disque conserve les fichiers à long terme](images/19.jpg)
+![Comparaison de la vitesse, de la capacité et de la durabilité des disques durs (HDD), des SSD SATA, des SSD M.2 NVMe et des disques externes](images/20.jpg)
+![Usages et débits typiques des disques WD Green, WD Blue, WD Black, WD Red et WD Purple](images/21.jpg)
+![Guide d’achat des SSD : classement des marques et comparaison des types de mémoire flash NAND](images/22.jpg)
 
 | Critère | Mémoire vive (RAM) | Stockage (SSD / HDD) |
 | --- | --- | --- |
@@ -523,7 +523,7 @@ Puissent David et Lucy, dans ce monde, aller ensemble sur la Lune.
 ![](images/cyberpunk2027/2027-09.jpg)
 ![](images/cyberpunk2027/2027-10.jpg)
 
-![](images/cyberpunk2027/2027-16.jpg)
+![](images/cyberpunk2027/2027-11.jpg)
 
 ### La vie de David
 
@@ -538,11 +538,11 @@ Mais ce n’est qu’à la toute fin, quand Adam Smasher l’a broyé sur le toi
 ![](images/cyberpunk2027/2027-13.jpg)
 ![](images/cyberpunk2027/2027-14.jpg)
 ![](images/cyberpunk2027/2027-15.jpg)
-![](images/cyberpunk2027/2027-29.jpg)
-![](images/cyberpunk2027/2027-22.jpg)
-![](images/cyberpunk2027/2027-23.jpg)
-![](images/cyberpunk2027/2027-24.jpg)
-![](images/cyberpunk2027/2027-28.jpg)
+![](images/cyberpunk2027/2027-16.jpg)
+![](images/cyberpunk2027/2027-17.jpg)
+![](images/cyberpunk2027/2027-18.jpg)
+![](images/cyberpunk2027/2027-19.jpg)
+![](images/cyberpunk2027/2027-20.jpg)
 <figcaption>Sources et crédits[^david-grid]</figcaption>
 
 [^david-grid]: À gauche, deuxième rangée : poème de [@不世出的作词家](https://space.bilibili.com/398389415)
@@ -566,7 +566,7 @@ Asphyxie, désespoir, effondrement, folie, feux de la rampe, cyberpsychose, viol
 <!-- shatter: Voici | les rêves | volent en éclats | la cité | des mirages -->
 Voici la cité des mirages où les rêves volent en éclats
 
-![](images/cyberpunk2027/2027-17.jpg)
+![](images/cyberpunk2027/2027-21.jpg)
 <figcaption>Image tirée de Cyberpunk 2077, 2020. Source : CD Projekt Red</figcaption>
 
 La ville de Night City que dépeint Cyberpunk: Edgerunners n’est pas une fantaisie sur un avenir lointain. C’est un portrait de notre monde qui pousse la logique du capitalisme tardif jusqu’à ses dernières conséquences. Si Fredric Jameson voyait dans le cyberpunk l’expression littéraire suprême du capitalisme tardif, c’est précisément parce qu’il dépouille la vie de tout ce qu’elle a de sacré. Gloria, une femme comme tant d’autres, s’échine à payer les études de son fils. Faute de pouvoir s’offrir un abonnement à la Trauma Team, elle est abandonnée en pleine rue, une nuit, sous la pluie. Elle finit par mourir parce qu’elle n’a pas les moyens de payer l’opération. Même ses cendres, on les récupère dans un crématorium en libre-service. À peine est-elle morte que le système bloque ses comptes de loyer, d’eau et d’électricité. L’existence d’une personne se résume à une addition de factures et de relances pour impayés. Le capitalisme va plus loin encore. Il franchit les frontières du corps et entre dans l’ère du « biocapitalisme ». Sur le marché du travail, avoir un corps entièrement organique est presque un handicap. Organes et nerfs deviennent des pièces qu’on démonte pour en installer de plus performantes. En se faisant greffer des implants militaires, David met en gage son système nerveux central et les années qui lui restent à vivre. Il emprunte sur sa propre vie pour prendre un instant d’avance sur les autres. Rien que pour rester en vie, il faut se vendre par un contrat qu’on ne pourra jamais résilier.
@@ -583,12 +583,12 @@ Quand le travail ne sert plus qu’à survivre, il rend l’être humain étrang
 
 Les ouvriers sont traités non seulement comme des consommables que l’on remplace à volonté, mais aussi comme des agneaux qu’on mène à l’abattoir. Poussés par l’immense machinerie du capitalisme, ils sont réduits à l’état de moyens de production, d’outils dont les capitalistes se servent pour gagner de l’argent dans une économie fondée sur la propriété privée. Les Temps modernes met en scène précisément ce conflit entre l’entreprise privée et la quête du bonheur à l’ère industrielle. Pris de folie, Charlot saccage l’usine, bouleverse l’ordre établi et retrouve un sourire qu’on ne lui avait pas vu depuis longtemps. À cet instant, on ne sait soudain plus qui est véritablement humain.
 
-<img src="images/cyberpunk2027/2027-18.jpg" alt="Photogramme du film Les Temps modernes" />
+<img src="images/cyberpunk2027/2027-22.jpg" alt="Photogramme du film Les Temps modernes" />
 <figcaption>Dans Les Temps modernes (1936), Charlot, interprété par Charlie Chaplin, est happé par les engrenages d’une machine.</figcaption>
 
 K vient de perdre Joi, sa compagne virtuelle. Dans une immense publicité holographique, Joi se penche vers lui et l’appelle « Joe ». Il croyait qu’elle avait choisi ce prénom rien que pour lui. Les humains ont fabriqué le corps de K, lui ont implanté ses souvenirs et ont même programmé la femme qui lui était la plus proche. Ce prénom, dans lequel il voyait une preuve de l’amour de Joi, n’était peut-être lui aussi qu’un mensonge. K fait le travail dont les humains ne veulent pas et subit leur méchanceté et leur mépris. Mais en ces derniers instants de ma vie, la neige qui tombe sur mon visage est bien réelle. Ce que je ressens est bien réel. Je suis vraiment moi-même.
 
-<img src="images/cyberpunk2027/2027-19.jpg" alt="Le Blade Runner K" />
+<img src="images/cyberpunk2027/2027-23.jpg" alt="Le Blade Runner K" />
 <figcaption>Dans Blade Runner 2049 (2017), K reconnaît dans une publicité holographique le visage de Joi, sa compagne disparue.</figcaption>
 
 <!-- reveal-on-hover -->
@@ -635,7 +635,7 @@ Nous ne faisons qu’un. Le malheur des autres est aussi le tien. Ne demande don
 Sur le dos de qui a-t-on bâti cette prospérité ? Pour qui sonne le glas ? De mon corps brisé, je ferai un brasier !
 
 <!-- flashback-carousel -->
-<img src="images/cyberpunk2027/2027-20.jpg" alt="Johnny Silverhand et les insurgés ouvrent le feu sur la tour Arasaka." />
+<img src="images/cyberpunk2027/2027-24.jpg" alt="Johnny Silverhand et les insurgés ouvrent le feu sur la tour Arasaka." />
 <img src="images/cyberpunk2027/2027-25.jpg" alt="À Night City, le mot « Ruine » brille plus fort que tous les rêves." />
 <img src="images/cyberpunk2027/2027-26.jpg" alt="L’éclat de la ville n’est qu’un mirage, mais le feu qu’on a allumé est bien réel." />
 <figcaption>La première image est tirée de Cyberpunk 2077 (2020), les deux autres de la bande-annonce de lancement de la mise à jour 2.5.</figcaption>
@@ -683,7 +683,7 @@ Devant la supérette du coin, le vieux Zhao, les cheveux grisonnants, se penche 
 
 Le jour pointe à peine qu’à l’entrée du marché du travail, les journaliers se pressent déjà, accroupis, dans l’attente d’une embauche pour la journée, avec la paie le soir même. Personne ne s’arrête vraiment pour se plaindre. Le feu passe du rouge au vert. On remonte à fond, une fois de plus, le ressort invisible qui met en branle le flot des voitures et les têtes grises. Par les interstices de la ville, chacun se hâte vers un nouveau lendemain dont les algorithmes et les factures ont déjà fixé le prix.
 
-<img src="images/cyberpunk2027/2027-21.jpg" alt="Nous avons tous un avenir radieux" />
+<img src="images/cyberpunk2027/2027-28.jpg" alt="Nous avons tous un avenir radieux" />
 <figcaption>Cette image a été générée par Gemini à partir du contenu de cette fin.</figcaption>
 
 > [!POEM]

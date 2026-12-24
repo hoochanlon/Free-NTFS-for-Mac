@@ -51,37 +51,37 @@ FSKit 只改变挂载方式。修复、格式化等操作仍可能需要外部�
 
 如果安装 macFUSE 时系统提示扩展被阻止，先核对安装包来源和开发者信息。确认与官方版本相符后，再按当前系统提示批准该扩展；如需重启，请先保存工作。
 
-![](images/bc-3.jpg)
+![](images/5.jpg)
 
-![](images/bc-1.jpg)
+![](images/6.jpg)
 
-![](images/bc-2.jpg)
+![](images/7.jpg)
 
 #### Apple 芯片 Mac 的启动安全策略
 
 **「降低安全性」不等于关闭系统完整性保护（SIP），也不是安装 Nigate 的默认步骤。** 只有在确认所用的 macFUSE 确实需要加载内核扩展时，才参照 Apple 和 macFUSE 的官方说明评估是否需要更改启动安全策略。请保持 SIP 开启。
 
-![](images/6.jpg)
-
-![](images/7.gif)
-
 ![](images/8.jpg)
 
-![](images/9.jpg)
+![](images/9.gif)
 
 ![](images/10.jpg)
 
 ![](images/11.jpg)
 
-**以下旧版恢复环境画面仅供辨认，不要求按图更改设置。**
-
 ![](images/12.jpg)
 
 ![](images/13.jpg)
 
+**以下旧版恢复环境画面仅供辨认，不要求按图更改设置。**
+
 ![](images/14.jpg)
 
 ![](images/15.jpg)
+
+![](images/16.jpg)
+
+![](images/17.jpg)
 
 ### 启用 Nigate FSKit 扩展
 
@@ -92,7 +92,7 @@ FSKit 只改变挂载方式。修复、格式化等操作仍可能需要外部�
 1. 前往「系统设置」>「通用」>「登录项与扩展」>「文件系统扩展」，启用 **Nigate**。
 2. 返回 Nigate，在「系统依赖」中点「检查依赖」。FSKit 状态显示「可用」后，才可在「设置」>「实验性」>「挂载后端」中手动选择「FSKit」。
 
-![](images/5.jpg)
+![](images/18.jpg)
 
 ## 第 3 章　认识磁盘
 
@@ -175,10 +175,10 @@ FSKit 只改变挂载方式。修复、格式化等操作仍可能需要外部�
 Nigate 卡片上的可用空间，指的是**这个卷还能存多少文件**，不是 Mac 还剩多少内存。打开照片时，应用在内存里处理图像；把修改保存到外接盘后，退出应用再推出硬盘，下次接入仍能打开这张照片。
 
 <!-- carousel -->
-![内存（RAM）是临时工作区，硬盘用来长期保存文件](images/16.jpg)
-![机械硬盘（HDD）、SATA SSD、M.2 NVMe SSD 和外接硬盘的速度、容量与耐用性对比](images/17.jpg)
-![WD 绿盘、蓝盘、黑盘、红盘和紫盘的用途与典型传输速率](images/18.jpg)
-![SSD 选购指南：品牌分级与 NAND 闪存类型对比](images/19.jpg)
+![内存（RAM）是临时工作区，硬盘用来长期保存文件](images/19.jpg)
+![机械硬盘（HDD）、SATA SSD、M.2 NVMe SSD 和外接硬盘的速度、容量与耐用性对比](images/20.jpg)
+![WD 绿盘、蓝盘、黑盘、红盘和紫盘的用途与典型传输速率](images/21.jpg)
+![SSD 选购指南：品牌分级与 NAND 闪存类型对比](images/22.jpg)
 
 | 对比项 | 内存（RAM） | 硬盘（SSD / HDD） |
 | --- | --- | --- |
@@ -517,7 +517,7 @@ Homebrew 的安装记录不代表 macFUSE 运行库完整。请从官方来源�
 ![](images/cyberpunk2027/2027-09.jpg)
 ![](images/cyberpunk2027/2027-10.jpg)
 
-![](images/cyberpunk2027/2027-16.jpg)
+![](images/cyberpunk2027/2027-11.jpg)
 
 ### 大卫的一生
 
@@ -532,11 +532,11 @@ Homebrew 的安装记录不代表 macFUSE 运行库完整。请从官方来源�
 ![](images/cyberpunk2027/2027-13.jpg)
 ![](images/cyberpunk2027/2027-14.jpg)
 ![](images/cyberpunk2027/2027-15.jpg)
-![](images/cyberpunk2027/2027-29.jpg)
-![](images/cyberpunk2027/2027-22.jpg)
-![](images/cyberpunk2027/2027-23.jpg)
-![](images/cyberpunk2027/2027-24.jpg)
-![](images/cyberpunk2027/2027-28.jpg)
+![](images/cyberpunk2027/2027-16.jpg)
+![](images/cyberpunk2027/2027-17.jpg)
+![](images/cyberpunk2027/2027-18.jpg)
+![](images/cyberpunk2027/2027-19.jpg)
+![](images/cyberpunk2027/2027-20.jpg)
 <figcaption>图文来源与署名[^david-grid]</figcaption>
 
 [^david-grid]: 第二排左图的诗由 [@不世出的作词家](https://space.bilibili.com/398389415) 创作
@@ -560,7 +560,7 @@ Homebrew 的安装记录不代表 macFUSE 运行库完整。请从官方来源�
 <!-- shatter: 巨献 | 梦想 | 破灭的 | 泡影 | 之城 -->
 巨献梦想破灭的泡影之城
 
-![](images/cyberpunk2027/2027-17.jpg)
+![](images/cyberpunk2027/2027-21.jpg)
 <figcaption>来自《赛博朋克2077》的剧照，2020年，图源:CD Projekt Red</figcaption>
 
 《边缘行者》所呈现的夜之城，并非遥远未来的幻想，而是将晚期资本主义逻辑推演到极致的现实写照。弗里德里克·詹明信将其视为晚期资本主义的最高文学表达，正因它彻底剥去生命的神圣性：普通人如格洛丽亚拼尽全力供儿子读书，却因买不起创伤小组会员被弃于雨夜街头，最终死于无力支付的手术费，连骨灰都经自助火化处理，死后房租、水电即被系统锁死。人的存在沦为可计算的账单与欠费提醒。更进一步，资本主义突破生理边界进入“生物资本主义”阶段，纯天然肉体在就业市场近乎残障，器官、神经皆成可拆卸升级的零件；大卫植入军用义体，实质是以中枢神经与未来寿命为抵押，预支生命换取短暂竞争力，活着本身变成无法退出的卖身契。
@@ -577,12 +577,12 @@ Homebrew 的安装记录不代表 macFUSE 运行库完整。请从官方来源�
 
 工人不止如同可替换耗材，也像任人宰割的羔羊，被庞大的资本主义运行机器所驱赶，成为生产资料，私有制经济制度下资本家的赚钱工具。《摩登时代》讲的就是工业时代下私营企业与人类追求幸福之间的冲突。发疯的夏尔洛砸烂工厂、打破秩序，露出久违的笑容，那一刻竟分不清谁才是真正的人。
 
-<img src="images/cyberpunk2027/2027-18.jpg" alt="《摩登时代》剧照" />
+<img src="images/cyberpunk2027/2027-22.jpg" alt="《摩登时代》剧照" />
 <figcaption>《摩登时代》（1936年）中，查理·卓别林饰演的夏尔洛被卷入机器的齿轮。</figcaption>
 
 K 刚失去虚拟伴侣 Joi。巨幅全息广告里的 Joi 俯身唤他“乔”——他曾以为，这是她只为他取的名字。K的身体是人造的，记忆是被人植入的，最亲近的女友也是人编写的，乔伊对自己爱的象征都有可能是假的，做着人不愿做的工作，承受着人们恶意和藐视，但在我生命的最后时间里，落在我脸上的雪是真的，我的感受的感情是真的，我是真的我自己。
 
-<img src="images/cyberpunk2027/2027-19.jpg" alt="银翼杀手 K" />
+<img src="images/cyberpunk2027/2027-23.jpg" alt="银翼杀手 K" />
 <figcaption>《银翼杀手2049》（2017年）中，K 在全息广告里认出了逝去恋人 Joi 的脸。</figcaption>
 
 <!-- reveal-on-hover -->
@@ -629,7 +629,7 @@ K 刚失去虚拟伴侣 Joi。巨幅全息广告里的 Joi 俯身唤他“乔”
 繁荣是建立在谁上面的？丧钟为谁而鸣？以我残躯化烈火！
 
 <!-- flashback-carousel -->
-<img src="images/cyberpunk2027/2027-20.jpg" alt="强尼·银手率领反抗者向荒坂塔开火。" />
+<img src="images/cyberpunk2027/2027-24.jpg" alt="强尼·银手率领反抗者向荒坂塔开火。" />
 <img src="images/cyberpunk2027/2027-25.jpg" alt="夜之城把“破灭”写得比梦还亮。" />
 <img src="images/cyberpunk2027/2027-26.jpg" alt="满城繁华都是泡影，我们点的火却是真的。" />
 <figcaption>首图出自《赛博朋克 2077》（2020年），后两张截自该作 2.5 版本更新发布预告片。</figcaption>
@@ -677,7 +677,7 @@ K 刚失去虚拟伴侣 Joi。巨幅全息广告里的 Joi 俯身唤他“乔”
 
 天刚蒙蒙亮，招工市场门口已挤满了蹲着的日结零工。没有谁真的停下来抱怨。红灯转绿，车流与白发再次被无形的发条拧紧，在城市的缝隙里，各自奔向下一个被算法和账单标好价格的明天。
 
-<img src="images/cyberpunk2027/2027-21.jpg" alt="我们都有光明的未来" />
+<img src="images/cyberpunk2027/2027-28.jpg" alt="我们都有光明的未来" />
 <figcaption>本图由 Gemini 根据本结局内容生成。</figcaption>
 
 > [!POEM]

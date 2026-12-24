@@ -51,37 +51,37 @@ If macOS only says it can’t verify the developer and you’ve confirmed the ap
 
 If macOS blocks the extension during installation, check the installer’s source and developer against the official macFUSE release. Only then follow the current macOS prompts to approve that extension. Save your work before restarting if prompted.
 
-![](images/bc-3.jpg)
+![](images/5.jpg)
 
-![](images/bc-1.jpg)
+![](images/6.jpg)
 
-![](images/bc-2.jpg)
+![](images/7.jpg)
 
 #### Startup security on Macs with Apple silicon
 
 **Reduced Security is not the same as disabling System Integrity Protection (SIP). It’s not a standard step in installing Nigate.** Only if your version of macFUSE needs to load a kernel extension should you consult Apple’s and macFUSE’s official guidance to decide whether to change the startup security policy. Keep SIP enabled.
 
-![](images/6.jpg)
-
-![](images/7.gif)
-
 ![](images/8.jpg)
 
-![](images/9.jpg)
+![](images/9.gif)
 
 ![](images/10.jpg)
 
 ![](images/11.jpg)
 
-**These older macOS Recovery screens are for reference only. Don’t change settings to match them.**
-
 ![](images/12.jpg)
 
 ![](images/13.jpg)
 
+**These older macOS Recovery screens are for reference only. Don’t change settings to match them.**
+
 ![](images/14.jpg)
 
 ![](images/15.jpg)
+
+![](images/16.jpg)
+
+![](images/17.jpg)
 
 ### Enabling the Nigate FSKit extension
 
@@ -92,7 +92,7 @@ Follow these steps only on macOS 15.4 or later with a Nigate build signed with t
 1. Go to **System Settings → General → Login Items & Extensions → File System Extensions** and enable **Nigate**.
 2. Return to Nigate and select **System Dependencies → Check Dependencies**. Once the FSKit status shows **Available**, you can switch manually under **Settings → Experimental → Mount Backend → FSKit**.
 
-![](images/5.jpg)
+![](images/18.jpg)
 
 ## Chapter 3. Understanding disks
 
@@ -175,10 +175,10 @@ Switching to **Read-write** or choosing **Unmount** affects only SanDisk. **Ejec
 The available space on a Nigate volume card tells you **how much room is left on that volume for files**, not how much free memory your Mac has. When you open a photo, the app processes it in memory. Save your edits to an external drive, quit the app, then eject the drive. The next time you connect it, you can open the edited photo again.
 
 <!-- carousel -->
-![Memory (RAM) is a temporary workspace, while a drive stores files long term](images/16.jpg)
-![Speed, capacity, and durability of HDDs, SATA SSDs, M.2 NVMe SSDs, and external drives](images/17.jpg)
-![Common uses and typical transfer rates for WD Green, WD Blue, WD Black, WD Red, and WD Purple drives](images/18.jpg)
-![SSD buying guide: brand tiers and NAND flash types compared](images/19.jpg)
+![Memory (RAM) is a temporary workspace, while a drive stores files long term](images/19.jpg)
+![Speed, capacity, and durability of HDDs, SATA SSDs, M.2 NVMe SSDs, and external drives](images/20.jpg)
+![Common uses and typical transfer rates for WD Green, WD Blue, WD Black, WD Red, and WD Purple drives](images/21.jpg)
+![SSD buying guide: brand tiers and NAND flash types compared](images/22.jpg)
 
 | Feature | Memory (RAM) | Storage (SSD / HDD) |
 | --- | --- | --- |
@@ -515,7 +515,7 @@ May David and Lucy make it to the moon together in this world.
 ![](images/cyberpunk2027/2027-09.jpg)
 ![](images/cyberpunk2027/2027-10.jpg)
 
-![](images/cyberpunk2027/2027-16.jpg)
+![](images/cyberpunk2027/2027-11.jpg)
 
 ### The Life of David
 
@@ -530,11 +530,11 @@ There are no living legends in Night City. In the end, every legend lends their 
 ![](images/cyberpunk2027/2027-13.jpg)
 ![](images/cyberpunk2027/2027-14.jpg)
 ![](images/cyberpunk2027/2027-15.jpg)
-![](images/cyberpunk2027/2027-29.jpg)
-![](images/cyberpunk2027/2027-22.jpg)
-![](images/cyberpunk2027/2027-23.jpg)
-![](images/cyberpunk2027/2027-24.jpg)
-![](images/cyberpunk2027/2027-28.jpg)
+![](images/cyberpunk2027/2027-16.jpg)
+![](images/cyberpunk2027/2027-17.jpg)
+![](images/cyberpunk2027/2027-18.jpg)
+![](images/cyberpunk2027/2027-19.jpg)
+![](images/cyberpunk2027/2027-20.jpg)
 <figcaption>Sources and credits[^david-grid]</figcaption>
 
 [^david-grid]: Middle left: poem by [@不世出的作词家](https://space.bilibili.com/398389415)
@@ -558,7 +558,7 @@ Suffocation, despair, breakdown, madness, the spotlight, cyberpsychosis, indiscr
 <!-- shatter: Presenting | Dreams | Shatter | Mirage | City -->
 Presenting: Mirage City, Where Dreams Shatter
 
-![](images/cyberpunk2027/2027-17.jpg)
+![](images/cyberpunk2027/2027-21.jpg)
 <figcaption>Still from Cyberpunk 2077, 2020. Image source: CD Projekt Red</figcaption>
 
 The Night City we see in Cyberpunk: Edgerunners isn’t a fantasy about some distant future. It’s a portrait of the world we live in, with the logic of late capitalism pushed to its limit. Fredric Jameson saw cyberpunk as the supreme literary expression of late capitalism precisely because it strips human life of everything sacred. Gloria, an ordinary woman, works herself to the bone to put her son through school. She can’t afford a Trauma Team subscription, so they leave her on the street in the rain at night. She dies because she can’t pay for surgery. Even her ashes come out of a self-service crematorium. The moment she dies, the system locks her rent and utility accounts. A human life comes down to a stack of bills and past-due notices. Capitalism goes further still, crossing the boundaries of the body into the age of “biocapitalism.” On the job market, having an entirely organic body is practically a disability. Organs and nerves are parts you can swap out and upgrade. When David gets military-grade cyberware, he puts up his central nervous system and the years he has left as collateral. He borrows against his life for a fleeting competitive edge. Just staying alive means signing yourself away for good.
@@ -575,12 +575,12 @@ When labor serves only to keep us alive, it alienates us from our species-being.
 
 Workers are treated not only as disposable supplies, easily replaced, but also as lambs led to the slaughter. Driven along by the vast machinery of capitalism, they are reduced to means of production, tools for capitalists to make money in an economy based on private property. Modern Times is about precisely this conflict between private enterprise and the human pursuit of happiness in the industrial age. The Tramp goes mad, smashes up the factory, throws everything into disarray and smiles for the first time in ages. In that moment, it’s suddenly hard to tell who’s truly human.
 
-<img src="images/cyberpunk2027/2027-18.jpg" alt="Still from Modern Times" />
+<img src="images/cyberpunk2027/2027-22.jpg" alt="Still from Modern Times" />
 <figcaption>In Modern Times (1936), the Tramp, played by Charlie Chaplin, is pulled into the gears of a machine.</figcaption>
 
 K has just lost his virtual companion, Joi. In a giant holographic ad, Joi leans down and calls him “Joe” — the name he thought she’d chosen just for him. Humans made K’s body, implanted his memories, and even wrote the code for the woman closest to him. Even the name he took as a sign of Joi’s love might be a lie. He does the work humans won’t do and endures their cruelty and contempt. But in these last moments of my life, the snow falling on my face is real. What I feel is real. I am truly myself.
 
-<img src="images/cyberpunk2027/2027-19.jpg" alt="Blade Runner K" />
+<img src="images/cyberpunk2027/2027-23.jpg" alt="Blade Runner K" />
 <figcaption>In Blade Runner 2049 (2017), K recognizes his lost love Joi’s face in a holographic ad.</figcaption>
 
 <!-- reveal-on-hover -->
@@ -627,7 +627,7 @@ We’re all part of one whole. Another’s misfortune is your own. So never ask 
 On whose backs is this prosperity built? For whom does the bell toll? Let this broken body of mine become a raging fire!
 
 <!-- flashback-carousel -->
-<img src="images/cyberpunk2027/2027-20.jpg" alt="Johnny Silverhand and the rebels open fire on Arasaka Tower." />
+<img src="images/cyberpunk2027/2027-24.jpg" alt="Johnny Silverhand and the rebels open fire on Arasaka Tower." />
 <img src="images/cyberpunk2027/2027-25.jpg" alt="In Night City, the neon sign for ‘Ruin’ outshines every dream." />
 <img src="images/cyberpunk2027/2027-26.jpg" alt="The city’s glitter is a mirage, but the fire we lit is real." />
 <figcaption>The first image is from Cyberpunk 2077 (2020). The other two are stills from the Update 2.5 launch trailer.</figcaption>
@@ -673,7 +673,7 @@ Outside the convenience store on the corner, gray-haired Mr. Zhao bends to flatt
 
 By first light, the entrance to the hiring market is crowded with workers squatting as they wait for a day’s paid work. No one really stops to complain. The light turns green. An unseen hand winds the spring again, setting the stream of cars and the gray heads in motion. Through the cracks in the city, each hurries toward another tomorrow, its price already set by algorithms and bills.
 
-<img src="images/cyberpunk2027/2027-21.jpg" alt="We All Have a Bright Future" />
+<img src="images/cyberpunk2027/2027-28.jpg" alt="We All Have a Bright Future" />
 <figcaption>This image was generated by Gemini based on the content of this ending.</figcaption>
 
 > [!POEM]

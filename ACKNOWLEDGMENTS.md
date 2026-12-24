@@ -97,7 +97,7 @@
 
 本特別篇使用的部分圖片來自互聯網。已知來源記錄如下：
 
-- `images/cyberpunk2027/2027-11.jpg`：由 Bilibili 用戶 [@不尋軌跡的風](https://space.bilibili.com/1771250514) 分享。暫未確認其為攝影者，因此僅以“分享者”署名。
+- `images/cyberpunk2027/2027-29.jpg`：由 Bilibili 用戶 [@不尋軌跡的風](https://space.bilibili.com/1771250514) 分享。暫未確認其為攝影者，因此僅以“分享者”署名。
 - `images/cyberpunk2027/2027-15.jpg`：圖中詩作由 Bilibili 用戶 [@不世出的作詞家](https://space.bilibili.com/398389415) 創作；該署名僅針對詩作，不代表整張圖片的所有權。
 - 上述兩項素材均見於 Bilibili 視頻 [《賽博朋克：大衛，你太依賴“使俺胃舒坦”了》評論區](https://www.bilibili.com/video/BV1A3yNzjEVt)，視頻發佈者為 [蕾雅if](https://space.bilibili.com/271071577)。視頻發佈者是素材彙總來源，並非上述圖片分享者或詩作作者。
 - `images/cyberpunk2027/2027-01.jpg`：換膚截圖中展示的早期版本內置背景圖取自 Bilibili 用戶 @保安隊長葉大寶 的視頻 [《賽博朋克:邊緣配送》小子，你太依賴使俺胃舒坦了【AI整活放映廳】](https://www.bilibili.com/video/BV1pSkmzYE1e) 及其評論區。

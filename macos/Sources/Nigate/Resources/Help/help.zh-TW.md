@@ -51,37 +51,37 @@ Nigate 不會停用 Gatekeeper，也不會更改全域安全性設定。安裝 m
 
 安裝 macFUSE 時若系統阻擋延伸功能，請先核對安裝程式的來源和開發者。確認與官方資料相符後，再依 macOS 當下的提示核准該延伸功能。如需重新啟動，請先儲存檔案。
 
-![](images/bc-3.jpg)
+![](images/5.jpg)
 
-![](images/bc-1.jpg)
+![](images/6.jpg)
 
-![](images/bc-2.jpg)
+![](images/7.jpg)
 
 #### 配備 Apple 晶片的 Mac：啟動安全性政策
 
 **「降低安全性」不等於關閉「系統完整性保護」（SIP），也不是安裝 Nigate 的預設步驟。** 只有在確認目前的 macFUSE 確實需要載入核心延伸功能時，才參閱 Apple 與 macFUSE 的官方說明，評估是否需要更改啟動安全性政策。請保持 SIP 開啟。
 
-![](images/6.jpg)
-
-![](images/7.gif)
-
 ![](images/8.jpg)
 
-![](images/9.jpg)
+![](images/9.gif)
 
 ![](images/10.jpg)
 
 ![](images/11.jpg)
 
-**以下是舊版「macOS 復原」畫面，無須照圖更改設定。**
-
 ![](images/12.jpg)
 
 ![](images/13.jpg)
 
+**以下是舊版「macOS 復原」畫面，無須照圖更改設定。**
+
 ![](images/14.jpg)
 
 ![](images/15.jpg)
+
+![](images/16.jpg)
+
+![](images/17.jpg)
 
 ### 啟用 Nigate FSKit 延伸功能
 
@@ -92,7 +92,7 @@ Nigate 不會停用 Gatekeeper，也不會更改全域安全性設定。安裝 m
 1. 前往「系統設定」>「一般」>「登入項目與延伸功能」>「檔案系統延伸功能」，啟用 **Nigate**。
 2. 回到 Nigate，在「系統相依項目」按一下「檢查相依項目」。FSKit 狀態顯示「可用」後，才可在「設定」>「實驗性」>「掛載後端」手動選取「FSKit」。
 
-![](images/5.jpg)
+![](images/18.jpg)
 
 ## 第 3 章　認識磁碟
 
@@ -175,10 +175,10 @@ Nigate 不會停用 Gatekeeper，也不會更改全域安全性設定。安裝 m
 Nigate 卷宗卡片上的可用空間，指的是**這個卷宗還能存放多少檔案**，不是 Mac 還剩多少記憶體。打開照片時，App 會在記憶體中處理影像。將編輯好的照片儲存到外接硬碟後，即使結束 App 再退出硬碟，下次接上硬碟時仍能打開這張照片。
 
 <!-- carousel -->
-![記憶體（RAM）是暫時的工作區，硬碟則用來長期儲存檔案](images/16.jpg)
-![傳統硬碟（HDD）、SATA SSD、M.2 NVMe SSD 和外接硬碟的速度、容量與耐用性比較](images/17.jpg)
-![WD 綠標、藍標、黑標、紅標和紫標硬碟的用途與常見傳輸速率](images/18.jpg)
-![SSD 選購指南：品牌分級與 NAND 快閃記憶體類型比較](images/19.jpg)
+![記憶體（RAM）是暫時的工作區，硬碟則用來長期儲存檔案](images/19.jpg)
+![傳統硬碟（HDD）、SATA SSD、M.2 NVMe SSD 和外接硬碟的速度、容量與耐用性比較](images/20.jpg)
+![WD 綠標、藍標、黑標、紅標和紫標硬碟的用途與常見傳輸速率](images/21.jpg)
+![SSD 選購指南：品牌分級與 NAND 快閃記憶體類型比較](images/22.jpg)
 
 | 比較項目 | 記憶體（RAM） | 硬碟（SSD / HDD） |
 | --- | --- | --- |
@@ -517,7 +517,7 @@ Homebrew 有安裝紀錄，不代表 macFUSE 的執行階段程式庫完整。�
 ![](images/cyberpunk2027/2027-09.jpg)
 ![](images/cyberpunk2027/2027-10.jpg)
 
-![](images/cyberpunk2027/2027-16.jpg)
+![](images/cyberpunk2027/2027-11.jpg)
 
 ### 大衛的一生
 
@@ -532,11 +532,11 @@ Homebrew 有安裝紀錄，不代表 macFUSE 的執行階段程式庫完整。�
 ![](images/cyberpunk2027/2027-13.jpg)
 ![](images/cyberpunk2027/2027-14.jpg)
 ![](images/cyberpunk2027/2027-15.jpg)
-![](images/cyberpunk2027/2027-29.jpg)
-![](images/cyberpunk2027/2027-22.jpg)
-![](images/cyberpunk2027/2027-23.jpg)
-![](images/cyberpunk2027/2027-24.jpg)
-![](images/cyberpunk2027/2027-28.jpg)
+![](images/cyberpunk2027/2027-16.jpg)
+![](images/cyberpunk2027/2027-17.jpg)
+![](images/cyberpunk2027/2027-18.jpg)
+![](images/cyberpunk2027/2027-19.jpg)
+![](images/cyberpunk2027/2027-20.jpg)
 <figcaption>圖文來源與署名[^david-grid]</figcaption>
 
 [^david-grid]: 第二排左圖的詩由 [@不世出的作词家](https://space.bilibili.com/398389415) 創作
@@ -560,7 +560,7 @@ Homebrew 有安裝紀錄，不代表 macFUSE 的執行階段程式庫完整。�
 <!-- shatter: 鉅獻 | 夢想 | 破滅的 | 泡影 | 之城 -->
 鉅獻夢想破滅的泡影之城
 
-![](images/cyberpunk2027/2027-17.jpg)
+![](images/cyberpunk2027/2027-21.jpg)
 <figcaption>《電馭叛客 2077》遊戲畫面，2020 年，圖片來源：CD Projekt Red</figcaption>
 
 《電馭叛客：邊緣行者》裡的夜城，並非對遙遠未來的幻想，而是把晚期資本主義的邏輯推到極致後，映照出來的現實。弗雷德里克・詹明信之所以視電馭叛客文學為晚期資本主義最極致的文學表現，正因為它徹底剝去了生命的神聖性。像葛洛莉亞這樣的平凡人，拚了命供兒子念書，卻因為付不起創傷小組的會員費，在雨夜裡被丟在街頭，最後更因為付不起手術費而喪命。連她的骨灰都是從自助火化機領回來的。她一死，系統隨即凍結了房租和水電帳戶。一個人的存在，就這樣化約成一張張帳單和催繳通知。資本主義更進一步突破了生理界線，進入「生物資本主義」的階段。在就業市場上，沒改造過的血肉之軀幾乎等同於身有障礙，器官和神經都成了可以拆換、升級的零件。大衛裝上軍用植入物，其實是拿自己的中樞神經和餘生作抵押，預支生命來換取短暫的競爭優勢。光是活著，就等於簽了一紙無法解約的賣身契。
@@ -577,12 +577,12 @@ Homebrew 有安裝紀錄，不代表 macFUSE 的執行階段程式庫完整。�
 
 工人不僅像隨時可以替換的耗材，也像任人宰割的羔羊，被資本主義這部龐大的機器驅趕著，淪為生產資料，成了私有制下資本家賺錢的工具。《摩登時代》講的正是工業時代裡，私人企業與人類對幸福的追求之間的衝突。發了瘋的流浪漢夏爾洛砸爛工廠、打破秩序，露出久違的笑容。那一刻，竟分不清誰才是真正的人。
 
-<img src="images/cyberpunk2027/2027-18.jpg" alt="《摩登時代》劇照" />
+<img src="images/cyberpunk2027/2027-22.jpg" alt="《摩登時代》劇照" />
 <figcaption>《摩登時代》（1936 年）中，查理·卓別林飾演的夏爾洛被捲入機器的齒輪。</figcaption>
 
 K 剛失去虛擬伴侶 Joi。巨幅全息廣告裡的 Joi 俯下身，喚他「Joe」——他曾以為，那是她只為他一個人取的名字。K 的身體是人造的，記憶是別人植入的，就連和他最親近的女友，也是人類用程式碼寫出來的。他把這個名字當成 Joi 愛他的證明，可連這份證明都可能是假的。他做著人類不願做的工作，忍受著人們的惡意與輕蔑。但在我生命的最後幾刻，落在我臉上的雪是真的。我心裡的感情是真的。我就是真正的我。
 
-<img src="images/cyberpunk2027/2027-19.jpg" alt="銀翼殺手 K" />
+<img src="images/cyberpunk2027/2027-23.jpg" alt="銀翼殺手 K" />
 <figcaption>《銀翼殺手2049》（2017 年）中，K 在全息廣告裡認出了逝去戀人 Joi 的臉。</figcaption>
 
 <!-- reveal-on-hover -->
@@ -629,7 +629,7 @@ K 剛失去虛擬伴侶 Joi。巨幅全息廣告裡的 Joi 俯下身，喚他「
 繁榮是建立在誰的肩上？喪鐘為誰而鳴？以我殘軀化烈火！
 
 <!-- flashback-carousel -->
-<img src="images/cyberpunk2027/2027-20.jpg" alt="強尼・銀手率領反抗者向荒坂塔開火。" />
+<img src="images/cyberpunk2027/2027-24.jpg" alt="強尼・銀手率領反抗者向荒坂塔開火。" />
 <img src="images/cyberpunk2027/2027-25.jpg" alt="夜城把「破滅」寫得比夢還亮。" />
 <img src="images/cyberpunk2027/2027-26.jpg" alt="滿城繁華都是泡影，我們點的火卻是真的。" />
 <figcaption>首圖出自《電馭叛客 2077》（2020年），後兩張擷取自該作 2.5 版更新發布預告片。</figcaption>
@@ -677,7 +677,7 @@ K 剛失去虛擬伴侶 Joi。巨幅全息廣告裡的 Joi 俯下身，喚他「
 
 天才剛亮，招工市場門口就已蹲滿了等著打零工、當天領錢的人。沒有人真的停下來抱怨。紅燈轉綠，車流與白髮又一次上緊了無形的發條，在城市的縫隙裡，各自奔向下一個早已被演算法和帳單標好價碼的明天。
 
-<img src="images/cyberpunk2027/2027-21.jpg" alt="我們都有光明的未來" />
+<img src="images/cyberpunk2027/2027-28.jpg" alt="我們都有光明的未來" />
 <figcaption>本圖由 Gemini 根據本結局內容生成。</figcaption>
 
 > [!POEM]

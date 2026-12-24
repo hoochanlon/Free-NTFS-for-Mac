@@ -223,6 +223,49 @@ final class HelpImagePreview: NSPanel {
 
     private final class Canvas: NSScrollView {
         let picture = NSImageView()
+        private var swipeTravel: CGPoint?
+
+        // 放大后保留 NSScrollView 的双指平移，移到图片边缘也不翻页。
+        private var pagingPanel: HelpImagePreview? {
+            guard magnification <= minMagnification,
+                  let panel = window as? HelpImagePreview, panel.images.count > 1 else { return nil }
+            return panel
+        }
+
+        override func scrollWheel(with event: NSEvent) {
+            guard let panel = pagingPanel, event.hasPreciseScrollingDeltas else {
+                swipeTravel = nil
+                super.scrollWheel(with: event)
+                return
+            }
+            // 触控板双指滑动是一串滚动事件。越过阈值后锁定到下一次手势，忽略惯性尾段。
+            guard event.momentumPhase.isEmpty, event.phase == .began || event.phase == .changed else {
+                swipeTravel = nil
+                return
+            }
+            if event.phase == .began { swipeTravel = .zero }
+            guard var travel = swipeTravel else { return }
+            travel.x += event.scrollingDeltaX
+            travel.y += event.scrollingDeltaY
+            guard max(abs(travel.x), abs(travel.y)) >= 40 else {
+                swipeTravel = travel
+                return
+            }
+            swipeTravel = nil
+            guard abs(travel.x) > abs(travel.y) * 1.25 else { return }
+            // 还原手指的物理方向，与原生 swipe 事件一致：左滑下一张，右滑上一张。
+            let delta = event.isDirectionInvertedFromDevice ? -travel.x : travel.x
+            panel.select(panel.index + (delta > 0 ? 1 : -1))
+        }
+
+        override func swipe(with event: NSEvent) {
+            guard let panel = pagingPanel, abs(event.deltaX) > abs(event.deltaY) else {
+                super.swipe(with: event)
+                return
+            }
+            swipeTravel = nil
+            panel.select(panel.index + (event.deltaX > 0 ? 1 : -1))
+        }
 
         override init(frame: NSRect) {
             super.init(frame: frame)

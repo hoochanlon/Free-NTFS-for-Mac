@@ -37,8 +37,8 @@ extension HelpMarkdownParserTests {
         return "images/cyberpunk2027/2027-\(String(format: "%02d", number)).\(ext)"
     }
 
-    private static let davidLifeGrid = [12, 13, 14, 15, 29, 22, 23, 24, 28].map { cyberpunkImage($0) }
-    private static let endingOneSlides = [20, 25, 26].map { cyberpunkImage($0) }
+    private static let davidLifeGrid = (12...20).map { cyberpunkImage($0) }
+    private static let endingOneSlides = (24...26).map { cyberpunkImage($0) }
 
     func testImageGridRowsKeepReadingOrderAndAtMostThreeImagesPerRow() {
         XCTAssertEqual(HelpImageLayout.gridRows(for: 3), [0..<2, 2..<3])
@@ -55,7 +55,7 @@ extension HelpMarkdownParserTests {
 
         for language in AppLanguage.allCases {
             let markdown = try loadGuide(language)
-            XCTAssertEqual(markdown.components(separatedBy: Self.cyberpunkImage(16)).count - 1, 1, language.rawValue)
+            XCTAssertEqual(markdown.components(separatedBy: Self.cyberpunkImage(11)).count - 1, 1, language.rawValue)
 
             let blocks = HelpMarkdownParser.parse(markdown)
             let grids = blocks.compactMap { block -> [HelpSlide]? in
@@ -513,7 +513,7 @@ extension HelpMarkdownParserTests {
                 }, language.rawValue)
             }
             guard case let .image(xiangzi, alt)? = endingFourBody.dropLast().last?.content,
-                  xiangzi == Self.cyberpunkImage(21),
+                  xiangzi == Self.cyberpunkImage(28),
                   case let .poem(text, attribution)? = endingFourBody.last?.content else {
                 XCTFail("Expected ending 4 to close with the Xiangzi image and poem: \(language.rawValue)")
                 continue
@@ -629,10 +629,10 @@ extension HelpMarkdownParserTests {
             guard case .paragraph? = modernTimes.next()?.content,
                   case .paragraph? = modernTimes.next()?.content,
                   case let .image(still, stillAlt)? = modernTimes.next()?.content,
-                  still == Self.cyberpunkImage(18), !stillAlt.isEmpty,
+                  still == Self.cyberpunkImage(22), !stillAlt.isEmpty,
                   case let .paragraph(introText)? = modernTimes.next()?.content, !introText.isEmpty,
                   case let .image(bladeRunner, _)? = modernTimes.next()?.content,
-                  bladeRunner == Self.cyberpunkImage(19) else {
+                  bladeRunner == Self.cyberpunkImage(23) else {
                 XCTFail("Expected two paragraphs and the Modern Times still before the Blade Runner introduction and image: \(language.rawValue)")
                 continue
             }
@@ -697,7 +697,7 @@ extension HelpMarkdownParserTests {
                   let titleBlock = cyberpsychosis.dropFirst(2).first,
                   case let .paragraph(shatterTitle) = titleBlock.content, !shatterTitle.isEmpty,
                   case let .image(glitchImage, _)? = cyberpsychosis.dropFirst(3).first?.content,
-                  glitchImage == Self.cyberpunkImage(17),
+                  glitchImage == Self.cyberpunkImage(21),
                   case let .chat(broadcast)? = cyberpsychosis.last?.content,
                   broadcast.map(\.role) == [.glitch] else {
                 XCTFail("Expected keywords, glitch bubbles, a shattering title, the cyberninja image and a final glitch broadcast: \(language.rawValue)")
@@ -836,7 +836,7 @@ extension HelpMarkdownParserTests {
                 XCTFail("Expected a standalone image immediately before David’s Life: \(language.rawValue)")
                 continue
             }
-            XCTAssertEqual(cover, Self.cyberpunkImage(16), language.rawValue)
+            XCTAssertEqual(cover, Self.cyberpunkImage(11), language.rawValue)
             XCTAssertTrue(storyImages.allSatisfy { $0.alt.isEmpty }, language.rawValue)
             XCTAssertEqual(messages.map(\.role), [.left, .right, .system], language.rawValue)
             XCTAssertTrue(messages.allSatisfy { !$0.text.isEmpty && !$0.text.contains("[!CHAT-") }, language.rawValue)
@@ -869,9 +869,9 @@ extension HelpMarkdownParserTests {
         defer { L10n.apply(previousLanguage) }
 
         let expected = [
-            (Self.cyberpunkImage(17), ["2077", "CD Projekt Red"], ["2020", "CD Projekt Red"]),
-            (Self.cyberpunkImage(18), ["1936"], ["1936"]),
-            (Self.cyberpunkImage(19), ["2049", "2017"], ["2017"]),
+            (Self.cyberpunkImage(21), ["2077", "CD Projekt Red"], ["2020", "CD Projekt Red"]),
+            (Self.cyberpunkImage(22), ["1936"], ["1936"]),
+            (Self.cyberpunkImage(23), ["2049", "2017"], ["2017"]),
             (Self.cyberpunkImage(27), ["2049", "2017"], ["2017"])
         ]
         XCTAssertEqual(AppLanguage.allCases.count, 12)
@@ -887,7 +887,7 @@ extension HelpMarkdownParserTests {
                     return XCTFail("Expected caption on a single image: \(language.rawValue)")
                 }
                 XCTAssertEqual(path, name, language.rawValue)
-                XCTAssertEqual(alt.isEmpty, path == Self.cyberpunkImage(17), "\(language.rawValue): \(path)")
+                XCTAssertEqual(alt.isEmpty, path == Self.cyberpunkImage(21), "\(language.rawValue): \(path)")
                 let caption = try XCTUnwrap(block.imageCaption, language.rawValue)
                 for fragment in fragments {
                     XCTAssertTrue(caption.contains(fragment), "\(language.rawValue): \(name) missing \(fragment)")
@@ -904,20 +904,10 @@ extension HelpMarkdownParserTests {
         let previousLanguage = L10n.language
         defer { L10n.apply(previousLanguage) }
 
-        let standardImages = [
-            "1.jpg", "2.jpg", "3.jpg", "4.jpg", "5.jpg",
-            "6.jpg", "7.gif", "8.jpg", "9.jpg", "10.jpg",
-            "11.jpg", "12.jpg", "13.jpg", "14.jpg", "15.jpg",
-            "bc-1.jpg", "bc-2.jpg", "bc-3.jpg"
-        ].map { "images/\($0)" }
-        let diskSlides = (16...19).map { "images/\($0).jpg" }
-        let specialImages = (1...10).map { Self.cyberpunkImage($0) }
-            + [Self.cyberpunkImage(16)]
-            + Self.davidLifeGrid
-            + (17...19).map { Self.cyberpunkImage($0) }
-            + Self.endingOneSlides
-            + [Self.cyberpunkImage(27), Self.cyberpunkImage(21)]
-        let expected = Set(standardImages + diskSlides + specialImages)
+        let standardImages = (1...22).map { $0 == 9 ? "images/9.gif" : "images/\($0).jpg" }
+        let diskSlides = (19...22).map { "images/\($0).jpg" }
+        let specialImages = (1...28).map { Self.cyberpunkImage($0) }
+        let expected = standardImages + specialImages
 
         for language in AppLanguage.allCases {
             let markdown = try loadGuide(language)
@@ -932,8 +922,7 @@ extension HelpMarkdownParserTests {
                 default: return []
                 }
             }
-            XCTAssertEqual(Set(names), expected, language.rawValue)
-            XCTAssertEqual(names.filter { $0.hasPrefix("images/cyberpunk2027/") }, specialImages, language.rawValue)
+            XCTAssertEqual(names, expected, language.rawValue)
             let chapters = HelpMarkdownIndex.outline(in: blocks)
             let diskChapter = try XCTUnwrap(chapters.dropFirst(2).first)
             let next = try XCTUnwrap(chapters.dropFirst(3).first)
@@ -946,7 +935,6 @@ extension HelpMarkdownParserTests {
             let slides = try XCTUnwrap(groups.first, language.rawValue)
             XCTAssertEqual(slides.map(\.name), diskSlides, language.rawValue)
             XCTAssertTrue(slides.allSatisfy { !$0.alt.isEmpty }, language.rawValue)
-            XCTAssertEqual(names.filter { diskSlides.contains($0) }, diskSlides, language.rawValue)
             for key in ["help.previousImage", "help.nextImage", "help.zoomImage", "help.openInPreview"] {
                 XCTAssertNotEqual(L10n.t(key), key, language.rawValue)
             }

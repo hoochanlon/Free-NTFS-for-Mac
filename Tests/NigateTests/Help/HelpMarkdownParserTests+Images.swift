@@ -5,7 +5,7 @@ import XCTest
 
 extension HelpMarkdownParserTests {
     func testGuideImagePreviewsHideFilenamesAndKeepSelectionAndOrder() throws {
-        for filenames in [["16.jpg", "17.jpg", "18.jpg", "19.jpg"], ["2027-12.gif", "2027-13.jpg", "2027-28.jpg"]] {
+        for filenames in [["19.jpg", "20.jpg", "21.jpg", "22.jpg"], ["2027-12.gif", "2027-13.jpg", "2027-20.jpg"]] {
             let urls = filenames.map { URL(fileURLWithPath: "/images/\($0)") }
             for index in urls.indices {
                 let source = try XCTUnwrap(HelpImagePreviewSource(urls[index], in: urls))
@@ -24,8 +24,84 @@ extension HelpMarkdownParserTests {
         }
     }
 
+    @MainActor
+    func testGuideImagePreviewSwipesPageOnceAndRespectZoom() throws {
+        _ = NSApplication.shared
+        let owner = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 640, height: 400),
+                             styleMask: .borderless, backing: .buffered, defer: false)
+        let images = (0..<3).map { index in
+            HelpPreviewImage(id: index, url: URL(fileURLWithPath: "/images/\(index).jpg"),
+                             image: NSImage(size: NSSize(width: 600, height: 360)))
+        }
+        let preview = HelpImagePreview.Presenter()
+        preview.host = owner.contentView
+        preview.present(images[0], in: images)
+        defer { preview.dismiss() }
+        let canvas = try XCTUnwrap(owner.childWindows?.first?.contentView as? NSScrollView)
+        let picture = try XCTUnwrap(canvas.documentView as? NSImageView)
+
+        func scroll(_ phase: CGScrollPhase?, x: Int32 = 0, y: Int32 = 0) throws {
+            let event = try XCTUnwrap(CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 2,
+                                              wheel1: y, wheel2: x, wheel3: 0))
+            if let phase {
+                event.setIntegerValueField(.scrollWheelEventScrollPhase, value: Int64(phase.rawValue))
+            } else {
+                event.setIntegerValueField(.scrollWheelEventMomentumPhase, value: 1)
+            }
+            canvas.scrollWheel(with: try XCTUnwrap(NSEvent(cgEvent: event)))
+        }
+
+        try scroll(.began, x: -80)
+        try scroll(.ended)
+        XCTAssertTrue(picture.image === images[0].image)
+        try scroll(.began, x: 20)
+        XCTAssertTrue(picture.image === images[0].image)
+        try scroll(.changed, x: 28, y: 3)
+        XCTAssertTrue(picture.image === images[1].image)
+        try scroll(.changed, x: 100)
+        try scroll(.ended)
+        try scroll(nil, x: 100) // 松手后的惯性
+        XCTAssertTrue(picture.image === images[1].image)
+
+        try scroll(.began, x: 10, y: 65)
+        try scroll(.changed, x: 100)
+        try scroll(.ended)
+        try scroll(.began, x: 25)
+        try scroll(.cancelled)
+        try scroll(.changed, x: 30)
+        XCTAssertTrue(picture.image === images[1].image)
+
+        // 放大时，触控板滑动不能触发翻页或重置缩放。
+        canvas.layoutSubtreeIfNeeded()
+        canvas.setMagnification(2, centeredAt: NSPoint(x: picture.bounds.midX, y: picture.bounds.midY))
+        try scroll(.began, x: 20)
+        try scroll(.changed, x: 60)
+        try scroll(.ended)
+        XCTAssertTrue(picture.image === images[1].image)
+        XCTAssertEqual(canvas.magnification, 2)
+
+        // 让 AppKit 异步处理无阶段的像素滚动，验证事件仍会传给原生滚动视图。
+        let originX = canvas.documentVisibleRect.minX
+        let moved = expectation(forNotification: NSView.boundsDidChangeNotification, object: canvas.contentView)
+        let pan = try XCTUnwrap(CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 2,
+                                        wheel1: 0, wheel2: 30, wheel3: 0))
+        canvas.scrollWheel(with: try XCTUnwrap(NSEvent(cgEvent: pan)))
+        wait(for: [moved], timeout: 1)
+        XCTAssertNotEqual(canvas.documentVisibleRect.minX, originX)
+
+        canvas.magnification = 1
+        for _ in 0..<2 {
+            try scroll(.began, x: 80)
+            try scroll(.ended)
+            XCTAssertTrue(picture.image === images[2].image)
+        }
+        try scroll(.began, x: -80)
+        try scroll(.ended)
+        XCTAssertTrue(picture.image === images[1].image)
+    }
+
     func testGuidePreviewSkipsMissingImagesWithoutRenumberingSlides() throws {
-        let first = try XCTUnwrap(HelpImageLayout.url(for: "images/16.jpg"))
+        let first = try XCTUnwrap(HelpImageLayout.url(for: "images/19.jpg"))
         let last = try XCTUnwrap(HelpImageLayout.url(for: "images/cyberpunk2027/2027-13.jpg"))
         let images = HelpImageLayout.previewImages([nil, first, nil, last])
         XCTAssertEqual(images.map(\.id), [1, 3])
@@ -57,7 +133,7 @@ extension HelpMarkdownParserTests {
         let markdown = """
         # Guide
 
-        <img width="auto" height="350" alt="Image" src="./7.gif" />
+        <img width="auto" height="350" alt="Image" src="./9.gif" />
 
         > [!important]
         > Source notes
@@ -69,7 +145,7 @@ extension HelpMarkdownParserTests {
         guard case let .image(name, alt) = blocks[1].content else {
             return XCTFail("Expected an HTML image block")
         }
-        XCTAssertEqual(name, "7.gif")
+        XCTAssertEqual(name, "9.gif")
         XCTAssertEqual(alt, "Image")
 
         guard case let .callout(kind, text) = blocks[2].content else {
@@ -132,10 +208,10 @@ extension HelpMarkdownParserTests {
         let blocks = HelpMarkdownParser.parse("""
         Intro
         <!-- carousel -->
-        ![RAM](images/16.jpg)
-        ![NVMe SSD](images/17.jpg)
+        ![RAM](images/19.jpg)
+        ![NVMe SSD](images/20.jpg)
 
-        ![WD](images/18.jpg)
+        ![WD](images/21.jpg)
         ![More](images/1.jpg)
         <!-- carousel -->
         ![Single](images/2.jpg)
@@ -222,13 +298,13 @@ extension HelpMarkdownParserTests {
         <!-- image-grid -->
         ![Tower](images/gzt-1.jpg)
         ![Alley](images/cyberpunk2027/2027-14.jpg)
-        ![Street reality](images/cyberpunk2027/2027-16.jpg)
+        ![Street reality](images/cyberpunk2027/2027-11.jpg)
         """)
         guard blocks.count == 1, case let .imageGrid(slides) = blocks[0].content else {
             return XCTFail("The explicit image-grid marker should group all three images")
         }
         XCTAssertEqual(slides.map { $0.name }, [
-            "images/gzt-1.jpg", "images/cyberpunk2027/2027-14.jpg", "images/cyberpunk2027/2027-16.jpg"
+            "images/gzt-1.jpg", "images/cyberpunk2027/2027-14.jpg", "images/cyberpunk2027/2027-11.jpg"
         ])
         let index = HelpSearchIndex(blocks: blocks)
         XCTAssertEqual(index.search("Street reality").matches, [
@@ -242,7 +318,7 @@ extension HelpMarkdownParserTests {
         <!-- image-row -->
         ![Tower](images/gzt-1.jpg)
         ![Alley](images/cyberpunk2027/2027-14.jpg)
-        ![Street](images/cyberpunk2027/2027-16.jpg)
+        ![Street](images/cyberpunk2027/2027-11.jpg)
         """)
         guard blocks.count == 1, case let .imageRow(slides) = blocks[0].content else {
             return XCTFail("An ordinary image-row marker should remain an image row")

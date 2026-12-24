@@ -53,23 +53,19 @@ Se o único aviso for que o macOS não consegue verificar o desenvolvedor e voc�
 
 Se o macOS bloquear a extensão durante a instalação do macFUSE, confira a origem do instalador e os dados do desenvolvedor. Só aprove a extensão conforme as orientações do sistema se os dados corresponderem à versão oficial. Salve seu trabalho antes de reiniciar o Mac, se necessário.
 
-![](images/bc-3.jpg)
+![](images/5.jpg)
 
-![](images/bc-1.jpg)
+![](images/6.jpg)
 
-![](images/bc-2.jpg)
+![](images/7.jpg)
 
 #### Política de segurança da inicialização em um Mac com chip da Apple
 
 **Segurança Reduzida não equivale a desativar a Proteção da Integridade do Sistema (SIP) e não faz parte da instalação padrão do Nigate.** Só avalie se é preciso mudar a política de segurança da inicialização se a sua versão do macFUSE exigir uma extensão do kernel. Consulte a documentação oficial da Apple e do macFUSE e mantenha a SIP ativada.
 
-![](images/6.jpg)
-
-![](images/7.gif)
-
 ![](images/8.jpg)
 
-![](images/9.jpg)
+![](images/9.gif)
 
 ![](images/10.jpg)
 
@@ -83,13 +79,17 @@ Se o macOS bloquear a extensão durante a instalação do macFUSE, confira a ori
 
 ![](images/15.jpg)
 
+![](images/16.jpg)
+
+![](images/17.jpg)
+
 ### Ativar a extensão do FSKit do Nigate (somente em versões autorizadas)
 
 Pule esta etapa na versão atual. Mesmo que você ative a extensão, o FSKit continuará indisponível.
 
 Se a sua versão do Nigate foi assinada com a permissão do FSKit e você usa o macOS 15.4 ou posterior, acesse **Ajustes do Sistema → Geral → Itens de Início de Sessão e Extensões → Extensões do Sistema de Arquivos**. Ative **Nigate**, volte ao app e clique em **Verificar dependências**. Aguarde até que o status do FSKit mude para **Disponível** e só então escolha **Ajustes → Experimental → Método de montagem → FSKit**.
 
-![](images/5.jpg)
+![](images/18.jpg)
 
 ## Capítulo 3. Entender o disco
 
@@ -172,10 +172,10 @@ Alternar para **Leitura e gravação** ou escolher **Desmontar** afeta somente o
 O espaço disponível no cartão do Nigate indica **quanto espaço ainda há no volume para salvar arquivos**, não quanta memória livre o Mac tem. Quando você abre uma foto, o app processa a imagem na memória. Se você salvar as alterações em um disco externo, fechar o app e ejetar o disco, poderá abrir a foto editada quando conectar o disco novamente.
 
 <!-- carousel -->
-![A memória RAM é uma área de trabalho temporária, enquanto o disco armazena arquivos a longo prazo](images/16.jpg)
-![Comparação de velocidade, capacidade e durabilidade de discos rígidos (HDD), SSDs SATA, SSDs M.2 NVMe e unidades externas](images/17.jpg)
-![Usos e taxas de transferência típicas dos discos WD Green, WD Blue, WD Black, WD Red e WD Purple](images/18.jpg)
-![Guia de compra de SSDs: classificação das marcas e comparação dos tipos de memória flash NAND](images/19.jpg)
+![A memória RAM é uma área de trabalho temporária, enquanto o disco armazena arquivos a longo prazo](images/19.jpg)
+![Comparação de velocidade, capacidade e durabilidade de discos rígidos (HDD), SSDs SATA, SSDs M.2 NVMe e unidades externas](images/20.jpg)
+![Usos e taxas de transferência típicas dos discos WD Green, WD Blue, WD Black, WD Red e WD Purple](images/21.jpg)
+![Guia de compra de SSDs: classificação das marcas e comparação dos tipos de memória flash NAND](images/22.jpg)
 
 | Característica | Memória (RAM) | Armazenamento (SSD / HDD) |
 | --- | --- | --- |
@@ -528,7 +528,7 @@ Que neste mundo David e Lucy possam ir juntos à Lua.
 ![](images/cyberpunk2027/2027-09.jpg)
 ![](images/cyberpunk2027/2027-10.jpg)
 
-![](images/cyberpunk2027/2027-16.jpg)
+![](images/cyberpunk2027/2027-11.jpg)
 
 ### A vida de David
 
@@ -543,11 +543,11 @@ Em Night City, não há lendas vivas. No fim, o nome de cada lenda vira um drinq
 ![](images/cyberpunk2027/2027-13.jpg)
 ![](images/cyberpunk2027/2027-14.jpg)
 ![](images/cyberpunk2027/2027-15.jpg)
-![](images/cyberpunk2027/2027-29.jpg)
-![](images/cyberpunk2027/2027-22.jpg)
-![](images/cyberpunk2027/2027-23.jpg)
-![](images/cyberpunk2027/2027-24.jpg)
-![](images/cyberpunk2027/2027-28.jpg)
+![](images/cyberpunk2027/2027-16.jpg)
+![](images/cyberpunk2027/2027-17.jpg)
+![](images/cyberpunk2027/2027-18.jpg)
+![](images/cyberpunk2027/2027-19.jpg)
+![](images/cyberpunk2027/2027-20.jpg)
 <figcaption>Fontes e créditos[^david-grid]</figcaption>
 
 [^david-grid]: Segunda fileira, à esquerda: poema de [@不世出的作词家](https://space.bilibili.com/398389415)
@@ -571,7 +571,7 @@ Asfixia, desespero, colapso, loucura, holofotes, ciberpsicose, violência indisc
 <!-- shatter: Apresentamos | os sonhos | se estilhaçam | a cidade | das miragens -->
 Apresentamos a cidade das miragens, onde os sonhos se estilhaçam
 
-![](images/cyberpunk2027/2027-17.jpg)
+![](images/cyberpunk2027/2027-21.jpg)
 <figcaption>Imagem de Cyberpunk 2077, 2020. Fonte: CD Projekt Red</figcaption>
 
 A Night City de Cyberpunk: Mercenários não é uma fantasia sobre um futuro distante. É um retrato da nossa realidade que leva a lógica do capitalismo tardio às últimas consequências. Para Fredric Jameson, o cyberpunk era a expressão literária máxima do capitalismo tardio justamente porque tira da vida tudo o que ela tem de sagrado. Gloria, uma mulher comum, se mata de trabalhar pra manter o filho na escola. Como não tem dinheiro pra pagar a assinatura da Trauma Team, é largada na rua numa noite de chuva. Acaba morrendo por não ter como pagar a cirurgia. Até as cinzas dela saem de uma máquina de cremação de autoatendimento. Assim que ela morre, o sistema bloqueia as contas do aluguel, da água e da luz. A existência de uma pessoa se resume a uma soma de boletos e avisos de cobrança. O capitalismo vai mais longe, atravessa as fronteiras do corpo e entra na fase do “biocapitalismo”. No mercado de trabalho, ter um corpo inteiramente orgânico é quase uma deficiência. Órgãos e nervos viram peças que dá pra remover e trocar por modelos melhores. Ao instalar implantes militares, David oferece como garantia o sistema nervoso central e os anos que ainda tem pela frente. Pede um adiantamento da própria vida em troca de uma vantagem passageira sobre os concorrentes. Só pra continuar vivo, é preciso se vender num contrato sem direito a rescisão.
@@ -588,12 +588,12 @@ Quando o trabalho serve apenas para garantir a sobrevivência, ele nos aliena do
 
 Os operários são tratados não só como material de consumo que se pode substituir a qualquer momento, mas também como cordeiros levados ao matadouro. Tocados pela imensa engrenagem do capitalismo, são reduzidos a meios de produção, a instrumentos de que os capitalistas se servem para ganhar dinheiro numa economia baseada na propriedade privada. Tempos modernos retrata justamente o conflito entre a iniciativa privada e a busca humana pela felicidade na era industrial. Carlitos, o vagabundo, enlouquece, quebra tudo na fábrica, subverte a ordem e volta a sorrir depois de tanto tempo. Naquele instante, já nem se sabe quem é humano de verdade.
 
-<img src="images/cyberpunk2027/2027-18.jpg" alt="Fotograma de Tempos modernos" />
+<img src="images/cyberpunk2027/2027-22.jpg" alt="Fotograma de Tempos modernos" />
 <figcaption>Em Tempos modernos (1936), Carlitos, o vagabundo interpretado por Charlie Chaplin, é engolido pelas engrenagens de uma máquina.</figcaption>
 
 K acaba de perder Joi, sua companheira virtual. Num anúncio holográfico gigantesco, Joi se inclina na direção dele e o chama de “Joe”. K achava que ela tinha escolhido aquele nome só para ele. Foram os humanos que fabricaram o corpo de K, implantaram suas memórias e até programaram a mulher mais próxima dele. Talvez até aquele nome, que ele via como uma prova do amor de Joi, seja uma mentira. K faz o trabalho que os humanos não querem fazer e suporta a crueldade e o desprezo deles. Mas, nestes últimos instantes da minha vida, a neve que cai no meu rosto é de verdade. O que eu sinto é de verdade. Eu sou eu mesmo, de verdade.
 
-<img src="images/cyberpunk2027/2027-19.jpg" alt="K, o caçador de androides" />
+<img src="images/cyberpunk2027/2027-23.jpg" alt="K, o caçador de androides" />
 <figcaption>Em Blade Runner 2049 (2017), K reconhece em um anúncio holográfico o rosto de Joi, o amor que perdeu.</figcaption>
 
 <!-- reveal-on-hover -->
@@ -640,7 +640,7 @@ Somos todos um só. A desgraça dos outros também é a sua. Por isso, não perg
 À custa de quem se construiu essa prosperidade? Por quem os sinos dobram? Farei do que resta do meu corpo uma fogueira!
 
 <!-- flashback-carousel -->
-<img src="images/cyberpunk2027/2027-20.jpg" alt="Johnny Silverhand e os rebeldes abrem fogo contra a Torre Arasaka." />
+<img src="images/cyberpunk2027/2027-24.jpg" alt="Johnny Silverhand e os rebeldes abrem fogo contra a Torre Arasaka." />
 <img src="images/cyberpunk2027/2027-25.jpg" alt="Em Night City, a palavra “ruína” brilha mais que qualquer sonho." />
 <img src="images/cyberpunk2027/2027-26.jpg" alt="O brilho da cidade é uma miragem, mas o fogo que acendemos é real." />
 <figcaption>A primeira imagem é de Cyberpunk 2077 (2020). As outras duas são capturas do trailer de lançamento da atualização 2.5.</figcaption>
@@ -688,7 +688,7 @@ Na calçada da loja de conveniência da esquina, seu Zhao, de cabelos grisalhos,
 
 O dia mal clareou e a entrada do mercado de mão de obra já está tomada de gente agachada, à espera de um bico que pague no mesmo dia. Ninguém para de fato para reclamar. O sinal passa do vermelho para o verde. Mais uma vez, alguém dá corda até o fim à mola invisível que põe em movimento o rio de carros e as cabeças grisalhas. Pelas frestas da cidade, cada um corre rumo a mais um amanhã, com o preço já marcado pelos algoritmos e pelas contas.
 
-<img src="images/cyberpunk2027/2027-21.jpg" alt="Todos nós temos um futuro brilhante" />
+<img src="images/cyberpunk2027/2027-28.jpg" alt="Todos nós temos um futuro brilhante" />
 <figcaption>Esta imagem foi gerada pelo Gemini com base no conteúdo deste final.</figcaption>
 
 > [!POEM]

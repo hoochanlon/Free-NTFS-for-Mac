@@ -51,37 +51,37 @@ Kann macOS lediglich den Entwickler nicht verifizieren und haben Sie die Vertrau
 
 Blockiert macOS bei der Installation die Erweiterung, vergleichen Sie Quelle und Entwickler des Pakets mit den offiziellen macFUSE-Angaben. Nur bei Übereinstimmung geben Sie diese Erweiterung gemäß den aktuellen Systemhinweisen frei. Sichern Sie Ihre Arbeit vor einem erforderlichen Neustart.
 
-![](images/bc-3.jpg)
+![](images/5.jpg)
 
-![](images/bc-1.jpg)
+![](images/6.jpg)
 
-![](images/bc-2.jpg)
+![](images/7.jpg)
 
 #### Startsicherheit auf Macs mit Apple-Chip
 
 **„Reduzierte Sicherheit“ schaltet den Systemintegritätsschutz (SIP) nicht aus und gehört nicht zur normalen Installation von Nigate.** Nur wenn Ihre macFUSE-Version tatsächlich eine Kernel-Erweiterung laden muss, prüfen Sie anhand der offiziellen Hinweise von Apple und macFUSE, ob die Startsicherheitsrichtlinie geändert werden muss. Lassen Sie SIP aktiviert.
 
-![](images/6.jpg)
-
-![](images/7.gif)
-
 ![](images/8.jpg)
 
-![](images/9.jpg)
+![](images/9.gif)
 
 ![](images/10.jpg)
 
 ![](images/11.jpg)
 
-**Diese älteren Ansichten der macOS-Wiederherstellung dienen nur zur Orientierung. Übernehmen Sie die Einstellungen nicht.**
-
 ![](images/12.jpg)
 
 ![](images/13.jpg)
 
+**Diese älteren Ansichten der macOS-Wiederherstellung dienen nur zur Orientierung. Übernehmen Sie die Einstellungen nicht.**
+
 ![](images/14.jpg)
 
 ![](images/15.jpg)
+
+![](images/16.jpg)
+
+![](images/17.jpg)
 
 ### FSKit-Erweiterung von Nigate aktivieren (nur mit FSKit-Berechtigung)
 
@@ -89,7 +89,7 @@ In der aktuellen Version bleibt FSKit auch dann gesperrt, wenn Sie die Erweiteru
 
 Nur wenn Ihre Nigate-Version mit der FSKit-Berechtigung signiert ist und Sie macOS 15.4 oder neuer verwenden: Aktivieren Sie **Nigate** unter **Systemeinstellungen → Allgemein → Anmeldeobjekte & Erweiterungen → Dateisystemerweiterungen**. Klicken Sie in Nigate auf **Abhängigkeiten prüfen**. Wählen Sie **Einstellungen → Experimentell → Methode zum Aktivieren von Volumes → FSKit** erst, wenn für FSKit der Status **Verfügbar** angezeigt wird.
 
-![](images/5.jpg)
+![](images/18.jpg)
 
 ## Kapitel 3. Datenträger verstehen
 
@@ -172,10 +172,10 @@ Nur NTFS-Volumes erhalten Aktionskarten, daher hat hier nur SanDisk eine. Der ge
 Der freie Speicherplatz auf einer Volume-Karte in Nigate zeigt, **wie viel Platz auf diesem Volume noch für Dateien verfügbar ist**, nicht wie viel Arbeitsspeicher Ihr Mac noch frei hat. Wenn Sie ein Foto öffnen, verarbeitet die App das Bild im Arbeitsspeicher. Speichern Sie die Änderungen auf einem externen Laufwerk, beenden Sie die App und werfen Sie das Laufwerk aus. Beim nächsten Anschließen können Sie das bearbeitete Foto wieder öffnen.
 
 <!-- carousel -->
-![Der Arbeitsspeicher (RAM) dient als temporärer Arbeitsbereich, das Laufwerk speichert Dateien dauerhaft](images/16.jpg)
-![HDDs, SATA-SSDs, M.2-NVMe-SSDs und externe Laufwerke im Vergleich: Geschwindigkeit, Kapazität und Haltbarkeit](images/17.jpg)
-![Einsatzbereiche und typische Übertragungsraten von WD Green, WD Blue, WD Black, WD Red und WD Purple](images/18.jpg)
-![SSD-Kaufberatung: Markenklassen und NAND-Flash-Typen im Vergleich](images/19.jpg)
+![Der Arbeitsspeicher (RAM) dient als temporärer Arbeitsbereich, das Laufwerk speichert Dateien dauerhaft](images/19.jpg)
+![HDDs, SATA-SSDs, M.2-NVMe-SSDs und externe Laufwerke im Vergleich: Geschwindigkeit, Kapazität und Haltbarkeit](images/20.jpg)
+![Einsatzbereiche und typische Übertragungsraten von WD Green, WD Blue, WD Black, WD Red und WD Purple](images/21.jpg)
+![SSD-Kaufberatung: Markenklassen und NAND-Flash-Typen im Vergleich](images/22.jpg)
 
 | Merkmal | Arbeitsspeicher (RAM) | Laufwerk (SSD / HDD) |
 | --- | --- | --- |
@@ -523,7 +523,7 @@ Mögen David und Lucy es in dieser Welt gemeinsam bis zum Mond schaffen.
 ![](images/cyberpunk2027/2027-09.jpg)
 ![](images/cyberpunk2027/2027-10.jpg)
 
-![](images/cyberpunk2027/2027-16.jpg)
+![](images/cyberpunk2027/2027-11.jpg)
 
 ### Davids Leben
 
@@ -538,11 +538,11 @@ In Night City gibt es keine lebenden Legenden. Am Ende steht der Name jeder Lege
 ![](images/cyberpunk2027/2027-13.jpg)
 ![](images/cyberpunk2027/2027-14.jpg)
 ![](images/cyberpunk2027/2027-15.jpg)
-![](images/cyberpunk2027/2027-29.jpg)
-![](images/cyberpunk2027/2027-22.jpg)
-![](images/cyberpunk2027/2027-23.jpg)
-![](images/cyberpunk2027/2027-24.jpg)
-![](images/cyberpunk2027/2027-28.jpg)
+![](images/cyberpunk2027/2027-16.jpg)
+![](images/cyberpunk2027/2027-17.jpg)
+![](images/cyberpunk2027/2027-18.jpg)
+![](images/cyberpunk2027/2027-19.jpg)
+![](images/cyberpunk2027/2027-20.jpg)
 <figcaption>Quellen und Mitwirkende[^david-grid]</figcaption>
 
 [^david-grid]: Mitte links: Gedicht von [@不世出的作词家](https://space.bilibili.com/398389415)
@@ -566,7 +566,7 @@ Atemnot, Verzweiflung, Zusammenbruch, Wahnsinn, Rampenlicht, Cyberpsychose, wahl
 <!-- shatter: Wir präsentieren | Träume | zerbrechen | Die Stadt | der Illusionen -->
 Wir präsentieren: Die Stadt der Illusionen, in der Träume zerbrechen
 
-![](images/cyberpunk2027/2027-17.jpg)
+![](images/cyberpunk2027/2027-21.jpg)
 <figcaption>Screenshot aus Cyberpunk 2077, 2020. Bildquelle: CD Projekt Red</figcaption>
 
 Night City, wie wir es in Cyberpunk: Edgerunners sehen, ist keine Fantasie von einer fernen Zukunft. Es ist ein Bild unserer Wirklichkeit, das die Logik des Spätkapitalismus auf die Spitze treibt. Für Fredric Jameson war der Cyberpunk gerade deshalb der höchste literarische Ausdruck des Spätkapitalismus, weil er dem Leben alles Heilige nimmt. Gloria ist eine ganz gewöhnliche Frau. Sie schuftet bis zum Umfallen, damit ihr Sohn zur Schule gehen kann. Weil sie sich kein Abo bei Trauma Team leisten kann, lässt man sie in einer regnerischen Nacht auf der Straße liegen. Am Ende stirbt sie, weil ihr das Geld für die Operation fehlt. Selbst ihre Asche kommt aus einem Selbstbedienungskrematorium. Kaum ist sie tot, sperrt das System ihre Konten für Miete, Strom und Wasser. Was von einem Menschen bleibt, ist eine Summe aus Rechnungen und Mahnungen. Der Kapitalismus überschreitet schließlich sogar die Grenzen des Körpers und tritt in die Phase des „Biokapitalismus“ ein. Auf dem Arbeitsmarkt gilt ein rein organischer Körper schon fast als Behinderung. Organe und Nerven sind Bauteile, die man ausbauen und durch leistungsfähigere ersetzen kann. Als David sich militärische Cyberware einsetzen lässt, verpfändet er sein zentrales Nervensystem und die Jahre, die ihm noch bleiben. Für einen kurzen Vorsprung vor der Konkurrenz nimmt er einen Vorschuss auf sein Leben. Allein um weiterzuleben, muss man sich verkaufen, und der Vertrag ist unkündbar.
@@ -583,12 +583,12 @@ Wenn Arbeit nur noch dem Überleben dient, entfremdet sie den Menschen seinem Ga
 
 Die Arbeiter werden nicht nur wie beliebig austauschbares Verbrauchsmaterial behandelt, sondern auch wie Lämmer, die man zur Schlachtbank führt. Vom gewaltigen Räderwerk des Kapitalismus angetrieben, werden sie zu Produktionsmitteln degradiert, zu Werkzeugen, mit denen die Kapitalisten in einer auf Privateigentum beruhenden Wirtschaftsordnung Geld verdienen. Genau von diesem Konflikt zwischen der Privatwirtschaft und dem menschlichen Streben nach Glück im Industriezeitalter handelt der Film „Moderne Zeiten“. Chaplins Tramp verliert den Verstand, schlägt die Fabrik kurz und klein, stellt die bestehende Ordnung auf den Kopf und lächelt zum ersten Mal seit Langem wieder. In diesem Augenblick weiß man plötzlich nicht mehr, wer hier eigentlich Mensch ist.
 
-<img src="images/cyberpunk2027/2027-18.jpg" alt="Szenenbild aus „Moderne Zeiten“" />
+<img src="images/cyberpunk2027/2027-22.jpg" alt="Szenenbild aus „Moderne Zeiten“" />
 <figcaption>In „Moderne Zeiten“ (1936) gerät der von Charlie Chaplin gespielte Tramp zwischen die Zahnräder einer Maschine.</figcaption>
 
 K hat gerade seine virtuelle Gefährtin Joi verloren. In einem riesigen Werbehologramm beugt sich Joi zu ihm hinunter und nennt ihn „Joe“. Er hatte geglaubt, sie hätte diesen Namen nur für ihn ausgesucht. Menschen haben Ks Körper geschaffen, ihm seine Erinnerungen eingepflanzt und sogar die Frau programmiert, die ihm am nächsten stand. Vielleicht ist selbst dieser Name, den er für ein Zeichen von Jois Liebe hielt, eine Lüge. K tut die Arbeit, die Menschen nicht tun wollen, und erträgt ihre Bosheit und Verachtung. Doch in diesen letzten Augenblicken meines Lebens ist der Schnee, der mir ins Gesicht fällt, echt. Was ich fühle, ist echt. Ich bin wirklich ich selbst.
 
-<img src="images/cyberpunk2027/2027-19.jpg" alt="Blade Runner K" />
+<img src="images/cyberpunk2027/2027-23.jpg" alt="Blade Runner K" />
 <figcaption>In „Blade Runner 2049“ (2017) erkennt K in einem Werbehologramm das Gesicht seiner verstorbenen Geliebten Joi wieder.</figcaption>
 
 <!-- reveal-on-hover -->
@@ -635,7 +635,7 @@ Wir alle sind Teil eines Ganzen. Das Unglück der anderen ist auch dein Unglück
 Auf wessen Rücken ist dieser Wohlstand aufgebaut? Wem läutet die Totenglocke? Ich will meinen zerschundenen Leib in loderndes Feuer verwandeln!
 
 <!-- flashback-carousel -->
-<img src="images/cyberpunk2027/2027-20.jpg" alt="Johnny Silverhand und die Rebellen eröffnen das Feuer auf den Arasaka-Tower." />
+<img src="images/cyberpunk2027/2027-24.jpg" alt="Johnny Silverhand und die Rebellen eröffnen das Feuer auf den Arasaka-Tower." />
 <img src="images/cyberpunk2027/2027-25.jpg" alt="In Night City leuchtet das Wort „Untergang“ heller als jeder Traum." />
 <img src="images/cyberpunk2027/2027-26.jpg" alt="Der Glanz der Stadt ist nur Schein, doch das Feuer, das wir entfacht haben, ist echt." />
 <figcaption>Das erste Bild stammt aus Cyberpunk 2077 (2020), die beiden anderen aus dem Launch-Trailer zu Update 2.5.</figcaption>
@@ -683,7 +683,7 @@ Vor dem kleinen Laden an der Ecke bückt sich der grauhaarige Herr Zhao und drü
 
 Kaum graut der Morgen, da hocken am Eingang des Arbeitsmarkts schon dicht an dicht die Tagelöhner und warten auf Arbeit, für die es noch am selben Abend Geld gibt. Niemand hält wirklich inne, um zu klagen. Die Ampel springt von Rot auf Grün. Wieder zieht sich die unsichtbare Feder auf, die den Strom der Autos und die grauen Köpfe in Bewegung setzt. Durch die Ritzen der Stadt eilt jeder seinem nächsten Morgen entgegen. Algorithmen und Rechnungen haben den Preis dafür längst festgesetzt.
 
-<img src="images/cyberpunk2027/2027-21.jpg" alt="Wir alle haben eine strahlende Zukunft vor uns" />
+<img src="images/cyberpunk2027/2027-28.jpg" alt="Wir alle haben eine strahlende Zukunft vor uns" />
 <figcaption>Dieses Bild wurde von Gemini auf Grundlage des Inhalts dieses Endes erstellt.</figcaption>
 
 > [!POEM]

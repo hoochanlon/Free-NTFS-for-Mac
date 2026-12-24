@@ -10,6 +10,7 @@ struct HelpMarkdownText: NSViewRepresentable {
     var alignment: NSTextAlignment = .left
     var reportsIdealWidth = false
     var allowsSelection = true
+    var underlinesLinks = true
     var highlights = HelpTextHighlights()
     var isLiteral = false
     var glitchShift: CGFloat = 0
@@ -55,13 +56,17 @@ struct HelpMarkdownText: NSViewRepresentable {
         view.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         view.linkTextAttributes = [
             .foregroundColor: NSColor.linkColor,
-            .underlineStyle: NSUnderlineStyle.single.rawValue,
             .cursor: NSCursor.pointingHand
         ]
         return view
     }
 
     func updateNSView(_ view: HelpLinkTextView, context: Context) {
+        let underline = underlinesLinks || context.environment.accessibilityDifferentiateWithoutColor
+        let style = underline ? NSUnderlineStyle.single.rawValue : 0
+        if view.linkTextAttributes?[.underlineStyle] as? Int != style {
+            view.linkTextAttributes?[.underlineStyle] = style
+        }
         view.interaction = context.environment.isDialogBackgroundLocked ? .disabled
             : (allowsSelection ? .selectable : .linksOnly)
         view.openURL = context.environment.openURL

@@ -36,8 +36,8 @@ enum HelpImageLayout {
     static let width: CGFloat = 520
 
     fileprivate static let samuraiEmblem = "images/cyberpunk2027/2027-02.jpg"
-    fileprivate static let towerPhoto = "images/cyberpunk2027/2027-11.jpg"
-    fileprivate static let cyberpsychosis = "images/cyberpunk2027/2027-17.jpg"
+    fileprivate static let towerPhoto = "images/cyberpunk2027/2027-29.jpg"
+    fileprivate static let cyberpsychosis = "images/cyberpunk2027/2027-21.jpg"
 
     static func url(for name: String) -> URL? {
         let file = URL(fileURLWithPath: name).lastPathComponent
@@ -382,6 +382,7 @@ private struct HelpFigureFootnote: View {
     let titleHighlights: HelpTextHighlights
     let highlights: [HelpTextHighlights]
     @State private var presented = false
+    @State private var popoverEdge: Edge = .bottom
 
     private var activeGroup: Int? { highlights.firstIndex { $0.current != nil } }
 
@@ -405,9 +406,30 @@ private struct HelpFigureFootnote: View {
         }
         .buttonStyle(.link)
         .font(.callout)
-        .popover(isPresented: $presented) {
+        .onGeometryChange(for: Edge.self) { proxy in
+            // 在阅读区内选择留白更多的一侧，避免靠近顶部时盖住工具栏。
+            guard let viewport = proxy.bounds(of: .scrollView) else { return .bottom }
+            return proxy.size.height / 2 <= viewport.midY ? .bottom : .top
+        } action: { edge in
+            popoverEdge = edge
+        }
+        .background {
+            // 原生浮窗不受 ScrollView 裁剪。只在打开时跟踪按钮相对正文视口的位置。
+            if presented {
+                GeometryReader { proxy in
+                    Color.clear.onChange(of: proxy.bounds(of: .scrollView)) { dismiss() }
+                }
+            }
+        }
+        .popover(isPresented: $presented, arrowEdge: popoverEdge) {
             HelpFootnoteContent(groups: groups, highlights: highlights, activeGroup: activeGroup)
         }
+        .onDisappear(perform: dismiss)
+    }
+
+    private func dismiss() {
+        guard presented else { return }
+        withTransaction(\.disablesAnimations, true) { presented = false }
     }
 }
 
@@ -428,10 +450,7 @@ struct HelpFootnoteContent: View {
                 }
             }
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
-        .background(Color(nsColor: .textBackgroundColor), ignoresSafeAreaEdges: .all)
-        .presentationBackground(Color(nsColor: .textBackgroundColor))
+        .padding(16)
         .environment(\.helpSelectionBlock, nil)
     }
 
@@ -439,9 +458,9 @@ struct HelpFootnoteContent: View {
     private struct FootnoteLayout: Layout {
         func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
             guard let content = subviews.first else { return .zero }
-            let width = min(344, ceil(content.sizeThatFits(.unspecified).width))
+            let width = min(336, ceil(content.sizeThatFits(.unspecified).width))
             let height = content.sizeThatFits(ProposedViewSize(width: width, height: nil)).height
-            return CGSize(width: width, height: min(240, ceil(height)))
+            return CGSize(width: width, height: min(228, ceil(height)))
         }
 
         func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
@@ -450,13 +469,13 @@ struct HelpFootnoteContent: View {
     }
 
     private var sections: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: 9) {
             ForEach(groups.indices, id: \.self) { i in
-                if i > 0 { Divider() }
+                if i > 0 { Divider().frame(maxWidth: 96) }
                 HelpMarkdownText(
-                    source: groups[i], font: .preferredFont(forTextStyle: .body),
-                    lineSpacing: 2, alignment: .center, reportsIdealWidth: true,
-                    allowsSelection: false, highlights: highlights[i]
+                    source: groups[i], font: .preferredFont(forTextStyle: .callout),
+                    lineSpacing: 4, alignment: .center, reportsIdealWidth: true,
+                    allowsSelection: false, underlinesLinks: false, highlights: highlights[i]
                 )
                 .id(i)
             }
