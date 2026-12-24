@@ -320,6 +320,7 @@
     "previousImage": "이전 이미지",
     "nextImage": "다음 이미지",
     "zoomImage": "이미지 확대 보기",
+    "openInPreview": "미리보기로 열기",
     "tocExpand": "섹션 펼치기",
     "tocCollapse": "섹션 접기",
     "important": "중요",

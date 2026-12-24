@@ -1,6 +1,5 @@
 import AppKit
 import Quartz
-import SwiftUI
 
 /// 不直接用 URL 作为预览项：Quick Look 会把它的最后一段路径作为标题。
 final class HelpImagePreviewSource: NSObject, QLPreviewPanelDataSource {
@@ -34,95 +33,207 @@ final class HelpImagePreviewSource: NSObject, QLPreviewPanelDataSource {
     }
 }
 
-/// 用所在窗口的响应链接管系统快速查看面板，只在用户点击时发起一次预览。
-struct HelpImagePreview: NSViewRepresentable {
-    @Binding var selection: URL?
-    let urls: [URL]
+struct HelpPreviewImage: Identifiable {
+    let id: Int
+    let url: URL
+    let image: NSImage
+    var ratio: CGFloat { image.size.width / image.size.height }
+}
 
-    func makeNSView(context: Context) -> Host { Host() }
+/// 普通点击直接显示手册已经加载的图。仅在用户主动点“快速查看”时启动系统面板。
+final class HelpImagePreview: NSPanel {
+    /// 每个手册只准备一个空窗口，避免在第一次点击时创建标题栏和控件。
+    @MainActor final class Presenter {
+        weak var host: NSView?
+        private var panel: HelpImagePreview?
 
-    func updateNSView(_ view: Host, context: Context) {
-        guard let selected = selection else { return }
-        // 等 SwiftUI 更新结束后再消费请求，关闭后可以再次点击同一张图。
-        DispatchQueue.main.async { [weak view] in
-            guard selection == selected else { return }
-            selection = nil
-            if let source = HelpImagePreviewSource(selected, in: urls) {
-                view?.present(source)
-            }
-        }
-    }
-
-    static func dismantleNSView(_ view: Host, coordinator: ()) {
-        view.dismiss()
-    }
-
-    final class Host: NSView {
-        private var source: HelpImagePreviewSource?
-        private weak var panel: QLPreviewPanel?
-        private weak var previousResponder: NSResponder?
-
-        override var acceptsFirstResponder: Bool { true }
-        override func hitTest(_ point: NSPoint) -> NSView? { nil }
-
-        func present(_ source: HelpImagePreviewSource) {
-            guard let window, let panel = QLPreviewPanel.shared() else { return }
-            let previous = window.firstResponder
-            guard window.makeFirstResponder(self) else { return }
-            if previous !== self { previousResponder = previous }
-
-            if self.panel === panel {
-                // 面板未关闭时再次点图，Quick Look 不会重复调用 begin。
-                show(source, in: panel)
-            } else {
-                self.source = source
-                panel.updateController()
-            }
-            panel.makeKeyAndOrderFront(nil)
+        func prepare() {
+            if panel == nil { panel = HelpImagePreview() }
         }
 
-        private func show(_ source: HelpImagePreviewSource, in panel: QLPreviewPanel) {
-            // Quick Look 不持有数据源，替换后再释放旧的数据源。
-            panel.dataSource = source
-            self.source = source
-            panel.reloadData()
-            panel.currentPreviewItemIndex = source.initialIndex
-        }
-
-        // 这些 NSObject 回调由 AppKit 在主线程同步调用。
-        override func acceptsPreviewPanelControl(_ panel: QLPreviewPanel!) -> Bool {
-            MainActor.assumeIsolated { source != nil }
-        }
-
-        override func beginPreviewPanelControl(_ panel: QLPreviewPanel!) {
-            MainActor.assumeIsolated {
-                guard let source else { return }
-                self.panel = panel
-                show(source, in: panel)
-            }
-        }
-
-        override func endPreviewPanelControl(_ panel: QLPreviewPanel!) {
-            MainActor.assumeIsolated {
-                panel.dataSource = nil
-                self.panel = nil
-                source = nil
-                if let window, window.firstResponder === self {
-                    window.makeFirstResponder(previousResponder)
-                }
-                previousResponder = nil
-            }
+        func present(_ image: HelpPreviewImage, in images: [HelpPreviewImage]) {
+            guard let owner = host?.window else { return }
+            prepare()
+            panel?.present(image, in: images, for: owner)
         }
 
         func dismiss() {
-            guard let panel else { return }
-            panel.orderOut(nil)
-            // 视图被移出响应链时，确保面板不会继续引用即将销毁的数据源。
-            if self.panel === panel {
-                panel.dataSource = nil
-                source = nil
-                panel.updateController()
-            }
+            panel?.close()
+            panel = nil
+        }
+    }
+
+    private var images: [HelpPreviewImage] = []
+    private var index = 0
+    private var current: HelpPreviewImage? { images.indices.contains(index) ? images[index] : nil }
+    private var source: HelpImagePreviewSource?
+    private weak var quickLook: QLPreviewPanel?
+    private let canvas = Canvas()
+    private let previous = NSButton()
+    private let next = NSButton()
+
+    private func present(_ image: HelpPreviewImage, in images: [HelpPreviewImage], for owner: NSWindow) {
+        guard let index = images.firstIndex(where: { $0.id == image.id }), owner !== self else { return }
+        if isVisible { close() }
+        self.images = images
+        select(index)
+        let visible = (owner.screen ?? NSScreen.main)?.visibleFrame ?? owner.frame
+        let size = image.image.size
+        let scale = min(visible.width * 0.9 / size.width, visible.height * 0.85 / size.height, 1)
+        setContentSize(NSSize(width: max(contentMinSize.width, size.width * scale), height: size.height * scale))
+        setFrameOrigin(NSPoint(x: visible.midX - frame.width / 2, y: visible.midY - frame.height / 2))
+        owner.addChildWindow(self, ordered: .above)
+        makeKeyAndOrderFront(nil)
+    }
+
+    private init() {
+        super.init(contentRect: NSRect(x: 0, y: 0, width: 520, height: 360),
+                   styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
+        isReleasedWhenClosed = false
+        animationBehavior = .none
+        titleVisibility = .hidden
+        contentMinSize = NSSize(width: 420, height: 160)
+        contentView = canvas
+        installControls()
+    }
+
+    override var canBecomeMain: Bool { true }
+
+    private func installControls() {
+        func add(_ buttons: [NSButton], at edge: NSLayoutConstraint.Attribute) {
+            let stack = NSStackView(views: buttons)
+            stack.spacing = 6
+            stack.edgeInsets = NSEdgeInsets(top: 0, left: 6, bottom: 0, right: 8)
+            stack.setFrameSize(stack.fittingSize)
+            let accessory = NSTitlebarAccessoryViewController()
+            accessory.layoutAttribute = edge
+            accessory.view = stack
+            addTitlebarAccessoryViewController(accessory)
+        }
+        func configure(_ button: NSButton, image: NSImage?, action: Selector) {
+            button.image = image
+            button.imagePosition = .imageOnly
+            button.bezelStyle = .texturedRounded
+            button.target = self
+            button.action = action
+            button.setAccessibilityLabel(image?.accessibilityDescription)
+        }
+        configure(previous, image: NSImage(systemSymbolName: "chevron.left", accessibilityDescription: L10n.t("help.previousImage")), action: #selector(goBack))
+        configure(next, image: NSImage(systemSymbolName: "chevron.right", accessibilityDescription: L10n.t("help.nextImage")), action: #selector(goForward))
+        add([previous, next], at: .left)
+        let look = NSButton()
+        configure(look, image: NSImage(named: NSImage.quickLookTemplateName), action: #selector(showQuickLook))
+        let share = NSButton()
+        configure(share, image: NSImage(named: NSImage.shareTemplateName), action: #selector(shareImage))
+        let open = NSButton(title: L10n.t("help.openInPreview"), target: self, action: #selector(openImage))
+        open.bezelStyle = .texturedRounded
+        add([look, share, open], at: .right)
+    }
+
+    private func select(_ position: Int) {
+        guard images.indices.contains(position) else { return }
+        index = position
+        previous.isEnabled = index > 0
+        next.isEnabled = index < images.count - 1
+        canvas.magnification = 1
+        canvas.picture.image = images[index].image
+    }
+
+    @objc private func goBack() { select(index - 1) }
+    @objc private func goForward() { select(index + 1) }
+
+    override func keyDown(with event: NSEvent) {
+        switch event.specialKey {
+        case .leftArrow: goBack()
+        case .rightArrow: goForward()
+        default:
+            if event.charactersIgnoringModifiers == " " || event.charactersIgnoringModifiers == "\u{1b}" { close() }
+            else { super.keyDown(with: event) }
+        }
+    }
+
+    @objc private func shareImage(_ button: NSButton) {
+        guard let current else { return }
+        NSSharingServicePicker(items: [current.url]).show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+    }
+
+    @objc private func openImage() {
+        guard let current else { return }
+        let workspace = NSWorkspace.shared
+        if let app = workspace.urlForApplication(withBundleIdentifier: "com.apple.Preview") {
+            workspace.open([current.url], withApplicationAt: app, configuration: NSWorkspace.OpenConfiguration())
+        } else {
+            workspace.open(current.url)
+        }
+    }
+
+    @objc private func showQuickLook() {
+        guard let current, let panel = QLPreviewPanel.shared(),
+              let source = HelpImagePreviewSource(current.url, in: images.map(\.url)) else { return }
+        if quickLook === panel {
+            panel.makeKeyAndOrderFront(nil)
+            return
+        }
+        self.source = source
+        panel.updateController()
+        panel.makeKeyAndOrderFront(nil)
+    }
+
+    override func acceptsPreviewPanelControl(_ panel: QLPreviewPanel!) -> Bool {
+        MainActor.assumeIsolated { source != nil }
+    }
+
+    override func beginPreviewPanelControl(_ panel: QLPreviewPanel!) {
+        MainActor.assumeIsolated {
+            guard let source else { return }
+            quickLook = panel
+            panel.dataSource = source
+            panel.reloadData()
+            panel.currentPreviewItemIndex = source.initialIndex
+        }
+    }
+
+    override func endPreviewPanelControl(_ panel: QLPreviewPanel!) {
+        MainActor.assumeIsolated {
+            select(panel.currentPreviewItemIndex)
+            panel.dataSource = nil
+            quickLook = nil
+            source = nil
+        }
+    }
+
+    override func close() {
+        quickLook?.orderOut(nil)
+        if let quickLook {
+            quickLook.dataSource = nil
+            source = nil
+            quickLook.updateController()
+        }
+        canvas.picture.image = nil
+        images.removeAll()
+        parent?.removeChildWindow(self)
+        super.close()
+    }
+
+    private final class Canvas: NSScrollView {
+        let picture = NSImageView()
+
+        override init(frame: NSRect) {
+            super.init(frame: frame)
+            drawsBackground = false
+            allowsMagnification = true
+            minMagnification = 1
+            maxMagnification = 8
+            picture.imageScaling = .scaleProportionallyUpOrDown
+            picture.animates = true
+            documentView = picture
+        }
+
+        required init?(coder: NSCoder) { nil }
+
+        override func layout() {
+            super.layout()
+            if picture.frame.size != contentSize { picture.setFrameSize(contentSize) }
         }
     }
 }

@@ -851,7 +851,7 @@ extension HelpMarkdownParserTests {
             XCTAssertEqual(slides.map { $0.name }, ["images/yp-1.jpg", "images/yp-2.jpg", "images/yp-3.jpg"], language.rawValue)
             XCTAssertTrue(slides.allSatisfy { !$0.alt.isEmpty }, language.rawValue)
             XCTAssertEqual(names.filter { $0 == "images/yp-3.jpg" }.count, 1, language.rawValue)
-            for key in ["help.previousImage", "help.nextImage", "help.zoomImage"] {
+            for key in ["help.previousImage", "help.nextImage", "help.zoomImage", "help.openInPreview"] {
                 XCTAssertNotEqual(L10n.t(key), key, language.rawValue)
             }
         }

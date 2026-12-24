@@ -24,6 +24,15 @@ extension HelpMarkdownParserTests {
         }
     }
 
+    func testGuidePreviewSkipsMissingImagesWithoutRenumberingSlides() throws {
+        let first = try XCTUnwrap(HelpImageLayout.url(for: "images/yp-1.jpg"))
+        let last = try XCTUnwrap(HelpImageLayout.url(for: "images/cyberpunk2027/2027-13.jpg"))
+        let images = HelpImageLayout.previewImages([nil, first, nil, last])
+        XCTAssertEqual(images.map(\.id), [1, 3])
+        XCTAssertEqual(images.map(\.url), [first, last])
+        XCTAssertTrue(images.allSatisfy { $0.image.isValid && $0.ratio > 0 })
+    }
+
     func testParsesStandaloneMarkdownImagesAndIndexesAltText() {
         let markdown = """
         # Guide

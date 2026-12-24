@@ -320,6 +320,7 @@
     "previousImage": "上一张图片",
     "nextImage": "下一张图片",
     "zoomImage": "放大查看图片",
+    "openInPreview": "用“预览”打开",
     "tocExpand": "展开子目录",
     "tocCollapse": "折叠子目录",
     "important": "注意",

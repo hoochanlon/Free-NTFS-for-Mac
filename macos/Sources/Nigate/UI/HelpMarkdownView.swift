@@ -59,6 +59,14 @@ enum HelpImageLayout {
         }
     }
 
+    static func previewImages(_ urls: [URL?]) -> [HelpPreviewImage] {
+        urls.enumerated().compactMap { index, url in
+            guard let url, let image = NSImage(contentsOf: url),
+                  image.size.width > 0, image.size.height > 0 else { return nil }
+            return HelpPreviewImage(id: index, url: url, image: image)
+        }
+    }
+
     fileprivate static func size(for image: NSImage) -> CGSize {
         let original = image.size
         guard original.width > 0, original.height > 0 else {
@@ -98,11 +106,12 @@ struct HelpMarkdownView: View {
     let activeMatch: HelpSearchMatch?
     var anchors = HelpHeadingAnchors()
     @State private var selection = HelpTextSelection()
+    @State private var preview = HelpImagePreview.Presenter()
 
     var body: some View {
         LazyVStack(alignment: .leading, spacing: 13) {
             ForEach(blocks) { block in
-                HelpBlockView(block: block, results: results, activeMatch: activeMatch, anchor: anchors[block.id])
+                HelpBlockView(block: block, results: results, activeMatch: activeMatch, anchor: anchors[block.id], preview: preview)
                     .environment(\.helpSelectionBlock, HelpSelectionBlock(selection: selection, id: block.id))
                     .background {
                         if let headingID = headingIDs[block.id] {
@@ -132,6 +141,22 @@ struct HelpMarkdownView: View {
         .padding(.top, 22)
         .padding(.bottom, 40)
         .frame(maxWidth: .infinity)
+        .background {
+            PreviewHost(preview: preview).frame(width: 0, height: 0)
+        }
+        .task(priority: .background) {
+            await Task.yield()
+            if !Task.isCancelled { preview.prepare() }
+        }
+        .onDisappear { preview.dismiss() }
+    }
+
+    // 预览始终跟随所在手册，不依赖点击时哪个窗口恰好拥有焦点。
+    private struct PreviewHost: NSViewRepresentable {
+        let preview: HelpImagePreview.Presenter
+
+        func makeNSView(context: Context) -> NSView { NSView() }
+        func updateNSView(_ view: NSView, context: Context) { preview.host = view }
     }
 }
 
@@ -140,9 +165,9 @@ private struct HelpImageCarousel: View {
     let blockID: Int
     let results: HelpSearchResults
     let activeMatch: HelpSearchMatch?
+    let preview: HelpImagePreview.Presenter
     var flashback = false
     @State private var selection = 0
-    @State private var previewURL: URL?
     @State private var hoveringControls = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.controlActiveState) private var activeState
@@ -164,13 +189,14 @@ private struct HelpImageCarousel: View {
                 HStack(spacing: 12) { pageDots }
                     .onHover { hoveringControls = $0 }
             } else {
+                let images = HelpImageLayout.previewImages(urls)
                 let zoomLabel = L10n.t("help.zoomImage")
                 HStack(spacing: 12) {
                     arrow(-1, symbol: "chevron.left", label: L10n.t("help.previousImage"))
                     pageDots
                     arrow(1, symbol: "chevron.right", label: L10n.t("help.nextImage"))
-                    if urls.indices.contains(selection), let url = urls[selection] {
-                        Button { previewURL = url } label: {
+                    if let item = images.first(where: { $0.id == selection }) {
+                        Button { preview.present(item, in: images) } label: {
                             Image(systemName: "plus.magnifyingglass").frame(width: 20, height: 20)
                         }
                         .accessibilityLabel(Text(verbatim: zoomLabel))
@@ -179,26 +205,20 @@ private struct HelpImageCarousel: View {
                 }
 
                 HelpIllustrationLayout {
-                    ForEach(slides.indices, id: \.self) { index in
-                        if let url = urls[index], let image = NSImage(contentsOf: url) {
-                            Image(nsImage: image)
-                                .resizable()
-                                .interpolation(.high)
-                                .scaledToFit()
-                                .clipShape(RoundedRectangle(cornerRadius: 8))
-                                .contentShape(Rectangle())
-                                .onTapGesture { previewURL = url }
-                                .allowsHitTesting(index == selection)
-                                .opacity(index == selection ? 1 : 0)
-                                .accessibilityHidden(true)
-                        }
+                    ForEach(images) { item in
+                        Image(nsImage: item.image)
+                            .resizable()
+                            .interpolation(.high)
+                            .scaledToFit()
+                            .clipShape(RoundedRectangle(cornerRadius: 8))
+                            .contentShape(Rectangle())
+                            .onTapGesture { preview.present(item, in: images) }
+                            .allowsHitTesting(item.id == selection)
+                            .opacity(item.id == selection ? 1 : 0)
+                            .accessibilityHidden(true)
                     }
                 }
                 .animation(reduceMotion ? nil : .easeInOut(duration: 0.18), value: selection)
-                .background {
-                    HelpImagePreview(selection: $previewURL, urls: urls.compactMap { $0 })
-                        .frame(width: 0, height: 0)
-                }
             }
 
             if slides.indices.contains(selection) {
@@ -335,7 +355,7 @@ private struct HelpBlockView: View {
     let results: HelpSearchResults
     let activeMatch: HelpSearchMatch?
     let anchor: String?
-    @State private var gridPreviewURL: URL?
+    let preview: HelpImagePreview.Presenter
 
     private func highlights(_ part: HelpTextPart = .body) -> HelpTextHighlights {
         results.highlights(blockID: block.id, part: part, current: activeMatch)
@@ -412,10 +432,10 @@ private struct HelpBlockView: View {
         case let .image(name, alt):
             imageBlock(name: name, alt: alt)
         case let .carousel(slides):
-            HelpImageCarousel(slides: slides, blockID: block.id, results: results, activeMatch: activeMatch)
+            HelpImageCarousel(slides: slides, blockID: block.id, results: results, activeMatch: activeMatch, preview: preview)
         case let .flashbackCarousel(slides):
             VStack(spacing: 4) {
-                HelpImageCarousel(slides: slides, blockID: block.id, results: results, activeMatch: activeMatch, flashback: true)
+                HelpImageCarousel(slides: slides, blockID: block.id, results: results, activeMatch: activeMatch, preview: preview, flashback: true)
                 figureCaption(at: slides.count)
             }
         case let .imageRow(slides):
@@ -673,19 +693,8 @@ private struct HelpBlockView: View {
         }
     }
 
-    private struct RowImage: Identifiable {
-        let id: Int
-        let url: URL
-        let image: NSImage
-        var ratio: CGFloat { image.size.width / image.size.height }
-    }
-
     private func imageGroup(_ slides: [HelpSlide], grid: Bool) -> some View {
-        let images = slides.indices.compactMap { index -> RowImage? in
-            guard let url = HelpImageLayout.url(for: slides[index].name),
-                  let image = NSImage(contentsOf: url), image.size.width > 0, image.size.height > 0 else { return nil }
-            return RowImage(id: index, url: url, image: image)
-        }
+        let images = HelpImageLayout.previewImages(slides.map { HelpImageLayout.url(for: $0.name) })
         let rows = grid
             ? HelpImageLayout.gridRows(for: images.count).map { images[$0] }
             : [images[...]]
@@ -697,7 +706,7 @@ private struct HelpBlockView: View {
                 let width = ratios[0] + gap * CGFloat(rows[0].count - 1)
                 let heights = rows.indices.map { (width - gap * CGFloat(rows[$0].count - 1)) / ratios[$0] }
                 let height = heights.reduce(0, +) + gap * CGFloat(rows.count - 1)
-                let gallery = GeometryReader { geometry in
+                GeometryReader { geometry in
                     let scale = geometry.size.width / width
                     VStack(spacing: gap * scale) {
                         ForEach(rows.indices, id: \.self) { index in
@@ -709,7 +718,7 @@ private struct HelpBlockView: View {
                                     let alt = accessibilityAlt(slides[item.id].alt)
                                     if grid {
                                         HelpGridThumbnail(image: thumbnail, alt: alt) {
-                                            gridPreviewURL = item.url
+                                            preview.present(item, in: images)
                                         }
                                     } else {
                                         thumbnail
@@ -723,14 +732,6 @@ private struct HelpBlockView: View {
                 }
                 .aspectRatio(width / height, contentMode: .fit)
                 .frame(maxWidth: HelpImageLayout.width)
-                if grid {
-                    gallery.background {
-                        HelpImagePreview(selection: $gridPreviewURL, urls: images.map(\.url))
-                            .frame(width: 0, height: 0)
-                    }
-                } else {
-                    gallery
-                }
             }
             ForEach(slides.indices, id: \.self) { index in
                 let part = HelpTextPart.item(index)
