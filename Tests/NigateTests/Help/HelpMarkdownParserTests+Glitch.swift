@@ -59,10 +59,11 @@ extension HelpMarkdownParserTests {
             XCTAssertTrue(Timing.needsFrame(at: tick))
             return alpha(Timing.progress(at: tick), phase: .intro(intro))
         }
-        XCTAssertEqual(Timing.offset(at: Timing.word), .milliseconds(650))
-        XCTAssertEqual(Timing.offset(at: Timing.tremor - Timing.word), .milliseconds(300))
-        XCTAssertEqual(Timing.offset(at: Timing.impact - Timing.crack), .milliseconds(650))
-        XCTAssertEqual(Timing.offset(at: Timing.assemble - Timing.stack), .milliseconds(900))
+        XCTAssertEqual(Timing.offset(at: Timing.word), .milliseconds(900))
+        XCTAssertEqual(Timing.offset(at: Timing.tremor - Timing.word), .milliseconds(450))
+        XCTAssertEqual(Timing.offset(at: Timing.impact - Timing.crack), .milliseconds(1200))
+        XCTAssertEqual(Timing.offset(at: Timing.stack - Timing.impact), .milliseconds(250))
+        XCTAssertEqual(Timing.offset(at: Timing.assemble - Timing.stack), .milliseconds(1200))
         // 「梦想」先静止，再逐帧抖动；切到第三拍才允许裂口延伸至画面边缘。
         let dream = cue(Timing.word)
         XCTAssertTrue(dream == alpha(Timing.progress(at: Timing.tremor - 1), phase: .intro(intro)))
@@ -82,11 +83,61 @@ extension HelpMarkdownParserTests {
         let beforeImpact = cue(Timing.impact - 1)
         let flying = cue(Timing.impact + 3)
         let cleared = cue(Timing.stack - 1)
-        let stacked = cue(Timing.stack + 8)
+        // 双行入场先撕裂两拍，再反向叠回「破灭的」。脉冲归零后，只有裂痕继续颤动。
+        let entering = cue(Timing.stack + 4)
+        let echo = cue(Timing.stack + 8)
+        XCTAssertTrue(echo.indices.contains { i in
+            pixels[i * 4 + 1] > 32 && pixels[i * 4 + 1] > pixels[i * 4]
+        })
+        let recoil = cue(Timing.stack + 12)
+        let stacked = cue(Timing.stack + 28)
+        XCTAssertTrue(echo != recoil && recoil != stacked)
+        // 转场在没有文字的两侧也可见，定格后两端只有原本的玻璃裂痕。
+        for x in [0, context.width - 1] {
+            let edge = stride(from: x, to: stacked.count, by: context.width)
+            XCTAssertTrue(edge.contains { stacked[$0] == 0 && echo[$0] > 20 && recoil[$0] < 10 })
+            XCTAssertTrue(edge.contains { stacked[$0] == 0 && recoil[$0] > 15 && echo[$0] < 10 })
+        }
+        XCTAssertTrue(echo.indices.contains { i in
+            // 第三拍实心笔画向左偏移 8 pt，落在新片名以外，随后消失。
+            i % context.width < context.width / 2 - 80 && beforeImpact[i + 8] > 235 &&
+                entering[i] < 10 && echo[i] > 70 && echo[i] < 150 && stacked[i] < 10
+        })
+        // 整框故障结束后，两端的裂口仍在各自颤动，不能只是整条线一起平移。
+        let hold = stride(from: Timing.stack + 28, to: Timing.assemble, by: 2)
+        XCTAssertTrue(hold.allSatisfy { Timing.needsFrame(at: $0) })
+        var leftRows = Set<Int>(), rightRows = Set<Int>(), slopes = Set<Int>()
+        for tick in [Timing.stack + 28, Timing.stack + 30, Timing.stack + 46, Timing.assemble - 2] {
+            let frame = cue(tick)
+            let leftRow = try XCTUnwrap((0..<context.height).first { frame[$0 * context.width] > 128 })
+            let rightRow = try XCTUnwrap((0..<context.height).first { frame[($0 + 1) * context.width - 1] > 128 })
+            leftRows.insert(leftRow)
+            rightRows.insert(rightRow)
+            slopes.insert(rightRow - leftRow)
+            // 上行的笔画不随裂缝抖动。
+            for y in 12..<30 {
+                let start = y * context.width + context.width / 2 - 45
+                XCTAssertTrue(frame[start..<(start + 90)] == stacked[start..<(start + 90)])
+            }
+        }
+        XCTAssertGreaterThan(leftRows.count, 1)
+        XCTAssertGreaterThan(rightRows.count, 1)
+        XCTAssertGreaterThan(slopes.count, 1)
+        // 入场缩放结束后，排除贯穿画面的裂口，只统计原本实心的笔画中逐渐裂开的空隙。
+        let settled = cue(Timing.crack + 8)
+        let strokes = settled.indices.filter { settled[$0] > 240 && cleared[$0] < 10 }
+        func gaps(_ frame: [UInt8]) -> Int { strokes.filter { frame[$0] < 128 }.count }
+        let earlyGaps = gaps(cue(Timing.crack + 24))
+        let middleGaps = gaps(cue(Timing.crack + 48))
+        let finalGaps = gaps(beforeImpact)
+        XCTAssertGreaterThan(earlyGaps, 0)
+        XCTAssertGreaterThan(middleGaps, earlyGaps)
+        XCTAssertGreaterThan(finalGaps, middleGaps)
+        XCTAssertLessThan(finalGaps, strokes.count / 2)
         // 第三拍一开始已有裂痕；随后实体碎片飞出原字形，消散后仍留有同一道裂口。
         for x in [0, context.width - 1] {
             let edge = stride(from: x, to: cleared.count, by: context.width)
-            XCTAssertTrue(edge.contains { cracked[$0] > 80 && cleared[$0] > 100 && stacked[$0] > 100 })
+            XCTAssertTrue(edge.contains { cracked[$0] > 80 && cleared[$0] > 100 })
         }
         XCTAssertTrue(flying.indices.contains {
             flying[$0] > 128 && beforeImpact[$0] == 0 && cleared[$0] < 32
