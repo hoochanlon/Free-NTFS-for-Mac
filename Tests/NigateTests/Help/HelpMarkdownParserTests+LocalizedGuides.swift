@@ -627,7 +627,7 @@ extension HelpMarkdownParserTests {
             func sectionBody(_ index: Int) -> ArraySlice<HelpBlock> {
                 blocks[(sections[index].blockID + 1)..<sections[index + 1].blockID]
             }
-            var modernTimes = sectionBody(6).makeIterator()
+            var modernTimes = sectionBody(5).makeIterator()
             guard case .paragraph? = modernTimes.next()?.content,
                   case .paragraph? = modernTimes.next()?.content,
                   case let .image(still, stillAlt)? = modernTimes.next()?.content,
@@ -650,8 +650,8 @@ extension HelpMarkdownParserTests {
             if language == .zhCN || language == .system {
                 XCTAssertEqual(sections.map(\.title), [
                     "用「赛博义眼」换肤", "夜之城电台（ニガテ）", "武侍乐队（般若鬼面，边缘之怒）",
-                    "现实中的大卫与露西", "大卫·马丁内斯", "功绩社会的赛博精神病",
-                    "摩登时代与赛博朋克", "结局1：烈焰燃烧荒坂塔", "结局2：雨中泪水独白",
+                    "现实中的大卫与露西", "功绩社会的赛博精神病", "摩登时代与赛博朋克",
+                    "边缘行者大卫·马丁内斯", "结局1：烈焰燃烧荒坂塔", "结局2：雨中泪水独白",
                     "结局3：宿命，第一人称的既定事实", "结局4：我们都有光明的未来", "图像来源与致谢"
                 ], language.rawValue)
                 XCTAssertTrue(introText.hasPrefix("K 刚失去虚拟伴侣 Joi。"), language.rawValue)
@@ -669,14 +669,14 @@ extension HelpMarkdownParserTests {
             let realLife = sectionBody(3)
             let outside = realLife.prefix(4)
             let story = realLife.dropFirst(4)
-            let davidHeadings = outline[7].children[4].children.map(\.heading)
+            let davidHeadings = outline[7].children[6].children.map(\.heading)
             XCTAssertEqual(davidHeadings.map(\.level), [4, 4], language.rawValue)
             guard davidHeadings.count == 2 else { continue }
             if language == .system || language == .zhCN {
                 XCTAssertEqual(davidHeadings.map(\.title), ["大卫的一生", "致敬传奇"], language.rawValue)
             }
             let david = blocks[(davidHeadings[0].blockID + 1)..<davidHeadings[1].blockID]
-            let tribute = blocks[(davidHeadings[1].blockID + 1)..<sections[5].blockID]
+            let tribute = blocks[(davidHeadings[1].blockID + 1)..<sections[7].blockID]
             let tributeImage = try XCTUnwrap(tribute.first { block in
                 guard case let .image(name, _) = block.content else { return false }
                 return name == Self.davidTributeImage
@@ -710,7 +710,7 @@ extension HelpMarkdownParserTests {
             let lucyLink = lucyCredit.attribute(.link, at: authorIndex, effectiveRange: nil) as? URL
             XCTAssertEqual(lucyLink?.absoluteString, "https://www.bilibili.com/video/BV1xpX5BEEE7", language.rawValue)
 
-            let cyberpsychosis = sectionBody(5)
+            let cyberpsychosis = sectionBody(4)
             let broadcasts = blocks.compactMap { block -> Int? in
                 guard case let .callout(.radio, text) = block.content else { return nil }
                 XCTAssertTrue(text.contains("\n\n"), language.rawValue)
@@ -875,7 +875,7 @@ extension HelpMarkdownParserTests {
             XCTAssertEqual(story.count, 3, language.rawValue)
             XCTAssertEqual(storyImages.map(\.name), [Self.cyberpunkImage(9), Self.cyberpunkImage(10)], language.rawValue)
             guard case let .image(cover, "")? = story.last?.content else {
-                XCTFail("Expected a standalone image immediately before David’s Life: \(language.rawValue)")
+                XCTFail("Expected a standalone image at the end of the real-life section: \(language.rawValue)")
                 continue
             }
             XCTAssertEqual(cover, Self.cyberpunkImage(11), language.rawValue)
@@ -948,9 +948,10 @@ extension HelpMarkdownParserTests {
 
         let standardImages = (1...22).map { $0 == 9 ? "images/9.gif" : "images/\($0).jpg" }
         let diskSlides = (19...22).map { "images/\($0).jpg" }
-        let specialImages = (1...20).map { Self.cyberpunkImage($0) }
-            + [Self.davidTributeImage, Self.lucyTributeImage]
-            + (21...28).map { Self.cyberpunkImage($0) }
+        let specialImages = (1...11).map { Self.cyberpunkImage($0) }
+            + (21...23).map { Self.cyberpunkImage($0) }
+            + Self.davidLifeGrid + [Self.davidTributeImage, Self.lucyTributeImage]
+            + (24...28).map { Self.cyberpunkImage($0) }
         let expected = standardImages + specialImages
 
         for language in AppLanguage.allCases {

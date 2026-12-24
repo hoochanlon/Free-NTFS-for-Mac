@@ -530,7 +530,47 @@ Ojalá en este mundo David y Lucy puedan ir juntos a la Luna.
 
 ![](images/cyberpunk2027/2027-11.jpg)
 
-### David Martínez
+### La ciberpsicosis en la sociedad del rendimiento
+<!-- glitch-heading: ciberpsicosis; collapse: sociedad del rendimiento; heartbeat: en -->
+
+<!-- glitch-keywords -->
+Asfixia, desesperación, colapso, locura, los reflectores, ciberpsicosis, violencia indiscriminada. ¡Mata! ¡Mata! ¡Mata!
+
+> [!CHAT-GLITCH-LEFT] @#$%^&*+(!<br>Rompe el silencio. Eso también me salva.<br>Por favor, deja de salvarme. No me definas.<br>No es nada. Ya lo entenderás.<br>!?@#￥%&×
+> [!CHAT-GLITCH-RIGHT] !?@#￥%&×<br>¡No estoy descompuesto! ¡Todavía puedo chambear!<br>¡KPI! ¡Horas extra! ¡Más! ¡Más!<br>¡Otra lata de cafeína, otra calada de nicotina!<br>Jajaja… ¿Ahora sí llegué a la cima?<br>No te muevas… ¡Tienes un pinche recuadro rojo en la cara!<br>¡En todas las caras! ¡En todas! ¡En todas!<br>…¿Mamá? ¿Tú también estás aquí?<br>Mi mamá es… ¿Quién soy yo?....AAAAH<br>.......
+
+<!-- shatter: Presentamos | los sueños | se hacen añicos | la ciudad | de los espejismos -->
+Presentamos la ciudad de los espejismos, donde los sueños se hacen añicos
+
+![](images/cyberpunk2027/2027-21.jpg)
+<figcaption>Imagen de Cyberpunk 2077, 2020. Fuente: CD Projekt Red</figcaption>
+
+La Night City de Cyberpunk: Edgerunners no es una fantasía sobre un futuro remoto. Es un retrato de nuestra realidad que lleva hasta sus últimas consecuencias la lógica del capitalismo tardío. Para Fredric Jameson, el ciberpunk era la máxima expresión literaria del capitalismo tardío precisamente porque le quita a la vida todo lo que tiene de sagrado. Gloria, una mujer común y corriente, se parte el lomo para que su hijo pueda estudiar. Como no le alcanza para pagar la membresía de Trauma Team, la dejan tirada en la calle una noche de lluvia. Al final muere porque no puede costear la operación. Hasta sus cenizas salen de un crematorio de autoservicio. En cuanto muere, el sistema bloquea sus cuentas de renta, agua y luz. La existencia de una persona se reduce a una suma de recibos y avisos de adeudo. El capitalismo va todavía más lejos: traspasa los límites del cuerpo y entra en la etapa del «biocapitalismo». En el mercado laboral, tener un cuerpo cien por ciento orgánico es prácticamente una discapacidad. Los órganos y los nervios se vuelven piezas que se pueden quitar y cambiar por otras mejores. Al hacerse instalar implantes militares, David deja en garantía su sistema nervioso central y los años que le quedan de vida. Pide un adelanto sobre su propia vida a cambio de una ventaja que apenas le va a durar. El simple hecho de seguir vivo equivale a firmar un contrato por el que uno se vende sin posibilidad de dar marcha atrás.
+
+El poder público se retira por completo. En su lugar, megacorporaciones como Arasaka y Militech imponen un nuevo orden feudal. Tienen ejércitos privados y gozan de derechos de extraterritorialidad. El Departamento de Policía de Night City (NCPD) y Trauma Team ofrecen distintos niveles de servicio según lo que pagues. El sistema está hecho para que los de abajo sean desechables, gente a la que ni siquiera vale la pena rescatar. La división vertical de la ciudad vuelve permanente la segregación de clases. Abajo nunca llega el sol. La gente sobrevive a base de comida sintética y esquivando balas perdidas. Arriba hay sol, carne de verdad y tecnología para vivir más años. Hasta se puede escapar a la Luna. La educación también queda en manos de quienes pueden pagar el equipo obligatorio. A un muchacho sin recursos, hasta un chip pirata le sale carísimo. Por mucho que se esfuerce por salir adelante, lo único que consigue es destruirse. Tres veces se acerca David a la Torre Arasaka. Al final, las fuerzas de la corporación lo aplastan sin el menor esfuerzo. El camino hacia arriba llevaba mucho tiempo cerrado.
+
+El sistema cierra el círculo al hacer que cada quien se explote a sí mismo, adormecer los sentidos y sacar provecho hasta de la rebeldía. La versión oficial presenta la ciberpsicosis como una enfermedad del individuo. En realidad, es lo que pasa cuando la necesidad de sobrevivir te obliga a dar más de lo que tienes. David decide ponerse cada vez más implantes e inyectarse inmunosupresores solo para no quedarse fuera. Cuando por fin se quiebra, le ponen una etiqueta y lo eliminan. En la «sociedad del rendimiento» de la que habla Byung-Chul Han, nadie te explota con tanta saña como tú mismo. Las neurodanzas aplacan la rabia con una dosis barata de dopamina y el boleto a la Luna convierte la propia huida en mercancía. Los edgerunners parecen rebeldes, pero para los intermediarios que les hacen el trabajo sucio a las corporaciones son material desechable. El capital incorpora a su cadena de producción hasta las leyendas que se cuentan de ellos. En la base de datos de la corporación, la pelea en la que David consume lo que le queda de vida apenas deja un puñado de datos de prueba listos para extraerse. A esa lógica fría solo se le escapa un resto de humanidad que nadie puede medir ni cotizar: el deseo de Lucy de que David siga vivo y viva bien, y la decisión de David de dejarle a ella la oportunidad de vivir. La crueldad de Night City nos llega tan de cerca porque amplifica lo que vivimos a diario: el cuerpo al límite, el café y las pastillas para dormir, los trabajos por encargo que dicta un algoritmo, los videos cortos que seguimos viendo hasta la madrugada. El futuro ya llegó. Solo que está mal repartido.
+
+> [!CHAT-GLITCH] Kang Tao le recuerda: ¡No dé crédito a las noticias negativas que fuerzas extranjeras difunden sobre nuestra empresa! ¡Tras verificar la información, confirmamos que se trata de simples rumores!
+
+### Tiempos modernos y ciberpunk
+
+Cuando el trabajo solo sirve para sobrevivir, nos enajena de nuestro ser genérico. Atormenta el cuerpo y destroza el espíritu. No es un trabajo voluntario, sino forzado. Las personas de carne y hueso tienen que someterse a las exigencias abstractas del proceso de producción: si la máquina acelera, los obreros tienen que acelerar el paso. El ser humano se convierte en una pieza de la máquina, en un mero apéndice suyo. Para los capitalistas, el único criterio para evaluar el trabajo es cuánto se produce en un tiempo determinado. Así, la enajenación del trabajo conduce a la enajenación del ser humano.
+
+A los obreros no solo se les trata como material desechable que se puede reemplazar en cualquier momento, sino también como corderos que van al matadero. Arreados por la enorme maquinaria del capitalismo, quedan reducidos a medios de producción, a herramientas que los capitalistas usan para ganar dinero en una economía basada en la propiedad privada. Tiempos modernos retrata precisamente el conflicto entre la empresa privada y la búsqueda humana de la felicidad en la era industrial. Charlot, el vagabundo, enloquece, hace pedazos la fábrica, trastoca el orden y sonríe por primera vez en mucho tiempo. En ese instante, de pronto resulta difícil distinguir quién es verdaderamente humano.
+
+<img src="images/cyberpunk2027/2027-22.jpg" alt="Fotograma de Tiempos modernos" />
+<figcaption>En Tiempos modernos (1936), los engranajes de una máquina atrapan a Charlot, el vagabundo interpretado por Charlie Chaplin.</figcaption>
+
+K acaba de perder a Joi, su compañera virtual. En un gigantesco anuncio holográfico, Joi se inclina hacia él y lo llama «Joe». K creía que ella había elegido ese nombre solo para él. Los humanos fabricaron el cuerpo de K, le implantaron los recuerdos y hasta programaron a la mujer con quien compartía su vida. Quizá incluso ese nombre, que para él era una muestra del amor de Joi, sea una mentira. K hace el trabajo que los humanos no quieren hacer y soporta su crueldad y su desprecio. Pero en estos últimos instantes de mi vida, la nieve que me cae en la cara es real. Lo que siento es real. Soy yo mismo, de verdad.
+
+<img src="images/cyberpunk2027/2027-23.jpg" alt="El Blade Runner K" />
+<figcaption>En Blade Runner 2049 (2017), K reconoce en un anuncio holográfico el rostro de Joi, el amor que perdió.</figcaption>
+
+<!-- reveal-on-hover -->
+¿Qué podría demostrar que de verdad estoy vivo? ¿Qué significa este mundo para mí y qué significo yo para él? A fin de cuentas, ¿qué sentido tiene ser «yo»?
+
+### David Martínez, el edgerunner
 
 #### La vida de David
 
@@ -596,46 +636,6 @@ Hacía tiempo que Lucy ya no soñaba con la Luna. Soñaba contigo, con una vida 
 
 <img src="images/cyberpunk2027/Lucyna Kushinada/2076-1.jpg" alt="Lucy" />
 <figcaption>Fotograma de la escena en la Luna al final de Cyberpunk: Edgerunners.<br>[{icon:bilibili} 重看《赛博朋克：边缘行者》｜瓶子君152 ↗](https://www.bilibili.com/video/BV1xpX5BEEE7)</figcaption>
-
-### La ciberpsicosis en la sociedad del rendimiento
-<!-- glitch-heading: ciberpsicosis; collapse: sociedad del rendimiento; heartbeat: en -->
-
-<!-- glitch-keywords -->
-Asfixia, desesperación, colapso, locura, los reflectores, ciberpsicosis, violencia indiscriminada. ¡Mata! ¡Mata! ¡Mata!
-
-> [!CHAT-GLITCH-LEFT] @#$%^&*+(!<br>Rompe el silencio. Eso también me salva.<br>Por favor, deja de salvarme. No me definas.<br>No es nada. Ya lo entenderás.<br>!?@#￥%&×
-> [!CHAT-GLITCH-RIGHT] !?@#￥%&×<br>¡No estoy descompuesto! ¡Todavía puedo chambear!<br>¡KPI! ¡Horas extra! ¡Más! ¡Más!<br>¡Otra lata de cafeína, otra calada de nicotina!<br>Jajaja… ¿Ahora sí llegué a la cima?<br>No te muevas… ¡Tienes un pinche recuadro rojo en la cara!<br>¡En todas las caras! ¡En todas! ¡En todas!<br>…¿Mamá? ¿Tú también estás aquí?<br>Mi mamá es… ¿Quién soy yo?....AAAAH<br>.......
-
-<!-- shatter: Presentamos | los sueños | se hacen añicos | la ciudad | de los espejismos -->
-Presentamos la ciudad de los espejismos, donde los sueños se hacen añicos
-
-![](images/cyberpunk2027/2027-21.jpg)
-<figcaption>Imagen de Cyberpunk 2077, 2020. Fuente: CD Projekt Red</figcaption>
-
-La Night City de Cyberpunk: Edgerunners no es una fantasía sobre un futuro remoto. Es un retrato de nuestra realidad que lleva hasta sus últimas consecuencias la lógica del capitalismo tardío. Para Fredric Jameson, el ciberpunk era la máxima expresión literaria del capitalismo tardío precisamente porque le quita a la vida todo lo que tiene de sagrado. Gloria, una mujer común y corriente, se parte el lomo para que su hijo pueda estudiar. Como no le alcanza para pagar la membresía de Trauma Team, la dejan tirada en la calle una noche de lluvia. Al final muere porque no puede costear la operación. Hasta sus cenizas salen de un crematorio de autoservicio. En cuanto muere, el sistema bloquea sus cuentas de renta, agua y luz. La existencia de una persona se reduce a una suma de recibos y avisos de adeudo. El capitalismo va todavía más lejos: traspasa los límites del cuerpo y entra en la etapa del «biocapitalismo». En el mercado laboral, tener un cuerpo cien por ciento orgánico es prácticamente una discapacidad. Los órganos y los nervios se vuelven piezas que se pueden quitar y cambiar por otras mejores. Al hacerse instalar implantes militares, David deja en garantía su sistema nervioso central y los años que le quedan de vida. Pide un adelanto sobre su propia vida a cambio de una ventaja que apenas le va a durar. El simple hecho de seguir vivo equivale a firmar un contrato por el que uno se vende sin posibilidad de dar marcha atrás.
-
-El poder público se retira por completo. En su lugar, megacorporaciones como Arasaka y Militech imponen un nuevo orden feudal. Tienen ejércitos privados y gozan de derechos de extraterritorialidad. El Departamento de Policía de Night City (NCPD) y Trauma Team ofrecen distintos niveles de servicio según lo que pagues. El sistema está hecho para que los de abajo sean desechables, gente a la que ni siquiera vale la pena rescatar. La división vertical de la ciudad vuelve permanente la segregación de clases. Abajo nunca llega el sol. La gente sobrevive a base de comida sintética y esquivando balas perdidas. Arriba hay sol, carne de verdad y tecnología para vivir más años. Hasta se puede escapar a la Luna. La educación también queda en manos de quienes pueden pagar el equipo obligatorio. A un muchacho sin recursos, hasta un chip pirata le sale carísimo. Por mucho que se esfuerce por salir adelante, lo único que consigue es destruirse. Tres veces se acerca David a la Torre Arasaka. Al final, las fuerzas de la corporación lo aplastan sin el menor esfuerzo. El camino hacia arriba llevaba mucho tiempo cerrado.
-
-El sistema cierra el círculo al hacer que cada quien se explote a sí mismo, adormecer los sentidos y sacar provecho hasta de la rebeldía. La versión oficial presenta la ciberpsicosis como una enfermedad del individuo. En realidad, es lo que pasa cuando la necesidad de sobrevivir te obliga a dar más de lo que tienes. David decide ponerse cada vez más implantes e inyectarse inmunosupresores solo para no quedarse fuera. Cuando por fin se quiebra, le ponen una etiqueta y lo eliminan. En la «sociedad del rendimiento» de la que habla Byung-Chul Han, nadie te explota con tanta saña como tú mismo. Las neurodanzas aplacan la rabia con una dosis barata de dopamina y el boleto a la Luna convierte la propia huida en mercancía. Los edgerunners parecen rebeldes, pero para los intermediarios que les hacen el trabajo sucio a las corporaciones son material desechable. El capital incorpora a su cadena de producción hasta las leyendas que se cuentan de ellos. En la base de datos de la corporación, la pelea en la que David consume lo que le queda de vida apenas deja un puñado de datos de prueba listos para extraerse. A esa lógica fría solo se le escapa un resto de humanidad que nadie puede medir ni cotizar: el deseo de Lucy de que David siga vivo y viva bien, y la decisión de David de dejarle a ella la oportunidad de vivir. La crueldad de Night City nos llega tan de cerca porque amplifica lo que vivimos a diario: el cuerpo al límite, el café y las pastillas para dormir, los trabajos por encargo que dicta un algoritmo, los videos cortos que seguimos viendo hasta la madrugada. El futuro ya llegó. Solo que está mal repartido.
-
-> [!CHAT-GLITCH] Kang Tao le recuerda: ¡No dé crédito a las noticias negativas que fuerzas extranjeras difunden sobre nuestra empresa! ¡Tras verificar la información, confirmamos que se trata de simples rumores!
-
-### Tiempos modernos y ciberpunk
-
-Cuando el trabajo solo sirve para sobrevivir, nos enajena de nuestro ser genérico. Atormenta el cuerpo y destroza el espíritu. No es un trabajo voluntario, sino forzado. Las personas de carne y hueso tienen que someterse a las exigencias abstractas del proceso de producción: si la máquina acelera, los obreros tienen que acelerar el paso. El ser humano se convierte en una pieza de la máquina, en un mero apéndice suyo. Para los capitalistas, el único criterio para evaluar el trabajo es cuánto se produce en un tiempo determinado. Así, la enajenación del trabajo conduce a la enajenación del ser humano.
-
-A los obreros no solo se les trata como material desechable que se puede reemplazar en cualquier momento, sino también como corderos que van al matadero. Arreados por la enorme maquinaria del capitalismo, quedan reducidos a medios de producción, a herramientas que los capitalistas usan para ganar dinero en una economía basada en la propiedad privada. Tiempos modernos retrata precisamente el conflicto entre la empresa privada y la búsqueda humana de la felicidad en la era industrial. Charlot, el vagabundo, enloquece, hace pedazos la fábrica, trastoca el orden y sonríe por primera vez en mucho tiempo. En ese instante, de pronto resulta difícil distinguir quién es verdaderamente humano.
-
-<img src="images/cyberpunk2027/2027-22.jpg" alt="Fotograma de Tiempos modernos" />
-<figcaption>En Tiempos modernos (1936), los engranajes de una máquina atrapan a Charlot, el vagabundo interpretado por Charlie Chaplin.</figcaption>
-
-K acaba de perder a Joi, su compañera virtual. En un gigantesco anuncio holográfico, Joi se inclina hacia él y lo llama «Joe». K creía que ella había elegido ese nombre solo para él. Los humanos fabricaron el cuerpo de K, le implantaron los recuerdos y hasta programaron a la mujer con quien compartía su vida. Quizá incluso ese nombre, que para él era una muestra del amor de Joi, sea una mentira. K hace el trabajo que los humanos no quieren hacer y soporta su crueldad y su desprecio. Pero en estos últimos instantes de mi vida, la nieve que me cae en la cara es real. Lo que siento es real. Soy yo mismo, de verdad.
-
-<img src="images/cyberpunk2027/2027-23.jpg" alt="El Blade Runner K" />
-<figcaption>En Blade Runner 2049 (2017), K reconoce en un anuncio holográfico el rostro de Joi, el amor que perdió.</figcaption>
-
-<!-- reveal-on-hover -->
-¿Qué podría demostrar que de verdad estoy vivo? ¿Qué significa este mundo para mí y qué significo yo para él? A fin de cuentas, ¿qué sentido tiene ser «yo»?
 
 ### Final 1: Arde la Torre Arasaka
 
