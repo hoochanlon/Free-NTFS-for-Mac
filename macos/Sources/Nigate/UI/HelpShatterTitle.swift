@@ -39,6 +39,7 @@ struct HelpShatterTitle: View {
             EllipticalGradient(colors: [Color(red: 0.16, green: 0.012, blue: 0.019),
                                         Color(red: 0.042, green: 0.006, blue: 0.012)],
                                center: UnitPoint(x: glowX, y: 0.5), endRadiusFraction: 0.7)
+                .overlay(Color(red: 0.031, green: 0.004, blue: 0.012).opacity(current.darkness))
         }
         .frame(maxWidth: HelpImageLayout.width)
         .frame(maxWidth: .infinity)
@@ -61,7 +62,7 @@ struct HelpShatterTitle: View {
                         start = opening + Timing.offset(at: Timing.total)
                     }
                     let impact = start + beat / 3
-                    // 完整片名蓄力 600 ms 后撞击。重聚后静止 300 ms，再从头播放。
+                    // 完整片名蓄力 600 ms 后撞击。
                     let leadTicks = 18
                     for tick in 0..<leadTicks {
                         try await clock.sleep(until: start + (impact - start) * tick / leadTicks)
@@ -70,11 +71,29 @@ struct HelpShatterTitle: View {
                     // 撞击后的前 300 ms 以 60 fps 捕捉爆裂，余下的残影用 30 fps。
                     for tick in 0..<ticks where tick <= 18 || tick.isMultiple(of: 2) {
                         try await clock.sleep(until: impact + beat * tick / ticks)
+                        // 有双行片名时，用 200 ms 黑场截断最后一次整句重聚。
+                        if intro != nil, tick == ticks - 12 {
+                            frame = .blackout
+                            break
+                        }
                         frame = HelpShatterFrame(progress: CGFloat(tick) / CGFloat(ticks))
                     }
-                    try await clock.sleep(until: impact + beat)
-                    frame = .still
-                    try await clock.sleep(until: start + beat * 3 / 2)
+                    let ending = impact + beat
+                    if let intro {
+                        typealias Timing = HelpShatterFrame.DissolveTiming
+                        let phase = HelpShatterFrame.Phase.dissolve(intro)
+                        for tick in 0..<Timing.total where tick == 0 || tick >= Timing.thaw {
+                            try await clock.sleep(until: ending + Timing.offset(at: tick))
+                            frame = HelpShatterFrame(progress: CGFloat(tick) / CGFloat(Timing.total), phase: phase)
+                        }
+                        try await clock.sleep(until: ending + Timing.offset(at: Timing.total))
+                        frame = .blackout
+                        try await clock.sleep(until: ending + Timing.offset(at: Timing.total) + .milliseconds(800))
+                    } else {
+                        try await clock.sleep(until: ending)
+                        frame = .still
+                        try await clock.sleep(until: start + beat * 3 / 2)
+                    }
                 }
             } catch { return }
         }
@@ -83,7 +102,23 @@ struct HelpShatterTitle: View {
 
 /// 时间轴只驱动绘制，不改动 TextKit 字形、选区或换行。
 struct HelpShatterFrame: Equatable {
-    enum Phase: Equatable { case still, intro(HelpShatterIntro), tension, burst }
+    enum Phase: Equatable { case still, intro(HelpShatterIntro), tension, burst, dissolve(HelpShatterIntro), blackout }
+
+    enum DissolveTiming {
+        static let thaw = 12     // 双行闪回后定格 400 ms
+        static let total = 117   // 3.9 s，随后停在黑场，不再重绘
+        static func offset(at tick: Int) -> Duration { .seconds(1) * tick / 30 }
+    }
+
+    static let blackout = Self(progress: 0, phase: .blackout)
+
+    fileprivate var darkness: Double {
+        switch phase {
+        case .blackout: return 1
+        case .dissolve: return Double(ramp(0.46, 1))
+        default: return 0
+        }
+    }
 
     /// 前奏独立按 60 fps 计时，放慢读词不影响后面整句的爆裂和闪回。
     enum IntroTiming {
@@ -278,9 +313,9 @@ struct HelpShatterFrame: Equatable {
         band(bottom, rect.maxY, dx: shift)
     }
 
-    /// 直接搬动排好版的字形。即使译文把同一个词组换到了两行，特写时也将它拼回一行。
+    /// 特写和水溶共用同一个字形变换。跨行的译文也拼回一行，不重新排版。
     @MainActor
-    private func drawIntro(_ intro: HelpShatterIntro, in bounds: CGRect, origin: CGPoint,
+    private func drawWords(_ intro: HelpShatterIntro, in bounds: CGRect, origin: CGPoint,
                            layout: NSLayoutManager, container: NSTextContainer, context: CGContext) {
         let all = layout.glyphRange(for: container)
         guard progress < 1, let storage = layout.textStorage,
@@ -291,10 +326,16 @@ struct HelpShatterFrame: Equatable {
         let words = intro.words.map { layout.glyphRange(forCharacterRange: $0, actualCharacterRange: nil) }
         typealias Timing = IntroTiming
         let at = Timing.progress(at:)
-        let join = ramp(at(Timing.assemble), 1)
+        let water: HelpShatterWater?
+        if case .dissolve = phase {
+            water = HelpShatterWater(bounds: bounds, progress: progress)
+        } else {
+            water = nil
+        }
+        let join = water == nil ? ramp(at(Timing.assemble), 1) : 0
         // 只取完整爆裂的碎片和粒子段；第三拍结束后直接切到双行字，不闪回。
         let burst: HelpShatterFrame?
-        if progress >= at(Timing.impact), progress < at(Timing.stack) {
+        if water == nil, progress >= at(Timing.impact), progress < at(Timing.stack) {
             let elapsed = (progress - at(Timing.impact)) / (at(Timing.stack) - at(Timing.impact))
             burst = Self(progress: elapsed * 0.58)
         } else {
@@ -310,13 +351,23 @@ struct HelpShatterFrame: Equatable {
             let width = fragments.reduce(CGFloat.zero) { $0 + $1.1.width }
             guard width > 0, let lineHeight = fragments.map({ $0.1.height }).max() else { return }
             let scale = min(height / lineHeight, bounds.width * 0.88 / (width * stretch))
-            var x = center.x - width * scale * stretch / 2
-            for (part, rect) in fragments {
-                let midX = x + rect.width * scale * stretch / 2
-                context.saveGState()
-                context.translateBy(x: midX + (rect.midX - midX) * join, y: center.y + (rect.midY - center.y) * join)
-                context.scaleBy(x: scale * stretch * (1 - join) + join, y: scale * (1 - join) + join)
-                context.translateBy(x: -rect.midX, y: -rect.midY)
+            let size = CGSize(width: width * scale * stretch, height: lineHeight * scale)
+            let box = CGRect(x: center.x - size.width / 2, y: center.y - size.height / 2,
+                             width: size.width, height: size.height)
+            func paint(in context: CGContext) {
+                var x = box.minX
+                for (part, rect) in fragments {
+                    let midX = x + rect.width * scale * stretch / 2
+                    context.saveGState()
+                    context.translateBy(x: midX + (rect.midX - midX) * join, y: center.y + (rect.midY - center.y) * join)
+                    context.scaleBy(x: scale * stretch * (1 - join) + join, y: scale * (1 - join) + join)
+                    context.translateBy(x: -rect.midX, y: -rect.midY)
+                    drawPart(part, rect: rect, context: context)
+                    context.restoreGState()
+                    x += rect.width * scale * stretch
+                }
+            }
+            func drawPart(_ part: NSRange, rect: CGRect, context: CGContext) {
                 if let burst {
                     burst.drawShards(in: rect, seed: part.location, context: context) {
                         layout.drawGlyphs(forGlyphRange: part, at: origin)
@@ -327,20 +378,26 @@ struct HelpShatterFrame: Equatable {
                     drawCrackingText(in: rect, seed: part.location, amount: min(1, elapsed), context: context) {
                         layout.drawGlyphs(forGlyphRange: part, at: origin)
                     }
-                } else if progress >= at(Timing.tremor), progress < at(Timing.crack) {
+                } else if water == nil, progress >= at(Timing.tremor), progress < at(Timing.crack) {
                     // 特写已经放大了笔画，只取整句蓄力的前八成，不提前画裂痕。
                     let elapsed = (progress - at(Timing.tremor)) / (at(Timing.crack) - at(Timing.tremor))
                     drawTension(part, in: rect, origin: origin, layout: layout, context: context, progress: elapsed * 0.8)
                 } else {
                     layout.drawGlyphs(forGlyphRange: part, at: origin)
                 }
-                context.restoreGState()
-                x += rect.width * scale * stretch
+            }
+            if let water {
+                let upper = glyphs == words[3]
+                let word = (storage.string as NSString).substring(with: intro.words[3])
+                let radical = upper && word.hasPrefix("泡") ? box.width * 0.25 / CGFloat(word.count) : 0
+                water.drawInk(in: box, upper: upper, radical: radical, context: context, paint: paint)
+            } else {
+                paint(in: context)
             }
         }
 
         // 每个词留出完整的阅读时间，爆裂不占用第三拍的停留时间。
-        if progress < at(Timing.stack) {
+        if water == nil, progress < at(Timing.stack) {
             let index = progress < at(Timing.word) ? 0 : (progress < at(Timing.crack) ? 1 : 2)
             let start = index * Timing.word
             let kick = index == 1 ? 0 : 1 - ramp(at(start), at(start + 8))
@@ -355,17 +412,30 @@ struct HelpShatterFrame: Equatable {
         }
 
         // 上下两半从相反方向咬合，错开少许，留出中间的血红切口。
-        let slide = 1 - ramp(at(Timing.stack), at(Timing.stack + 8))
+        let slide = water == nil ? 1 - ramp(at(Timing.stack), at(Timing.stack + 8)) : 0
         let offset = min(bounds.width * 0.06, bounds.height * (0.05 + 0.11 * slide))
-        let (shift, echoOpacity) = flashback
-        let elapsed = (progress - at(Timing.stack)) * CGFloat(Timing.total) / 60
-        let glass = Fracture(in: bounds, stackedAt: elapsed)
-        HelpFlashbackTransition.drawLayer(in: bounds, shift: shift, context: context) {
+        func drawStack() {
             for index in 3...4 {
                 let side: CGFloat = index == 3 ? -1 : 1
                 let center = CGPoint(x: bounds.midX + side * offset, y: bounds.midY + side * bounds.height * 0.25)
                 closeUp(words[index], center: center, height: bounds.height * 0.5, stretch: 1.28)
             }
+        }
+        if let water {
+            context.saveGState()
+            context.clip(to: bounds)
+            drawStack()
+            let glass = Fracture(in: bounds, stackedAt: 0)
+            drawFracture(glass, opacity: 1 - water.thaw, context: context)
+            water.drawSurface(from: glass.seam, context: context)
+            context.restoreGState()
+            return
+        }
+        let (shift, echoOpacity) = flashback
+        let elapsed = (progress - at(Timing.stack)) * CGFloat(Timing.total) / 60
+        let glass = Fracture(in: bounds, stackedAt: elapsed)
+        HelpFlashbackTransition.drawLayer(in: bounds, shift: shift, context: context) {
+            drawStack()
             drawFracture(glass, opacity: 1 - join, context: context)
         }
         if echoOpacity > 0 {
@@ -408,9 +478,13 @@ struct HelpShatterFrame: Equatable {
 
     @MainActor
     func draw(in bounds: CGRect, origin: CGPoint, layout: NSLayoutManager, container: NSTextContainer, context: CGContext) {
-        if case let .intro(intro) = phase {
-            drawIntro(intro, in: bounds, origin: origin, layout: layout, container: container, context: context)
+        switch phase {
+        case .blackout: return
+        case .dissolve where progress >= 1: return
+        case .intro(let intro), .dissolve(let intro):
+            drawWords(intro, in: bounds, origin: origin, layout: layout, container: container, context: context)
             return
+        case .tension, .burst, .still: break
         }
         let darkEdge = Self.crimson.cgColor
         let brightEdge = Self.rim.cgColor

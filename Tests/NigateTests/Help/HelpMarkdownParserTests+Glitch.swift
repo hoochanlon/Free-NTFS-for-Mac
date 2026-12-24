@@ -201,6 +201,38 @@ extension HelpMarkdownParserTests {
         }
         XCTAssertLessThan(difference(alpha(0.98)), difference(flash))
         XCTAssertTrue(alpha(1) == intact)
+
+        // 有分词的标题不重聚，闪回双行后由下到上消融，末尾只剩气泡和涟漪。
+        func finale(_ seconds: CGFloat) -> [UInt8] {
+            alpha(seconds * 30 / CGFloat(HelpShatterFrame.DissolveTiming.total), phase: .dissolve(intro))
+        }
+        let frozen = finale(0)
+        XCTAssertTrue(frozen == finale(0.35))
+        let half = finale(1.54)
+        let top = 0..<(context.width * context.height * 2 / 5)
+        let bottom = (context.width * context.height * 3 / 5)..<frozen.count
+        func solidCount(_ frame: [UInt8], in area: Range<Int>) -> Int {
+            area.filter { frame[$0] > 180 }.count
+        }
+        XCTAssertGreaterThan(solidCount(half, in: top), 500)
+        XCTAssertLessThan(solidCount(half, in: bottom), solidCount(frozen, in: bottom) / 3)
+        let current = finale(1.38)
+        XCTAssertTrue(bottom.contains { current[$0] > 100 && frozen[$0] == 0 })
+        let radical = finale(2.45)
+        let bubbles = finale(2.8)
+        XCTAssertGreaterThan(solidCount(radical, in: top), 30)
+        XCTAssertLessThan(solidCount(radical, in: top), solidCount(half, in: top) / 3)
+        // 排除顶端的水面高光，亮笔画应聚在「泡」字左侧；气泡沿原位置升起。
+        let above = (context.width * 10)..<(context.width * context.height / 2)
+        let dots = above.filter { radical[$0] > 180 }
+        XCTAssertFalse(dots.isEmpty)
+        XCTAssertTrue(dots.allSatisfy { $0 % context.width < context.width / 2 - 30 })
+        XCTAssertTrue(above.contains { bubbles[$0] > 100 && radical[$0] < 80 })
+        let ripple = finale(3.62)
+        XCTAssertTrue(top.contains { ripple[$0] > 15 })
+        XCTAssertTrue(bottom.allSatisfy { ripple[$0] == 0 })
+        XCTAssertTrue(alpha(1, phase: .dissolve(intro)).allSatisfy { $0 == 0 })
+        XCTAssertTrue(alpha(0, phase: .blackout).allSatisfy { $0 == 0 })
         XCTAssertEqual(text.string, title)
         XCTAssertEqual(layout.usedRect(for: container), bounds)
     }
