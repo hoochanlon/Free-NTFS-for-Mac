@@ -1,8 +1,29 @@
 import AppKit
+import Quartz
 import XCTest
 @testable import Nigate
 
 extension HelpMarkdownParserTests {
+    func testGuideImagePreviewsHideFilenamesAndKeepSelectionAndOrder() throws {
+        for filenames in [["yp-1.jpg", "yp-2.jpg"], ["2027-12.gif", "2027-13.jpg", "2027-28.jpg"]] {
+            let urls = filenames.map { URL(fileURLWithPath: "/images/\($0)") }
+            for index in urls.indices {
+                let source = try XCTUnwrap(HelpImagePreviewSource(urls[index], in: urls))
+                XCTAssertEqual(source.initialIndex, index)
+                XCTAssertEqual(source.numberOfPreviewItems(in: nil), urls.count)
+                for (position, url) in urls.enumerated() {
+                    let item = try XCTUnwrap(source.previewPanel(nil, previewItemAt: position))
+                    XCTAssertEqual(item.previewItemURL, url)
+                    let title: String = try XCTUnwrap(item.previewItemTitle ?? nil)
+                    XCTAssertFalse(title.isEmpty, "Quick Look may fall back to the filename")
+                    XCTAssertTrue(title.allSatisfy(\.isWhitespace))
+                }
+                XCTAssertNil(source.previewPanel(nil, previewItemAt: urls.count))
+            }
+            XCTAssertNil(HelpImagePreviewSource(urls[0], in: Array(urls.dropFirst())))
+        }
+    }
+
     func testParsesStandaloneMarkdownImagesAndIndexesAltText() {
         let markdown = """
         # Guide

@@ -1,6 +1,5 @@
 import SwiftUI
 import AppKit
-import QuickLook
 
 enum HelpScrollTarget: Hashable {
     case block(Int)
@@ -196,7 +195,10 @@ private struct HelpImageCarousel: View {
                     }
                 }
                 .animation(reduceMotion ? nil : .easeInOut(duration: 0.18), value: selection)
-                .quickLookPreview($previewURL, in: urls.compactMap { $0 })
+                .background {
+                    HelpImagePreview(selection: $previewURL, urls: urls.compactMap { $0 })
+                        .frame(width: 0, height: 0)
+                }
             }
 
             if slides.indices.contains(selection) {
@@ -722,7 +724,10 @@ private struct HelpBlockView: View {
                 .aspectRatio(width / height, contentMode: .fit)
                 .frame(maxWidth: HelpImageLayout.width)
                 if grid {
-                    gallery.quickLookPreview($gridPreviewURL, in: images.map(\.url))
+                    gallery.background {
+                        HelpImagePreview(selection: $gridPreviewURL, urls: images.map(\.url))
+                            .frame(width: 0, height: 0)
+                    }
                 } else {
                     gallery
                 }
