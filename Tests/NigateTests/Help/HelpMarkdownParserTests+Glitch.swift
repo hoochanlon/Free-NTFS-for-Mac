@@ -9,8 +9,8 @@ extension HelpMarkdownParserTests {
         let style = NSMutableParagraphStyle()
         style.alignment = .center
         let font = HelpShatterTitle.font(for: 14, language: .zhCN)
-        XCTAssertEqual(font.pointSize, 40)
-        XCTAssertEqual(HelpShatterTitle.font(for: 14, language: .zhTW).pointSize, 40)
+        XCTAssertEqual(font, NSFont.systemFont(ofSize: 40, weight: .medium))
+        XCTAssertEqual(HelpShatterTitle.font(for: 14, language: .zhTW), font)
         XCTAssertEqual(HelpShatterTitle.font(for: 14, language: .ja).pointSize, 30)
         XCTAssertEqual(HelpShatterTitle.font(for: 14, language: .en).pointSize, 27)
         let text = NSTextStorage(string: title, attributes: [

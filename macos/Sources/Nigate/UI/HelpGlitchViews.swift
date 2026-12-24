@@ -549,12 +549,12 @@ struct HelpShatterTitle: View {
 
     static func font(for bodySize: CGFloat, language: AppLanguage) -> NSFont {
         // 日文标题比中文长，给闪回时的放大和横向错位留出空间。
-        let increase: CGFloat = switch language {
-        case .zhCN, .zhTW: 26
-        case .ja: 16
-        default: 13
+        let (increase, weight): (CGFloat, NSFont.Weight) = switch language {
+        case .zhCN, .zhTW: (26, .medium)
+        case .ja: (16, .heavy)
+        default: (13, .heavy)
         }
-        return .systemFont(ofSize: bodySize + increase, weight: .heavy)
+        return .systemFont(ofSize: bodySize + increase, weight: weight)
     }
 
     var body: some View {
