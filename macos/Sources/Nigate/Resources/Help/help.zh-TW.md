@@ -486,7 +486,7 @@ Homebrew 有安裝紀錄，不代表 macFUSE 的執行階段程式庫完整。�
 <img src="images/cyberpunk2027/2027-03.jpg" alt="陰影中的搖滾靈魂：菸頭亮起，麥克風靜候著即將爆發的吶喊。" />
 <img src="images/cyberpunk2027/2027-04.jpg" alt="舞台上的飛躍：聚光燈與人海之間，一道剪影點燃了整座夜城的狂放。" />
 <img src="images/cyberpunk2027/2027-05.jpg" alt="霓虹下的擁抱：冷色調的溫柔，在這座殘酷的城市裡短暫卻真實。" />
-<img src="images/cyberpunk2027/2027-06.jpg" alt="交纏的雙手：黑甲緊扣，青藍與粉紫交織，無聲卻熾熱的愛慾。" />
+<img src="images/cyberpunk2027/2027-06.jpg" alt="交纏的雙手：腕間緊扣，青藍與粉紫交織，愛慾在低吟與喘息中升溫。" />
 <figcaption>首圖為《電馭叛客 2077》武侍標誌，其餘出自《電馭叛客：Night City Stories》。</figcaption>
 
 **它是搖滾小子的反抗圖騰。** 武侍是強尼・銀手的鉻搖滾樂團。他們以音樂為武器，對抗荒坂、軍用科技等壟斷企業對人的異化與剝削。這張鬼面最初象徵著大企業最害怕的事：底層的人起身衝撞體制。

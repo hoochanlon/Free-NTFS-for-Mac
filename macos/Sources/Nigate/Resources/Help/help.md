@@ -486,7 +486,7 @@ Homebrew 的安装记录不代表 macFUSE 运行库完整。请从官方来源�
 <img src="images/cyberpunk2027/2027-03.jpg" alt="阴影中的摇滚灵魂：点亮烟头，麦克风静候着即将爆发的呐喊。" />
 <img src="images/cyberpunk2027/2027-04.jpg" alt="舞台之上的飞跃：聚光灯与人海之间，一个剪影燃烧着整座夜之城的狂放。" />
 <img src="images/cyberpunk2027/2027-05.jpg" alt="霓虹下的拥抱：冷色调的温柔，在这座残酷城市里短暂却真实。" />
-<img src="images/cyberpunk2027/2027-06.jpg" alt="交缠的双手：黑甲紧扣，青蓝与粉紫交织，无声却炽热的爱欲。" />
+<img src="images/cyberpunk2027/2027-06.jpg" alt="交缠的双手：腕间紧扣，青蓝与粉紫交织，爱欲在低吟与喘息中升温。" />
 <figcaption>首图为《赛博朋克 2077》武侍标志，其余出自《赛博朋克：Night City Stories》。</figcaption>
 
 **它是摇滚小子的反抗图腾。** 武侍是强尼・银手的铬摇滚乐队，音乐就是武器，对抗荒坂、军用科技等垄断企业对人的异化与剥削。这个标志最初是公司权力恐惧的符号，代表底层对系统的冲撞。

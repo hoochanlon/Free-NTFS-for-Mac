@@ -492,7 +492,7 @@ Dans la barre d’outils en haut de la fenêtre, cliquez sur {icon:cyber-eye} **
 <img src="images/cyberpunk2027/2027-03.jpg" alt="L’âme du rock dans l’ombre : le bout d’une cigarette rougeoie. Le micro attend en silence le cri qui va jaillir." />
 <img src="images/cyberpunk2027/2027-04.jpg" alt="Un bond au-dessus de la scène : entre les projecteurs et la marée humaine, une silhouette embrase toute la démesure de Night City." />
 <img src="images/cyberpunk2027/2027-05.jpg" alt="Une étreinte sous les néons : une tendresse aux teintes froides, fugace mais bien réelle dans cette ville cruelle." />
-<img src="images/cyberpunk2027/2027-06.jpg" alt="Mains enlacées : ongles noirs, doigts serrés les uns contre les autres. Le cyan se mêle au rose et au violet. Le désir brûle en silence." />
+<img src="images/cyberpunk2027/2027-06.jpg" alt="Mains enlacées : les doigts se referment sur les poignets. Le cyan se mêle au rose et au violet. Entre doux gémissements et souffles courts, le désir monte." />
 <figcaption>1 : logo de SAMURAI (Cyberpunk 2077) · 2–5 : Cyberpunk: Night City Stories</figcaption>
 
 **L’emblème de la révolte des rockerboys.** SAMURAI, c’était le groupe de chrome rock de Johnny Silverhand. La musique était leur arme contre les mégacorpos comme Arasaka et Militech, qui exploitaient les gens et les dépouillaient de leur humanité. Ce masque incarnait autrefois ce que les corpos redoutaient le plus : voir ceux d’en bas se dresser contre le système.
