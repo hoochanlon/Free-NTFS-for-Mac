@@ -21,6 +21,42 @@ final class HelpTextSelectionTests: XCTestCase {
         return view.subviews.flatMap { texts(in: $0) }
     }
 
+    func testFootnoteBalancesWrappedCreditsWithoutChangingLinkText() throws {
+        _ = NSApplication.shared
+        let group = """
+        Middle left: poem by [@不世出的作词家](https://example.com/poem)
+        Top-left GIF and bottom-right image shared by [@加把劲骑士Z](https://example.com/author)
+        [{icon:bilibili} Comments on 《赛博朋克：大卫，你太依赖“使俺胃舒坦”了》 ↗](https://example.com/video)
+        [{icon:bilibili} Comments on 《夜之城没有活着的传奇单王》 ↗](https://example.com/short)
+        """
+        let host = NSHostingView(rootView: HelpFootnoteContent(
+            groups: [group], highlights: [HelpTextHighlights()], activeGroup: nil
+        ))
+        host.setFrameSize(host.fittingSize)
+        host.layoutSubtreeIfNeeded()
+        let text = try XCTUnwrap(texts(in: host).first)
+        XCTAssertEqual(text.string, HelpInlineText.searchableString(group) as String)
+        let layout = try XCTUnwrap(text.layoutManager)
+        let container = try XCTUnwrap(text.textContainer)
+        layout.ensureLayout(for: container)
+        let origin = text.convert(text.textContainerOrigin, to: host).x
+        var widths: [CGFloat] = []
+        var lines: [String] = []
+        layout.enumerateLineFragments(forGlyphRange: layout.glyphRange(for: container)) { _, used, _, glyphs, _ in
+            // TextKit 的 usedRect 包含英文行尾空格，居中时不计入该空格。
+            XCTAssertEqual(origin + used.midX, host.bounds.midX, accuracy: 2)
+            widths.append(used.width)
+            let range = layout.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil)
+            lines.append((text.string as NSString).substring(with: range).trimmingCharacters(in: .whitespacesAndNewlines))
+        }
+        XCTAssertEqual(lines.count, 6, "只有长署名和长标题链接需要换行")
+        guard lines.count == 6 else { return }
+        XCTAssertGreaterThan(min(widths[1], widths[2]), max(widths[1], widths[2]) * 0.65)
+        XCTAssertEqual(lines[3], "\u{FFFC} Comments on")
+        XCTAssertEqual(lines[4], "《赛博朋克：大卫，你太依赖“使俺胃舒坦”了》 ↗")
+        XCTAssertEqual(lines[5], "\u{FFFC} Comments on 《夜之城没有活着的传奇单王》 ↗")
+    }
+
     func testFootnoteOnlyHandlesLinksWithoutSelectingText() throws {
         _ = NSApplication.shared
         var opened: [String] = []

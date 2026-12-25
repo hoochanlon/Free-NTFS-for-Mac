@@ -98,13 +98,23 @@ final class HelpTableTextMeasurement {
     private let container = NSTextContainer(size: NSSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude))
     let idealWidth: CGFloat
 
-    init(_ text: NSAttributedString) {
+    init(_ text: NSAttributedString, delegate: NSLayoutManagerDelegate? = nil) {
         storage = NSTextStorage(attributedString: text)
         container.lineFragmentPadding = 0
+        layout.delegate = delegate
         layout.addTextContainer(container)
         storage.addLayoutManager(layout)
         layout.ensureLayout(for: container)
         idealWidth = ceil(layout.usedRect(for: container).width)
+    }
+
+    func fitsInTwoLines(width: CGFloat) -> Bool {
+        _ = size(for: width, minimumHeight: 0)
+        var lines = 0
+        layout.enumerateLineFragments(forGlyphRange: layout.glyphRange(for: container)) { _, _, _, _, _ in
+            lines += 1
+        }
+        return lines == 2
     }
 
     func size(for width: CGFloat?, minimumHeight: CGFloat) -> CGSize {

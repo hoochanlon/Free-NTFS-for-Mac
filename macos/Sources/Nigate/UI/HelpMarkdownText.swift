@@ -8,6 +8,7 @@ struct HelpMarkdownText: NSViewRepresentable {
     var color: NSColor = .labelColor
     var lineSpacing: CGFloat = 0
     var alignment: NSTextAlignment = .left
+    var balancedWrapWidth: CGFloat?
     var reportsIdealWidth = false
     var allowsSelection = true
     var underlinesLinks = true
@@ -25,7 +26,13 @@ struct HelpMarkdownText: NSViewRepresentable {
         Coordinator()
     }
 
-    final class Coordinator {
+    final class Coordinator: NSObject, NSLayoutManagerDelegate {
+        var blockedBreaks = IndexSet()
+
+        func layoutManager(_ layoutManager: NSLayoutManager, shouldBreakLineByWordBeforeCharacterAt index: Int) -> Bool {
+            !blockedBreaks.contains(index)
+        }
+
         var highlights = HelpTextHighlights()
         var foregroundColors: [NSRange: NSColor] = [:]
         var isLiteral = false
@@ -33,6 +40,7 @@ struct HelpMarkdownText: NSViewRepresentable {
         var fontSize: CGFloat = 0
         var lineSpacing: CGFloat = -1
         var alignment: NSTextAlignment = .natural
+        var balancedWrapWidth: CGFloat?
         var tableMeasurement: HelpTableTextMeasurement?
     }
 
@@ -92,13 +100,22 @@ struct HelpMarkdownText: NSViewRepresentable {
             || context.coordinator.fontSize != font.pointSize
             || context.coordinator.lineSpacing != lineSpacing
             || context.coordinator.alignment != alignment
+            || context.coordinator.balancedWrapWidth != balancedWrapWidth
             || (context.coordinator.tableMeasurement != nil) != reportsIdealWidth
         if changed {
             let parsed = isLiteral ? NSAttributedString(string: source) : HelpInlineText.parse(source)
-            let text = Self.attributed(parsed, font: font, color: color, lineSpacing: lineSpacing, alignment: alignment)
+            let coordinator = context.coordinator
+            coordinator.blockedBreaks.removeAll()
+            let text = attributed(parsed, coordinator: coordinator)
+            // 屏幕和独立测量容器使用同一套断行规则，不改动其他正文的排版代理。
+            let delegate = coordinator.blockedBreaks.isEmpty ? nil : coordinator
+            if balancedWrapWidth != nil || coordinator.balancedWrapWidth != nil {
+                view.layoutManager?.delegate = delegate
+            }
             view.textStorage?.setAttributedString(text)
-            context.coordinator.isLiteral = isLiteral
-            context.coordinator.tableMeasurement = reportsIdealWidth ? HelpTableTextMeasurement(text) : nil
+            coordinator.balancedWrapWidth = balancedWrapWidth
+            coordinator.isLiteral = isLiteral
+            coordinator.tableMeasurement = reportsIdealWidth ? HelpTableTextMeasurement(text, delegate: delegate) : nil
             context.coordinator.source = source
             context.coordinator.fontSize = font.pointSize
             context.coordinator.lineSpacing = lineSpacing
@@ -144,13 +161,28 @@ struct HelpMarkdownText: NSViewRepresentable {
         return CGSize(width: width, height: height)
     }
 
-    private static func attributed(
-        _ parsed: NSAttributedString,
-        font: NSFont,
-        color: NSColor,
-        lineSpacing: CGFloat,
-        alignment: NSTextAlignment
-    ) -> NSAttributedString {
+    // 说明在标题前时从左书名号换行；日文等把说明放在标题后，图标留在标题行。
+    private func titleBreak(in text: NSAttributedString, width: CGFloat) -> Int? {
+        let string = text.string as NSString
+        let title = string.range(of: "《[^》]+》|«[^»]+»|「[^」]+」|‘[^’]+’", options: .regularExpression)
+        guard title.location != NSNotFound else { return nil }
+        let prefix = NSRange(location: 0, length: title.location)
+        let suffix = NSRange(location: NSMaxRange(title), length: string.length - NSMaxRange(title))
+        let split: Int
+        if string.rangeOfCharacter(from: .alphanumerics, range: prefix).location != NSNotFound {
+            split = title.location
+        } else if string.rangeOfCharacter(from: .alphanumerics, range: suffix).location != NSNotFound {
+            split = string.rangeOfCharacter(from: .whitespaces.inverted, range: suffix).location
+        } else {
+            return nil
+        }
+        let first = text.attributedSubstring(from: NSRange(location: 0, length: split))
+        let second = text.attributedSubstring(from: NSRange(location: split, length: text.length - split))
+        guard first.size().width <= width, second.size().width <= width else { return nil }
+        return split
+    }
+
+    private func attributed(_ parsed: NSAttributedString, coordinator: Coordinator) -> NSAttributedString {
         let paragraph = NSMutableParagraphStyle()
         paragraph.lineSpacing = lineSpacing
         paragraph.alignment = alignment
@@ -171,6 +203,30 @@ struct HelpMarkdownText: NSViewRepresentable {
         // AppKit 按段首字符确定对齐方式，替换图标后再把段落样式应用到附件和正文。
         let renderedRange = NSRange(location: 0, length: result.length)
         result.addAttribute(.paragraphStyle, value: paragraph, range: renderedRange)
+        if let width = balancedWrapWidth {
+            // 各条署名单独排版；不插入换行符，以保留链接和搜索范围。
+            (result.string as NSString).enumerateSubstrings(in: renderedRange, options: [.byParagraphs, .substringNotRequired]) {
+                _, range, paragraphRange, _ in
+                let content = result.attributedSubstring(from: range)
+                let line = HelpTableTextMeasurement(content)
+                guard line.idealWidth > width, line.idealWidth <= 2 * width else { return }
+                if let split = titleBreak(in: content, width: width) {
+                    // TextKit 从行尾回溯断点，跳过第二行内部的候选位置。
+                    coordinator.blockedBreaks.insert(integersIn: (range.location + split + 1)..<NSMaxRange(range))
+                    return
+                }
+                // 在中点附近给词语和标点留出余量，若仍需三行则逐步放宽。
+                var target = ceil(line.idealWidth / 2) + 2 * font.pointSize
+                while target < width, !line.fitsInTwoLines(width: target) { target += font.pointSize }
+                guard target < width else { return }
+                let style = NSMutableParagraphStyle()
+                style.setParagraphStyle(paragraph)
+                style.firstLineHeadIndent = (width - target) / 2
+                style.headIndent = style.firstLineHeadIndent
+                style.tailIndent = -style.headIndent
+                result.addAttribute(.paragraphStyle, value: style, range: paragraphRange)
+            }
+        }
         // 显式的富文本提示优先于 displaysLinkToolTips；只移除气泡，保留链接和正文。
         result.removeAttribute(.toolTip, range: renderedRange)
         return result

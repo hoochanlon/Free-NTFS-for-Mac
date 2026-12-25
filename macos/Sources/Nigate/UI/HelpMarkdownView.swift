@@ -456,9 +456,11 @@ struct HelpFootnoteContent: View {
 
     // 浮窗会尝试撑满可用高度。先按最长一行限宽，再用换行后的实际高度决定是否滚动。
     private struct FootnoteLayout: Layout {
+        static let maxWidth: CGFloat = 336
+
         func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
             guard let content = subviews.first else { return .zero }
-            let width = min(336, ceil(content.sizeThatFits(.unspecified).width))
+            let width = min(Self.maxWidth, ceil(content.sizeThatFits(.unspecified).width))
             let height = content.sizeThatFits(ProposedViewSize(width: width, height: nil)).height
             return CGSize(width: width, height: min(228, ceil(height)))
         }
@@ -474,8 +476,8 @@ struct HelpFootnoteContent: View {
                 if i > 0 { Divider().frame(maxWidth: 96) }
                 HelpMarkdownText(
                     source: groups[i], font: .preferredFont(forTextStyle: .callout),
-                    lineSpacing: 4, alignment: .center, reportsIdealWidth: true,
-                    allowsSelection: false, underlinesLinks: false, highlights: highlights[i]
+                    lineSpacing: 4, alignment: .center, balancedWrapWidth: FootnoteLayout.maxWidth,
+                    reportsIdealWidth: true, allowsSelection: false, underlinesLinks: false, highlights: highlights[i]
                 )
                 .id(i)
             }
