@@ -1,10 +1,9 @@
-# Nigate v6.1.0
+# Nigate v6.1.6
 
-### What’s new since v5.6.7
+### What’s new since v6.1.0
 
-- **Password storage:** Use your password once, keep it encrypted in memory until you quit, or save it in macOS Keychain.
-- **NTFS dependencies:** Run `nigate -i` to install them or `nigate -u` to remove them.
-- **Uninstall options:** Use `nigate --uninstall-cli` to remove only the CLI link or `nigate --uninstall` to remove the app.
-- **Experimental features:** Settings now explains why FSKit and system authorization are unavailable.
-- **Dynamic Island:** Device disconnection alerts now use mint green. Only errors appear in red.
-- **Cyberpunk: Edgerunners:** The in-app Help guide now features an illustrated tribute to David Martinez.
+- **Content advisory:** The *Cyberpunk: Edgerunners* tribute in the in-app Help guide now opens with a 16+ age recommendation, content warning icons, and a flashing lights warning.
+- **Image transitions:** Selected images of David and Lucy now crossfade automatically unless you turn on Reduce Motion in macOS.
+- **Story corrections:** The tribute now more accurately describes what happened after Gloria’s accident and why David first got the Sandevistan implant.
+- **Sources and credits:** The tribute now identifies the source of the anime stills and makes the poem credit and links to community contributions easier to find.
+- **Footnote layout:** Long credits and linked titles now wrap more evenly, with each line centered.
