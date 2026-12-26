@@ -112,7 +112,14 @@ struct DeviceNotice {
         Key(action: action, identities: identities, phase: phase)
     }
 
-    private var list: String { names.joined(separator: L10n.t("messages.nameListSeparator")) }
+    private var list: String {
+        let separator = L10n.t("messages.nameListSeparator")
+        // 同盘多卷只显示一次父盘号，同名卷仍保留各自的分区号。
+        if let first = targets.first, first.parent != nil, targets.allSatisfy({ $0.parent == first.parent }) {
+            return first.path(to: targets.map(\.label).joined(separator: separator))
+        }
+        return names.joined(separator: separator)
+    }
 
     var cancellation: Result {
         let message = L10n.t("messages.cancelled", ["action": title])
@@ -304,11 +311,15 @@ extension AppModel {
     enum DeviceActionOutcome { case succeeded, cancelled, failed, skipped }
 
     // 自动挂载只占用当前卷，卷间优先让已预留的手动任务接手。
-    func runAutomaticMount(_ device: NTFSDevice, remaining: ArraySlice<NTFSDevice>) async {
+    func runAutomaticMount(
+        _ device: NTFSDevice, remaining: ArraySlice<NTFSDevice>, batch: BatchNotice?
+    ) async -> DeviceActionOutcome {
+        var outcome = DeviceActionOutcome.skipped
         await scanQueue.withAccess {
-            await self.runLocked(.mount, device, remaining: remaining, owner: nil)
+            outcome = await self.runLocked(.mount, device, remaining: remaining, owner: nil, batch: batch)
         }
         await resumeDeviceRefresh(applyAutoMount: false)
+        return outcome
     }
 
     @discardableResult
@@ -327,16 +338,9 @@ extension AppModel {
             clearBusy(busyKey)
         }
 
-        let progress = deviceExecutionChanged(action, on: device, remaining: remaining)
         let service = MountService(
             backend: settings.mountBackend,
-            executionChanged: { [weak self] executing in
-                // 首次真正执行才上屏，卷间刷新和再次授权不收起。其他进度显示仍逐卷更新。
-                if executing, let self, let batch, !self.islandBatches.contains(where: { $0.id == batch.id }) {
-                    self.islandBatches.append(batch)
-                }
-                progress(executing)
-            },
+            executionChanged: deviceExecutionChanged(action, on: device, remaining: remaining, batch: batch),
             rejectPassword: { [weak self] in
                 guard let self else { throw AppError.cancelled }
                 try await self.forgetPassword()
@@ -384,16 +388,20 @@ extension AppModel {
     }
 
     func deviceExecutionChanged(
-        _ action: DeviceAction, on device: NTFSDevice, remaining: ArraySlice<NTFSDevice> = []
+        _ action: DeviceAction, on device: NTFSDevice, remaining: ArraySlice<NTFSDevice> = [],
+        batch: BatchNotice? = nil
     ) -> @MainActor (Bool) -> Void {
         let progress = executionProgress(action, on: device, remaining: remaining)
-        guard action == .repair else { return progress }
         // 只有服务完成授权、首次开始修复才固定只读；等待或取消密码不改变偏好。
         var didStart = false
         return { [weak self] executing in
-            if executing && !didStart {
+            if executing, !didStart, let self {
                 didStart = true
-                self?.keepReadOnly(device)
+                // 首次真正执行才上屏，卷间刷新和再次授权不收起。其他进度显示仍逐卷更新。
+                if let batch, !self.islandBatches.contains(where: { $0.id == batch.id }) {
+                    self.islandBatches.append(batch)
+                }
+                if action == .repair { self.keepReadOnly(device) }
             }
             progress(executing)
         }

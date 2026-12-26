@@ -71,7 +71,7 @@ extension AppModel {
         }
     }
 
-    /// 只在开始执行时决定灵动岛是否展示。显式批量由整批接管，不能为每一卷
+    /// 只在开始执行时决定灵动岛是否展示。批量操作由整批接管，不能为每一卷
     /// 占用单卷的时间窗，也不能在整批被过滤时退回到逐卷提示。
     private func islandTarget(_ action: DeviceAction, on device: NTFSDevice) -> BottomProgressSession.IslandTarget {
         if islandBatches.contains(where: {

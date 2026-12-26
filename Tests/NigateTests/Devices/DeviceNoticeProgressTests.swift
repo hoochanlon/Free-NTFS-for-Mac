@@ -403,6 +403,89 @@ final class DeviceNoticeProgressTests: XCTestCase {
         XCTAssertNil(model.progressHint)
     }
 
+    func testAutomaticMountKeepsOneIslandNoticeAcrossSiblingVolumes() async {
+        let model = makeModel()
+        var first = noticeDevice("disk4s2", name: "Untitled")
+        var second = noticeDevice("disk4s3", name: "Untitled 1")
+        first.isReadOnly = true
+        second.isReadOnly = true
+        model.devices = [first, second]
+        let title = L10n.t("devices.mountAll")
+        let names = "disk4 › Untitled" + L10n.t("messages.nameListSeparator") + "Untitled 1"
+        var received: [DeviceNotice.Result] = []
+        let subscription = model.deviceResults.sink { received.append($0) }
+        defer { subscription.cancel() }
+        var batchIDs = Set<UUID>()
+        let completed = await model.runAutomaticMounts(model.devices) { device, remaining, batch in
+            guard let batch else { XCTFail("同盘应复用批量提示"); return .failed }
+            batchIDs.insert(batch.id)
+            let progress = model.deviceExecutionChanged(.mount, on: device, remaining: remaining, batch: batch)
+            if device == first { XCTAssertNil(model.islandProgress) }
+            progress(true)
+            XCTAssertEqual(model.islandProgress?.text, "\(title) · 2\n\(names)")
+            XCTAssertEqual(model.islandProgress?.key.identities, [first.identity, second.identity])
+            XCTAssertTrue(model.islandProgress?.isBatch == true)
+            XCTAssertNotNil(model.progressHint)
+            progress(false)
+            XCTAssertNil(model.progressHint)
+            XCTAssertEqual(model.islandProgress?.text, batch.notice.progress)
+            XCTAssertTrue(received.isEmpty)
+            return .succeeded
+        }
+        XCTAssertTrue(completed)
+        XCTAssertEqual(batchIDs.count, 1)
+        XCTAssertEqual(received.map(\.text), ["\(title) · ✓ 2/2\n\(names)"])
+        XCTAssertTrue(model.islandBatches.isEmpty)
+        XCTAssertNil(model.islandProgress)
+        XCTAssertFalse(model.deviceNoticeWindow.deadlines.keys.contains { $0.identities.count == 1 })
+    }
+
+    func testAutomaticMountOnlyGroupsPendingSiblingsAndPreservesOrder() async {
+        let model = makeModel()
+        let sibling = noticeDevice("disk4s2", name: "Backup")
+        let excluded = noticeDevice("disk5s2", name: "Keep read-only")
+        let pending = [a, b, sibling]
+        model.devices = pending + [excluded]
+        var order: [String] = []
+        var received: [DeviceNotice.Result] = []
+        let subscription = model.deviceResults.sink { received.append($0) }
+        defer { subscription.cancel() }
+        let completed = await model.runAutomaticMounts(pending) { device, remaining, batch in
+            order.append(device.disk)
+            XCTAssertEqual(Array(remaining), Array(pending.dropFirst(order.count)))
+            if device == self.b {
+                XCTAssertNil(batch)
+                XCTAssertTrue(model.islandBatches.isEmpty)
+            } else {
+                XCTAssertEqual(batch?.notice.identities, [self.a.identity, sibling.identity])
+                XCTAssertEqual(batch?.notice.names, ["disk4 › Backup (disk4s1)", "disk4 › Backup (disk4s2)"])
+            }
+            let progress = model.deviceExecutionChanged(.mount, on: device, remaining: remaining, batch: batch)
+            progress(true)
+            progress(false)
+            return device == sibling ? .skipped : .succeeded
+        }
+        XCTAssertTrue(completed)
+        XCTAssertEqual(order, pending.map(\.disk))
+        XCTAssertEqual(received.map(\.key.phase), [.summary(succeeded: 1, cancelled: 0, hasFailure: false)])
+        XCTAssertNil(model.islandProgress)
+    }
+
+    func testAutomaticMountHonorsCancellationHintsAndIgnoresSkippedBatches() async {
+        let model = makeModel()
+        let targets = [a, noticeDevice("disk4s2", name: "Data")]
+        var received: [DeviceNotice.Result] = []
+        let subscription = model.deviceResults.sink { received.append($0) }
+        defer { subscription.cancel() }
+        _ = await model.runAutomaticMounts(targets) { _, _, _ in .skipped }
+        _ = await model.runAutomaticMounts(targets) { _, _, _ in .cancelled }
+        XCTAssertTrue(received.isEmpty)
+        model.settings.dynamicIslandCancellationHints = true
+        _ = await model.runAutomaticMounts(targets) { _, _, _ in .cancelled }
+        XCTAssertEqual(received.map(\.key.phase), [.cancelled])
+        XCTAssertTrue(model.islandBatches.isEmpty)
+    }
+
     func testWholeBatchDeduplicatesOnceWithoutReservingIndividualWindows() {
         let model = makeModel()
         for targets in [[a, b], [b, a]] {

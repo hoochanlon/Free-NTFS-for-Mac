@@ -1,9 +1,6 @@
-# Nigate v6.1.6
+# Nigate v6.1.8
 
-### What’s new since v6.1.0
+### What’s new since v6.1.6
 
-- **Content advisory:** The *Cyberpunk: Edgerunners* tribute in the in-app Help guide now opens with a 16+ age recommendation, content warning icons, and a flashing lights warning.
-- **Image transitions:** Selected images of David and Lucy now crossfade automatically unless you turn on Reduce Motion in macOS.
-- **Story corrections:** The tribute now more accurately describes what happened after Gloria’s accident and why David first got the Sandevistan implant.
-- **Sources and credits:** The tribute now identifies the source of the anime stills and makes the poem credit and links to community contributions easier to find.
-- **Footnote layout:** Long credits and linked titles now wrap more evenly, with each line centered.
+- **Grouped Dynamic Island notifications:** When you connect a drive and Nigate automatically switches multiple NTFS volumes to read/write mode, the Dynamic Island now shows one progress notification for the drive instead of one per volume.
+- **Clearer results:** A single summary shows how many volumes switched successfully (for example, `2/2`). It lists the drive identifier once and adds partition identifiers to tell identically named volumes apart.

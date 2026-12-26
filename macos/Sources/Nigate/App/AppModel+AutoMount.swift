@@ -11,8 +11,12 @@ final class AutoMountSession {
     var deferredForDialog = false
     fileprivate var queuedExplicit = false
 
+    // 错误弹窗会中断本轮调度。只保留提示的统计，恢复时仍由新扫描决定能挂哪些卷。
+    fileprivate var pausedBatches: [String: AutomaticMountBatch] = [:]
+
     func prune(devices: [NTFSDevice]) {
         attempted = AutoMount.pruningStale(attempted, devices: devices)
+        pausedBatches = pausedBatches.filter { parent, _ in devices.contains { $0.parentDisk == parent } }
     }
 
     // 手动操作优先。卸载、推出失败或取消授权都不能被排队中的自动挂载立即反转。
@@ -33,6 +37,18 @@ final class AutoMountSession {
         let until = Date().addingTimeInterval(90)
         cooldown[device.identity] = until
         cooldown[device.disk] = until
+    }
+}
+
+/// 仅合并同盘的灵动岛提示，不预留整盘，也不改变挂载顺序。
+private struct AutomaticMountBatch {
+    let batch: AppModel.BatchNotice
+    var outcomes: [String: AppModel.DeviceActionOutcome] = [:]
+    var remaining: Set<String> { batch.notice.identities.subtracting(outcomes.keys) }
+
+    init(_ targets: [NTFSDevice]) {
+        let notice = DeviceNotice(batch: .mount, title: L10n.t("devices.mountAll"), targets: targets)
+        batch = AppModel.BatchNotice(id: UUID(), notice: notice)
     }
 }
 
@@ -105,22 +121,81 @@ extension AppModel {
                 }
                 return true
             }
-            for index in pending.indices {
-                guard canAutoMountNow else { return }
+            let completed = await runAutomaticMounts(pending) { original, remaining, batch in
                 // 复核排队前的身份和当前挂载状态。不能把旧任务转给复用盘号的新卷，
                 // 也不能把刚被用户卸载或预留给批量操作的卷自动挂回来。
-                guard let device = currentDevice(matching: pending[index]),
+                guard let device = currentDevice(matching: original),
                       !conflicts(.mount, on: device), !transitions.isPinned(device.devicePath),
                       !AutoMount.isManuallyReadOnly(device, settings: settings),
-                      !device.needsMount || AutoMount.isNameCollisionLeftover(device, among: devices) else { continue }
+                      !device.needsMount || AutoMount.isNameCollisionLeftover(device, among: devices) else { return .skipped }
                 let keys = keysFor(device)
                 autoMount.attempted.formUnion(keys)
                 // 队列等待期间已变成读写，不能再卸再挂。
-                if device.isReadWrite { continue }
+                if device.isReadWrite { return .skipped }
                 autoMount.inProgress.formUnion(keys)
                 defer { autoMount.inProgress.subtract(keys) }
-                await runAutomaticMount(device, remaining: pending[(index + 1)...])
+                return await runAutomaticMount(device, remaining: remaining, batch: batch)
             }
+            if !completed { return }
         } while AutoMount.shouldContinue(queued: autoMount.queued) && quitPhase == .idle
+    }
+
+    // 返回 false 表示当前调度需要让位，不能立即进入下一轮自动挂载。
+    func runAutomaticMounts(
+        _ pending: [NTFSDevice],
+        mount: @MainActor (NTFSDevice, ArraySlice<NTFSDevice>, BatchNotice?) async -> DeviceActionOutcome
+    ) async -> Bool {
+        let groups = Dictionary(grouping: pending, by: \.parentDisk)
+        var batches = autoMount.pausedBatches
+        autoMount.pausedBatches.removeAll()
+        // 用户处理弹窗期间可能手动操作或换盘。只有剩余目标完全相同才能接续旧提示。
+        for (disk, paused) in batches where paused.remaining != Set(groups[disk, default: []].map(\.identity)) {
+            finishAutomaticBatch(paused)
+            batches.removeValue(forKey: disk)
+        }
+        for (disk, targets) in groups where targets.count > 1 && batches[disk] == nil {
+            batches[disk] = AutomaticMountBatch(targets)
+        }
+
+        for index in pending.indices {
+            guard canAutoMountNow else {
+                for (disk, paused) in batches where !paused.outcomes.isEmpty {
+                    if autoMount.deferredForDialog {
+                        islandBatches.removeAll { $0.id == paused.batch.id }
+                        autoMount.pausedBatches[disk] = paused
+                    } else {
+                        finishAutomaticBatch(paused)
+                    }
+                }
+                return false
+            }
+            let target = pending[index]
+            let disk = target.parentDisk
+            let remaining = pending[(index + 1)...]
+            let outcome = await mount(target, remaining, batches[disk]?.batch)
+            guard var group = batches[disk] else { continue }
+            group.outcomes[target.identity] = outcome
+            if group.remaining.isEmpty {
+                finishAutomaticBatch(group)
+                batches.removeValue(forKey: disk)
+            } else {
+                // 交错排列时不能用上一块盘的批量进度遮住下一块盘。
+                if remaining.first?.parentDisk != disk {
+                    islandBatches.removeAll { $0.id == group.batch.id }
+                }
+                batches[disk] = group
+            }
+        }
+        return true
+    }
+
+    private func finishAutomaticBatch(_ group: AutomaticMountBatch) {
+        defer { islandBatches.removeAll { $0.id == group.batch.id } }
+        let outcomes = group.outcomes.values
+        guard outcomes.contains(where: { $0 != .skipped }) else { return }
+        publishBatchResult(group.batch.notice,
+                           succeeded: outcomes.count { $0 == .succeeded },
+                           cancelled: outcomes.count { $0 == .cancelled },
+                           skipped: outcomes.count { $0 == .skipped } + group.remaining.count)
     }
 }

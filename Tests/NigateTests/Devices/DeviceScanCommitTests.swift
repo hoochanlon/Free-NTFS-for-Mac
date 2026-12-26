@@ -319,6 +319,34 @@ final class DeviceOperationCoordinationTests: XCTestCase {
         XCTAssertEqual(model.devices, [replacement])
     }
 
+    func testAutomaticMountSummarizesSiblingFailuresOnceAfterDialog() async {
+        let a = device("disk901s1"), b = device("disk901s2")
+        let model = makeModel([a, b])
+        let summary = expectation(description: "两个卷都执行后再汇总")
+        var results: [DeviceNotice.Result] = []
+        let subscription = model.deviceResults.sink { result in
+            results.append(result)
+            summary.fulfill()
+        }
+        defer { subscription.cancel() }
+        var readbacks = [Set<String>]()
+        model.scanQueue.scanner = { [weak model] _ in
+            readbacks.append(model?.busyDisks ?? [])
+            return [a, b]
+        }
+        await model.applyAutoMount(explicit: false)
+        XCTAssertNotNil(model.alert)
+        XCTAssertTrue(results.isEmpty)
+        XCTAssertTrue(model.islandBatches.isEmpty)
+        model.alert = nil
+        await fulfillment(of: [summary], timeout: 2)
+        XCTAssertEqual(readbacks, [[a.devicePath], [b.devicePath]])
+        let notice = DeviceNotice(batch: .mount, title: L10n.t("devices.mountAll"), targets: [a, b])
+        XCTAssertEqual(results, [notice.summary(succeeded: 0, cancelled: 0)])
+        XCTAssertTrue(results.first?.isError == true)
+        XCTAssertTrue(model.islandBatches.isEmpty)
+    }
+
     func testAutoMountResumesAfterDialogWithoutRepeatingFailedVolume() async {
         let a = device("disk901s1"), b = device("disk902s1")
         let model = makeModel([a, b])
