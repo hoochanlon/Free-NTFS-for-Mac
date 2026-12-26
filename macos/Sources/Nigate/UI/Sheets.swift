@@ -531,6 +531,97 @@ struct WindowConfirmCard: View {
     }
 }
 
+extension View {
+    /// 挂载超时由窗口和托盘内的卡片展示，其他提示仍使用系统弹窗。
+    func standardAppAlert(_ binding: Binding<AppAlert?>, enabled: Bool = true) -> some View {
+        let alert = binding.wrappedValue
+        let presented = enabled && alert != nil && alert?.mountTimeoutVolume == nil
+        func dismiss() {
+            guard presented, binding.wrappedValue?.id == alert?.id else { return }
+            binding.wrappedValue = nil
+        }
+        return self.alert(alert?.title ?? "", isPresented: Binding(
+            get: { presented }, set: { if !$0 { dismiss() } }
+        )) {
+            Button(L10n.t("dialog.ok"), role: .cancel) { dismiss() }
+        } message: {
+            Text(alert?.message ?? "")
+        }
+    }
+}
+
+struct MountTimeoutCard: View {
+    @EnvironmentObject private var model: AppModel
+    let alert: AppAlert
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(spacing: 12) {
+                Image(systemName: "clock.badge.exclamationmark")
+                    .font(.system(size: 22, weight: .medium))
+                    .foregroundStyle(.orange)
+                    .frame(width: 44, height: 44)
+                    .background(.orange.opacity(0.12), in: Circle())
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(alert.title)
+                        .font(.title2.weight(.semibold))
+                        .accessibilityAddTraits(.isHeader)
+                    Text(alert.message).dialogMessageStyle()
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            }
+            if let volume = alert.mountTimeoutVolume {
+                HStack(spacing: 8) {
+                    Image(systemName: "externaldrive.fill")
+                        .foregroundStyle(Color.accentColor)
+                        .accessibilityHidden(true)
+                    Text(verbatim: volume)
+                        .font(.body.weight(.medium))
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                        .textSelection(.enabled)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 9)
+                .background(Color.primary.opacity(0.055), in: RoundedRectangle(cornerRadius: 8))
+            }
+            VStack(alignment: .leading, spacing: 11) {
+                hint("macwindow", "messages.mountTimeout.closeApps")
+                hint("lock.shield", "messages.mountTimeout.permissions")
+                hint("power", "messages.mountTimeout.windows")
+            }
+            Button(action: dismiss) {
+                Text(L10n.t("dialog.ok")).frame(minWidth: 64)
+            }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.large)
+            .keyboardShortcut(.defaultAction)
+            .frame(maxWidth: .infinity, alignment: .trailing)
+        }
+        .onExitCommand(perform: dismiss)
+    }
+
+    private func hint(_ symbol: String, _ key: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Image(systemName: symbol)
+                .foregroundStyle(.secondary)
+                .frame(width: 18)
+                .accessibilityHidden(true)
+            Text(L10n.t(key))
+                .lineSpacing(2)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .font(.body)
+    }
+
+    private func dismiss() {
+        guard model.alert?.id == alert.id else { return }
+        model.alert = nil
+    }
+}
+
 struct SheetConfirmationButtons<Buttons: View>: View {
     var spacing: CGFloat? = nil
     @ViewBuilder let buttons: Buttons
@@ -577,8 +668,8 @@ struct QuitConfirmSheet: View {
     }
 }
 
-private extension View {
-    func dialogMessageStyle() -> some View {
+extension View {
+    fileprivate func dialogMessageStyle() -> some View {
         font(.body)
             .foregroundStyle(.secondary)
     }

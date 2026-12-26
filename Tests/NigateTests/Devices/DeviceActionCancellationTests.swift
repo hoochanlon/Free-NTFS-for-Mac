@@ -1,4 +1,5 @@
 import Combine
+import SwiftUI
 import XCTest
 @testable import Nigate
 
@@ -42,6 +43,55 @@ final class DeviceActionCancellationTests: XCTestCase {
         DeviceNotice(batch: .mount, title: "Mount", targets: [
             device(name: "A", uuid: "volume-a"), device("disk902s1", name: "B", uuid: "volume-b")
         ])
+    }
+
+    func testMountTimeoutIdentifiesTheVolumeAndDoesNotReplaceOtherErrors() {
+        withModel(.zhCN) { model in
+            let target = device("disk4s2", name: "Untitled")
+            model.devices = [target, device("disk4s3", name: "Untitled")]
+            let alert = model.deviceErrorAlert(AppError.mountTimeout(seconds: 30), on: target)
+            XCTAssertEqual(alert.kind, .error)
+            XCTAssertEqual(alert.mountTimeoutVolume, "disk4 › Untitled (disk4s2)")
+            XCTAssertEqual(alert.title, "读写挂载超时")
+            XCTAssertTrue(alert.message.contains("30 秒"))
+            model.alert = alert
+            XCTAssertTrue(model.hasPresentedDialog)
+            model.alert = nil
+            XCTAssertFalse(model.hasPresentedDialog)
+
+            let generic = model.deviceErrorAlert(AppError.timeout("test timeout"), on: target)
+            XCTAssertNil(generic.mountTimeoutVolume)
+            XCTAssertEqual(generic.message, "test timeout")
+            let dirty = model.deviceErrorAlert(AppError.uncleanVolume, on: target)
+            XCTAssertNil(dirty.mountTimeoutVolume)
+            XCTAssertEqual(dirty.message, L10n.t("messages.mountUnclean"))
+        }
+    }
+
+    func testLocalizedMountTimeoutFitsWindowAndTray() {
+        _ = NSApplication.shared
+        for language in AppLanguage.allCases where language != .system {
+            withModel(language) { model in
+                let target = device(name: String(repeating: "Long volume name ", count: 8))
+                let alert = model.deviceErrorAlert(AppError.mountTimeout(seconds: 47), on: target)
+                XCTAssertTrue(alert.message.contains("47"), language.rawValue)
+                XCTAssertFalse(alert.message.contains("{seconds}"))
+                for key in ["messages.operationTimeout", "messages.mountTimeout.title",
+                            "messages.mountTimeout.closeApps", "messages.mountTimeout.permissions",
+                            "messages.mountTimeout.windows", "dialog.ok"] {
+                    XCTAssertFalse(L10n.t(key).isEmpty, "\(language): \(key)")
+                    XCTAssertNotEqual(L10n.t(key), key, "\(language): \(key)")
+                }
+                for width in [CGFloat(480), TrayLayout.width] {
+                    let card = MountTimeoutCard(alert: alert).padding(24).frame(width: width)
+                        .fixedSize(horizontal: false, vertical: true).environmentObject(model)
+                    let size = NSHostingView(rootView: card).fittingSize
+                    XCTAssertEqual(size.width, width, accuracy: 1, language.rawValue)
+                    XCTAssertGreaterThan(size.height, 0)
+                    XCTAssertLessThan(size.height, WindowLayout.minHeight, language.rawValue)
+                }
+            }
+        }
     }
 
     func testCancellationHintsRequireBothSwitchesAndPreserveExistingToast() {

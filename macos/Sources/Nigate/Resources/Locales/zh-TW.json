@@ -554,6 +554,14 @@
   "messages": {
     "processing": "處理中…",
     "mountSuccess": "卷宗「{name}」已掛載為讀寫模式",
+    "operationTimeout": "操作逾時",
+    "mountTimeout": {
+      "title": "讀寫掛載逾時",
+      "summary": "等待 {seconds} 秒後，已取消此次掛載。",
+      "closeApps": "關閉正在使用此卷宗的 App 和 Finder 視窗，然後再試一次。",
+      "permissions": "在「系統設定 → 隱私權與安全性」中，檢查 Nigate 能否取用卸除式卷宗。",
+      "windows": "如果 Windows 已啟用快速啟動，請將裝置接回該電腦，完全關機後再試一次。"
+    },
     "fsKitMountReadOnlySuccess": "卷宗「{name}」已透過 {backend} 掛載為唯讀模式",
     "fsKitMountReadWriteSuccess": "卷宗「{name}」已透過 {backend} 掛載為讀寫模式",
     "fsKitMountReadOnlyFallback": "macOS 已將卷宗「{name}」掛載為唯讀模式，未能啟用寫入。",

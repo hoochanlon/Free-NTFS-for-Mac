@@ -495,6 +495,7 @@ struct MountService {
     // 超时后系统服务可能还在处理上一条请求，不能立刻换通道重发。
     private static func canRetryCommand(_ error: Error) -> Bool {
         if case AppError.timeout = error { return false }
+        if case AppError.mountTimeout = error { return false }
         return !isUserCancellation(error) && !(error is CancellationError)
     }
 
@@ -537,6 +538,8 @@ struct MountService {
         try await unmountUntilGone(device, password: &password, refreshKey: refreshKey, failure: failure)
     }
 
+    private static let ntfs3gMountTimeout: TimeInterval = 30
+
     /// 按占用情况让出 `新加卷` / `新加卷 1`。撞车时再分配一次；已经是读写则视为成功。
     /// 脏卷先 ntfsfix 一次再挂；修完仍失败才把 unclean 映射给界面。
     private func attachNTFS3G(
@@ -562,8 +565,8 @@ struct MountService {
                     password: &password
                 )
                 return true
-            } catch AppError.timeout(_) {
-                throw AppError.timeout("挂载操作超时（10秒），操作已取消以防止卡死。可能的原因：1) 文件系统处于脏状态（如果该 NTFS 卷曾在启用了快速启动的 Windows 电脑上使用，请将设备接回该电脑，完全关闭 Windows 后再试）；2) 该卷被其他程序占用；3) 系统权限问题。")
+            } catch AppError.timeout {
+                throw AppError.mountTimeout(seconds: Int(Self.ntfs3gMountTimeout))
             } catch AppError.cancelled where recovered {
                 throw CancelledAfterRepair()
             } catch where !Self.isUserCancellation(error) {
@@ -596,7 +599,8 @@ struct MountService {
             ["mkdir", "-p", mountPoint],
             password: &password,
             refreshKey: "messages.passwordDialog.mountDevice",
-            name: device.volumeName
+            name: device.volumeName,
+            timeout: Self.ntfs3gMountTimeout
         )
         let uid = getuid()
         let gid = getgid()
@@ -611,7 +615,7 @@ struct MountService {
             password: &password,
             refreshKey: "messages.passwordDialog.mountDeviceRetry",
             name: device.volumeName,
-            timeout: 10,
+            timeout: Self.ntfs3gMountTimeout,
             extraEnv: fuseEnv
         )
     }

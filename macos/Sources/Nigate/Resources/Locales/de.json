@@ -554,6 +554,14 @@
   "messages": {
     "processing": "Wird verarbeitet …",
     "mountSuccess": "„{name}“ wurde mit Lese- und Schreibzugriff aktiviert.",
+    "operationTimeout": "Zeitüberschreitung beim Ausführen des Vorgangs.",
+    "mountTimeout": {
+      "title": "Zeitüberschreitung beim Aktivieren",
+      "summary": "Die Aktivierung mit Schreibzugriff wurde nach {seconds} Sekunden abgebrochen.",
+      "closeApps": "Schließen Sie Apps und Finder-Fenster, die auf das Volume zugreifen, und versuchen Sie es erneut.",
+      "permissions": "Prüfen Sie unter „Systemeinstellungen → Datenschutz & Sicherheit“, ob Nigate auf Wechselmedien zugreifen darf.",
+      "windows": "Ist der Windows-Schnellstart aktiv, schließen Sie das Laufwerk wieder an den PC an und fahren Sie ihn vollständig herunter. Versuchen Sie es dann erneut."
+    },
     "fsKitMountReadOnlySuccess": "„{name}“ wurde über {backend} mit reinem Lesezugriff aktiviert.",
     "fsKitMountReadWriteSuccess": "„{name}“ wurde über {backend} mit Lese- und Schreibzugriff aktiviert.",
     "fsKitMountReadOnlyFallback": "macOS hat „{name}“ mit reinem Lesezugriff aktiviert. Der Schreibzugriff konnte nicht aktiviert werden.",

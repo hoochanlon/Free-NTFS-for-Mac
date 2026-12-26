@@ -554,6 +554,14 @@
   "messages": {
     "processing": "처리 중…",
     "mountSuccess": "‘{name}’ 볼륨을 읽기 및 쓰기 모드로 마운트했습니다",
+    "operationTimeout": "작업 시간이 초과되었습니다.",
+    "mountTimeout": {
+      "title": "읽기 및 쓰기 마운트 시간 초과",
+      "summary": "{seconds}초가 지나 마운트를 취소했습니다.",
+      "closeApps": "이 볼륨을 사용 중인 앱과 Finder 윈도우를 닫고 다시 시도하세요.",
+      "permissions": "시스템 설정 → 개인정보 보호 및 보안에서 Nigate가 이동식 볼륨에 접근할 수 있는지 확인하세요.",
+      "windows": "Windows에서 빠른 시작을 사용 중이라면 해당 PC에 드라이브를 다시 연결하고 PC를 완전히 종료한 후 다시 시도하세요."
+    },
     "fsKitMountReadOnlySuccess": "{backend}을(를) 사용해 ‘{name}’ 볼륨을 읽기 전용으로 마운트했습니다",
     "fsKitMountReadWriteSuccess": "{backend}을(를) 사용해 ‘{name}’ 볼륨을 읽기 및 쓰기 모드로 마운트했습니다",
     "fsKitMountReadOnlyFallback": "macOS가 ‘{name}’ 볼륨을 읽기 전용으로 마운트하여 쓰기를 활성화하지 못했습니다.",

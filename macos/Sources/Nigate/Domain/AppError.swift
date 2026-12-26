@@ -6,6 +6,7 @@ enum AppError: Error, Sendable {
     case incorrectPassword
     case passwordRequestInProgress
     case timeout(String)
+    case mountTimeout(seconds: Int)
     case missingTool(String)
     case macfuseMissing
     case ntfs3gMissing
@@ -34,6 +35,8 @@ extension AppError: LocalizedError {
         case .incorrectPassword: return L10n.t("messages.passwordError")
         case .passwordRequestInProgress: return "已有密码验证请求正在等待处理"
         case .timeout(let message): return message
+        case .mountTimeout(let seconds):
+            return L10n.t("messages.mountTimeout.summary", ["seconds": String(seconds)])
         case .missingTool(let name): return name
         case .macfuseMissing: return L10n.t("messages.macfuseMissing")
         case .ntfs3gMissing: return "未找到 ntfs-3g，请先安装依赖"

@@ -282,6 +282,24 @@ struct TrayPopoverView: View {
     }
 
     var body: some View {
+        Group {
+            if showsTrayAlert, let alert = model.alert, alert.mountTimeoutVolume != nil {
+                // 直接用面板承载卡片，单卷时也能随本地化文本撑开高度。
+                MountTimeoutCard(alert: alert)
+                    .padding(22)
+                    .frame(width: TrayLayout.width)
+            } else {
+                trayContent.dialogBackgroundLocked(showsTrayAlert)
+            }
+        }
+        .fixedSize(horizontal: true, vertical: true)
+        .id(model.languageStamp)
+        .background { SkinBackground(surface: .tray) }
+        .clipShape(RoundedRectangle(cornerRadius: TrayLayout.cornerRadius, style: .continuous))
+        .standardAppAlert($model.alert, enabled: showsTrayAlert)
+    }
+
+    private var trayContent: some View {
         VStack(spacing: 0) {
             chrome
             Divider()
@@ -297,22 +315,6 @@ struct TrayPopoverView: View {
             .padding(.vertical, 10)
         }
         .frame(width: TrayLayout.width)
-        .fixedSize(horizontal: true, vertical: true)
-        .id(model.languageStamp)
-        .background { SkinBackground(surface: .tray) }
-        .clipShape(RoundedRectangle(cornerRadius: TrayLayout.cornerRadius, style: .continuous))
-        .dialogBackgroundLocked(showsTrayAlert)
-        .alert(
-            model.alert?.title ?? "",
-            isPresented: Binding(
-                get: { showsTrayAlert },
-                set: { if !$0 { model.alert = nil } }
-            )
-        ) {
-            Button(L10n.t("dialog.ok"), role: .cancel) { model.alert = nil }
-        } message: {
-            Text(model.alert?.message ?? "")
-        }
     }
 
     private var chrome: some View {

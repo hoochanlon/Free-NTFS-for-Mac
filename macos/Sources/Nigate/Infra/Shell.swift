@@ -149,7 +149,7 @@ private final class ShellCommand: @unchecked Sendable {
                 }
                 if timeout > 0 {
                     queue.asyncAfter(deadline: .now() + timeout) { [weak self] in
-                        self?.stop(AppError.timeout("操作超时"))
+                        self?.stop(AppError.timeout(L10n.t("messages.operationTimeout")))
                     }
                 }
             }

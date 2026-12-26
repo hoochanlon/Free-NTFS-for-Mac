@@ -379,7 +379,7 @@ extension AppModel {
         } catch {
             finishOperation()
             transitions.dropPin(device.devicePath)
-            alert = AppAlert(title: L10n.t("dialog.error"), message: deviceErrorMessage(error), kind: .error)
+            alert = deviceErrorAlert(error, on: device)
             // 推出失败时分区可能已卸载，按真实状态回读后再恢复文件监听。
             await scanDevicesLocked(background: true)
             if action == .mount { scanQueue.requestAutoMount() }
@@ -479,6 +479,14 @@ extension AppModel {
                   live.volumeName == original.volumeName, action != .format || live.canFormat else { return nil }
             return live
         }
+    }
+
+    func deviceErrorAlert(_ error: Error, on device: NTFSDevice) -> AppAlert {
+        if case AppError.mountTimeout = error {
+            return AppAlert(title: L10n.t("messages.mountTimeout.title"), message: error.localizedDescription,
+                            kind: .error, mountTimeoutVolume: device.noticeName(in: devices))
+        }
+        return AppAlert(title: L10n.t("dialog.error"), message: deviceErrorMessage(error), kind: .error)
     }
 
     private func deviceErrorMessage(_ error: Error) -> String {

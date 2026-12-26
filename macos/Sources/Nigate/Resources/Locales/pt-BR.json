@@ -554,6 +554,14 @@
   "messages": {
     "processing": "Processando...",
     "mountSuccess": "O volume “{name}” foi montado para leitura e gravação",
+    "operationTimeout": "O tempo limite da operação foi atingido.",
+    "mountTimeout": {
+      "title": "Tempo limite de montagem atingido",
+      "summary": "A montagem para leitura e gravação foi cancelada após {seconds} segundos.",
+      "closeApps": "Feche os apps e as janelas do Finder que usam este volume e tente novamente.",
+      "permissions": "Em Ajustes do Sistema → Privacidade e Segurança, verifique se o Nigate pode acessar volumes removíveis.",
+      "windows": "Se a Inicialização Rápida do Windows estiver ativada, reconecte o disco ao PC e desligue o computador por completo antes de tentar novamente."
+    },
     "fsKitMountReadOnlySuccess": "O volume “{name}” foi montado em modo somente leitura via {backend}",
     "fsKitMountReadWriteSuccess": "O volume “{name}” foi montado para leitura e gravação via {backend}",
     "fsKitMountReadOnlyFallback": "O macOS montou o volume “{name}” em modo somente leitura e não conseguiu habilitar a gravação.",

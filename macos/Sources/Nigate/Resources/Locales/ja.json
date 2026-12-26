@@ -554,6 +554,14 @@
   "messages": {
     "processing": "処理中…",
     "mountSuccess": "「{name}」を読み書き可能な状態でマウントしました",
+    "operationTimeout": "操作がタイムアウトしました。",
+    "mountTimeout": {
+      "title": "読み書き用のマウントがタイムアウトしました",
+      "summary": "{seconds} 秒経過したため、マウントを中止しました。",
+      "closeApps": "このボリュームを使用中のアプリと Finder ウインドウを閉じて、もう一度お試しください。",
+      "permissions": "「システム設定」→「プライバシーとセキュリティ」で、Nigate がリムーバブルボリュームにアクセスできるか確認してください。",
+      "windows": "Windows の高速スタートアップが有効な場合は、ドライブをその PC に接続し直し、完全にシャットダウンしてから再試行してください。"
+    },
     "fsKitMountReadOnlySuccess": "{backend} で「{name}」を読み取り専用でマウントしました",
     "fsKitMountReadWriteSuccess": "{backend} で「{name}」を読み書き可能な状態でマウントしました",
     "fsKitMountReadOnlyFallback": "macOS が「{name}」を読み取り専用でマウントしたため、書き込みを有効にできませんでした。",

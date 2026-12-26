@@ -554,6 +554,14 @@
   "messages": {
     "processing": "Processing…",
     "mountSuccess": "“{name}” was mounted read-write",
+    "operationTimeout": "The operation timed out.",
+    "mountTimeout": {
+      "title": "Read-write mount timed out",
+      "summary": "The mount was canceled after {seconds} seconds.",
+      "closeApps": "Close any apps and Finder windows using this volume, then try again.",
+      "permissions": "In System Settings → Privacy & Security, check that Nigate can access removable volumes.",
+      "windows": "If Fast Startup is enabled on your Windows PC, reconnect the drive to that PC and fully shut it down before trying again."
+    },
     "fsKitMountReadOnlySuccess": "“{name}” was mounted read-only via {backend}",
     "fsKitMountReadWriteSuccess": "“{name}” was mounted read-write via {backend}",
     "fsKitMountReadOnlyFallback": "macOS mounted “{name}” read-only and couldn’t enable write access.",

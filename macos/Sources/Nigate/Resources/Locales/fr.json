@@ -554,6 +554,14 @@
   "messages": {
     "processing": "Traitement…",
     "mountSuccess": "« {name} » a été monté en lecture et écriture.",
+    "operationTimeout": "Le délai de l’opération a expiré.",
+    "mountTimeout": {
+      "title": "Délai de montage dépassé",
+      "summary": "Le montage en lecture et écriture a été annulé après {seconds} secondes.",
+      "closeApps": "Fermez les apps et les fenêtres du Finder qui utilisent ce volume, puis réessayez.",
+      "permissions": "Dans Réglages Système → Confidentialité et sécurité, vérifiez que Nigate peut accéder aux volumes amovibles.",
+      "windows": "Si le démarrage rapide de Windows est activé, rebranchez le disque sur ce PC et éteignez complètement le PC avant de réessayer."
+    },
     "fsKitMountReadOnlySuccess": "« {name} » a été monté en lecture seule via {backend}.",
     "fsKitMountReadWriteSuccess": "« {name} » a été monté en lecture et écriture via {backend}.",
     "fsKitMountReadOnlyFallback": "macOS a monté « {name} » en lecture seule et n’a pas pu activer l’accès en écriture.",

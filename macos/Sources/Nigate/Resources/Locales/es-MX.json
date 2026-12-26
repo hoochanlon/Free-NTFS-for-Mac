@@ -554,6 +554,14 @@
   "messages": {
     "processing": "Procesando...",
     "mountSuccess": "Se montó “{name}” en modo de lectura y escritura",
+    "operationTimeout": "Se agotó el tiempo de espera de la operación.",
+    "mountTimeout": {
+      "title": "Se agotó el tiempo de montaje",
+      "summary": "Se canceló el montaje en modo de lectura y escritura después de {seconds} segundos.",
+      "closeApps": "Cierra las apps y las ventanas del Finder que usan este volumen y vuelve a intentarlo.",
+      "permissions": "En Configuración del Sistema → Privacidad y seguridad, verifica que Nigate tenga acceso a los volúmenes extraíbles.",
+      "windows": "Si tienes activado el inicio rápido de Windows, vuelve a conectar el disco a esa PC y apágala por completo antes de intentarlo de nuevo."
+    },
     "fsKitMountReadOnlySuccess": "Se montó “{name}” en modo de solo lectura con {backend}",
     "fsKitMountReadWriteSuccess": "Se montó “{name}” en modo de lectura y escritura con {backend}",
     "fsKitMountReadOnlyFallback": "macOS montó “{name}” en modo de solo lectura y no pudo habilitar la escritura.",

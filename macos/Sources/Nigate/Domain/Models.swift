@@ -275,6 +275,7 @@ struct AppAlert: Identifiable, Equatable {
     var title: String
     var message: String
     var kind: Kind = .info
+    var mountTimeoutVolume: String?
 
     enum Kind { case info, warning, error }
 }
