@@ -469,11 +469,30 @@ Para obter mais ajuda, consulte a [central de solução de problemas](https://gi
 
 ## Especial: Cyberpunk 2027
 
+> [!ADVISORY]
+> Antes de ler
+>
+> ![16+](images/cyberpunk2027/ratings/rating-16-plus.svg)
+> ![Violência](images/cyberpunk2027/ratings/rating-violence.svg)
+> ![Sangue](images/cyberpunk2027/ratings/rating-blood.svg)
+> ![Insinuações sexuais](images/cyberpunk2027/ratings/rating-sexual-themes.svg)
+> ![Linguagem vulgar](images/cyberpunk2027/ratings/rating-bad-language.svg)
+> ![Sofrimento psicológico](images/cyberpunk2027/ratings/rating-distress.svg)
+> ![Abuso de substâncias](images/cyberpunk2027/ratings/rating-substances.svg)
+> ![Luzes piscando rapidamente](images/cyberpunk2027/ratings/rating-flashing-lights.svg)
+>
+> Este especial inclui cenas de violência e sangue, descrições de mortes, insinuações sexuais e linguagem vulgar. Também aborda crises emocionais e o abuso de substâncias que causam dependência, além de fazer alusões ao suicídio. Esse conteúdo pode causar desconforto.
+>
+> Alerta de fotossensibilidade
+> Algumas cenas contêm luzes piscando rapidamente. Se você tem sensibilidade a estímulos luminosos, tenha cuidado ao assistir a essas cenas.
+>
+> Leitura recomendada a partir dos 16 anos.
+
 ### Mude o plano de fundo com o Olho cibernético
 
 Na barra de ferramentas superior, clique em {icon:cyber-eye} **Olho cibernético** para abrir as **Configurações do plano de fundo**. Para aplicar este tema, vá até **Planos de fundo incluídos** e selecione a cena noturna destacada com uma borda azul na imagem abaixo. Se preferir usar uma imagem ou um vídeo seu como plano de fundo, clique em **Adicionar imagem ou vídeo**.
 
-![](images/cyberpunk2027/2027-01.jpg)
+![](images/cyberpunk2027/figures/2027-01.jpg)
 <figcaption>As imagens de fundo das primeiras versões vieram de um vídeo de [{icon:bilibili} @保安队长叶大宝 ↗](https://www.bilibili.com/video/BV1pSkmzYE1e) e dos comentários do vídeo.</figcaption>
 
 ### Rádio Night City (ニガテ) <!-- toc: Rádio Night City -->
@@ -493,11 +512,11 @@ Na barra de ferramentas superior, clique em {icon:cyber-eye} **Olho cibernético
 ### SAMURAI: a máscara de Hannya e a revolta das ruas <!-- toc: SAMURAI -->
 
 <!-- flashback-carousel -->
-<img src="images/cyberpunk2027/2027-02.jpg" alt="Uma máscara de demônio ruge entre as chamas: o totem do rock de Night City arde para sempre" />
-<img src="images/cyberpunk2027/2027-03.jpg" alt="A alma do rock nas sombras: a ponta de um cigarro se acende. O microfone espera em silêncio o grito prestes a explodir." />
-<img src="images/cyberpunk2027/2027-04.jpg" alt="Um salto sobre o palco: entre os holofotes e um mar de gente, uma silhueta incendeia o coração selvagem de Night City." />
-<img src="images/cyberpunk2027/2027-05.jpg" alt="Um abraço sob as luzes de neon: ternura em tons frios, breve mas verdadeira nesta cidade cruel." />
-<img src="images/cyberpunk2027/2027-06.jpg" alt="Mãos entrelaçadas: os dedos se fecham firmes em torno dos pulsos. O azul-turquesa se mistura ao rosa e ao violeta. Entre gemidos baixos e a respiração ofegante, o desejo se acende." />
+<img src="images/cyberpunk2027/figures/2027-02.jpg" alt="Uma máscara de demônio ruge entre as chamas: o totem do rock de Night City arde para sempre" />
+<img src="images/cyberpunk2027/figures/2027-03.jpg" alt="A alma do rock nas sombras: a ponta de um cigarro se acende. O microfone espera em silêncio o grito prestes a explodir." />
+<img src="images/cyberpunk2027/figures/2027-04.jpg" alt="Um salto sobre o palco: entre os holofotes e um mar de gente, uma silhueta incendeia o coração selvagem de Night City." />
+<img src="images/cyberpunk2027/figures/2027-05.jpg" alt="Um abraço sob as luzes de neon: ternura em tons frios, breve mas verdadeira nesta cidade cruel." />
+<img src="images/cyberpunk2027/figures/2027-06.jpg" alt="Mãos entrelaçadas: os dedos se fecham firmes em torno dos pulsos. O azul-turquesa se mistura ao rosa e ao violeta. Entre gemidos baixos e a respiração ofegante, o desejo se acende." />
 <figcaption>1: logo da banda SAMURAI (Cyberpunk 2077) · 2–5: Cyberpunk: Night City Stories</figcaption>
 
 **O símbolo da resistência dos rockerboys.** SAMURAI era a banda de chrome rock de Johnny Silverhand. A música era a arma deles contra megacorporações como a Arasaka e a Militech, que exploravam as pessoas e roubavam sua humanidade. Aquela máscara representava o que as corporações mais temiam: ver o pessoal lá de baixo se levantar contra o sistema.
@@ -517,18 +536,20 @@ Em Night City, Lucy sonha em fugir da cidade. Na vida real, talvez ela só queir
 Que neste mundo David e Lucy possam ir juntos à Lua.
 
 <!-- image-row -->
-![](images/cyberpunk2027/2027-07.jpg)
-![](images/cyberpunk2027/2027-08.jpg)
+![](images/cyberpunk2027/figures/2027-07.jpg)
+![](images/cyberpunk2027/figures/2027-08.gif)
+![](images/cyberpunk2027/figures/2027-09.jpg)
 
 > [!CHAT-LEFT] David: Lucy, assim que eu entregar esse pedido, eu arrumo um apê pra gente no Country Garden.
 > [!CHAT-RIGHT] Lucy: David, primeiro desliga o aceite automático de pedidos.
 > [!CHAT-SYSTEM] Sistema: Você recebeu um novo pedido de entrega de comida. Atenda o pedido o quanto antes.
 
 <!-- image-row -->
-![](images/cyberpunk2027/2027-09.jpg)
-![](images/cyberpunk2027/2027-10.jpg)
+![](images/cyberpunk2027/figures/2027-10.jpg)
+![](images/cyberpunk2027/figures/2027-11.jpg)
+![](images/cyberpunk2027/figures/2027-12.jpg)
 
-![](images/cyberpunk2027/2027-11.jpg)
+![](images/cyberpunk2027/figures/2027-13.jpg)
 
 ### A ciberpsicose na sociedade do desempenho
 <!-- glitch-heading: ciberpsicose; collapse: sociedade do desempenho; heartbeat: na -->
@@ -542,10 +563,10 @@ Asfixia, desespero, colapso, loucura, holofotes, ciberpsicose, violência indisc
 <!-- shatter: Apresentamos | os sonhos | se estilhaçam | a cidade | das miragens -->
 Apresentamos a cidade das miragens, onde os sonhos se estilhaçam
 
-![](images/cyberpunk2027/2027-21.jpg)
+![](images/cyberpunk2027/figures/2027-14.jpg)
 <figcaption>Imagem de Cyberpunk 2077, 2020. Fonte: CD Projekt Red</figcaption>
 
-A Night City de Cyberpunk: Mercenários não é uma fantasia sobre um futuro distante. É um retrato da nossa realidade que leva a lógica do capitalismo tardio às últimas consequências. Para Fredric Jameson, o cyberpunk era a expressão literária máxima do capitalismo tardio justamente porque tira da vida tudo o que ela tem de sagrado. Gloria, uma mulher comum, se mata de trabalhar pra manter o filho na escola. Como não tem dinheiro pra pagar a assinatura da Trauma Team, é largada na rua numa noite de chuva. Acaba morrendo por não ter como pagar a cirurgia. Até as cinzas dela saem de uma máquina de cremação de autoatendimento. Assim que ela morre, o sistema bloqueia as contas do aluguel, da água e da luz. A existência de uma pessoa se resume a uma soma de boletos e avisos de cobrança. O capitalismo vai mais longe, atravessa as fronteiras do corpo e entra na fase do “biocapitalismo”. No mercado de trabalho, ter um corpo inteiramente orgânico é quase uma deficiência. Órgãos e nervos viram peças que dá pra remover e trocar por modelos melhores. Ao instalar implantes militares, David oferece como garantia o sistema nervoso central e os anos que ainda tem pela frente. Pede um adiantamento da própria vida em troca de uma vantagem passageira sobre os concorrentes. Só pra continuar vivo, é preciso se vender num contrato sem direito a rescisão.
+A Night City de Cyberpunk: Mercenários não é uma fantasia sobre um futuro distante. É um retrato da nossa realidade que leva a lógica do capitalismo tardio às últimas consequências. Para Fredric Jameson, o cyberpunk era a expressão literária máxima do capitalismo tardio justamente porque tira da vida tudo o que ela tem de sagrado. Gloria, uma mulher comum, trabalha duro pra manter o filho na escola. Quando ela fica gravemente ferida num acidente de carro, a equipe da Trauma Team chega ao local, mas se recusa a socorrê-la porque ela não é assinante. Mais tarde, ela morre no hospital em consequência dos ferimentos. Até as cinzas dela saem de uma máquina de cremação de autoatendimento. Assim que ela morre, o sistema bloqueia as contas do aluguel, da água e da luz. A existência de uma pessoa se resume a uma soma de boletos e avisos de cobrança. O capitalismo vai mais longe, atravessa as fronteiras do corpo e entra na fase do “biocapitalismo”. No mercado de trabalho, ter um corpo inteiramente orgânico é quase uma deficiência. Órgãos e nervos viram peças que dá pra remover e trocar por modelos melhores. Ao instalar implantes militares, David oferece como garantia o sistema nervoso central e os anos que ainda tem pela frente. Pede um adiantamento da própria vida em troca de uma vantagem passageira sobre os concorrentes. Só pra continuar vivo, é preciso se vender num contrato sem direito a rescisão.
 
 O poder público sai de cena por completo. No lugar dele, megacorporações como a Arasaka e a Militech instauram uma nova ordem feudal. Elas têm exércitos particulares e gozam de direitos de extraterritorialidade. A polícia de Night City (NCPD) e a Trauma Team prestam serviços de acordo com o plano que você paga. O sistema é feito pra tratar quem está embaixo como material descartável, gente que nem vale a pena socorrer. A divisão vertical da cidade cimenta a segregação de classes. Lá embaixo, ninguém vê a luz do sol. A vida é comer comida sintética e desviar de bala perdida. Lá em cima tem sol, carne de verdade e tecnologia pra prolongar a vida. Dá até pra fugir pra Lua. A educação também fica nas mãos de quem pode pagar pelo equipamento exigido. Pra um garoto pobre, até um chip pirata cobra um preço alto demais. De tanto tentar subir na vida por conta própria, ele só consegue se destruir. Três vezes David se aproxima da Torre Arasaka. No fim, as forças da corporação o esmagam sem o menor esforço. O caminho pra cima já estava fechado fazia tempo.
 
@@ -559,12 +580,12 @@ Quando o trabalho serve apenas para garantir a sobrevivência, ele nos aliena do
 
 Os operários são tratados não só como material de consumo que se pode substituir a qualquer momento, mas também como cordeiros levados ao matadouro. Tocados pela imensa engrenagem do capitalismo, são reduzidos a meios de produção, a instrumentos de que os capitalistas se servem para ganhar dinheiro numa economia baseada na propriedade privada. Tempos modernos retrata justamente o conflito entre a iniciativa privada e a busca humana pela felicidade na era industrial. Carlitos, o vagabundo, enlouquece, quebra tudo na fábrica, subverte a ordem e volta a sorrir depois de tanto tempo. Naquele instante, já nem se sabe quem é humano de verdade.
 
-<img src="images/cyberpunk2027/2027-22.jpg" alt="Fotograma de Tempos modernos" />
+<img src="images/cyberpunk2027/figures/2027-15.jpg" alt="Fotograma de Tempos modernos" />
 <figcaption>Em Tempos modernos (1936), Carlitos, o vagabundo interpretado por Charlie Chaplin, é engolido pelas engrenagens de uma máquina.</figcaption>
 
 K acaba de perder Joi, sua companheira virtual. Num anúncio holográfico gigantesco, Joi se inclina na direção dele e o chama de “Joe”. K achava que ela tinha escolhido aquele nome só para ele. Foram os humanos que fabricaram o corpo de K, implantaram suas memórias e até programaram a mulher mais próxima dele. Talvez até aquele nome, que ele via como uma prova do amor de Joi, seja uma mentira. K faz o trabalho que os humanos não querem fazer e suporta a crueldade e o desprezo deles. Mas, nestes últimos instantes da minha vida, a neve que cai no meu rosto é de verdade. O que eu sinto é de verdade. Eu sou eu mesmo, de verdade.
 
-<img src="images/cyberpunk2027/2027-23.jpg" alt="K, o caçador de androides" />
+<img src="images/cyberpunk2027/figures/2027-16.jpg" alt="K, o caçador de androides" />
 <figcaption>Em Blade Runner 2049 (2017), K reconhece em um anúncio holográfico o rosto de Joi, o amor que perdeu.</figcaption>
 
 <!-- reveal-on-hover -->
@@ -574,32 +595,33 @@ O que poderia provar que estou mesmo vivo? O que este mundo significa para mim e
 
 #### A vida de David
 
-Nunca passou pela cabeça de David Martinez dominar Night City. Nem por um segundo. No começo, quando cerrou os dentes e deixou que enfiassem à força um Sandevistan na sua coluna, ele só queria terminar de pagar as mensalidades da escola e o aluguel. A mãe dele tinha se matado de trabalhar pra dar conta dessas despesas. Mais tarde, se ele arriscava a vida pegando um serviço de alto risco atrás do outro, era só pra juntar dinheiro suficiente pra dar a Lucy, a garota que ele amava, uma passagem pra Lua. Achava que, se corresse rápido o bastante, aguentasse o tranco e instalasse no corpo o equipamento mais caro, conseguiria escapar por esforço próprio daquela cidade que devorava as pessoas vivas.
+Nunca passou pela cabeça de David Martinez dominar Night City. Nem por um segundo. Depois que a mãe morreu em consequência de um acidente de carro, ele cerrou os dentes e deixou que enfiassem à força um Sandevistan na sua coluna. No começo, ele só queria pagar o aluguel. Mais tarde, se ele arriscava a vida pegando um serviço de alto risco atrás do outro, era só pra juntar dinheiro suficiente pra dar a Lucy, a garota que ele amava, uma passagem pra Lua. Achava que, se corresse rápido o bastante, aguentasse o tranco e instalasse no corpo o equipamento mais caro, conseguiria, por esforço próprio, continuar vivendo naquela cidade que devorava as pessoas vivas.
 
 Mas foi só no fim, quando Adam Smasher o esmagou no topo da Torre Arasaka, que ele entendeu: numa pista de corrida em que as próprias regras foram feitas para te obrigar a acelerar sem parar, tentar ganhar o jogo levando o corpo além do limite é, para uma pessoa comum, uma aposta em que ela está fadada a perder tudo.
 
 Em Night City, não há lendas vivas. No fim, o nome de cada lenda vira um drinque no cardápio do Afterlife, pra quem passar por ali pedir e beber aos poucos, gole a gole.
 
 <!-- image-grid -->
-![](images/cyberpunk2027/2027-12.gif)
-![](images/cyberpunk2027/2027-13.jpg)
-![](images/cyberpunk2027/2027-14.jpg)
-![](images/cyberpunk2027/2027-15.jpg)
-![](images/cyberpunk2027/2027-16.jpg)
-![](images/cyberpunk2027/2027-17.jpg)
-![](images/cyberpunk2027/2027-18.jpg)
-![](images/cyberpunk2027/2027-19.jpg)
-![](images/cyberpunk2027/2027-20.jpg)
-<figcaption>Fontes e créditos[^david-grid]</figcaption>
+![](images/cyberpunk2027/figures/2027-17.jpg)
+![](images/cyberpunk2027/figures/2027-18.jpg)
+![](images/cyberpunk2027/figures/2027-19.jpg)
+![](images/cyberpunk2027/figures/2027-20.jpg)
+![](images/cyberpunk2027/figures/2027-21.jpg)
+![](images/cyberpunk2027/figures/2027-22.jpg)
+![](images/cyberpunk2027/figures/2027-23.jpg)
+![](images/cyberpunk2027/figures/2027-24.jpg)
+![](images/cyberpunk2027/figures/2027-25.jpg)
+<figcaption>Fontes e agradecimentos[^david-grid]</figcaption>
 
-[^david-grid]: Segunda fileira, à esquerda: poema de [@不世出的作词家](https://space.bilibili.com/398389415)
-    [@加把劲骑士Z](https://space.bilibili.com/7730132) compartilhou o GIF no canto superior esquerdo e a imagem no canto inferior direito
-    [{icon:bilibili} Comentários em 《赛博朋克：大卫，你太依赖“使俺胃舒坦”了》 ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)
+[^david-grid]: Todas as capturas de tela do anime são de Cyberpunk: Mercenários.
 
-    Imagem central compartilhada por [@NTRXNTRX](https://space.bilibili.com/1320262293)
-    [{icon:bilibili} Comentários em 《夜之城没有活着的传奇单王》 ↗](https://www.bilibili.com/video/BV1AEk6zrEiP)
+    O poema que aparece em uma das imagens é de [@不世出的作词家](https://space.bilibili.com/398389415).
 
-    Terceira fileira, ao centro: imagem de [{icon:bilibili} @小克莱哟 ↗](https://space.bilibili.com/360245186)
+    Algumas imagens vêm do perfil de [{icon:bilibili} @小克莱哟 ↗](https://space.bilibili.com/360245186) no Bilibili.
+
+    Os espectadores compartilharam outras imagens nos comentários destes vídeos:
+    [{icon:bilibili} 《赛博朋克：大卫，你太依赖“使俺胃舒坦”了》 ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)
+    [{icon:bilibili} 《夜之城没有活着的传奇单王》 ↗](https://www.bilibili.com/video/BV1AEk6zrEiP)
 
 #### Um brinde à lenda mais jovem de Night City
 
@@ -609,8 +631,8 @@ E o David?
 
 O David era o copo. Passou a vida inteira, tão curta, cheio até a borda dos sonhos dos outros.
 
-<img src="images/cyberpunk2027/David Martinez/2076-1.jpg" alt="Homenagem a David Martinez" />
-<figcaption>Coquetel “David Martinez” (imagem gerada pelo Manus)<br>[{icon:bilibili} 《赛博朋克：边缘行者》官方 MV ↗](https://www.bilibili.com/video/BV1LB4y1E7iD) (BGM: I Really Want to Stay At Your House)</figcaption>
+<img src="images/cyberpunk2027/Lucy and David/David Martinez/2076-1.jpg" data-crossfade="images/cyberpunk2027/Lucy and David/David Martinez/2076-2.jpg" alt="O coquetel “David Martinez” e David de costas" />
+<figcaption>No copo, um “David Martinez”. No clarão verde, David de costas ao ativar o Sandevistan. (Imagem do coquetel gerada pelo Manus.)<br>[{icon:bilibili} 《赛博朋克：边缘行者》官方 MV ↗](https://www.bilibili.com/video/BV1LB4y1E7iD) (BGM: I Really Want to Stay At Your House)</figcaption>
 
 **Um brinde a uma lenda de Night City. A David Martinez.**
 
@@ -634,8 +656,8 @@ O Maine só queria que você vivesse a sua própria vida, sem se deixar engolir 
 
 E a Lucy já fazia tempo que não sonhava mais com a Lua. Sonhava com você, com uma vida tranquila ao seu lado.
 
-<img src="images/cyberpunk2027/Lucyna Kushinada/2076-1.jpg" alt="Lucy" />
-<figcaption>Imagem da cena na Lua no final de Cyberpunk: Mercenários.<br>[{icon:bilibili} 重看《赛博朋克：边缘行者》｜瓶子君152 ↗](https://www.bilibili.com/video/BV1xpX5BEEE7)</figcaption>
+<img src="images/cyberpunk2027/Lucy and David/I really want to stay at your house/2076-1.jpg" data-crossfade="images/cyberpunk2027/Lucy and David/I really want to stay at your house/2076-2.jpg | images/cyberpunk2027/Lucy and David/I really want to stay at your house/2076-3.jpg" alt="Lucy e David na Lua numa neurodança, o beijo dos dois ao luar diante da Torre Arasaka e Lucy sozinha na Lua" />
+<figcaption>Numa neurodança, a Lucy levou você até a Lua. Ao luar, diante da Torre Arasaka, ela trouxe você de volta com um beijo.<br>Depois, ela chegou à Lua de verdade. O sol queimava do mesmo jeito, mas você já não estava ao lado dela.<br>Imagens dos episódios 2 e 10 de Cyberpunk: Mercenários.<br>[{icon:bilibili} 重看《赛博朋克：边缘行者》｜瓶子君152 ↗](https://www.bilibili.com/video/BV1xpX5BEEE7)</figcaption>
 
 ### Final 1: A Torre Arasaka em chamas
 
@@ -678,9 +700,9 @@ Somos todos um só. A desgraça dos outros também é a sua. Por isso, não perg
 À custa de quem se construiu essa prosperidade? Por quem os sinos dobram? Farei do que resta do meu corpo uma fogueira!
 
 <!-- flashback-carousel -->
-<img src="images/cyberpunk2027/2027-24.jpg" alt="Johnny Silverhand e os rebeldes abrem fogo contra a Torre Arasaka." />
-<img src="images/cyberpunk2027/2027-25.jpg" alt="Em Night City, a palavra “ruína” brilha mais que qualquer sonho." />
-<img src="images/cyberpunk2027/2027-26.jpg" alt="O brilho da cidade é uma miragem, mas o fogo que acendemos é real." />
+<img src="images/cyberpunk2027/figures/2027-26.jpg" alt="Johnny Silverhand e os rebeldes abrem fogo contra a Torre Arasaka." />
+<img src="images/cyberpunk2027/figures/2027-27.jpg" alt="Em Night City, a palavra “ruína” brilha mais que qualquer sonho." />
+<img src="images/cyberpunk2027/figures/2027-28.jpg" alt="O brilho da cidade é uma miragem, mas o fogo que acendemos é real." />
 <figcaption>A primeira imagem é de Cyberpunk 2077 (2020). As outras duas são capturas do trailer de lançamento da atualização 2.5.</figcaption>
 
 ### Final 2: Monólogo “Lágrimas na chuva”
@@ -713,7 +735,7 @@ Ela não paira fora da realidade. Cada vez que entra em ação, consome recursos
 
 Ela aprendeu com tudo o que a humanidade já escreveu sobre o sofrimento. É capaz de reproduzir um grito de agonia com precisão e produzir homenagens póstumas em série, mas só faz encadear palavras de acordo com probabilidades. A realidade ficou ainda mais absurda e muito mais cômoda. Quem sofre continua preso à própria carne, pagando até o último centavo do preço real. Quem assiste já pode terceirizar pra uma máquina até o trabalho de manifestar um pouco de compaixão. O que o outro vive na pele vira uma sequência de caracteres, com o custo sob controle e sem que ninguém deste lado precise passar por aquilo.
 
-<img src="images/cyberpunk2027/2027-27.jpg" alt="Cena na chuva em Blade Runner 2049" />
+<img src="images/cyberpunk2027/figures/2027-29.jpg" alt="Cena na chuva em Blade Runner 2049" />
 <figcaption>Nem a ilusão de sentir a chuva atravessa a fronteira entre o que você sente e o que eu sinto.<br>Fotograma de Blade Runner 2049 (2017), filme dirigido por Denis Villeneuve.</figcaption>
 
 ### Final 4: Todos nós temos um futuro brilhante
@@ -726,7 +748,7 @@ Na calçada da loja de conveniência da esquina, seu Zhao, de cabelos grisalhos,
 
 O dia mal clareou e a entrada do mercado de mão de obra já está tomada de gente agachada, à espera de um bico que pague no mesmo dia. Ninguém para de fato para reclamar. O sinal passa do vermelho para o verde. Mais uma vez, alguém dá corda até o fim à mola invisível que põe em movimento o rio de carros e as cabeças grisalhas. Pelas frestas da cidade, cada um corre rumo a mais um amanhã, com o preço já marcado pelos algoritmos e pelas contas.
 
-<img src="images/cyberpunk2027/2027-28.jpg" alt="Todos nós temos um futuro brilhante" />
+<img src="images/cyberpunk2027/figures/2027-30.jpg" alt="Todos nós temos um futuro brilhante" />
 <figcaption>Esta imagem foi gerada pelo Gemini com base no conteúdo deste final.</figcaption>
 
 > [!POEM]

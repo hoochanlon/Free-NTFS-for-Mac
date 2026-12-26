@@ -458,11 +458,30 @@ Homebrew 有安裝紀錄，不代表 macFUSE 的執行階段程式庫完整。�
 
 ## 特別篇：電馭叛客 2027
 
+> [!ADVISORY]
+> 閱讀提示
+>
+> ![16+](images/cyberpunk2027/ratings/rating-16-plus.svg)
+> ![暴力](images/cyberpunk2027/ratings/rating-violence.svg)
+> ![流血](images/cyberpunk2027/ratings/rating-blood.svg)
+> ![性暗示](images/cyberpunk2027/ratings/rating-sexual-themes.svg)
+> ![粗俗言語](images/cyberpunk2027/ratings/rating-bad-language.svg)
+> ![心理危機](images/cyberpunk2027/ratings/rating-distress.svg)
+> ![物質濫用](images/cyberpunk2027/ratings/rating-substances.svg)
+> ![快速閃爍](images/cyberpunk2027/ratings/rating-flashing-lights.svg)
+>
+> 本篇含有暴力與流血場景、死亡描寫、性暗示及粗俗言語，部分內容涉及精神崩潰、自殺暗示與成癮性物質濫用，可能引起不適。
+>
+> 光敏感警告
+> 部分畫面含有快速閃爍效果，對光線刺激敏感的讀者請謹慎觀看。
+>
+> 建議年滿 16 歲再閱讀。
+
 ### 用「賽博義眼」換膚
 
 按一下頂端工具列的 {icon:cyber-eye}「賽博義眼」，開啟「背景設定」。在「內建背景」中選取下圖以藍框標示的夜景，即可套用這款外觀。若想用自己的圖片或影片當背景，請按一下「加入圖片或影片」。
 
-![](images/cyberpunk2027/2027-01.jpg)
+![](images/cyberpunk2027/figures/2027-01.jpg)
 <figcaption>早期版本內建的背景圖取自 [{icon:bilibili} @保安队长叶大宝 ↗](https://www.bilibili.com/video/BV1pSkmzYE1e) 的影片及其留言區。</figcaption>
 
 ### 夜城電台（ニガテ） <!-- toc: 夜城電台 -->
@@ -482,11 +501,11 @@ Homebrew 有安裝紀錄，不代表 macFUSE 的執行階段程式庫完整。�
 ### 武侍樂團（般若鬼面，邊緣之怒） <!-- toc: 武侍樂團 -->
 
 <!-- flashback-carousel -->
-<img src="images/cyberpunk2027/2027-02.jpg" alt="火焰中的鬼面怒吼：夜城永不熄滅的搖滾圖騰" />
-<img src="images/cyberpunk2027/2027-03.jpg" alt="陰影中的搖滾靈魂：菸頭亮起，麥克風靜候著即將爆發的吶喊。" />
-<img src="images/cyberpunk2027/2027-04.jpg" alt="舞台上的飛躍：聚光燈與人海之間，一道剪影點燃了整座夜城的狂放。" />
-<img src="images/cyberpunk2027/2027-05.jpg" alt="霓虹下的擁抱：冷色調的溫柔，在這座殘酷的城市裡短暫卻真實。" />
-<img src="images/cyberpunk2027/2027-06.jpg" alt="交纏的雙手：腕間緊扣，青藍與粉紫交織，愛慾在低吟與喘息中升溫。" />
+<img src="images/cyberpunk2027/figures/2027-02.jpg" alt="火焰中的鬼面怒吼：夜城永不熄滅的搖滾圖騰" />
+<img src="images/cyberpunk2027/figures/2027-03.jpg" alt="陰影中的搖滾靈魂：菸頭亮起，麥克風靜候著即將爆發的吶喊。" />
+<img src="images/cyberpunk2027/figures/2027-04.jpg" alt="舞台上的飛躍：聚光燈與人海之間，一道剪影點燃了整座夜城的狂放。" />
+<img src="images/cyberpunk2027/figures/2027-05.jpg" alt="霓虹下的擁抱：冷色調的溫柔，在這座殘酷的城市裡短暫卻真實。" />
+<img src="images/cyberpunk2027/figures/2027-06.jpg" alt="交纏的雙手：腕間緊扣，青藍與粉紫交織，愛慾在低吟與喘息中升溫。" />
 <figcaption>首圖為《電馭叛客 2077》武侍標誌，其餘出自《電馭叛客：Night City Stories》。</figcaption>
 
 **它是搖滾小子的反抗圖騰。** 武侍是強尼・銀手的鉻搖滾樂團。他們以音樂為武器，對抗荒坂、軍用科技等壟斷企業對人的異化與剝削。這張鬼面最初象徵著大企業最害怕的事：底層的人起身衝撞體制。
@@ -506,18 +525,20 @@ Homebrew 有安裝紀錄，不代表 macFUSE 的執行階段程式庫完整。�
 願大衛和露西在這個世界裡，能一起去月球。
 
 <!-- image-row -->
-![](images/cyberpunk2027/2027-07.jpg)
-![](images/cyberpunk2027/2027-08.jpg)
+![](images/cyberpunk2027/figures/2027-07.jpg)
+![](images/cyberpunk2027/figures/2027-08.gif)
+![](images/cyberpunk2027/figures/2027-09.jpg)
 
 > [!CHAT-LEFT] 大衛：露西，等我送完這一單，我就帶妳住進碧桂園。
 > [!CHAT-RIGHT] 露西：大衛，你先把自動接單關掉。
 > [!CHAT-SYSTEM] 系統：您有新的外送訂單，請儘快處理。
 
 <!-- image-row -->
-![](images/cyberpunk2027/2027-09.jpg)
-![](images/cyberpunk2027/2027-10.jpg)
+![](images/cyberpunk2027/figures/2027-10.jpg)
+![](images/cyberpunk2027/figures/2027-11.jpg)
+![](images/cyberpunk2027/figures/2027-12.jpg)
 
-![](images/cyberpunk2027/2027-11.jpg)
+![](images/cyberpunk2027/figures/2027-13.jpg)
 
 ### 績效社會的神機錯亂
 <!-- glitch-heading: 神機錯亂; collapse: 績效社會; heartbeat: 的 -->
@@ -531,10 +552,10 @@ Homebrew 有安裝紀錄，不代表 macFUSE 的執行階段程式庫完整。�
 <!-- shatter: 鉅獻 | 夢想 | 破滅的 | 泡影 | 之城 -->
 鉅獻夢想破滅的泡影之城
 
-![](images/cyberpunk2027/2027-21.jpg)
+![](images/cyberpunk2027/figures/2027-14.jpg)
 <figcaption>《電馭叛客 2077》遊戲畫面，2020 年，圖片來源：CD Projekt Red</figcaption>
 
-《電馭叛客：邊緣行者》裡的夜城，並非對遙遠未來的幻想，而是把晚期資本主義的邏輯推到極致後，映照出來的現實。弗雷德里克・詹明信之所以視電馭叛客文學為晚期資本主義最極致的文學表現，正因為它徹底剝去了生命的神聖性。像葛洛莉亞這樣的平凡人，拚了命供兒子念書，卻因為付不起創傷小組的會員費，在雨夜裡被丟在街頭，最後更因為付不起手術費而喪命。連她的骨灰都是從自助火化機領回來的。她一死，系統隨即凍結了房租和水電帳戶。一個人的存在，就這樣化約成一張張帳單和催繳通知。資本主義更進一步突破了生理界線，進入「生物資本主義」的階段。在就業市場上，沒改造過的血肉之軀幾乎等同於身有障礙，器官和神經都成了可以拆換、升級的零件。大衛裝上軍用植入物，其實是拿自己的中樞神經和餘生作抵押，預支生命來換取短暫的競爭優勢。光是活著，就等於簽了一紙無法解約的賣身契。
+《電馭叛客：邊緣行者》裡的夜城，並非對遙遠未來的幻想，而是把晚期資本主義的邏輯推到極致後，映照出來的現實。弗雷德里克・詹明信之所以視電馭叛客文學為晚期資本主義最極致的文學表現，正因為它徹底剝去了生命的神聖性。像葛洛莉亞這樣的平凡人，拚了命供兒子念書。她在一場車禍中身受重傷，趕到現場的創傷小組卻因為她不是會員，沒有施救。她送醫後仍因傷重不治。連她的骨灰都是從自助火化機領回來的。她一死，系統隨即凍結了房租和水電帳戶。一個人的存在，就這樣化約成一張張帳單和催繳通知。資本主義更進一步突破了生理界線，進入「生物資本主義」的階段。在就業市場上，沒改造過的血肉之軀幾乎等同於身有障礙，器官和神經都成了可以拆換、升級的零件。大衛裝上軍用植入物，其實是拿自己的中樞神經和餘生作抵押，預支生命來換取短暫的競爭優勢。光是活著，就等於簽了一紙無法解約的賣身契。
 
 公權力在這裡徹底退場，取而代之的是荒坂、軍武科技等巨型企業，一套新的封建秩序就此成形。企業擁有私人軍隊，享有治外法權。夜城警局（NCPD）和創傷小組依付費等級提供服務，制度從一開始就把底層的人當成不值得救的消耗品。城市在垂直空間上的切割，讓階級隔離成了定局。住在最底層的人終年見不到陽光，靠合成食品填飽肚子，天天躲著流彈過日子；住在頂層的人卻能曬太陽、吃真肉、靠科技延年益壽，甚至能逃到月球。連受教育的機會都取決於買不買得起指定的硬體，窮人家用一枚盜版晶片也得付出慘痛的代價。光靠一己之力往上爬，到頭來只會白白毀了自己。大衛三度接近荒坂塔，最後還是輕易地被企業的武力輾碎，證明往上走的路早已封死。
 
@@ -548,12 +569,12 @@ Homebrew 有安裝紀錄，不代表 macFUSE 的執行階段程式庫完整。�
 
 工人不僅像隨時可以替換的耗材，也像任人宰割的羔羊，被資本主義這部龐大的機器驅趕著，淪為生產資料，成了私有制下資本家賺錢的工具。《摩登時代》講的正是工業時代裡，私人企業與人類對幸福的追求之間的衝突。發了瘋的流浪漢夏爾洛砸爛工廠、打破秩序，露出久違的笑容。那一刻，竟分不清誰才是真正的人。
 
-<img src="images/cyberpunk2027/2027-22.jpg" alt="《摩登時代》劇照" />
+<img src="images/cyberpunk2027/figures/2027-15.jpg" alt="《摩登時代》劇照" />
 <figcaption>《摩登時代》（1936 年）中，查理·卓別林飾演的夏爾洛被捲入機器的齒輪。</figcaption>
 
 K 剛失去虛擬伴侶 Joi。巨幅全息廣告裡的 Joi 俯下身，喚他「Joe」——他曾以為，那是她只為他一個人取的名字。K 的身體是人造的，記憶是別人植入的，就連和他最親近的女友，也是人類用程式碼寫出來的。他把這個名字當成 Joi 愛他的證明，可連這份證明都可能是假的。他做著人類不願做的工作，忍受著人們的惡意與輕蔑。但在我生命的最後幾刻，落在我臉上的雪是真的。我心裡的感情是真的。我就是真正的我。
 
-<img src="images/cyberpunk2027/2027-23.jpg" alt="銀翼殺手 K" />
+<img src="images/cyberpunk2027/figures/2027-16.jpg" alt="銀翼殺手 K" />
 <figcaption>《銀翼殺手2049》（2017 年）中，K 在全息廣告裡認出了逝去戀人 Joi 的臉。</figcaption>
 
 <!-- reveal-on-hover -->
@@ -563,32 +584,33 @@ K 剛失去虛擬伴侶 Joi。巨幅全息廣告裡的 Joi 俯下身，喚他「
 
 #### 大衛的一生
 
-大衛・馬丁尼茲從頭到尾都沒想過要統治夜城。起初，他咬緊牙關，讓人把斯安威斯坦硬塞進脊椎裡，只是想替累死的媽媽繳清學費和房租；後來，他拚了命地接下高風險的委託，也只是想存夠錢，幫心愛的露西買一張飛往月球的船票。他以為，只要自己跑得夠快、夠能扛，再裝上最貴的裝備，就能靠自己的努力逃出這座吃人的城市。
+大衛・馬丁尼茲從頭到尾都沒想過要統治夜城。媽媽因一場車禍過世後，他咬緊牙關，讓人把斯安威斯坦硬塞進脊椎裡，起初只是想繳清房租；後來，他拚了命地接下高風險的委託，也只是想存夠錢，幫心愛的露西買一張飛往月球的船票。他以為，只要自己跑得夠快、夠能扛，再裝上最貴的裝備，就能靠自己的努力留在這座吃人的城市。
 
 直到最後，在荒坂塔頂被亞當碎骨砸得粉碎，他才明白：在一條從規則上就設計成要人無止境地加速的賽道上，普通人想靠透支身體贏得這場遊戲，本身就是一場注定要輸個精光的賭局。
 
 在夜城，沒有活著的傳奇。每個傳奇走到最後，名字都會化作來生酒單上的一杯特調，供過客點來啜飲。
 
 <!-- image-grid -->
-![](images/cyberpunk2027/2027-12.gif)
-![](images/cyberpunk2027/2027-13.jpg)
-![](images/cyberpunk2027/2027-14.jpg)
-![](images/cyberpunk2027/2027-15.jpg)
-![](images/cyberpunk2027/2027-16.jpg)
-![](images/cyberpunk2027/2027-17.jpg)
-![](images/cyberpunk2027/2027-18.jpg)
-![](images/cyberpunk2027/2027-19.jpg)
-![](images/cyberpunk2027/2027-20.jpg)
-<figcaption>圖文來源與署名[^david-grid]</figcaption>
+![](images/cyberpunk2027/figures/2027-17.jpg)
+![](images/cyberpunk2027/figures/2027-18.jpg)
+![](images/cyberpunk2027/figures/2027-19.jpg)
+![](images/cyberpunk2027/figures/2027-20.jpg)
+![](images/cyberpunk2027/figures/2027-21.jpg)
+![](images/cyberpunk2027/figures/2027-22.jpg)
+![](images/cyberpunk2027/figures/2027-23.jpg)
+![](images/cyberpunk2027/figures/2027-24.jpg)
+![](images/cyberpunk2027/figures/2027-25.jpg)
+<figcaption>圖文來源與致謝[^david-grid]</figcaption>
 
-[^david-grid]: 第二排左圖的詩由 [@不世出的作词家](https://space.bilibili.com/398389415) 創作
-    左上動圖和右下圖由 [@加把劲骑士Z](https://space.bilibili.com/7730132) 分享
-    [{icon:bilibili}《赛博朋克：大卫，你太依赖“使俺胃舒坦”了》留言區 ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)
+[^david-grid]: 動畫截圖均出自《電馭叛客：邊緣行者》
 
-    第二排中圖由 [@NTRXNTRX](https://space.bilibili.com/1320262293) 分享
-    [{icon:bilibili}《夜之城没有活着的传奇单王》留言區 ↗](https://www.bilibili.com/video/BV1AEk6zrEiP)
+    圖中詩作由 [@不世出的作词家](https://space.bilibili.com/398389415) 創作
 
-    第三排中圖來自 [{icon:bilibili} @小克莱哟 ↗](https://space.bilibili.com/360245186)
+    部分配圖來自 B 站 UP 主 [{icon:bilibili} @小克莱哟 ↗](https://space.bilibili.com/360245186)
+
+    部分配圖由網友在以下影片的留言區分享
+    [{icon:bilibili}《赛博朋克：大卫，你太依赖“使俺胃舒坦”了》↗](https://www.bilibili.com/video/BV1A3yNzjEVt)
+    [{icon:bilibili}《夜之城没有活着的传奇单王》↗](https://www.bilibili.com/video/BV1AEk6zrEiP)
 
 #### 致敬夜城最年輕的傳奇
 
@@ -598,8 +620,8 @@ K 剛失去虛擬伴侶 Joi。巨幅全息廣告裡的 Joi 俯下身，喚他「
 
 大衛是那只玻璃杯。短短一生，盛滿了別人的夢。
 
-<img src="images/cyberpunk2027/David Martinez/2076-1.jpg" alt="向大衛・馬丁尼茲致敬" />
-<figcaption>「大衛・馬丁尼茲」調酒（圖片由 Manus 生成）<br>[{icon:bilibili} 《赛博朋克：边缘行者》官方 MV ↗](https://www.bilibili.com/video/BV1LB4y1E7iD) (BGM: I Really Want to Stay At Your House)</figcaption>
+<img src="images/cyberpunk2027/Lucy and David/David Martinez/2076-1.jpg" data-crossfade="images/cyberpunk2027/Lucy and David/David Martinez/2076-2.jpg" alt="「大衛・馬丁尼茲」調酒與大衛的背影" />
+<figcaption>杯中是「大衛・馬丁尼茲」，綠光裡是他啟動斯安威斯坦時的背影。（調酒圖由 Manus 生成）<br>[{icon:bilibili} 《赛博朋克：边缘行者》官方 MV ↗](https://www.bilibili.com/video/BV1LB4y1E7iD) (BGM: I Really Want to Stay At Your House)</figcaption>
 
 **這一杯，敬夜城的傳奇——大衛・馬丁尼茲。**
 
@@ -623,8 +645,8 @@ K 剛失去虛擬伴侶 Joi。巨幅全息廣告裡的 Joi 俯下身，喚他「
 
 露西後來的夢想早已不是月球，而是你，是安穩相伴的日子。
 
-<img src="images/cyberpunk2027/Lucyna Kushinada/2076-1.jpg" alt="露西" />
-<figcaption>畫面擷取自《電馭叛客：邊緣行者》結尾的月球場景。<br>[{icon:bilibili} 重看《赛博朋克：边缘行者》｜瓶子君152 ↗](https://www.bilibili.com/video/BV1xpX5BEEE7)</figcaption>
+<img src="images/cyberpunk2027/Lucy and David/I really want to stay at your house/2076-1.jpg" data-crossfade="images/cyberpunk2027/Lucy and David/I really want to stay at your house/2076-2.jpg | images/cyberpunk2027/Lucy and David/I really want to stay at your house/2076-3.jpg" alt="露西和大衛在幻舞中漫步月球，在荒坂塔外的月光下相吻，最後露西獨自站在月球上" />
+<figcaption>幻舞裡，露西帶你去了月球。荒坂塔外的月光下，她又用一個吻把你帶了回來。<br>後來，她真的到了月球。陽光還是那麼燙，身邊卻沒有你了。<br>畫面擷取自《電馭叛客：邊緣行者》第 2 集和第 10 集。<br>[{icon:bilibili} 重看《赛博朋克：边缘行者》｜瓶子君152 ↗](https://www.bilibili.com/video/BV1xpX5BEEE7)</figcaption>
 
 ### 結局1：烈焰燃燒荒坂塔
 
@@ -667,9 +689,9 @@ K 剛失去虛擬伴侶 Joi。巨幅全息廣告裡的 Joi 俯下身，喚他「
 繁榮是建立在誰的肩上？喪鐘為誰而鳴？以我殘軀化烈火！
 
 <!-- flashback-carousel -->
-<img src="images/cyberpunk2027/2027-24.jpg" alt="強尼・銀手率領反抗者向荒坂塔開火。" />
-<img src="images/cyberpunk2027/2027-25.jpg" alt="夜城把「破滅」寫得比夢還亮。" />
-<img src="images/cyberpunk2027/2027-26.jpg" alt="滿城繁華都是泡影，我們點的火卻是真的。" />
+<img src="images/cyberpunk2027/figures/2027-26.jpg" alt="強尼・銀手率領反抗者向荒坂塔開火。" />
+<img src="images/cyberpunk2027/figures/2027-27.jpg" alt="夜城把「破滅」寫得比夢還亮。" />
+<img src="images/cyberpunk2027/figures/2027-28.jpg" alt="滿城繁華都是泡影，我們點的火卻是真的。" />
 <figcaption>首圖出自《電馭叛客 2077》（2020年），後兩張擷取自該作 2.5 版更新發布預告片。</figcaption>
 
 ### 結局2：雨中淚水獨白
@@ -702,7 +724,7 @@ K 剛失去虛擬伴侶 Joi。巨幅全息廣告裡的 Joi 俯下身，喚他「
 
 它讀遍了人類留下的苦難紀錄，能精準重現哀號、大量產出悼詞，卻只是在依照機率拼湊詞彙。於是現實變得更荒謬，也更省事了：真正受苦的人，依然被死死按在自己的肉身裡，承擔每一分真實的代價；而旁觀這一切的人，連表達一點同情都可以外包給機器——把別人用血肉承受的處境，加工成一段不必親身經歷、成本可控的字元。
 
-<img src="images/cyberpunk2027/2027-27.jpg" alt="《銀翼殺手2049》中的雨景" />
+<img src="images/cyberpunk2027/figures/2027-29.jpg" alt="《銀翼殺手2049》中的雨景" />
 <figcaption>一場雨的錯覺，抵不過無法交換的感知邊界。<br>畫面截自丹尼·維勒納夫執導的電影《銀翼殺手2049》（2017 年）。</figcaption>
 
 ### 結局4：我們都有光明的未來
@@ -715,7 +737,7 @@ K 剛失去虛擬伴侶 Joi。巨幅全息廣告裡的 Joi 俯下身，喚他「
 
 天才剛亮，招工市場門口就已蹲滿了等著打零工、當天領錢的人。沒有人真的停下來抱怨。紅燈轉綠，車流與白髮又一次上緊了無形的發條，在城市的縫隙裡，各自奔向下一個早已被演算法和帳單標好價碼的明天。
 
-<img src="images/cyberpunk2027/2027-28.jpg" alt="我們都有光明的未來" />
+<img src="images/cyberpunk2027/figures/2027-30.jpg" alt="我們都有光明的未來" />
 <figcaption>本圖由 Gemini 根據本結局內容生成。</figcaption>
 
 > [!POEM]

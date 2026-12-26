@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="660" height="148" viewBox="0 0 660 148">
+  <defs>
+    <!-- The four characters share a forward rake, but have staggered baselines. -->
+    <g id="name">
+      <g transform="translate(46 21) skewX(-17)">
+        <!-- 赛 -->
+        <path d="M37 0 52 -6 58 4 94 2 89 19 78 21 80 12 16 15 13 24 1 24 5 6 42 5Z
+                 M24 17 36 16 36 21 59 20 59 15 71 14 71 20 85 19 82 26 71 27 71 31 82 30 80 36 71 37 71 41 96 40 92 48 72 49 97 64 79 64 57 49 38 50 11 66 -17 70 19 50 -4 51 1 42 24 42 24 38 9 39 11 32 24 32 24 28 8 29 10 22 24 22Z
+                 M36 28V32L59 31V27ZM36 38V42L59 41V37Z" fill-rule="evenodd"/>
+        <path d="M20 60 31 54 66 53 76 59 75 80 62 81 63 63 32 64 31 82 18 84Z
+                 M40 68 55 67 53 78 93 95 67 93 45 84 11 102 -9 102 39 77Z"/>
+      </g>
+      <g transform="translate(147 17) skewX(-17)">
+        <!-- 博 -->
+        <path d="M10 9 24 -2 23 29 34 29 30 41 23 41 21 89 7 111 9 42 -5 43 0 31 10 30Z
+                 M55 1 68 -4 68 10 77 10 72 1 85 3 90 9 98 9 94 18 68 19 68 24 92 23 91 58 79 58 79 52 67 53 67 59 55 60 55 53 43 54 43 61 31 62 32 25 55 24 55 19 27 20 32 11 55 10Z
+                 M43 32V37H55V32ZM67 32V37L79 36V31ZM43 43V47H55V43ZM67 42V47L79 46V42Z" fill-rule="evenodd"/>
+        <path d="M26 66 71 64 71 60 85 59 85 64 99 63 95 73 84 74 83 95 76 101 55 102 60 92 70 91 71 74 23 76Z
+                 M30 79 44 78 55 91 39 92Z"/>
+      </g>
+      <g transform="translate(251 14) skewX(-17)">
+        <!-- 朋 -->
+        <path fill-rule="evenodd" d="M9 8 48 5 46 94 38 101 19 102 24 90 32 89 33 66 21 67 17 85 -7 111 6 75Z
+                 M22 20 35 19 35 32 22 33ZM22 44 34 43 33 55 21 56Z
+                 M56 5 98 1 95 93 85 101 66 102 71 89 81 88 82 64 68 65 64 82 43 106 53 72Z
+                 M69 17 84 16 83 30 69 31ZM69 42 83 41 82 53 68 54Z"/>
+      </g>
+      <g transform="translate(355 11) skewX(-17)">
+        <!-- 克 -->
+        <path fill-rule="evenodd" d="M39 4 56 -4 55 13 181 7 154 15 292 13 206 21 55 26 54 35 88 33 86 69 69 70 68 89 88 87 97 74 100 96 87 102 60 103 53 97 54 70 40 71 34 87 0 114 -17 118 20 82 24 71 6 72 8 37 38 36 39 27 -3 29 3 15 39 14Z
+                 M22 48 72 46 71 58 21 60Z"/>
+      </g>
+    </g>
+    <path id="two" d="M0 8 8 0H41V16L34 23H10L8 25V30H42L36 38H0V22L7 15H30L33 12V8Z"/>
+    <g id="year" transform="translate(460 69) skewX(-17)">
+      <use xlink:href="#two"/>
+      <path fill-rule="evenodd" d="M59 0H92V30L84 38H50V9ZM63 8 59 12V30H80L83 27V8Z"/>
+      <use xlink:href="#two" x="101"/>
+      <path d="M152 0H197L194 7 166 38H153L181 8H146Z"/>
+    </g>
+  </defs>
+  <!-- Tapered sweeps and register marks; no text or external fonts. -->
+  <path fill="#061123" d="M1 101 29 73 14 70 64 29 221 26 211 39 419 21 655 19 576 33 613 38 473 58 421 105 464 110 395 123 183 132 217 125 4 145 61 125Z"/>
+  <path fill="#08e6f5" d="M8 142 174 118 157 125 333 114 320 121 433 116 267 131 283 125Z
+                        M451 55 543 47 527 53 645 43 594 55 441 60Z"/>
+  <g stroke-linejoin="bevel">
+    <use xlink:href="#name" transform="translate(3 5)" fill="#00eaf8" stroke="#091426" stroke-width="7"/>
+    <use xlink:href="#name" transform="translate(3 5)" fill="#00eaf8"/>
+    <use xlink:href="#name" fill="#061123" stroke="#061123" stroke-width="4"/>
+    <use xlink:href="#name" fill="#ffed08"/>
+    <use xlink:href="#year" fill="#071526" stroke="#071526" stroke-width="7"/>
+    <use xlink:href="#year" fill="#21f6ff"/>
+  </g>
+  <path fill="#fff425" d="M2 141 99 123 80 130 223 120 182 126ZM450 40 597 32 556 39 463 43Z"/>
+  <path fill="#061123" d="M117 59 242 55 201 59 107 61ZM313 81 424 77 409 81 321 83Z"/>
+  <path fill="#08ebff" d="M204 56 263 53 251 56ZM352 82 430 78 421 81ZM544 113H617L610 116H541Z"/>
+</svg>

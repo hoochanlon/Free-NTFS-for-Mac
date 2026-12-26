@@ -471,11 +471,30 @@ pluginkit -m -v -p com.apple.fskit.fsmodule | grep -i nigate
 
 ## 특별편: Cyberpunk 2027
 
+> [!ADVISORY]
+> 읽기 전 안내
+>
+> ![16+](images/cyberpunk2027/ratings/rating-16-plus.svg)
+> ![폭력](images/cyberpunk2027/ratings/rating-violence.svg)
+> ![유혈](images/cyberpunk2027/ratings/rating-blood.svg)
+> ![성적 암시](images/cyberpunk2027/ratings/rating-sexual-themes.svg)
+> ![비속어](images/cyberpunk2027/ratings/rating-bad-language.svg)
+> ![심리적 위기](images/cyberpunk2027/ratings/rating-distress.svg)
+> ![약물 남용](images/cyberpunk2027/ratings/rating-substances.svg)
+> ![빠른 깜빡임](images/cyberpunk2027/ratings/rating-flashing-lights.svg)
+>
+> 이 특별편에는 폭력 및 유혈 장면, 죽음에 대한 묘사, 성적 암시와 비속어가 포함되어 있습니다. 일부 장면에서는 정신적 붕괴와 중독성 물질 남용을 다루거나 자살을 암시하므로 불편함을 느끼실 수 있습니다.
+>
+> 광과민성 주의
+> 일부 장면에서 빛이 빠르게 깜빡입니다. 빛 자극에 민감한 분은 시청에 주의해 주세요.
+>
+> 만 16세 이상 독자에게 권장합니다.
+
 ### 사이버 의안으로 스킨 바꾸기
 
 상단 도구 막대에서 {icon:cyber-eye} **사이버 의안**을 클릭하여 **배경 설정**을 여십시오. **기본 제공 배경**에서 아래 그림에 파란색 테두리로 표시된 야경을 선택하면 이 스킨이 적용됩니다. 원하는 이미지나 동영상을 배경으로 사용하려면 **이미지 또는 동영상 추가**를 클릭하십시오.
 
-![](images/cyberpunk2027/2027-01.jpg)
+![](images/cyberpunk2027/figures/2027-01.jpg)
 <figcaption>초기 버전에 기본으로 제공된 배경 이미지는 [{icon:bilibili} @保安队长叶大宝 ↗](https://www.bilibili.com/video/BV1pSkmzYE1e) 님의 영상과 해당 영상의 댓글에서 가져왔습니다.</figcaption>
 
 ### 나이트 시티 라디오 (ニガテ) <!-- toc: 나이트 시티 라디오 -->
@@ -495,11 +514,11 @@ pluginkit -m -v -p com.apple.fskit.fsmodule | grep -i nigate
 ### 사무라이: 한냐 가면과 거리의 분노 <!-- toc: 사무라이 -->
 
 <!-- flashback-carousel -->
-<img src="images/cyberpunk2027/2027-02.jpg" alt="불길 속에서 포효하는 한냐 가면: 나이트 시티에서 영원히 타오르는 록의 상징" />
-<img src="images/cyberpunk2027/2027-03.jpg" alt="어둠 속 록의 영혼: 담배 끝에 불이 붙고, 마이크는 금방이라도 터져 나올 절규를 말없이 기다린다." />
-<img src="images/cyberpunk2027/2027-04.jpg" alt="무대 위의 도약: 스포트라이트와 관중의 물결 사이로 떠오른 하나의 실루엣이 나이트 시티 전체를 열광으로 물들인다." />
-<img src="images/cyberpunk2027/2027-05.jpg" alt="네온 불빛 아래의 포옹: 차가운 빛깔에 어린 온기. 이 잔혹한 도시에서 짧지만 분명히 존재하는 다정함." />
-<img src="images/cyberpunk2027/2027-06.jpg" alt="뒤얽힌 두 손: 손목을 꼭 감싸 쥔 손 위로 청록빛과 분홍빛이 감도는 보라색이 뒤섞인다. 나직한 신음과 가쁜 숨결 사이로 욕망이 뜨거워진다." />
+<img src="images/cyberpunk2027/figures/2027-02.jpg" alt="불길 속에서 포효하는 한냐 가면: 나이트 시티에서 영원히 타오르는 록의 상징" />
+<img src="images/cyberpunk2027/figures/2027-03.jpg" alt="어둠 속 록의 영혼: 담배 끝에 불이 붙고, 마이크는 금방이라도 터져 나올 절규를 말없이 기다린다." />
+<img src="images/cyberpunk2027/figures/2027-04.jpg" alt="무대 위의 도약: 스포트라이트와 관중의 물결 사이로 떠오른 하나의 실루엣이 나이트 시티 전체를 열광으로 물들인다." />
+<img src="images/cyberpunk2027/figures/2027-05.jpg" alt="네온 불빛 아래의 포옹: 차가운 빛깔에 어린 온기. 이 잔혹한 도시에서 짧지만 분명히 존재하는 다정함." />
+<img src="images/cyberpunk2027/figures/2027-06.jpg" alt="뒤얽힌 두 손: 손목을 꼭 감싸 쥔 손 위로 청록빛과 분홍빛이 감도는 보라색이 뒤섞인다. 나직한 신음과 가쁜 숨결 사이로 욕망이 뜨거워진다." />
 <figcaption>1: 《사이버펑크 2077》의 SAMURAI 로고 · 2–5: 《사이버펑크: Night City Stories》</figcaption>
 
 **로커보이의 저항을 상징하는 가면이다.** 사무라이는 조니 실버핸드가 이끌던 크롬 록 밴드다. 이들은 음악을 무기 삼아 사람을 착취하고 인간성마저 앗아 가는 아라사카, 밀리테크 같은 거대 독점 기업에 맞섰다. 이 가면은 한때 기업이 가장 두려워하는 것, 바로 사회 밑바닥에 내몰린 사람들이 체제에 맞서 들고일어나는 모습을 상징했다.
@@ -519,18 +538,20 @@ pluginkit -m -v -p com.apple.fskit.fsmodule | grep -i nigate
 이 세상에서는 데이비드와 루시가 함께 달에 갈 수 있기를.
 
 <!-- image-row -->
-![](images/cyberpunk2027/2027-07.jpg)
-![](images/cyberpunk2027/2027-08.jpg)
+![](images/cyberpunk2027/figures/2027-07.jpg)
+![](images/cyberpunk2027/figures/2027-08.gif)
+![](images/cyberpunk2027/figures/2027-09.jpg)
 
 > [!CHAT-LEFT] 데이비드: 루시, 이번 배달만 끝나면 내가 컨트리 가든에 우리 둘이 살 집을 구할게.
 > [!CHAT-RIGHT] 루시: 데이비드, 일단 주문 자동 수락부터 꺼.
 > [!CHAT-SYSTEM] 시스템: 새로운 음식 배달 주문이 들어왔습니다. 신속히 처리해 주세요.
 
 <!-- image-row -->
-![](images/cyberpunk2027/2027-09.jpg)
-![](images/cyberpunk2027/2027-10.jpg)
+![](images/cyberpunk2027/figures/2027-10.jpg)
+![](images/cyberpunk2027/figures/2027-11.jpg)
+![](images/cyberpunk2027/figures/2027-12.jpg)
 
-![](images/cyberpunk2027/2027-11.jpg)
+![](images/cyberpunk2027/figures/2027-13.jpg)
 
 ### 성과사회의 사이버사이코시스
 <!-- glitch-heading: 사이버사이코시스; collapse: 성과사회; heartbeat: 의 -->
@@ -544,10 +565,10 @@ pluginkit -m -v -p com.apple.fskit.fsmodule | grep -i nigate
 <!-- shatter: 선보입니다 | 꿈 | 산산이 부서지는 | 신기루의 | 도시 -->
 꿈이 산산이 부서지는 신기루의 도시를 선보입니다
 
-![](images/cyberpunk2027/2027-21.jpg)
+![](images/cyberpunk2027/figures/2027-14.jpg)
 <figcaption>《사이버펑크 2077》 게임 화면(2020년). 이미지 출처: CD Projekt Red</figcaption>
 
-《사이버펑크: 엣지러너》가 그려 낸 나이트 시티는 먼 미래를 상상해서 만든 허구의 도시가 아니다. 후기 자본주의의 논리를 끝까지 밀어붙여 우리가 사는 현실을 비춘 도시다. 프레드릭 제임슨이 사이버펑크를 후기 자본주의를 가장 극명하게 표현한 문학으로 본 것도 바로 그 안에서 생명의 신성함이 모조리 벗겨지기 때문이다. 글로리아라는 평범한 엄마는 아들을 학교에 보내려고 뼈 빠지게 일한다. 하지만 트라우마 팀의 회원비를 낼 형편이 못 돼 비 오는 밤 길바닥에 버려지고, 끝내 수술비를 감당하지 못해 목숨을 잃는다. 유골마저 무인 화장기에서 받아 와야 한다. 죽자마자 시스템은 집세와 수도·전기 요금 계정을 동결한다. 한 사람이 살아온 자리에 남는 건 액수가 적힌 청구서와 미납 독촉장뿐이다. 자본주의는 한발 더 나아가 몸의 경계마저 넘어 ‘생명자본주의’ 단계로 들어선다. 일자리 시장에서는 아무것도 이식하지 않은 맨몸이 거의 장애나 다름없다. 장기도 신경도 떼어 내고 더 좋은 걸로 갈아 끼울 수 있는 부품이 된다. 데이비드가 군용 사이버웨어를 이식한 건 실상 중추 신경계와 남은 수명을 담보로 제 목숨을 앞당겨 쓰면서 잠깐이나마 남보다 앞서갈 힘을 산 것이다. 살아 있다는 것 자체가 무를 수 없는 노예 계약이 된다.
+《사이버펑크: 엣지러너》가 그려 낸 나이트 시티는 먼 미래를 상상해서 만든 허구의 도시가 아니다. 후기 자본주의의 논리를 끝까지 밀어붙여 우리가 사는 현실을 비춘 도시다. 프레드릭 제임슨이 사이버펑크를 후기 자본주의를 가장 극명하게 표현한 문학으로 본 것도 바로 그 안에서 생명의 신성함이 모조리 벗겨지기 때문이다. 글로리아라는 평범한 엄마는 아들을 학교에 보내려고 뼈 빠지게 일한다. 교통사고로 크게 다친 글로리아를 현장에 도착한 트라우마 팀은 회원이 아니라는 이유로 외면한다. 결국 글로리아는 병원으로 옮겨진 뒤 사고로 입은 부상으로 숨진다. 유골마저 무인 화장기에서 받아 와야 한다. 죽자마자 시스템은 집세와 수도·전기 요금 계정을 동결한다. 한 사람이 살아온 자리에 남는 건 액수가 적힌 청구서와 미납 독촉장뿐이다. 자본주의는 한발 더 나아가 몸의 경계마저 넘어 ‘생명자본주의’ 단계로 들어선다. 일자리 시장에서는 아무것도 이식하지 않은 맨몸이 거의 장애나 다름없다. 장기도 신경도 떼어 내고 더 좋은 걸로 갈아 끼울 수 있는 부품이 된다. 데이비드가 군용 사이버웨어를 이식한 건 실상 중추 신경계와 남은 수명을 담보로 제 목숨을 앞당겨 쓰면서 잠깐이나마 남보다 앞서갈 힘을 산 것이다. 살아 있다는 것 자체가 무를 수 없는 노예 계약이 된다.
 
 공권력이 완전히 물러난 자리를 아라사카와 밀리테크 같은 거대 기업들이 꿰차면서 새로운 봉건 질서가 들어선다. 기업은 사병을 거느리고 치외법권을 누린다. 나이트 시티 경찰국(NCPD)과 트라우마 팀은 얼마를 냈느냐에 따라 서비스 등급을 나눈다. 애초에 밑바닥 사람들은 구할 가치도 없는 소모품으로 취급하도록 짜인 제도다. 위아래로 갈라진 도시의 구조는 계급 간의 벽을 굳힌다. 아래에서는 평생 햇빛 한 번 못 보고 합성 식품으로 끼니를 때우며 눈먼 총알을 피해 다닌다. 위에서는 햇살을 쬐며 진짜 고기를 먹고 기술의 힘으로 수명을 늘린다. 원하면 달로 도망칠 수도 있다. 교육의 기회마저도 필수 장비를 살 수 있는 이들의 몫이다. 가난한 집 아이는 불법 복제 칩 하나에도 혹독한 대가를 치른다. 혼자 힘으로 올라가 보려 애써 봐야 제 몸만 망가진다. 데이비드는 세 번이나 아라사카 타워에 다가갔지만 끝내 기업의 무력 앞에 맥없이 짓밟혔다. 위로 올라가는 길은 진작에 막혀 있었다.
 
@@ -561,12 +582,12 @@ pluginkit -m -v -p com.apple.fskit.fsmodule | grep -i nigate
 
 노동자는 언제든 갈아 끼울 수 있는 소모품과도 같고, 도살장에 끌려가는 어린양과도 같다. 자본주의라는 거대한 기계에 내몰린 노동자는 생산 수단으로 전락해 사유 재산 제도 아래에서 자본가가 돈을 버는 도구가 된다. 《모던 타임즈》가 그리는 것은 바로 산업 시대의 사기업과 행복을 추구하는 인간 사이의 갈등이다. 채플린이 연기한 떠돌이가 미쳐서 공장을 때려 부수고 질서를 깨뜨리며 모처럼 미소를 짓는다. 그 순간, 정작 누가 진짜 인간인지 분간할 수 없게 된다.
 
-<img src="images/cyberpunk2027/2027-22.jpg" alt="《모던 타임즈》 스틸 사진" />
+<img src="images/cyberpunk2027/figures/2027-15.jpg" alt="《모던 타임즈》 스틸 사진" />
 <figcaption>《모던 타임즈》(1936)에서 찰리 채플린이 연기한 떠돌이가 기계의 톱니바퀴 사이로 빨려 들어간다.</figcaption>
 
 K는 가상 연인 조이를 막 잃었다. 거대한 홀로그램 광고 속 조이가 몸을 숙여 그를 ‘조’라고 부른다. K는 조이가 오직 자신만을 위해 지어 준 이름이라고 믿었다. K의 몸을 만들고 기억을 심어 넣은 건 인간이다. 누구보다 가까웠던 연인마저 인간이 짠 프로그램이었다. 조이가 자신을 사랑한다는 증표로 여겼던 그 이름조차 거짓일지 모른다. K는 인간들이 꺼리는 일을 하며 그들의 악의와 멸시를 견딘다. 하지만 내 삶의 마지막 순간, 내 얼굴에 내려앉는 눈은 진짜다. 내가 느끼는 이 감정은 진짜다. 나는 진짜 나다.
 
-<img src="images/cyberpunk2027/2027-23.jpg" alt="블레이드 러너 K" />
+<img src="images/cyberpunk2027/figures/2027-16.jpg" alt="블레이드 러너 K" />
 <figcaption>《블레이드 러너 2049》(2017)에서 K는 홀로그램 광고 속에서 세상을 떠난 연인 조이의 얼굴을 알아본다.</figcaption>
 
 <!-- reveal-on-hover -->
@@ -576,32 +597,33 @@ K는 가상 연인 조이를 막 잃었다. 거대한 홀로그램 광고 속 �
 
 #### 데이비드의 일생
 
-데이비드 마르티네즈는 처음부터 끝까지 단 한 번도 나이트 시티를 지배할 생각이 없었다. 처음에 이를 악물고 척추에 산데비스탄을 억지로 쑤셔 넣은 건 과로로 세상을 떠난 엄마를 대신해 학비와 월세를 다 내고 싶어서였을 뿐이다. 나중에 목숨을 걸고 위험한 의뢰를 닥치는 대로 맡은 것도 그저 돈을 모아 사랑하는 루시에게 달로 가는 우주선 표 한 장을 사 주고 싶어서였다. 더 빨리 달리고, 더 모질게 버티고, 가장 비싼 장비까지 몸에 달면 사람을 집어삼키는 이 도시에서 제 힘만으로 벗어날 수 있으리라 믿었다.
+데이비드 마르티네즈는 처음부터 끝까지 단 한 번도 나이트 시티를 지배할 생각이 없었다. 교통사고로 엄마를 잃은 뒤 그는 이를 악물고 척추에 산데비스탄을 억지로 쑤셔 넣었다. 처음엔 그저 월세를 내고 싶었을 뿐이다. 나중에 목숨을 걸고 위험한 의뢰를 닥치는 대로 맡은 것도 그저 돈을 모아 사랑하는 루시에게 달로 가는 우주선 표 한 장을 사 주고 싶어서였다. 더 빨리 달리고, 더 모질게 버티고, 가장 비싼 장비까지 몸에 달면 사람을 집어삼키는 이 도시에서 제 힘으로 계속 살아갈 수 있으리라 믿었다.
 
 하지만 마지막 순간, 아라사카 타워 옥상에서 아담 스매셔에게 짓이겨지고 나서야 그는 깨달았다. 끝없이 속도를 높이도록 규칙 자체가 설계된 경주로에서 평범한 사람이 제 몸을 한계 너머까지 혹사해 게임에서 이기려 드는 것 자체가 애초에 가진 걸 몽땅 잃을 수밖에 없는 도박이라는 걸.
 
 나이트 시티에 살아 있는 전설은 없다. 모든 전설의 끝에서 그 이름은 애프터라이프 메뉴판에 오르는 칵테일 한 잔이 된다. 지나가다 들른 누군가가 주문해 한 모금씩 음미하는 한 잔이.
 
 <!-- image-grid -->
-![](images/cyberpunk2027/2027-12.gif)
-![](images/cyberpunk2027/2027-13.jpg)
-![](images/cyberpunk2027/2027-14.jpg)
-![](images/cyberpunk2027/2027-15.jpg)
-![](images/cyberpunk2027/2027-16.jpg)
-![](images/cyberpunk2027/2027-17.jpg)
-![](images/cyberpunk2027/2027-18.jpg)
-![](images/cyberpunk2027/2027-19.jpg)
-![](images/cyberpunk2027/2027-20.jpg)
-<figcaption>출처 및 크레딧[^david-grid]</figcaption>
+![](images/cyberpunk2027/figures/2027-17.jpg)
+![](images/cyberpunk2027/figures/2027-18.jpg)
+![](images/cyberpunk2027/figures/2027-19.jpg)
+![](images/cyberpunk2027/figures/2027-20.jpg)
+![](images/cyberpunk2027/figures/2027-21.jpg)
+![](images/cyberpunk2027/figures/2027-22.jpg)
+![](images/cyberpunk2027/figures/2027-23.jpg)
+![](images/cyberpunk2027/figures/2027-24.jpg)
+![](images/cyberpunk2027/figures/2027-25.jpg)
+<figcaption>글과 이미지의 출처 및 감사의 말[^david-grid]</figcaption>
 
-[^david-grid]: 둘째 줄 왼쪽 시: [@不世出的作词家](https://space.bilibili.com/398389415) 지음
-    왼쪽 위 GIF와 오른쪽 아래 이미지: [@加把劲骑士Z](https://space.bilibili.com/7730132) 공유
-    [{icon:bilibili} ‘赛博朋克：大卫，你太依赖“使俺胃舒坦”了’ 댓글 ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)
+[^david-grid]: 애니메이션 장면은 모두 《사이버펑크: 엣지러너》에서 캡처했습니다.
 
-    중앙 이미지: [@NTRXNTRX](https://space.bilibili.com/1320262293) 공유
-    [{icon:bilibili} ‘夜之城没有活着的传奇单王’ 댓글 ↗](https://www.bilibili.com/video/BV1AEk6zrEiP)
+    이미지 속 시는 [@不世出的作词家](https://space.bilibili.com/398389415) 님이 썼습니다.
 
-    셋째 줄 가운데 이미지 출처: [{icon:bilibili} @小克莱哟 ↗](https://space.bilibili.com/360245186)
+    일부 이미지는 Bilibili 크리에이터 [{icon:bilibili} @小克莱哟 ↗](https://space.bilibili.com/360245186) 님의 게시물에서 가져왔습니다.
+
+    다음 영상의 댓글에서 시청자들이 공유한 이미지도 사용했습니다.
+    [{icon:bilibili} ‘赛博朋克：大卫，你太依赖“使俺胃舒坦”了’ ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)
+    [{icon:bilibili} ‘夜之城没有活着的传奇单王’ ↗](https://www.bilibili.com/video/BV1AEk6zrEiP)
 
 #### 나이트 시티의 가장 젊은 전설을 위하여
 
@@ -611,8 +633,8 @@ K는 가상 연인 조이를 막 잃었다. 거대한 홀로그램 광고 속 �
 
 데이비드는 그 유리잔이었다. 짧은 한평생, 다른 사람들의 꿈을 가득 담고 살았던.
 
-<img src="images/cyberpunk2027/David Martinez/2076-1.jpg" alt="데이비드 마르티네즈를 기리며" />
-<figcaption>‘데이비드 마르티네즈’ 칵테일 (Manus로 생성한 이미지)<br>[{icon:bilibili} 《赛博朋克：边缘行者》官方 MV ↗](https://www.bilibili.com/video/BV1LB4y1E7iD) (BGM: I Really Want to Stay At Your House)</figcaption>
+<img src="images/cyberpunk2027/Lucy and David/David Martinez/2076-1.jpg" data-crossfade="images/cyberpunk2027/Lucy and David/David Martinez/2076-2.jpg" alt="‘데이비드 마르티네즈’ 칵테일과 데이비드의 뒷모습" />
+<figcaption>잔 속에는 ‘데이비드 마르티네즈’. 초록빛 속에는 산데비스탄을 작동시킨 그의 뒷모습. (칵테일 이미지는 Manus로 생성)<br>[{icon:bilibili} 《赛博朋克：边缘行者》官方 MV ↗](https://www.bilibili.com/video/BV1LB4y1E7iD) (BGM: I Really Want to Stay At Your House)</figcaption>
 
 **이 한 잔을 나이트 시티의 전설, 데이비드 마르티네즈에게.**
 
@@ -636,8 +658,8 @@ K는 가상 연인 조이를 막 잃었다. 거대한 홀로그램 광고 속 �
 
 루시의 꿈은 이미 오래전부터 달이 아니었어. 바로 너였어. 너와 나란히 살아가는 평온한 나날이었어.
 
-<img src="images/cyberpunk2027/Lucyna Kushinada/2076-1.jpg" alt="루시" />
-<figcaption>《사이버펑크: 엣지러너》 마지막에 나오는 달 장면을 캡처한 이미지입니다.<br>[{icon:bilibili} 重看《赛博朋克：边缘行者》｜瓶子君152 ↗](https://www.bilibili.com/video/BV1xpX5BEEE7)</figcaption>
+<img src="images/cyberpunk2027/Lucy and David/I really want to stay at your house/2076-1.jpg" data-crossfade="images/cyberpunk2027/Lucy and David/I really want to stay at your house/2076-2.jpg | images/cyberpunk2027/Lucy and David/I really want to stay at your house/2076-3.jpg" alt="브레인댄스 속 달 위를 걷는 루시와 데이비드, 아라사카 타워 밖에서 달빛 아래 입을 맞추는 두 사람, 그리고 달에 홀로 선 루시" />
+<figcaption>브레인댄스 속에서 루시는 널 달로 데려갔어. 아라사카 타워 밖 달빛 아래선 입맞춤 한 번으로 널 다시 데려왔어.<br>그 후 루시는 정말로 달에 갔어. 햇살은 그때처럼 뜨거웠지만, 곁에 넌 더 이상 없었어.<br>《사이버펑크: 엣지러너》 2화와 10화에서 가져온 장면입니다.<br>[{icon:bilibili} 重看《赛博朋克：边缘行者》｜瓶子君152 ↗](https://www.bilibili.com/video/BV1xpX5BEEE7)</figcaption>
 
 ### 엔딩 1: 불길에 휩싸인 아라사카 타워
 
@@ -680,9 +702,9 @@ K는 가상 연인 조이를 막 잃었다. 거대한 홀로그램 광고 속 �
 이 번영은 누구의 희생 위에 세워졌는가? 누구를 위하여 종은 울리는가? 이 부서진 내 몸이여, 거센 불길이 되어라!
 
 <!-- flashback-carousel -->
-<img src="images/cyberpunk2027/2027-24.jpg" alt="조니 실버핸드가 저항군을 이끌고 아라사카 타워를 향해 총을 쏜다." />
-<img src="images/cyberpunk2027/2027-25.jpg" alt="나이트 시티에선 ‘파멸’이라는 네온 글자가 어떤 꿈보다 눈부시다." />
-<img src="images/cyberpunk2027/2027-26.jpg" alt="도시의 화려함은 물거품이지만 우리가 지핀 불은 진짜다." />
+<img src="images/cyberpunk2027/figures/2027-26.jpg" alt="조니 실버핸드가 저항군을 이끌고 아라사카 타워를 향해 총을 쏜다." />
+<img src="images/cyberpunk2027/figures/2027-27.jpg" alt="나이트 시티에선 ‘파멸’이라는 네온 글자가 어떤 꿈보다 눈부시다." />
+<img src="images/cyberpunk2027/figures/2027-28.jpg" alt="도시의 화려함은 물거품이지만 우리가 지핀 불은 진짜다." />
 <figcaption>첫 장은 《사이버펑크 2077》(2020)의 게임 화면이며, 나머지 두 장은 2.5 업데이트 출시 트레일러에서 캡처했습니다.</figcaption>
 
 ### 엔딩 2: ‘빗속의 눈물’ 독백
@@ -715,7 +737,7 @@ AI는 현실과 동떨어진 곳에 둥둥 떠 있는 존재가 아니다. 한 �
 
 인류가 글로 남긴 온갖 고통을 학습한 AI는 비명을 정확히 재현하고 추도사를 대량으로 찍어 낼 수 있다. 그래 봐야 확률에 따라 단어를 이어 붙일 뿐이다. 덕분에 현실은 더 부조리해지고 더 간편해졌다. 정작 고통받는 이들은 여전히 제 몸에 꼼짝없이 붙들린 채 현실의 대가를 한 치의 에누리도 없이 치른다. 그 모든 걸 지켜보는 이들은 이제 알량한 동정심을 표현하는 일마저 기계에 외주를 줄 수 있다. 남이 온몸으로 겪는 현실을 직접 겪을 필요도 없고 비용도 통제할 수 있는 한 줄의 문자열로 가공하는 것이다.
 
-<img src="images/cyberpunk2027/2027-27.jpg" alt="《블레이드 러너 2049》의 비 내리는 장면" />
+<img src="images/cyberpunk2027/figures/2027-29.jpg" alt="《블레이드 러너 2049》의 비 내리는 장면" />
 <figcaption>한바탕 비를 맞는 듯한 착각도 서로의 감각을 가르는 경계는 넘지 못한다.<br>드니 빌뇌브 감독의 영화 《블레이드 러너 2049》(2017)의 한 장면.</figcaption>
 
 ### 엔딩 4: 우리 모두에게는 밝은 미래가 있다
@@ -728,7 +750,7 @@ AI는 현실과 동떨어진 곳에 둥둥 떠 있는 존재가 아니다. 한 �
 
 날이 채 밝기도 전에 인력시장 어귀는 그날 일하고 그날 품삯을 받을 일거리를 기다리며 쪼그려 앉은 사람들로 발 디딜 틈이 없다. 정작 걸음을 멈추고 푸념을 늘어놓는 이는 없다. 빨간불이 파란불로 바뀐다. 자동차의 물결과 희끗희끗한 머리들에 보이지 않는 태엽이 다시 팽팽히 감긴다. 저마다 도시의 틈새를 누비며 또 하나의 내일을 향해 내달린다. 알고리즘과 청구서가 이미 값을 매겨 놓은 내일을 향해.
 
-<img src="images/cyberpunk2027/2027-28.jpg" alt="우리 모두에게는 밝은 미래가 있다" />
+<img src="images/cyberpunk2027/figures/2027-30.jpg" alt="우리 모두에게는 밝은 미래가 있다" />
 <figcaption>이 이미지는 해당 엔딩의 내용을 바탕으로 Gemini가 생성했습니다.</figcaption>
 
 > [!POEM]

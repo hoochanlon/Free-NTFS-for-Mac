@@ -248,6 +248,127 @@ struct HelpHeadingHeartbeat: Equatable {
     }
 }
 
+/// 字标只替换这一行的绘制，目录、链接、辅助功能和选区仍使用完整的章节标题。
+struct HelpCyberpunkHeading: View {
+    let source: String
+    let highlights: HelpTextHighlights
+    private let image: NSImage
+
+    private static let latinSuffix = "Cyberpunk 2027"
+    private static let simplifiedArtwork = loadArtwork("wordmark-2027.svg")
+    private static let traditionalArtwork = loadArtwork("wordmark-2027-zh-TW.svg")
+    private static let englishArtwork = loadArtwork("wordmark-2027-en.svg")
+
+    private static func loadArtwork(_ name: String) -> NSImage? {
+        guard let url = HelpImageLayout.url(for: "images/cyberpunk2027/wordmarks/\(name)"),
+              let image = NSImage(contentsOf: url), image.isValid else { return nil }
+        return image
+    }
+
+    init?(source: String, highlights: HelpTextHighlights) {
+        // 只替换指南中已知的特别篇，不能仅按年份或后缀把普通章节也画成特别篇。
+        let artwork: NSImage?
+        switch source {
+        case "特别篇：赛博朋克 2027":
+            artwork = Self.simplifiedArtwork
+        case "特別篇：電馭叛客 2027":
+            artwork = Self.traditionalArtwork
+        case "Special Feature: Cyberpunk 2027",
+             "特別編：Cyberpunk 2027", "특별편: Cyberpunk 2027",
+             "Spezial: Cyberpunk 2027", "Édition spéciale : Cyberpunk 2027",
+             "Especial: Cyberpunk 2027", "Спецвыпуск: Cyberpunk 2027", "Спецвипуск: Cyberpunk 2027":
+            artwork = Self.englishArtwork
+        default:
+            return nil
+        }
+        guard let image = artwork else { return nil }
+        self.source = source
+        self.highlights = highlights
+        self.image = image
+    }
+
+    var body: some View {
+        Color.clear
+            .aspectRatio(5, contentMode: .fit)
+            .overlay {
+                GeometryReader { proxy in
+                    let size = proxy.size
+                    // 选中或查找时仍显示原文，拉丁字母版需为更长的标题留出宽度。
+                    let units: CGFloat = source.hasSuffix(Self.latinSuffix) ? 11.3 : 8.8
+                    HelpMarkdownText(
+                        source: source, font: .monospacedSystemFont(ofSize: max(1, size.width / units), weight: .bold),
+                        alignment: .center, highlights: highlights, isLiteral: true, cyberpunkWordmark: image
+                    )
+                    .frame(width: size.width, height: size.height)
+                }
+            }
+            .frame(maxWidth: 480)
+            .frame(maxWidth: .infinity)
+    }
+
+    private static let chinesePrefix = NSRange(location: 0, length: "特别篇：".utf16.count)
+
+    static func style(_ text: NSMutableAttributedString, font: NSFont) {
+        // 前缀长短随译文变化，按实测宽度缩放，使查找和选取时的原文仍在一行内。
+        let prefix: NSRange
+        var size = font.pointSize * 0.38
+        if text.string.hasSuffix(latinSuffix) {
+            prefix = NSRange(location: 0, length: text.length - latinSuffix.utf16.count)
+            let label = (text.string as NSString).substring(with: prefix)
+            let width = label.size(withAttributes: [.font: NSFont.systemFont(ofSize: size, weight: .heavy)]).width
+            size *= min(1, font.pointSize * 2.4 / max(1, width))
+        } else {
+            prefix = chinesePrefix
+        }
+        text.addAttributes([
+            .font: NSFont.systemFont(ofSize: size, weight: .heavy),
+            .baselineOffset: font.pointSize * 0.28
+        ], range: prefix)
+    }
+
+    static func draw(_ image: NSImage, in view: NSTextView, layout: NSLayoutManager, container: NSTextContainer) {
+        let isChinese = !view.string.hasSuffix(latinSuffix)
+        let tagWidth: CGFloat
+        if isChinese {
+            let glyphs = layout.glyphRange(forCharacterRange: chinesePrefix, actualCharacterRange: nil)
+            tagWidth = layout.boundingRect(forGlyphRange: glyphs, in: container).maxX + view.textContainerOrigin.x
+        } else {
+            // 各译本共用同一个英文标签，不随本地化前缀的字数改变字标大小。
+            tagWidth = view.bounds.width * 0.225
+        }
+        let width = view.bounds.width - tagWidth
+        guard width > 0 else { return }
+        let height = width * image.size.height / image.size.width
+        let artwork = CGRect(x: tagWidth, y: view.bounds.midY - height / 2, width: width, height: height)
+        image.draw(in: artwork, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
+
+        let heightOfTag = view.bounds.height * (isChinese ? 0.38 : 0.5)
+        let tag = CGRect(x: 0, y: view.bounds.midY - heightOfTag / 2, width: tagWidth, height: heightOfTag)
+        let cut = heightOfTag * 0.22
+        let path = NSBezierPath()
+        path.move(to: CGPoint(x: cut, y: tag.minY))
+        path.line(to: CGPoint(x: tag.maxX, y: tag.minY))
+        path.line(to: CGPoint(x: tag.maxX - cut, y: tag.maxY))
+        path.line(to: CGPoint(x: 0, y: tag.maxY))
+        path.close()
+        NSColor(srgbRed: 0.03, green: 0.08, blue: 0.15, alpha: 1).setFill()
+        path.fill()
+        let lines = isChinese ? [(view.string as NSString).substring(with: chinesePrefix)] : ["SPECIAL", "FEATURE:"]
+        let lineHeight = heightOfTag / CGFloat(lines.count)
+        for (index, line) in lines.enumerated() {
+            let caption = NSAttributedString(string: line, attributes: [
+                .font: NSFont.systemFont(ofSize: lineHeight * (isChinese ? 0.55 : 0.67), weight: .heavy),
+                .foregroundColor: NSColor(srgbRed: 0.12, green: 0.96, blue: 1, alpha: 1),
+                .obliqueness: 0.15
+            ])
+            let size = caption.size()
+            let offset = isChinese ? cut / 2 : (index == 0 ? cut / 4 : -cut / 4)
+            let y = tag.minY + (CGFloat(index) + 0.5) * lineHeight
+            caption.draw(at: CGPoint(x: tag.midX - size.width / 2 + offset, y: y - size.height / 2))
+        }
+    }
+}
+
 /// 保留原有标题排版，只让标出的词先于下方的关键词短暂错帧。
 struct HelpGlitchHeading: View {
     let source: String

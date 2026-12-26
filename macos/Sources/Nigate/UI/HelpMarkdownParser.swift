@@ -7,6 +7,7 @@ struct HelpBlock: Identifiable {
         case list([HelpListItem])
         case code(language: String, source: String)
         case callout(kind: HelpCalloutKind, text: String)
+        case advisory(HelpReadingAdvisory)
         case monologue(HelpMonologue)
         case poem(text: String, attribution: String)
         case chat([HelpChatMessage])
@@ -23,6 +24,7 @@ struct HelpBlock: Identifiable {
     var outlineTitle: String? = nil
     var headingEffect: HelpHeadingEffect? = nil
     var imageCaption: String? = nil
+    var crossfadeImages: [String] = []
     var footnoteGroups: [String] = []
     var radioCredit: String? = nil
     var poemNote: String? = nil
@@ -118,6 +120,15 @@ struct HelpHeadingEffect: Equatable {
             heartbeat = candidate.flatMap { NSIntersectionRange(glitch, $0).length == 0 ? $0 : nil }
         }
     }
+}
+
+struct HelpReadingAdvisory {
+    let title: String
+    let badges: [HelpSlide]
+    let summary: String
+    let warningTitle: String
+    let warning: String
+    let recommendation: String
 }
 
 struct HelpMonologue {
@@ -234,9 +245,18 @@ enum HelpMarkdownParser {
             return caption.replacingOccurrences(of: "<br>", with: "\n")
         }
 
-        func appendImage(_ image: HelpSlide) {
+        func appendImage(_ image: HelpSlide, source: String) {
+            // 以 | 分隔后续帧，保留路径中的空格。所有帧共用 alt、图注和搜索定位。
+            var crossfade: [String] = []
+            if source.hasPrefix("<"), let paths = htmlAttribute("data-crossfade", in: source) {
+                var seen: Set<String> = [image.name]
+                for path in paths.split(separator: "|") {
+                    let name = normalizeImageName(String(path))
+                    if !name.isEmpty && seen.insert(name).inserted { crossfade.append(name) }
+                }
+            }
             blocks.append(HelpBlock(id: blocks.count, content: .image(name: image.name, alt: image.alt),
-                                    imageCaption: takeCaption()))
+                                    imageCaption: takeCaption(), crossfadeImages: crossfade))
         }
 
         while index < lines.count {
@@ -318,11 +338,11 @@ enum HelpMarkdownParser {
                         blocks.append(HelpBlock(id: blocks.count, content: .imageGrid(slides), imageCaption: takeCaption()))
                     }
                 } else if let image = slides.first {
-                    appendImage(image)
+                    appendImage(image, source: lines[index - 1].trimmingCharacters(in: .whitespaces))
                 }
             } else if let image = parseImage(in: trimmed) {
                 index += 1
-                appendImage(image)
+                appendImage(image, source: trimmed)
             } else if parseListItem(line) != nil {
                 let items = parseList(at: &index, lines: lines)
                 append(.list(items))
@@ -581,6 +601,21 @@ enum HelpMarkdownParser {
         return HelpMonologue(original: lines[1], attribution: lines[3], videoName: videoName, translation: translation)
     }
 
+    private static func parseAdvisory(_ lines: [String]) -> HelpReadingAdvisory? {
+        guard lines.first?.uppercased() == "[!ADVISORY]" else { return nil }
+        // 空行依次分隔标题、图标、内容说明、光敏性警告和年龄建议。
+        let groups = lines.dropFirst().split(separator: "")
+        guard groups.count == 5, groups[0].count == 1, let title = groups[0].first,
+              let warningTitle = groups[3].first, groups[3].count >= 2 else { return nil }
+        let badges = groups[1].compactMap { parseImage(in: $0) }
+        guard badges.count == groups[1].count else { return nil }
+        return HelpReadingAdvisory(
+            title: title, badges: badges, summary: groups[2].joined(separator: "\n"),
+            warningTitle: warningTitle, warning: groups[3].dropFirst().joined(separator: "\n"),
+            recommendation: groups[4].joined(separator: "\n")
+        )
+    }
+
     private static func parseCallout(at index: inout Int, lines: [String]) -> HelpBlock.Content {
         var quoteLines: [String] = []
         while index < lines.count {
@@ -596,7 +631,10 @@ enum HelpMarkdownParser {
             index += 1
         }
 
-        // 独白、诗歌和对话都要整组有效，否则保留原引用内容。
+        // 特殊引用必须整组有效，否则保留原引用内容。
+        if let advisory = parseAdvisory(quoteLines) {
+            return .advisory(advisory)
+        }
         if let monologue = parseMonologue(quoteLines) {
             return .monologue(monologue)
         }
@@ -859,6 +897,10 @@ struct HelpSearchIndex {
                 return fragments
             case let .code(_, text):
                 return [Fragment(blockID: block.id, part: .body, text: text as NSString)]
+            case let .advisory(advisory):
+                // 图标的替代文本只供辅助功能使用，查找时定位到可见的正文。
+                return [advisory.title, advisory.summary, advisory.warningTitle, advisory.warning, advisory.recommendation]
+                    .enumerated().map { index, text in inline(text, part: .item(index)) }
             case let .image(_, alt):
                 let body = Fragment(blockID: block.id, part: .body, text: alt as NSString)
                 return [body] + figureCaption(at: 0)

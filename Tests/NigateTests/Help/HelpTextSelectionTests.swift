@@ -24,8 +24,8 @@ final class HelpTextSelectionTests: XCTestCase {
     func testFootnoteBalancesWrappedCreditsWithoutChangingLinkText() throws {
         _ = NSApplication.shared
         let group = """
-        Middle left: poem by [@不世出的作词家](https://example.com/poem)
-        Top-left GIF and bottom-right image shared by [@加把劲骑士Z](https://example.com/author)
+        Poem by [@不世出的作词家](https://example.com/poem)
+        Viewers shared some of the images in the comments on these videos:
         [{icon:bilibili} Comments on 《赛博朋克：大卫，你太依赖“使俺胃舒坦”了》 ↗](https://example.com/video)
         [{icon:bilibili} Comments on 《夜之城没有活着的传奇单王》 ↗](https://example.com/short)
         """

@@ -458,11 +458,30 @@ Homebrew 的安装记录不代表 macFUSE 运行库完整。请从官方来源�
 
 ## 特别篇：赛博朋克 2027
 
+> [!ADVISORY]
+> 阅读提示
+>
+> ![16+](images/cyberpunk2027/ratings/rating-16-plus.svg)
+> ![暴力](images/cyberpunk2027/ratings/rating-violence.svg)
+> ![流血](images/cyberpunk2027/ratings/rating-blood.svg)
+> ![性暗示](images/cyberpunk2027/ratings/rating-sexual-themes.svg)
+> ![粗俗语言](images/cyberpunk2027/ratings/rating-bad-language.svg)
+> ![精神危机](images/cyberpunk2027/ratings/rating-distress.svg)
+> ![物质滥用](images/cyberpunk2027/ratings/rating-substances.svg)
+> ![快速闪烁](images/cyberpunk2027/ratings/rating-flashing-lights.svg)
+>
+> 本篇含有暴力与流血场景、死亡描写、性暗示及粗俗语言，部分内容涉及精神崩溃、自杀暗示与成瘾性物质滥用，可能引起不适。
+>
+> 光敏性警告
+> 部分画面含有快速闪烁效果，请对光刺激敏感的读者谨慎观看。
+>
+> 建议年满 16 岁阅读。
+
 ### 用「赛博义眼」换肤
 
 点击顶部工具栏的 {icon:cyber-eye}「赛博义眼」，打开「背景设定」。在「内置背景」中选择下图蓝框标出的夜景，即可换上这款皮肤。想用自己的图片或视频作为背景，点击「添加图片或视频」。
 
-![](images/cyberpunk2027/2027-01.jpg)
+![](images/cyberpunk2027/figures/2027-01.jpg)
 <figcaption>早期版本内置的背景图取自 [{icon:bilibili} @保安队长叶大宝 ↗](https://www.bilibili.com/video/BV1pSkmzYE1e) 的视频及其评论区。</figcaption>
 
 ### 夜之城电台（ニガテ） <!-- toc: 夜之城电台 -->
@@ -482,11 +501,11 @@ Homebrew 的安装记录不代表 macFUSE 运行库完整。请从官方来源�
 ### 武侍乐队（般若鬼面，边缘之怒） <!-- toc: 武侍乐队 -->
 
 <!-- flashback-carousel -->
-<img src="images/cyberpunk2027/2027-02.jpg" alt="火焰中的鬼面怒吼：夜之城永不熄灭的摇滚图腾" />
-<img src="images/cyberpunk2027/2027-03.jpg" alt="阴影中的摇滚灵魂：点亮烟头，麦克风静候着即将爆发的呐喊。" />
-<img src="images/cyberpunk2027/2027-04.jpg" alt="舞台之上的飞跃：聚光灯与人海之间，一个剪影燃烧着整座夜之城的狂放。" />
-<img src="images/cyberpunk2027/2027-05.jpg" alt="霓虹下的拥抱：冷色调的温柔，在这座残酷城市里短暂却真实。" />
-<img src="images/cyberpunk2027/2027-06.jpg" alt="交缠的双手：腕间紧扣，青蓝与粉紫交织，爱欲在低吟与喘息中升温。" />
+<img src="images/cyberpunk2027/figures/2027-02.jpg" alt="火焰中的鬼面怒吼：夜之城永不熄灭的摇滚图腾" />
+<img src="images/cyberpunk2027/figures/2027-03.jpg" alt="阴影中的摇滚灵魂：点亮烟头，麦克风静候着即将爆发的呐喊。" />
+<img src="images/cyberpunk2027/figures/2027-04.jpg" alt="舞台之上的飞跃：聚光灯与人海之间，一个剪影燃烧着整座夜之城的狂放。" />
+<img src="images/cyberpunk2027/figures/2027-05.jpg" alt="霓虹下的拥抱：冷色调的温柔，在这座残酷城市里短暂却真实。" />
+<img src="images/cyberpunk2027/figures/2027-06.jpg" alt="交缠的双手：腕间紧扣，青蓝与粉紫交织，爱欲在低吟与喘息中升温。" />
 <figcaption>首图为《赛博朋克 2077》武侍标志，其余出自《赛博朋克：Night City Stories》。</figcaption>
 
 **它是摇滚小子的反抗图腾。** 武侍是强尼・银手的铬摇滚乐队，音乐就是武器，对抗荒坂、军用科技等垄断企业对人的异化与剥削。这个标志最初是公司权力恐惧的符号，代表底层对系统的冲撞。
@@ -506,18 +525,20 @@ Homebrew 的安装记录不代表 macFUSE 运行库完整。请从官方来源�
 愿大卫和露西，在这个世界里，能够一起去月球。
 
 <!-- image-row -->
-![](images/cyberpunk2027/2027-07.jpg)
-![](images/cyberpunk2027/2027-08.jpg)
+![](images/cyberpunk2027/figures/2027-07.jpg)
+![](images/cyberpunk2027/figures/2027-08.gif)
+![](images/cyberpunk2027/figures/2027-09.jpg)
 
 > [!CHAT-LEFT] 大卫：露西，等我送完这一单，我就带你住进碧桂园。
 > [!CHAT-RIGHT] 露西：大卫，你先把自动接单关了。
 > [!CHAT-SYSTEM] 系统：您有新的外卖订单，请及时处理。
 
 <!-- image-row -->
-![](images/cyberpunk2027/2027-09.jpg)
-![](images/cyberpunk2027/2027-10.jpg)
+![](images/cyberpunk2027/figures/2027-10.jpg)
+![](images/cyberpunk2027/figures/2027-11.jpg)
+![](images/cyberpunk2027/figures/2027-12.jpg)
 
-![](images/cyberpunk2027/2027-11.jpg)
+![](images/cyberpunk2027/figures/2027-13.jpg)
 
 ### 功绩社会的赛博精神病
 <!-- glitch-heading: 赛博精神病; collapse: 功绩社会; heartbeat: 的 -->
@@ -531,10 +552,10 @@ Homebrew 的安装记录不代表 macFUSE 运行库完整。请从官方来源�
 <!-- shatter: 巨献 | 梦想 | 破灭的 | 泡影 | 之城 -->
 巨献梦想破灭的泡影之城
 
-![](images/cyberpunk2027/2027-21.jpg)
+![](images/cyberpunk2027/figures/2027-14.jpg)
 <figcaption>来自《赛博朋克2077》的剧照，2020年，图源:CD Projekt Red</figcaption>
 
-《边缘行者》所呈现的夜之城，并非遥远未来的幻想，而是将晚期资本主义逻辑推演到极致的现实写照。弗里德里克·詹明信将其视为晚期资本主义的最高文学表达，正因它彻底剥去生命的神圣性：普通人如格洛丽亚拼尽全力供儿子读书，却因买不起创伤小组会员被弃于雨夜街头，最终死于无力支付的手术费，连骨灰都经自助火化处理，死后房租、水电即被系统锁死。人的存在沦为可计算的账单与欠费提醒。更进一步，资本主义突破生理边界进入“生物资本主义”阶段，纯天然肉体在就业市场近乎残障，器官、神经皆成可拆卸升级的零件；大卫植入军用义体，实质是以中枢神经与未来寿命为抵押，预支生命换取短暂竞争力，活着本身变成无法退出的卖身契。
+《边缘行者》所呈现的夜之城，并非遥远未来的幻想，而是将晚期资本主义逻辑推演到极致的现实写照。弗里德里克·詹明信将其视为晚期资本主义的最高文学表达，正因它彻底剥去生命的神圣性：格洛丽亚拼尽全力供儿子读书。一场车祸让她身受重伤，赶到现场的创伤小组却因为她不是会员，没有施救。她被送往医院后，最终因伤势过重去世。连她的骨灰都得从自助火化机里领取。她一死，房租、水电账户就被系统锁死。人的存在沦为可计算的账单与欠费提醒。更进一步，资本主义突破生理边界进入“生物资本主义”阶段，纯天然肉体在就业市场近乎残障，器官、神经皆成可拆卸升级的零件；大卫植入军用义体，实质是以中枢神经与未来寿命为抵押，预支生命换取短暂竞争力，活着本身变成无法退出的卖身契。
 
 公共权力在此彻底退场，被荒坂、军用科技等超级企业取而代之，形成新封建结构：企业拥有私人武装与治外法权，NCPD与创伤小组按付费等级提供服务，底层人制度性沦为不值得救援的损耗品。垂直切割的城市空间将阶级隔离固化——底层永不见阳光、靠合成食物与流弹度日，顶层则享有阳光、真肉与延寿技术，甚至可逃往月球。教育亦被硬件门槛垄断，底层连盗版芯片都需付出惨重代价，个人奋斗只是徒劳自毁。大卫三次接近荒坂塔，最终仍被企业武装轻易碾碎，印证向上通道早已锁死。
 
@@ -548,12 +569,12 @@ Homebrew 的安装记录不代表 macFUSE 运行库完整。请从官方来源�
 
 工人不止如同可替换耗材，也像任人宰割的羔羊，被庞大的资本主义运行机器所驱赶，成为生产资料，私有制经济制度下资本家的赚钱工具。《摩登时代》讲的就是工业时代下私营企业与人类追求幸福之间的冲突。发疯的夏尔洛砸烂工厂、打破秩序，露出久违的笑容，那一刻竟分不清谁才是真正的人。
 
-<img src="images/cyberpunk2027/2027-22.jpg" alt="《摩登时代》剧照" />
+<img src="images/cyberpunk2027/figures/2027-15.jpg" alt="《摩登时代》剧照" />
 <figcaption>《摩登时代》（1936年）中，查理·卓别林饰演的夏尔洛被卷入机器的齿轮。</figcaption>
 
 K 刚失去虚拟伴侣 Joi。巨幅全息广告里的 Joi 俯身唤他“乔”——他曾以为，这是她只为他取的名字。K的身体是人造的，记忆是被人植入的，最亲近的女友也是人编写的，乔伊对自己爱的象征都有可能是假的，做着人不愿做的工作，承受着人们恶意和藐视，但在我生命的最后时间里，落在我脸上的雪是真的，我的感受的感情是真的，我是真的我自己。
 
-<img src="images/cyberpunk2027/2027-23.jpg" alt="银翼杀手 K" />
+<img src="images/cyberpunk2027/figures/2027-16.jpg" alt="银翼杀手 K" />
 <figcaption>《银翼杀手2049》（2017年）中，K 在全息广告里认出了逝去恋人 Joi 的脸。</figcaption>
 
 <!-- reveal-on-hover -->
@@ -563,32 +584,33 @@ K 刚失去虚拟伴侣 Joi。巨幅全息广告里的 Joi 俯身唤他“乔”
 
 #### 大卫的一生
 
-大卫·马丁内斯从头到尾都没想过统治夜之城。他一开始咬着牙往脊椎里硬塞斯安威斯坦，只是想替累死的妈妈交齐学费和房租；后来拼命接高危单子，只是想攒够钱，带心爱的姑娘露西买一张去月球的船票。他以为只要自己跑得够快、扛得够狠、装上最贵的装备，就能靠个人努力逃出这座吃人的城市。
+大卫·马丁内斯从头到尾都没想过统治夜之城。妈妈因一场意外车祸去世后，他咬着牙往脊椎里硬塞斯安威斯坦，起初只是想交齐房租；后来拼命接高危单子，只是想攒够钱，给心爱的姑娘露西买一张去月球的船票。他以为只要自己跑得够快、扛得够狠、装上最贵的装备，就能靠个人努力驻留在这座吃人的城市。
 
 可他直到最后在荒坂塔，顶被亚当重锤碾碎才明白：在一条规则本身被设计成无限加速的赛道上，普通人试图靠透支肉体去赢下游戏，本身就是一场注定输光的赌局。
 
 在夜之城没有活着的传奇。所有传奇的终点，名字会化作来生酒单上一杯特调，供路过的人点单、啜饮。
 
 <!-- image-grid -->
-![](images/cyberpunk2027/2027-12.gif)
-![](images/cyberpunk2027/2027-13.jpg)
-![](images/cyberpunk2027/2027-14.jpg)
-![](images/cyberpunk2027/2027-15.jpg)
-![](images/cyberpunk2027/2027-16.jpg)
-![](images/cyberpunk2027/2027-17.jpg)
-![](images/cyberpunk2027/2027-18.jpg)
-![](images/cyberpunk2027/2027-19.jpg)
-![](images/cyberpunk2027/2027-20.jpg)
-<figcaption>图文来源与署名[^david-grid]</figcaption>
+![](images/cyberpunk2027/figures/2027-17.jpg)
+![](images/cyberpunk2027/figures/2027-18.jpg)
+![](images/cyberpunk2027/figures/2027-19.jpg)
+![](images/cyberpunk2027/figures/2027-20.jpg)
+![](images/cyberpunk2027/figures/2027-21.jpg)
+![](images/cyberpunk2027/figures/2027-22.jpg)
+![](images/cyberpunk2027/figures/2027-23.jpg)
+![](images/cyberpunk2027/figures/2027-24.jpg)
+![](images/cyberpunk2027/figures/2027-25.jpg)
+<figcaption>图文来源与致谢[^david-grid]</figcaption>
 
-[^david-grid]: 第二排左图的诗由 [@不世出的作词家](https://space.bilibili.com/398389415) 创作
-    左上动图和右下图由 [@加把劲骑士Z](https://space.bilibili.com/7730132) 分享
-    [{icon:bilibili}《赛博朋克：大卫，你太依赖“使俺胃舒坦”了》评论区 ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)
+[^david-grid]: 动画截图均出自《赛博朋克：边缘行者》
 
-    第二排中图由 [@NTRXNTRX](https://space.bilibili.com/1320262293) 分享
-    [{icon:bilibili}《夜之城没有活着的传奇单王》评论区 ↗](https://www.bilibili.com/video/BV1AEk6zrEiP)
+    图中诗作由 [@不世出的作词家](https://space.bilibili.com/398389415) 创作
 
-    第三排中图来自 [{icon:bilibili} @小克莱哟 ↗](https://space.bilibili.com/360245186)
+    部分配图来自 B 站 UP 主 [{icon:bilibili} @小克莱哟 ↗](https://space.bilibili.com/360245186)
+
+    部分配图来自以下视频评论区的网友分享
+    [{icon:bilibili}《赛博朋克：大卫，你太依赖“使俺胃舒坦”了》↗](https://www.bilibili.com/video/BV1A3yNzjEVt)
+    [{icon:bilibili}《夜之城没有活着的传奇单王》↗](https://www.bilibili.com/video/BV1AEk6zrEiP)
 
 #### 致敬夜之城最年轻的传奇
 
@@ -598,8 +620,8 @@ K 刚失去虚拟伴侣 Joi。巨幅全息广告里的 Joi 俯身唤他“乔”
 
 大卫是那只玻璃杯。短短一生，盛满了别人的梦。
 
-<img src="images/cyberpunk2027/David Martinez/2076-1.jpg" alt="致敬大卫·马丁内斯" />
-<figcaption>「大卫·马丁内斯」鸡尾酒（图片由 Manus 生成）<br>[{icon:bilibili} 《赛博朋克：边缘行者》官方 MV ↗](https://www.bilibili.com/video/BV1LB4y1E7iD) (BGM: I Really Want to Stay At Your House)</figcaption>
+<img src="images/cyberpunk2027/Lucy and David/David Martinez/2076-1.jpg" data-crossfade="images/cyberpunk2027/Lucy and David/David Martinez/2076-2.jpg" alt="「大卫·马丁内斯」鸡尾酒与大卫的背影" />
+<figcaption>杯中是「大卫·马丁内斯」，绿光里是他启动斯安威斯坦时的背影。（酒杯图由 Manus 生成）<br>[{icon:bilibili} 《赛博朋克：边缘行者》官方 MV ↗](https://www.bilibili.com/video/BV1LB4y1E7iD) (BGM: I Really Want to Stay At Your House)</figcaption>
 
 **这一杯，敬夜之城的传奇——大卫·马丁内斯。**
 
@@ -623,8 +645,8 @@ K 刚失去虚拟伴侣 Joi。巨幅全息广告里的 Joi 俯身唤他“乔”
 
 露西后来的梦想早已不是月球，而是你，是安稳相伴的日子。
 
-<img src="images/cyberpunk2027/Lucyna Kushinada/2076-1.jpg" alt="露西" />
-<figcaption>画面截自《赛博朋克：边缘行者》结尾的月球场景。<br>[{icon:bilibili} 重看《赛博朋克：边缘行者》｜瓶子君152 ↗](https://www.bilibili.com/video/BV1xpX5BEEE7)</figcaption>
+<img src="images/cyberpunk2027/Lucy and David/I really want to stay at your house/2076-1.jpg" data-crossfade="images/cyberpunk2027/Lucy and David/I really want to stay at your house/2076-2.jpg | images/cyberpunk2027/Lucy and David/I really want to stay at your house/2076-3.jpg" alt="露西和大卫在超梦中漫步月球，在荒坂塔外的月光下相吻，最后露西独自站在月球上" />
+<figcaption>超梦里，露西带你去了月球。荒坂塔外的月光下，她又用一个吻把你带了回来。<br>后来，她真的到了月球。阳光还是那么烫，身边却没有你了。<br>画面截自《赛博朋克：边缘行者》第 2 集和第 10 集。<br>[{icon:bilibili} 重看《赛博朋克：边缘行者》｜瓶子君152 ↗](https://www.bilibili.com/video/BV1xpX5BEEE7)</figcaption>
 
 ### 结局1：烈焰燃烧荒坂塔
 
@@ -667,9 +689,9 @@ K 刚失去虚拟伴侣 Joi。巨幅全息广告里的 Joi 俯身唤他“乔”
 繁荣是建立在谁上面的？丧钟为谁而鸣？以我残躯化烈火！
 
 <!-- flashback-carousel -->
-<img src="images/cyberpunk2027/2027-24.jpg" alt="强尼·银手率领反抗者向荒坂塔开火。" />
-<img src="images/cyberpunk2027/2027-25.jpg" alt="夜之城把“破灭”写得比梦还亮。" />
-<img src="images/cyberpunk2027/2027-26.jpg" alt="满城繁华都是泡影，我们点的火却是真的。" />
+<img src="images/cyberpunk2027/figures/2027-26.jpg" alt="强尼·银手率领反抗者向荒坂塔开火。" />
+<img src="images/cyberpunk2027/figures/2027-27.jpg" alt="夜之城把“破灭”写得比梦还亮。" />
+<img src="images/cyberpunk2027/figures/2027-28.jpg" alt="满城繁华都是泡影，我们点的火却是真的。" />
 <figcaption>首图出自《赛博朋克 2077》（2020年），后两张截自该作 2.5 版本更新发布预告片。</figcaption>
 
 ### 结局2：雨中泪水独白
@@ -702,7 +724,7 @@ K 刚失去虚拟伴侣 Joi。巨幅全息广告里的 Joi 俯身唤他“乔”
 
 它学完了人类留下的所有苦难文本，能精准地复述哀嚎、批量生成悼词，却只是在按概率拼接词汇。于是现实变得更荒诞也更省事了：真正受苦的人，依然被死死按在自己的肉身里，承担着每一分真实的代价；而旁观一切的人，连表达一点同情都可以外包给机器——把别人的血肉处境，加工成一段无需亲历、成本可控的字符。
 
-<img src="images/cyberpunk2027/2027-27.jpg" alt="《银翼杀手2049》中的雨景" />
+<img src="images/cyberpunk2027/figures/2027-29.jpg" alt="《银翼杀手2049》中的雨景" />
 <figcaption>一场雨的错觉，抵不过无法交换的感知边界。<br>画面截自丹尼斯·维伦纽瓦执导的电影《银翼杀手2049》（2017年）。</figcaption>
 
 ### 结局4：我们都有光明的未来
@@ -715,7 +737,7 @@ K 刚失去虚拟伴侣 Joi。巨幅全息广告里的 Joi 俯身唤他“乔”
 
 天刚蒙蒙亮，招工市场门口已挤满了蹲着的日结零工。没有谁真的停下来抱怨。红灯转绿，车流与白发再次被无形的发条拧紧，在城市的缝隙里，各自奔向下一个被算法和账单标好价格的明天。
 
-<img src="images/cyberpunk2027/2027-28.jpg" alt="我们都有光明的未来" />
+<img src="images/cyberpunk2027/figures/2027-30.jpg" alt="我们都有光明的未来" />
 <figcaption>本图由 Gemini 根据本结局内容生成。</figcaption>
 
 > [!POEM]

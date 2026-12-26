@@ -1,29 +1,29 @@
 import SwiftUI
 
+struct HelpCutCornerPanel: Shape {
+    let cut: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        let inset = min(cut, rect.width / 2, rect.height / 2)
+        var path = Path()
+        path.addLines([
+            CGPoint(x: rect.minX, y: rect.minY),
+            CGPoint(x: rect.maxX - inset, y: rect.minY),
+            CGPoint(x: rect.maxX, y: rect.minY + inset),
+            CGPoint(x: rect.maxX, y: rect.maxY),
+            CGPoint(x: rect.minX + inset, y: rect.maxY),
+            CGPoint(x: rect.minX, y: rect.maxY - inset)
+        ])
+        path.closeSubpath()
+        return path
+    }
+}
+
 struct HelpRadioCard: View {
     let transcript: HelpMarkdownText
 
     private let cyan = Color(red: 0.22, green: 0.93, blue: 0.98)
-    private let panel = Panel(cut: 16)
-
-    private struct Panel: Shape {
-        let cut: CGFloat
-
-        func path(in rect: CGRect) -> Path {
-            let inset = min(cut, rect.width / 2, rect.height / 2)
-            var path = Path()
-            path.addLines([
-                CGPoint(x: rect.minX, y: rect.minY),
-                CGPoint(x: rect.maxX - inset, y: rect.minY),
-                CGPoint(x: rect.maxX, y: rect.minY + inset),
-                CGPoint(x: rect.maxX, y: rect.maxY),
-                CGPoint(x: rect.minX + inset, y: rect.maxY),
-                CGPoint(x: rect.minX, y: rect.maxY - inset)
-            ])
-            path.closeSubpath()
-            return path
-        }
-    }
+    private let panel = HelpCutCornerPanel(cut: 16)
 
     var body: some View {
         VStack(alignment: .leading, spacing: 13) {
@@ -95,7 +95,7 @@ struct HelpRadioCard: View {
             .foregroundStyle(.black)
             .padding(.horizontal, 11)
             .padding(.vertical, 5)
-            .background(HelpCalloutKind.radio.tint, in: Panel(cut: 6))
+            .background(HelpCalloutKind.radio.tint, in: HelpCutCornerPanel(cut: 6))
             .fixedSize()
         }
 

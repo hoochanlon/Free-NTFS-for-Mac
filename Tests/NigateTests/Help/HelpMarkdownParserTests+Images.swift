@@ -5,7 +5,7 @@ import XCTest
 
 extension HelpMarkdownParserTests {
     func testGuideImagePreviewsHideFilenamesAndKeepSelectionAndOrder() throws {
-        for filenames in [["19.jpg", "20.jpg", "21.jpg", "22.jpg"], ["2027-12.gif", "2027-13.jpg", "2027-20.jpg"]] {
+        for filenames in [["19.jpg", "20.jpg", "21.jpg", "22.jpg"], ["2027-08.gif", "2027-18.jpg", "2027-25.jpg"]] {
             let urls = filenames.map { URL(fileURLWithPath: "/images/\($0)") }
             for index in urls.indices {
                 let source = try XCTUnwrap(HelpImagePreviewSource(urls[index], in: urls))
@@ -102,7 +102,7 @@ extension HelpMarkdownParserTests {
 
     func testGuidePreviewSkipsMissingImagesWithoutRenumberingSlides() throws {
         let first = try XCTUnwrap(HelpImageLayout.url(for: "images/19.jpg"))
-        let last = try XCTUnwrap(HelpImageLayout.url(for: "images/cyberpunk2027/2027-13.jpg"))
+        let last = try XCTUnwrap(HelpImageLayout.url(for: "images/cyberpunk2027/figures/2027-18.jpg"))
         let images = HelpImageLayout.previewImages([nil, first, nil, last])
         XCTAssertEqual(images.map(\.id), [1, 3])
         XCTAssertEqual(images.map(\.url), [first, last])
@@ -233,11 +233,45 @@ extension HelpMarkdownParserTests {
         XCTAssertEqual(match.range, NSRange(location: 0, length: 4))
     }
 
+    func testCrossfadeSharesOneCaptionAndKeepsPathsOutOfSearch() throws {
+        let blocks = HelpMarkdownParser.parse("""
+        <img src="images/glass.jpg" data-crossfade="./images/Night City/back.jpg" alt="Tribute" />
+        <figcaption>Afterlife<br>Sandevistan</figcaption>
+        <img src="images/other.jpg" alt="Other" />
+        <img src="images/empty.jpg" data-crossfade=" " />
+        <img src="images/same.jpg" data-crossfade="./images/same.jpg" />
+        """)
+        guard blocks.count == 4, case .image("images/glass.jpg", "Tribute") = blocks[0].content else {
+            return XCTFail("The crossfade should stay in one image block")
+        }
+        XCTAssertEqual(blocks.map(\.crossfadeImages), [["images/Night City/back.jpg"], [], [], []])
+        XCTAssertEqual(blocks[0].imageCaption, "Afterlife\nSandevistan")
+        let index = HelpSearchIndex(blocks: blocks)
+        XCTAssertTrue(index.search("back.jpg").matches.isEmpty)
+        let match = try XCTUnwrap(index.search("Sandevistan").matches.first)
+        XCTAssertEqual(match.blockID, 0)
+        XCTAssertEqual(match.part, .item(0))
+    }
+
+    func testCrossfadePreservesFrameOrderAndSkipsEmptyOrRepeatedPaths() throws {
+        let blocks = HelpMarkdownParser.parse("""
+        <img src="images/moon.jpg" data-crossfade="./images/Night City/kiss.jpg | | ./images/moon.jpg | images/sun.jpg | images/Night City/kiss.jpg" alt="Lucy and David" />
+        <figcaption>First visit<br>Return</figcaption>
+        """)
+        XCTAssertEqual(blocks.count, 1)
+        let image = try XCTUnwrap(blocks.first)
+        XCTAssertEqual(image.crossfadeImages, ["images/Night City/kiss.jpg", "images/sun.jpg"])
+        XCTAssertEqual(image.imageCaption, "First visit\nReturn")
+        let index = HelpSearchIndex(blocks: blocks)
+        XCTAssertTrue(index.search("sun.jpg").matches.isEmpty)
+        XCTAssertEqual(index.search("Return").matches.map(\.part), [.item(0)])
+    }
+
     func testFlashbackCarouselKeepsSpacedPathsAndSearchTargets() throws {
         let blocks = HelpMarkdownParser.parse("""
         Intro
         <!-- flashback-carousel -->
-        ![Emblem](images/cyberpunk2027/2027-02.jpg)
+        ![Emblem](images/cyberpunk2027/figures/2027-02.jpg)
         <img src="images/fixtures/Night City.jpg" alt="Night City" />
 
         <!-- flashback-carousel -->
@@ -248,7 +282,7 @@ extension HelpMarkdownParserTests {
               case .image("images/1.jpg", "Single") = blocks[2].content else {
             return XCTFail("Only the marked pair should use the flashback effect")
         }
-        XCTAssertEqual(slides.map(\.name), ["images/cyberpunk2027/2027-02.jpg", "images/fixtures/Night City.jpg"])
+        XCTAssertEqual(slides.map(\.name), ["images/cyberpunk2027/figures/2027-02.jpg", "images/fixtures/Night City.jpg"])
         let match = try XCTUnwrap(HelpSearchIndex(blocks: blocks).search("City").matches.first)
         XCTAssertEqual(match.blockID, 1)
         XCTAssertEqual(match.part, .item(1))
@@ -259,11 +293,11 @@ extension HelpMarkdownParserTests {
         let blocks = HelpMarkdownParser.parse("""
         Intro
         <!-- image-row -->
-        ![📁 黄衣特写](images/cyberpunk2027/2027-12.gif)
-        ![黄衣骑手](images/cyberpunk2027/2027-09.jpg)
+        ![📁 黄衣特写](images/cyberpunk2027/figures/2027-08.gif)
+        ![黄衣骑手](images/cyberpunk2027/figures/2027-10.jpg)
 
         ![Tower](images/gzt-1.jpg)
-        ![Alley](images/cyberpunk2027/2027-14.jpg)
+        ![Alley](images/cyberpunk2027/figures/2027-19.jpg)
         <!-- image-row -->
         ![Single](images/1.jpg)
         <!-- image-row -->
@@ -275,12 +309,12 @@ extension HelpMarkdownParserTests {
               case .paragraph("Intro") = blocks[0].content,
               case let .imageRow(slides) = blocks[1].content,
               case .image("images/gzt-1.jpg", "Tower") = blocks[2].content,
-              case .image("images/cyberpunk2027/2027-14.jpg", "Alley") = blocks[3].content,
+              case .image("images/cyberpunk2027/figures/2027-19.jpg", "Alley") = blocks[3].content,
               case .image("images/1.jpg", "Single") = blocks[4].content,
               case .heading(2, "End") = blocks[5].content else {
             return XCTFail("Only the marked pair should form a row")
         }
-        XCTAssertEqual(slides.map { $0.name }, ["images/cyberpunk2027/2027-12.gif", "images/cyberpunk2027/2027-09.jpg"])
+        XCTAssertEqual(slides.map { $0.name }, ["images/cyberpunk2027/figures/2027-08.gif", "images/cyberpunk2027/figures/2027-10.jpg"])
         XCTAssertEqual(slides.map { $0.alt }, ["📁 黄衣特写", "黄衣骑手"])
 
         let index = HelpSearchIndex(blocks: blocks)
@@ -290,21 +324,21 @@ extension HelpMarkdownParserTests {
         ])
         XCTAssertEqual(index.search("Single").matches.first?.part, .body)
         XCTAssertTrue(index.search("image-row").matches.isEmpty)
-        XCTAssertTrue(index.search("2027-12.gif").matches.isEmpty)
+        XCTAssertTrue(index.search("2027-08.gif").matches.isEmpty)
     }
 
     func testExplicitImageGridGroupsThreeImagesAndIndexesTheirAltText() {
         let blocks = HelpMarkdownParser.parse("""
         <!-- image-grid -->
         ![Tower](images/gzt-1.jpg)
-        ![Alley](images/cyberpunk2027/2027-14.jpg)
-        ![Street reality](images/cyberpunk2027/2027-11.jpg)
+        ![Alley](images/cyberpunk2027/figures/2027-19.jpg)
+        ![Street reality](images/cyberpunk2027/figures/2027-13.jpg)
         """)
         guard blocks.count == 1, case let .imageGrid(slides) = blocks[0].content else {
             return XCTFail("The explicit image-grid marker should group all three images")
         }
         XCTAssertEqual(slides.map { $0.name }, [
-            "images/gzt-1.jpg", "images/cyberpunk2027/2027-14.jpg", "images/cyberpunk2027/2027-11.jpg"
+            "images/gzt-1.jpg", "images/cyberpunk2027/figures/2027-19.jpg", "images/cyberpunk2027/figures/2027-13.jpg"
         ])
         let index = HelpSearchIndex(blocks: blocks)
         XCTAssertEqual(index.search("Street reality").matches, [
@@ -317,8 +351,8 @@ extension HelpMarkdownParserTests {
         let blocks = HelpMarkdownParser.parse("""
         <!-- image-row -->
         ![Tower](images/gzt-1.jpg)
-        ![Alley](images/cyberpunk2027/2027-14.jpg)
-        ![Street](images/cyberpunk2027/2027-11.jpg)
+        ![Alley](images/cyberpunk2027/figures/2027-19.jpg)
+        ![Street](images/cyberpunk2027/figures/2027-13.jpg)
         """)
         guard blocks.count == 1, case let .imageRow(slides) = blocks[0].content else {
             return XCTFail("An ordinary image-row marker should remain an image row")

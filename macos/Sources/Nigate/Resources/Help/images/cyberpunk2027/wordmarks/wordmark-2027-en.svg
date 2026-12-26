@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="660" height="148" viewBox="0 0 660 148">
+  <defs>
+    <!-- The C and K extend into the two blades above the rising cap line. -->
+    <g id="name" transform="translate(37 8) skewX(-17)">
+      <!-- C -->
+      <path d="M0 39 23 14 114 7 101 12 253 1 173 13 54 21 41 36 45 24 28 28 16 43 15 92 32 89 47 69 44 96 24 109 -1 115 3 65 -4 73Z"/>
+      <!-- Y -->
+      <path d="M49 32 64 25 73 53 89 22 104 21 80 70 78 103 58 128 65 72Z"/>
+      <!-- B -->
+      <path fill-rule="evenodd" d="M107 24 139 20 148 28 146 49 136 59 145 65 143 88 130 100 101 104 105 53 100 58Z
+              M119 36 118 54 127 52 133 46 134 34Z M117 67 115 89 125 87 130 82 131 69 127 65Z"/>
+      <!-- E -->
+      <path d="M155 21 194 17 184 32 168 34 167 51 187 49 178 63 166 64 164 83 189 80 177 97 149 101 152 67 146 67 153 55Z"/>
+      <!-- R -->
+      <path fill-rule="evenodd" d="M198 19 229 15 239 22 237 49 222 62 250 121 227 103 208 67 206 92 191 99 196 40 188 42Z
+              M211 32 209 54 217 52 223 45 224 30Z"/>
+      <!-- P -->
+      <path fill-rule="evenodd" d="M245 17 277 12 289 21 285 49 272 63 257 66 253 93 237 107 243 55 237 57 244 44Z
+              M259 30 257 52 266 50 272 43 273 27Z"/>
+      <!-- U -->
+      <path d="M296 17 311 9 306 75 319 73 325 14 340 9 333 78 322 88 301 91 291 83Z"/>
+      <!-- N -->
+      <path d="M346 13 359 9 372 53 376 12 391 4 383 86 370 88 357 46 354 82 338 92Z"/>
+      <!-- K -->
+      <path d="M397 10 413 3 409 38 433 8 511 4 492 10 611 6 536 17 444 21 418 50 433 98 415 87 405 60 402 85 386 94Z"/>
+    </g>
+    <path id="two" d="M0 8 8 0H41V16L34 23H10L8 25V30H42L36 38H0V22L7 15H30L33 12V8Z"/>
+    <g id="year" transform="translate(460 69) skewX(-17)">
+      <use xlink:href="#two"/>
+      <path fill-rule="evenodd" d="M59 0H92V30L84 38H50V9ZM63 8 59 12V30H80L83 27V8Z"/>
+      <use xlink:href="#two" x="101"/>
+      <path d="M152 0H197L194 7 166 38H153L181 8H146Z"/>
+    </g>
+  </defs>
+  <path fill="#061123" d="M2 91 38 48 32 34 71 20 224 17 208 26 454 13 654 12 550 32 604 35 463 55 425 105 434 116 261 117 273 138 227 119 92 134 37 125 5 132Z"/>
+  <path fill="#08e6f5" d="M6 140 175 115 151 123 217 118 103 136 119 130Z M278 119 440 101 429 109 351 114 366 118 275 125Z M461 48 587 31 569 38 648 33 564 46 442 55Z"/>
+  <g stroke-linejoin="bevel">
+    <use xlink:href="#name" transform="translate(3 5)" fill="#00eaf8" stroke="#091426" stroke-width="7"/>
+    <use xlink:href="#name" transform="translate(3 5)" fill="#00eaf8"/>
+    <use xlink:href="#name" fill="#061123" stroke="#061123" stroke-width="4"/>
+    <use xlink:href="#name" fill="#ffed08"/>
+    <use xlink:href="#year" fill="#071526" stroke="#071526" stroke-width="7"/>
+    <use xlink:href="#year" fill="#21f6ff"/>
+  </g>
+  <path fill="#fff425" d="M3 141 66 125 55 131 189 117 137 127Z M466 35 614 22 557 33 447 41Z"/>
+  <path fill="#061123" d="M27 81 140 73 118 78 22 84Z M192 50 290 43 274 47 189 52Z M314 80 433 69 417 74 320 82Z"/>
+  <path fill="#08ebff" d="M96 77 165 72 147 76Z M231 47 305 42 295 45Z M373 76 441 69 435 72Z M544 113H617L610 116H541Z"/>
+</svg>

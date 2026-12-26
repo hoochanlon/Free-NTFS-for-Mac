@@ -21,6 +21,7 @@ struct HelpMarkdownText: NSViewRepresentable {
     var glitchTyping: HelpGlitchTyping?
     var shatter: HelpShatterFrame?
     var foregroundColors: [NSRange: NSColor] = [:]
+    var cyberpunkWordmark: NSImage?
 
     func makeCoordinator() -> Coordinator {
         Coordinator()
@@ -79,6 +80,12 @@ struct HelpMarkdownText: NSViewRepresentable {
             : (allowsSelection ? .selectable : .linksOnly)
         view.openURL = context.environment.openURL
         view.bindSelection(allowsSelection ? context.environment.helpSelectionBlock : nil)
+        // 查找时直接使用 TextKit 字形和高亮；不替换字符串，不改变选区或行高。
+        let artwork = highlights.ranges.isEmpty ? cyberpunkWordmark : nil
+        if view.cyberpunkWordmark !== artwork {
+            view.cyberpunkWordmark = artwork
+            view.needsDisplay = true
+        }
         if view.glitchShift != glitchShift || view.glitchRange != glitchRange
             || view.headingTear != headingTear || view.headingHeartbeat != headingHeartbeat
             || view.glitchTyping != glitchTyping || view.shatter != shatter {
@@ -145,6 +152,10 @@ struct HelpMarkdownText: NSViewRepresentable {
     }
 
     func sizeThatFits(_ proposal: ProposedViewSize, nsView: HelpLinkTextView, context: Context) -> CGSize? {
+        if cyberpunkWordmark != nil, let width = proposal.width, let height = proposal.height,
+           width.isFinite, height.isFinite {
+            return CGSize(width: width, height: height)
+        }
         let minHeight = ceil(font.ascender - font.descender + font.leading + lineSpacing)
         if let measurement = context.coordinator.tableMeasurement {
             return measurement.size(for: proposal.width, minimumHeight: minHeight)
@@ -200,6 +211,9 @@ struct HelpMarkdownText: NSViewRepresentable {
             }
         }
         HelpInlineText.embedSymbols(in: result, font: font, color: color)
+        if cyberpunkWordmark != nil {
+            HelpCyberpunkHeading.style(result, font: font)
+        }
         // AppKit 按段首字符确定对齐方式，替换图标后再把段落样式应用到附件和正文。
         let renderedRange = NSRange(location: 0, length: result.length)
         result.addAttribute(.paragraphStyle, value: paragraph, range: renderedRange)
@@ -464,8 +478,24 @@ final class HelpLinkTextView: NigateTextView {
     var headingHeartbeat: HelpHeadingHeartbeat?
     var glitchTyping: HelpGlitchTyping?
     var shatter: HelpShatterFrame?
+    var cyberpunkWordmark: NSImage?
+
+    override func setSelectedRanges(_ ranges: [NSValue], affinity: NSSelectionAffinity, stillSelecting flag: Bool) {
+        let wasSelected = selectedRange().length > 0
+        super.setSelectedRanges(ranges, affinity: affinity, stillSelecting: flag)
+        if cyberpunkWordmark != nil, wasSelected != (selectedRange().length > 0) {
+            // 选区只会使部分字形失效，切换字标时整行都需要重画。
+            needsDisplay = true
+        }
+    }
 
     override func draw(_ dirtyRect: NSRect) {
+        if let cyberpunkWordmark, selectedRange().length == 0,
+           let layout = layoutManager, let container = textContainer {
+            layout.ensureLayout(for: container)
+            HelpCyberpunkHeading.draw(cyberpunkWordmark, in: self, layout: layout, container: container)
+            return
+        }
         if let shatter, shatter != .still, selectedRange().length == 0,
            let layout = layoutManager, let container = textContainer,
            let context = NSGraphicsContext.current?.cgContext {
