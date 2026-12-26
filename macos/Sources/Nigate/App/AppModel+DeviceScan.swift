@@ -156,9 +156,26 @@ extension AppModel {
         }
     }
 
+    // 快速拔插可能没有空扫描或断开回调，甚至盘号和卷 UUID 都没变。
+    // 必须在合并卡片前处理，否则上一轮的读写状态会遮住刚插入的只读卷。
+    private func clearReplacedConnections(in scanned: [NTFSDevice]) {
+        let previous = transitions.knownDevices + devices
+        let replaced = Set(previous.compactMap { old -> String? in
+            guard let oldID = old.mediaID,
+                  let current = scanned.first(where: { $0.parentDisk == old.parentDisk })
+                    ?? scanned.first(where: { $0.sameMount(as: old) }),
+                  let newID = current.mediaID, newID != oldID else { return nil }
+            return old.parentDisk
+        })
+        guard !replaced.isEmpty else { return }
+        for parent in replaced { transitions.forgetDisk(parent) }
+        autoMount.prune(devices: devices.filter { !replaced.contains($0.parentDisk) })
+    }
+
     // 普通扫描可能读到旧分区或刚写完、尚未挂载的新分区。只有该盘自己的
     // 格式化回读可以重新发布它，其他磁盘仍照常更新。
     func mergedDeviceScan(_ scanned: [NTFSDevice], readingBackFormat parent: String? = nil) -> [NTFSDevice] {
+        clearReplacedConnections(in: scanned)
         let merged = transitions.merge(scanned, held: devices)
         guard case .format = bottomProgress.publishedKind else { return merged }
         return merged.filter { $0.parentDisk == parent || !bottomProgress.isFormatting(parentDisk: $0.parentDisk) }
@@ -189,7 +206,6 @@ extension AppModel {
             }
             guard DeviceScanCommit.decide(quitPhase) != .drop else { return }
             publishScannedDevices(mergedDeviceScan(scanned))
-            autoMount.prune(devices: devices)
             published = true
             updateStatus()
             publishDiskActivity()

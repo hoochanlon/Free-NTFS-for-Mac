@@ -45,6 +45,8 @@ extension AppModel {
         }
         devices = scanned
         rememberNTFSDevices(scanned)
+        // 操作回读也可能先于断开回调发现卷已消失，不能把尝试记录留给下一次连接。
+        autoMount.prune(devices: scanned)
     }
 
     private func releaseCards(_ parents: Set<String>, motion: DeviceCardPresentation.Motion?) {
@@ -220,7 +222,7 @@ extension AppModel {
             return
         case .format:
             // 整盘已经重建，不能将旧分区或同盘其他卷的身份回填到新卷。
-            transitions.forgetFormattedDisk(device.parentDisk)
+            transitions.forgetDisk(device.parentDisk)
             devices.removeAll { $0.parentDisk == device.parentDisk }
         case .rename:
             let trimmed = renamedTo?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""

@@ -456,6 +456,7 @@ extension AppModel {
     // 退场中的旧视图和已排队的确认不能操作断开的卷，也不能把操作转给复用盘号的新卷。
     func currentDevice(matching original: NTFSDevice) -> NTFSDevice? {
         guard let live = devices.first(where: { $0.devicePath == original.devicePath }) else { return nil }
+        if let id = original.mediaID, id != live.mediaID { return nil }
         if let uuid = original.volumeUuid, !uuid.isEmpty, uuid != live.volumeUuid { return nil }
         if let uuid = original.partitionUuid, !uuid.isEmpty, uuid != live.partitionUuid { return nil }
         if let identity = original.formatIdentity, identity != live.formatIdentity { return nil }

@@ -319,6 +319,113 @@ final class DeviceOperationCoordinationTests: XCTestCase {
         XCTAssertEqual(model.devices, [replacement])
     }
 
+    func testReinsertWithReusedDiskAndUUIDStartsOneNewAttempt() async {
+        var old = device("disk901s1")
+        old.isReadOnly = false
+        old.mediaID = 11
+        let other = device("disk902s1")
+        let model = makeModel([old, other])
+        model.rememberNTFSDevices(model.devices)
+        for disk in model.devices {
+            model.autoMount.recordManualAction(.mount, on: disk, devices: model.devices)
+        }
+        model.transitions.pin(old, for: .mount)
+
+        // 拔出、重插之间没有空扫描，路径、卷 UUID、盘号也都没变。
+        var reinserted = old
+        reinserted.isReadOnly = true
+        reinserted.mediaID = 22
+        var attempts: [Set<String>] = []
+        model.scanQueue.scanner = { [weak model] _ in
+            if let busy = model?.busyDisks, !busy.isEmpty { attempts.append(busy) }
+            return [reinserted, other]
+        }
+        await model.refreshDevices()
+        XCTAssertEqual(model.devices.first, reinserted)
+        XCTAssertNil(model.currentDevice(matching: old), "旧连接排队中的操作不能转交新连接")
+        XCTAssertEqual(attempts, [[reinserted.devicePath]])
+        model.alert = nil
+        await model.refreshDevices()
+        XCTAssertEqual(attempts, [[reinserted.devicePath]], "新连接失败后不能重复尝试，也不能影响另一块盘")
+    }
+
+    func testPhysicalRemovalClearsTemporaryCooldownButNotManualReadOnly() async {
+        var old = device("disk901s1")
+        old.isReadOnly = false
+        let model = makeModel([old])
+        // 还原只读后又手动转回读写，此时原来的 90 秒冷却尚未到期。
+        model.autoMount.deferMounting(old)
+        model.autoMount.recordManualAction(.mount, on: old, devices: [old])
+        model.notePhysicalRemoval(bsdName: old.disk)
+        model.notePhysicalRemoval(bsdName: old.parentDisk)
+        let live = device(old.disk)
+        let manual = device("disk901s2")
+        AutoMount.markManualReadOnly(manual, settings: &model.settings)
+        var attempts: [Set<String>] = []
+        model.scanQueue.scanner = { [weak model] _ in
+            if let busy = model?.busyDisks, !busy.isEmpty { attempts.append(busy) }
+            return [live, manual]
+        }
+        await model.refreshDevices()
+        XCTAssertEqual(attempts, [[live.devicePath]])
+        XCTAssertTrue(AutoMount.isManuallyReadOnly(manual, settings: model.settings))
+    }
+
+    func testReadOnlySnapshotAloneDoesNotRestartAutoMount() async {
+        var old = device("disk901s1")
+        old.mediaID = 11
+        old.isReadOnly = false
+        let model = makeModel([old])
+        model.autoMount.recordManualAction(.mount, on: old, devices: [old])
+        var live = old
+        live.isReadOnly = true
+        model.scanQueue.scanner = { [weak model] _ in
+            XCTAssertTrue(model?.busyDisks.isEmpty == true, "只读快照不是物理重插的证据")
+            return [live]
+        }
+        await model.refreshDevices()
+        live.mediaID = nil
+        await model.refreshDevices()
+        live.mediaID = old.mediaID
+        await model.refreshDevices()
+        XCTAssertNil(model.alert)
+    }
+
+    func testReinsertOnAnotherDiskNumberPreservesManualSibling() async {
+        var old = device("disk901s1"), manual = device("disk901s2")
+        old.mediaID = 11
+        manual.mediaID = 11
+        old.isReadOnly = false
+        let model = makeModel([old, manual])
+        model.autoMount.recordManualAction(.mount, on: old, devices: model.devices)
+        AutoMount.markManualReadOnly(manual, settings: &model.settings)
+        var live = device("disk903s1"), sibling = device("disk903s2")
+        live.mediaID = 22
+        sibling.mediaID = 22
+        live.volumeUuid = old.volumeUuid
+        sibling.volumeUuid = manual.volumeUuid
+        var attempts: [Set<String>] = []
+        model.scanQueue.scanner = { [weak model] _ in
+            if let busy = model?.busyDisks, !busy.isEmpty { attempts.append(busy) }
+            return [live, sibling]
+        }
+        await model.refreshDevices()
+        model.alert = nil
+        await model.refreshDevices()
+        XCTAssertEqual(attempts, [[live.devicePath]])
+        XCTAssertTrue(AutoMount.isManuallyReadOnly(sibling, settings: model.settings))
+    }
+
+    func testReinsertInvalidatesBatchEvenWhenVolumeDetailsMatch() throws {
+        var old = device("disk901s1")
+        old.mediaID = 11
+        let batch = try XCTUnwrap(DeviceBatch(.eject, devices: [old]))
+        var replacement = old
+        replacement.mediaID = 22
+        XCTAssertNil(batch.validatedTargets(in: [replacement]))
+        XCTAssertFalse(DeviceTransitions().matches([replacement], after: .restore, device: old))
+    }
+
     func testAutomaticMountSummarizesSiblingFailuresOnceAfterDialog() async {
         let a = device("disk901s1"), b = device("disk901s2")
         let model = makeModel([a, b])

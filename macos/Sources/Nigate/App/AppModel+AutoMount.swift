@@ -16,6 +16,10 @@ final class AutoMountSession {
 
     func prune(devices: [NTFSDevice]) {
         attempted = AutoMount.pruningStale(attempted, devices: devices)
+        // 临时冷却不能跟随卷 UUID 或复用的盘号跨连接生效。手动只读偏好单独保存在 settings。
+        let live = Set(devices.flatMap { [$0.identity, $0.disk] })
+        let now = Date()
+        cooldown = cooldown.filter { live.contains($0.key) && $0.value > now }
         pausedBatches = pausedBatches.filter { parent, _ in devices.contains { $0.parentDisk == parent } }
     }
 

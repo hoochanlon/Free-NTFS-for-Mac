@@ -81,6 +81,8 @@ struct NTFSDevice: Sendable, Equatable, Identifiable {
     var partitionBytes: Int64? = nil
     /// 同盘数据分区清单。确认框和混合提示用，不把非 NTFS 做成可操作卡片。
     var diskLayout: WholeDiskLayout? = nil
+    /// 整盘 IOMedia 实例只在本次连接内有效；不能代替卷 UUID 或用于持久化偏好。
+    var mediaID: UInt64? = nil
 
     /// 列表身份跟分区走，不跟后到的 UUID 走，避免只读↔读写时卡片被拆掉再插一次。
     var id: String { devicePath }
@@ -259,6 +261,7 @@ struct DeviceBatch {
         // 忽略扫描顺序和容量刷新，但不能把同一盘号上新接入的卷当作已确认的卷。
         for target in targets {
             guard let live = current.targets.first(where: { $0.devicePath == target.devicePath }),
+                  live.mediaID == target.mediaID,
                   live.volumeUuid == target.volumeUuid, live.partitionUuid == target.partitionUuid,
                   live.formatIdentity == target.formatIdentity, live.volumeName == target.volumeName,
                   live.needsMount == target.needsMount, live.isReadOnly == target.isReadOnly else { return nil }

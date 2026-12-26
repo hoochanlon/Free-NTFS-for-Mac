@@ -1,7 +1,18 @@
 import Darwin
 import Foundation
+import IOKit
 
 enum DeviceScanner {
+    /// 整盘 IOMedia 在卷的卸载、重挂期间不变，物理重插后即使复用 diskN 也是新实例。
+    private static func mediaID(_ parent: String) -> UInt64? {
+        guard let match = IOBSDNameMatching(kIOMainPortDefault, 0, parent) else { return nil }
+        let media = IOServiceGetMatchingService(kIOMainPortDefault, match)
+        guard media != IO_OBJECT_NULL else { return nil }
+        defer { IOObjectRelease(media) }
+        var id: UInt64 = 0
+        return IORegistryEntryGetRegistryEntryID(media, &id) == KERN_SUCCESS ? id : nil
+    }
+
     /// 仅在当前用户有读取权限时补充格式标签，不走提权或挂载流程。
     private static func partitionHeader(_ disk: String) -> Data? {
         let path = "/dev/\(disk)"
@@ -25,6 +36,14 @@ enum DeviceScanner {
         let mountOut = mount.stdout
         let listOut = list.stdout
         let tags = DiskSafety.parentDiskTags(from: listOut)
+        // 先核对连接，再决定可否沿用已知卷的信息。不能把上一次连接的 UUID 补给新盘。
+        let knownParents = Set(knownDevices.map(\.parentDisk))
+        var mediaIDs: [String: UInt64] = [:]
+        for parent in knownParents { mediaIDs[parent] = mediaID(parent) }
+        let knownDevices = knownDevices.filter { device in
+            guard let old = device.mediaID, let current = mediaIDs[device.parentDisk] else { return true }
+            return old == current
+        }
 
         var devices: [NTFSDevice] = []
         var neighbors: [DiskDataPartition] = []
@@ -94,9 +113,13 @@ enum DeviceScanner {
             }
         }
 
+        for parent in Set(devices.map(\.parentDisk)).subtracting(knownParents) {
+            mediaIDs[parent] = mediaID(parent)
+        }
         var filled: [NTFSDevice] = []
         for var device in devices {
             let known = knownDevices.first { $0.devicePath == device.devicePath }
+            device.mediaID = mediaIDs[device.parentDisk] ?? known?.mediaID
             if device.volumeUuid?.isEmpty != false || device.partitionUuid?.isEmpty != false || device.formatIdentity == nil {
                 let scannedIdentity = await volumeIdentity(device.devicePath)
                 device.volumeUuid = resolvedVolumeUUID(

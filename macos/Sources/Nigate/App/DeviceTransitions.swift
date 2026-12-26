@@ -89,6 +89,7 @@ final class DeviceTransitions {
                let knownUUID = known[device.devicePath]?.partitionUuid {
                 device.partitionUuid = knownUUID
             }
+            if device.mediaID == nil { device.mediaID = known[device.devicePath]?.mediaID }
             known[device.devicePath] = device
         }
         // 扫描和 /dev 都确认消失，才停止用已知信息回填。
@@ -126,7 +127,7 @@ final class DeviceTransitions {
         known.removeValue(forKey: path)
     }
 
-    func forgetFormattedDisk(_ parent: String) {
+    func forgetDisk(_ parent: String) {
         dropPins(onParent: parent)
         known = known.filter { $0.value.parentDisk != parent }
         missing = missing.filter { $0.value.device.parentDisk != parent }
@@ -186,6 +187,7 @@ final class DeviceTransitions {
         if action == .eject { return !scanned.contains { $0.parentDisk == device.parentDisk } }
         let found = scanned.first { $0.devicePath == device.devicePath }
         guard let found, found.disk == device.disk else { return false }
+        if let id = device.mediaID, id != found.mediaID { return false }
         if let uuid = device.volumeUuid, !uuid.isEmpty,
            let foundUUID = found.volumeUuid, foundUUID != uuid { return false }
         if let uuid = device.partitionUuid, !uuid.isEmpty,
