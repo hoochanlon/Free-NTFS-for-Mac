@@ -478,7 +478,7 @@ final class TrayController: NSObject {
         }
         if let escape = NSEvent.addLocalMonitorForEvents(matching: .keyDown, handler: { [weak self] event in
             if event.keyCode == 53 {
-                if let model = self?.model, model.alert?.mountTimeoutVolume != nil {
+                if let model = self?.model, !model.isMainWindowVisible, model.alert != nil {
                     model.alert = nil
                 } else {
                     Task { @MainActor in self?.hidePanel() }

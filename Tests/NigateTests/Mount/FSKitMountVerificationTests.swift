@@ -19,7 +19,7 @@ final class FSKitMountVerificationTests: XCTestCase {
                 return snapshot.map(MountTable.parse)
             }
             if failureKey != nil { XCTFail("读写校验不应成功", file: file, line: line) }
-        } catch AppError.failed(let message) {
+        } catch AppError.userMessage(let message) {
             if let failureKey {
                 XCTAssertEqual(message, L10n.t(failureKey, ["name": name]), file: file, line: line)
             } else {

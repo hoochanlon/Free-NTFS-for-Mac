@@ -112,7 +112,7 @@ final class MountAuthorization: ObservableObject {
         old?.invalidate()
     }
 
-    private static var unavailable: AppError { .failed(L10n.systemAuthorizationUnavailable) }
+    private static var unavailable: AppError { .userMessage(L10n.systemAuthorizationUnavailable) }
 
     func perform(_ request: MountRequest, keep: Bool, started: () -> Void) async throws {
         let id = generation
@@ -156,8 +156,8 @@ final class MountAuthorization: ObservableObject {
         guard result == .success else {
             revoke()
             switch result {
-            case .unsupported: throw AppError.failed(L10n.t("settings.authorization.unsupported"))
-            case .failed: throw AppError.failed(L10n.t("settings.authorization.operationFailed"))
+            case .unsupported: throw AppError.userMessage(L10n.t("settings.authorization.unsupported"))
+            case .failed: throw AppError.userMessage(L10n.t("settings.authorization.operationFailed"))
             default: throw Self.unavailable
             }
         }

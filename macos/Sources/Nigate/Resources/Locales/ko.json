@@ -551,6 +551,25 @@
     "quitConfirmMessage": "Nigate를 종료하시겠습니까?",
     "tooltip": "Nigate — NTFS 기기 관리자\n클릭하여 기기 목록 보기"
   },
+  "errors": {
+    "launchTitle": "Nigate를 시작할 수 없음",
+    "instanceLock": "데이터 폴더를 잠글 수 없습니다. 현재 계정에 Application Support의 Nigate 폴더에 대한 읽기 및 쓰기 권한이 있는지 확인하세요.",
+    "extensions": "확장 프로그램 설정을 열 수 없습니다. 시스템 설정에서 ‘파일 시스템 확장 프로그램’을 검색하세요.",
+    "installer": "설치 프로그램을 시작할 수 없습니다. 디스크 여유 공간을 확인하고 터미널이 정상적으로 열리는지 확인하세요.",
+    "passwordPending": "현재 암호 인증을 완료한 후 다시 시도하세요.",
+    "tool": "필요한 도구를 사용할 수 없습니다. 종속 항목의 설치 상태를 확인하세요.",
+    "ntfs3gMissing": "ntfs-3g를 찾을 수 없습니다. ntfs-3g를 설치하거나 다시 설치하세요.",
+    "fsKitVersion": "FSKit에는 macOS 15.4 이상이 필요합니다. 설정에서 ntfs-3g(호환)를 선택할 수도 있습니다.",
+    "compatibility": "이 작업에는 ntfs-3g가 필요합니다. 설정에서 마운트 백엔드를 ntfs-3g(호환)로 변경하세요.",
+    "volumeChanged": "선택한 파티션이 기존 NTFS 볼륨인지 확인할 수 없어 작업을 중단했습니다. 볼륨 목록을 새로 고치세요.",
+    "formatIdentity": "새 파티션을 확인할 수 없어 포맷을 중단했습니다. 먼저 디스크 유틸리티에서 파티션을 확인하세요.",
+    "readOnly": "읽기 전용 모드인지 확인할 수 없습니다. 여전히 쓰기가 가능할 수 있으니 새로 고침 후 마운트 상태를 확인하세요.",
+    "checkDisk": "드라이브 연결을 확인하고 볼륨 목록을 새로 고친 후 마운트 상태를 확인하세요.",
+    "denied": "macOS에서 이 볼륨에 대한 접근을 거부했습니다. 접근 권한을 확인하세요.",
+    "busy": "이 볼륨은 사용 중입니다.",
+    "unsafeVolume": "이 NTFS 볼륨이 정상적으로 닫히지 않았거나 최대 절전 상태일 수 있습니다. 먼저 Windows에서 볼륨을 확인하세요.",
+    "labelWrite": "볼륨 레이블을 쓸 수 없습니다. {error}"
+  },
   "messages": {
     "processing": "처리 중…",
     "mountSuccess": "‘{name}’ 볼륨을 읽기 및 쓰기 모드로 마운트했습니다",

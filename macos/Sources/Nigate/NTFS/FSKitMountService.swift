@@ -98,6 +98,6 @@ enum FSKitMountService {
         log.error("RW not confirmed device=\(devicePath, privacy: .public) rows=\(rows.count, privacy: .public) drivers=\(drivers, privacy: .public)")
         let readOnly = !rows.isEmpty && rows.allSatisfy(\.isReadOnly)
         let key = readOnly ? "messages.fsKitMountReadOnlyFallback" : "messages.fsKitMountUnverified"
-        throw AppError.failed(L10n.t(key, ["name": name]))
+        throw AppError.userMessage(L10n.t(key, ["name": name]))
     }
 }

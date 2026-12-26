@@ -275,9 +275,25 @@ struct AppAlert: Identifiable, Equatable {
     var title: String
     var message: String
     var kind: Kind = .info
-    var mountTimeoutVolume: String?
+    var volume: String?
+    var symbol: String?
+    var hints: [Hint] = []
 
     enum Kind { case info, warning, error }
+
+    enum Hint: String {
+        case closeApps, permissions, windows
+
+        var symbol: String {
+            switch self {
+            case .closeApps: "macwindow"
+            case .permissions: "lock.shield"
+            case .windows: "power"
+            }
+        }
+
+        var text: String { L10n.t("messages.mountTimeout.\(rawValue)") }
+    }
 }
 
 let appId = "io.hoochanlon.github"

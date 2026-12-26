@@ -551,6 +551,25 @@
     "quitConfirmMessage": "¿Quieres salir de la app?",
     "tooltip": "Nigate - Administración de dispositivos NTFS\nHaz clic para ver la lista de dispositivos"
   },
+  "errors": {
+    "launchTitle": "No se pudo iniciar Nigate",
+    "instanceLock": "No se pudo bloquear la carpeta de datos. Verifica que tu cuenta tenga permiso para leer y escribir en la carpeta Nigate de Application Support.",
+    "extensions": "No se pudo abrir la configuración de extensiones. Busca “Extensiones del sistema de archivos” en Configuración del Sistema.",
+    "installer": "No se pudo iniciar el instalador. Verifica el espacio disponible en el disco y comprueba que Terminal se abra con normalidad.",
+    "passwordPending": "Completa la verificación de contraseña en curso antes de volver a intentarlo.",
+    "tool": "Una herramienta necesaria no está disponible. Revisa su instalación en Dependencias.",
+    "ntfs3gMissing": "No se encontró ntfs-3g. Instálalo o vuelve a instalarlo en Dependencias.",
+    "fsKitVersion": "FSKit requiere macOS 15.4 o posterior. También puedes seleccionar ntfs-3g (compatibilidad) en la configuración.",
+    "compatibility": "Esta operación requiere ntfs-3g. En la configuración, selecciona ntfs-3g (compatibilidad) como motor de montaje.",
+    "volumeChanged": "No se pudo confirmar que la partición siga siendo el mismo volumen NTFS. Se detuvo la operación. Actualiza la lista de volúmenes.",
+    "formatIdentity": "El formateo se detuvo porque no se pudo verificar la nueva partición. Primero revisa las particiones en Utilidad de Discos.",
+    "readOnly": "No se pudo confirmar el modo de solo lectura. Es posible que aún se pueda escribir en el volumen. Actualiza la lista y revisa el estado de montaje.",
+    "checkDisk": "Revisa la conexión del disco, actualiza la lista de volúmenes y verifica el estado de montaje.",
+    "denied": "macOS denegó el acceso a este volumen. Revisa los permisos de acceso.",
+    "busy": "El volumen está en uso.",
+    "unsafeVolume": "Es posible que el volumen NTFS no se haya cerrado correctamente o esté en hibernación. Revísalo primero en Windows.",
+    "labelWrite": "No se pudo escribir la etiqueta del volumen. {error}"
+  },
   "messages": {
     "processing": "Procesando...",
     "mountSuccess": "Se montó “{name}” en modo de lectura y escritura",

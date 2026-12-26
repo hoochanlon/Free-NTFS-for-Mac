@@ -551,6 +551,25 @@
     "quitConfirmMessage": "Quit Nigate?",
     "tooltip": "Nigate — NTFS Device Manager\nClick to show the device list"
   },
+  "errors": {
+    "launchTitle": "Nigate couldn’t start",
+    "instanceLock": "Nigate couldn’t lock its data folder. Check that your account can read and write the Nigate folder in Application Support.",
+    "extensions": "Couldn’t open extension settings. Search for “File System Extensions” in System Settings.",
+    "installer": "Couldn’t start the installer. Check your free disk space and make sure Terminal opens normally.",
+    "passwordPending": "Finish the current password prompt before trying again.",
+    "tool": "A required tool is unavailable. Check its installation in Dependencies.",
+    "ntfs3gMissing": "Couldn’t find ntfs-3g. Install or reinstall it in Dependencies.",
+    "fsKitVersion": "FSKit requires macOS 15.4 or later. You can also select ntfs-3g (Compatibility) in Settings.",
+    "compatibility": "This operation requires ntfs-3g. In Settings, select ntfs-3g (Compatibility) as the mount backend.",
+    "volumeChanged": "Couldn’t verify that the partition is still the same NTFS volume. The operation stopped. Refresh the volume list.",
+    "formatIdentity": "Formatting stopped because the new partition couldn’t be verified. Check the partitions in Disk Utility first.",
+    "readOnly": "Couldn’t confirm read-only mode. The volume may still be writable. Refresh and check its mount status.",
+    "checkDisk": "Check the drive connection, refresh the volume list, and check the mount status.",
+    "denied": "macOS denied access to this volume. Check your access permissions.",
+    "busy": "The volume is in use.",
+    "unsafeVolume": "This NTFS volume may not have been closed properly or may be hibernated. Check the volume in Windows first.",
+    "labelWrite": "Couldn’t write the volume label. {error}"
+  },
   "messages": {
     "processing": "Processing…",
     "mountSuccess": "“{name}” was mounted read-write",

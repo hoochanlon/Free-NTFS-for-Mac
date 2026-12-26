@@ -18,13 +18,10 @@ enum AppError: Error, Sendable {
     case formatNotAllowed
     case uncleanVolume
     case unmountNotPermitted
+    /// 已本地化、可直接呈现的说明。failed 和 coded 可能含命令输出，仅用于诊断与分类。
+    case userMessage(String)
     case failed(String)
     case coded(String)
-
-    var code: String? {
-        if case .coded(let value) = self { return value }
-        return nil
-    }
 }
 
 extension AppError: LocalizedError {
@@ -33,16 +30,17 @@ extension AppError: LocalizedError {
         case .cancelled: return L10n.t("messages.passwordDialog.userCancelled")
         case .emptyPassword: return L10n.t("messages.passwordDialog.passwordEmpty")
         case .incorrectPassword: return L10n.t("messages.passwordError")
-        case .passwordRequestInProgress: return "已有密码验证请求正在等待处理"
+        case .passwordRequestInProgress: return L10n.t("errors.passwordPending")
         case .timeout(let message): return message
         case .mountTimeout(let seconds):
             return L10n.t("messages.mountTimeout.summary", ["seconds": String(seconds)])
-        case .missingTool(let name): return name
+        case .missingTool: return L10n.t("errors.tool")
         case .macfuseMissing: return L10n.t("messages.macfuseMissing")
-        case .ntfs3gMissing: return "未找到 ntfs-3g，请先安装依赖"
-        case .fsKitRequiresMacOS15_4: return "FSKit 数据面需要 macOS 15.4 或更高版本；当前系统不会自动降级到 ntfs-3g"
-        case .fsKitUnavailable: return "FSKit 数据面当前不可用（扩展未安装或未启用）；如需兼容挂载，请在设置中明确选择 ntfs-3g 兼容后端"
-        case .ntfs3gCompatibilityNotSelected: return "此操作依赖 ntfs-3g 兼容后端；请在设置中明确选择该后端后重试"
+        case .ntfs3gMissing: return L10n.t("errors.ntfs3gMissing")
+        case .fsKitRequiresMacOS15_4: return L10n.t("errors.fsKitVersion")
+        case .fsKitUnavailable: return L10n.t("dependencies.fsKit.diagnosticUnavailable")
+        case .ntfs3gCompatibilityNotSelected: return L10n.t("errors.compatibility")
+        case .userMessage(let message): return message
         case .invalidPath: return L10n.t("messages.repairDeviceUnavailable")
         case .invalidName: return L10n.t("messages.renameInvalidName")
         case .formatNotAllowed: return L10n.t("messages.formatNotAllowed")

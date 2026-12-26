@@ -551,6 +551,25 @@
     "quitConfirmMessage": "Tem certeza de que deseja encerrar o app?",
     "tooltip": "Nigate - Gerenciamento de dispositivos NTFS\nClique para mostrar a lista de dispositivos"
   },
+  "errors": {
+    "launchTitle": "Não foi possível iniciar o Nigate",
+    "instanceLock": "Não foi possível bloquear a pasta de dados. Verifique se a sua conta tem permissão de leitura e gravação na pasta Nigate em Application Support.",
+    "extensions": "Não foi possível abrir os ajustes das extensões. Procure “Extensões do Sistema de Arquivos” nos Ajustes do Sistema.",
+    "installer": "Não foi possível iniciar o instalador. Verifique o espaço livre no disco e se o Terminal abre normalmente.",
+    "passwordPending": "Conclua a verificação de senha em andamento antes de tentar novamente.",
+    "tool": "Uma ferramenta necessária não está disponível. Verifique a instalação em Dependências.",
+    "ntfs3gMissing": "O ntfs-3g não foi encontrado. Instale ou reinstale o ntfs-3g em Dependências.",
+    "fsKitVersion": "O FSKit requer o macOS 15.4 ou posterior. Você também pode selecionar ntfs-3g (compatibilidade) nos ajustes.",
+    "compatibility": "Esta operação requer o ntfs-3g. Nos ajustes, selecione ntfs-3g (compatibilidade) como mecanismo de montagem.",
+    "volumeChanged": "Não foi possível confirmar se a partição ainda é o mesmo volume NTFS. A operação foi interrompida. Atualize a lista de volumes.",
+    "formatIdentity": "A formatação foi interrompida porque não foi possível verificar a nova partição. Confira as partições no Utilitário de Disco primeiro.",
+    "readOnly": "Não foi possível confirmar o modo somente leitura. Talvez ainda seja possível gravar no volume. Atualize a lista e confira o estado da montagem.",
+    "checkDisk": "Confira a conexão do disco, atualize a lista de volumes e verifique o estado da montagem.",
+    "denied": "O macOS negou acesso a este volume. Verifique as permissões de acesso.",
+    "busy": "O volume está em uso.",
+    "unsafeVolume": "Este volume NTFS pode não ter sido fechado corretamente ou estar em hibernação. Verifique o volume no Windows primeiro.",
+    "labelWrite": "Não foi possível gravar o rótulo do volume. {error}"
+  },
   "messages": {
     "processing": "Processando...",
     "mountSuccess": "O volume “{name}” foi montado para leitura e gravação",

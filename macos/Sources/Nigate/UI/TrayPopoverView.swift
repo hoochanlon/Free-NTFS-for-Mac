@@ -277,26 +277,22 @@ struct TrayPopoverView: View {
     @EnvironmentObject private var metrics: TrayMetrics
     @State private var mainWindowVisible = false
 
-    private var showsTrayAlert: Bool {
-        model.alert != nil && !model.isMainWindowVisible
-    }
-
     var body: some View {
         Group {
-            if showsTrayAlert, let alert = model.alert, alert.mountTimeoutVolume != nil {
+            if let alert = model.alert, !model.isMainWindowVisible {
                 // 直接用面板承载卡片，单卷时也能随本地化文本撑开高度。
-                MountTimeoutCard(alert: alert)
+                AppAlertCard(alert: alert)
                     .padding(22)
                     .frame(width: TrayLayout.width)
+                    .id(alert.id)
             } else {
-                trayContent.dialogBackgroundLocked(showsTrayAlert)
+                trayContent.dialogBackgroundLocked(model.alert != nil)
             }
         }
         .fixedSize(horizontal: true, vertical: true)
         .id(model.languageStamp)
         .background { SkinBackground(surface: .tray) }
         .clipShape(RoundedRectangle(cornerRadius: TrayLayout.cornerRadius, style: .continuous))
-        .standardAppAlert($model.alert, enabled: showsTrayAlert)
     }
 
     private var trayContent: some View {

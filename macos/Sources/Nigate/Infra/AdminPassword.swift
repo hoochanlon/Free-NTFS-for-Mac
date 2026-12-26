@@ -40,7 +40,7 @@ struct LoginKeychain: PasswordKeychain {
 
     private func check(_ status: OSStatus) throws {
         if status == errSecUserCanceled { throw AppError.cancelled }
-        guard status == errSecSuccess else { throw AppError.failed(L10n.t("settings.passwordKeychainError")) }
+        guard status == errSecSuccess else { throw AppError.userMessage(L10n.t("settings.passwordKeychainError")) }
     }
 
     func hasItem() -> Bool {
@@ -55,11 +55,11 @@ struct LoginKeychain: PasswordKeychain {
         let status = SecItemCopyMatching(lookup as CFDictionary, &result)
         if status == errSecItemNotFound { return nil }
         try check(status)
-        guard var bytes = result as? Data else { throw AppError.failed(L10n.t("settings.passwordKeychainError")) }
+        guard var bytes = result as? Data else { throw AppError.userMessage(L10n.t("settings.passwordKeychainError")) }
         result = nil
         defer { bytes.resetBytes(in: bytes.indices) }
         guard let value = String(data: bytes, encoding: .utf8), !value.isEmpty else {
-            throw AppError.failed(L10n.t("settings.passwordKeychainError"))
+            throw AppError.userMessage(L10n.t("settings.passwordKeychainError"))
         }
         return value
     }

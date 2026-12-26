@@ -12,10 +12,10 @@ extension MountService {
         guard result.ok,
               let identifier = DiskSafety.field(result.stdout, "Device Identifier"),
               identifier == device.disk else {
-            throw AppError.failed("设备已断开或分区路径已变化，操作已停止")
+            throw AppError.invalidPath
         }
         guard DiskSafety.knownUUIDsMatch(device, info: result.stdout) else {
-            throw AppError.failed("设备已断开或分区路径已变化，操作已停止")
+            throw AppError.invalidPath
         }
     }
 
@@ -28,7 +28,7 @@ extension MountService {
         guard info.ok,
               DiskSafety.field(info.stdout, "Device Identifier") == device.disk,
               DiskSafety.knownUUIDsMatch(device, info: info.stdout) else {
-            throw AppError.failed("设备信息已变化或不是 NTFS 分区，操作已停止")
+            throw AppError.userMessage(L10n.t("errors.volumeChanged"))
         }
         if DiskSafety.isNTFSFilesystem(info.stdout) || DiskSafety.isNTFSVolumeInfo(info.stdout) {
             return passwordOverride
@@ -38,7 +38,7 @@ extension MountService {
             return passwordOverride
         }
         guard let probe = PathLookup.sibling(of: await PathLookup.ntfs3g(), named: "ntfs-3g.probe") else {
-            throw AppError.failed("无法确认已卸载分区的 NTFS 身份，缺少 ntfs-3g.probe")
+            throw AppError.missingTool("ntfs-3g.probe")
         }
         var password: String
         if let passwordOverride {
@@ -58,7 +58,7 @@ extension MountService {
             result = try await Privilege.sudo([probe, "--readonly", device.devicePath], password: password, timeout: 8)
         }
         guard result.ok else {
-            throw AppError.failed("NTFS 只读探测未通过，已停止挂载：\(result.text)")
+            throw AppError.userMessage(L10n.t("errors.volumeChanged"))
         }
         return password
     }
@@ -72,10 +72,10 @@ extension MountService {
         guard result.ok,
               let identifier = DiskSafety.field(result.stdout, "Device Identifier"),
               identifier == device.disk else {
-            throw AppError.failed("设备信息已变化或不是 NTFS 分区，操作已停止")
+            throw AppError.userMessage(L10n.t("errors.volumeChanged"))
         }
         guard DiskSafety.knownUUIDsMatch(device, info: result.stdout) else {
-            throw AppError.failed("设备信息已变化或不是 NTFS 分区，操作已停止")
+            throw AppError.userMessage(L10n.t("errors.volumeChanged"))
         }
         // 仅接受 diskutil 的实际文件系统字段；分区表类型不等于文件系统类型。
         if DiskSafety.isNTFSFilesystem(result.stdout) || DiskSafety.isNTFSVolumeInfo(result.stdout) {
@@ -93,11 +93,11 @@ extension MountService {
               !mountPoint.isEmpty,
               mountPoint != "Not applicable",
               mountPoint != "none" else {
-            throw AppError.failed("设备信息已变化或不是 NTFS 分区，操作已停止")
+            throw AppError.userMessage(L10n.t("errors.volumeChanged"))
         }
         let mounts = await Shell.runQuiet("/sbin/mount", timeout: 3)
         guard (try? MountTable.snapshot(mounts)) != nil else {
-            throw AppError.failed("设备信息已变化或不是 NTFS 分区，操作已停止")
+            throw AppError.userMessage(L10n.t("errors.volumeChanged"))
         }
         // 原生 xntfs，或已确认的 macfuse/ntfs-3g 挂载事实
         if DiskSafety.isMountedXNTFSFilesystem(
@@ -112,7 +112,7 @@ extension MountService {
         ) {
             return
         }
-        throw AppError.failed("设备信息已变化或不是 NTFS 分区，操作已停止")
+        throw AppError.userMessage(L10n.t("errors.volumeChanged"))
     }
 
     func assertFormattable(_ parent: String, partition: NTFSDevice) async throws {

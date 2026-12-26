@@ -551,6 +551,25 @@
     "quitConfirmMessage": "Voulez-vous vraiment quitter l’app ?",
     "tooltip": "Nigate – Gestion des périphériques NTFS\nCliquez pour afficher la liste des périphériques"
   },
+  "errors": {
+    "launchTitle": "Impossible de lancer Nigate",
+    "instanceLock": "Impossible de verrouiller le dossier de données. Vérifiez que votre compte peut lire et modifier le dossier Nigate dans Application Support.",
+    "extensions": "Impossible d’ouvrir les réglages des extensions. Recherchez « Extensions de système de fichiers » dans Réglages Système.",
+    "installer": "Impossible de lancer le programme d’installation. Vérifiez l’espace disque disponible et assurez-vous que Terminal s’ouvre normalement.",
+    "passwordPending": "Terminez la vérification du mot de passe en cours avant de réessayer.",
+    "tool": "Un outil requis est indisponible. Vérifiez son installation dans Dépendances.",
+    "ntfs3gMissing": "ntfs-3g est introuvable. Installez ou réinstallez cet outil dans Dépendances.",
+    "fsKitVersion": "FSKit nécessite macOS 15.4 ou une version ultérieure. Vous pouvez aussi choisir ntfs-3g (compatibilité) dans les réglages.",
+    "compatibility": "Cette opération nécessite ntfs-3g. Dans les réglages, choisissez ntfs-3g (compatibilité) comme moteur de montage.",
+    "volumeChanged": "Impossible de confirmer qu’il s’agit toujours du même volume NTFS. L’opération a été interrompue. Actualisez la liste des volumes.",
+    "formatIdentity": "Le formatage a été interrompu faute de pouvoir identifier la nouvelle partition. Vérifiez d’abord les partitions dans Utilitaire de disque.",
+    "readOnly": "Impossible de confirmer le mode lecture seule. Le volume est peut-être encore accessible en écriture. Actualisez la liste et vérifiez son état.",
+    "checkDisk": "Vérifiez la connexion du disque, actualisez la liste des volumes et vérifiez l’état du montage.",
+    "denied": "macOS a refusé l’accès à ce volume. Vérifiez les autorisations d’accès.",
+    "busy": "Ce volume est en cours d’utilisation.",
+    "unsafeVolume": "Ce volume NTFS n’a peut-être pas été fermé correctement ou est en veille prolongée. Vérifiez-le d’abord sous Windows.",
+    "labelWrite": "Impossible d’écrire le nom du volume. {error}"
+  },
   "messages": {
     "processing": "Traitement…",
     "mountSuccess": "« {name} » a été monté en lecture et écriture.",

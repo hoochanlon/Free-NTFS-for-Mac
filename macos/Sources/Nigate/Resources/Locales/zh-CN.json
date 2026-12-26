@@ -551,6 +551,25 @@
     "quitConfirmMessage": "确定要退出应用吗？",
     "tooltip": "Nigate - NTFS 卷管理\n点击显示卷列表"
   },
+  "errors": {
+    "launchTitle": "无法启动 Nigate",
+    "instanceLock": "无法锁定应用数据目录。请检查当前用户对“应用程序支持”中 Nigate 文件夹的读写权限。",
+    "extensions": "无法打开扩展设置。请在“系统设置”中搜索“文件系统扩展”。",
+    "installer": "无法启动安装程序。请检查磁盘可用空间，并确认“终端”可以正常打开。",
+    "passwordPending": "请先完成当前的密码验证，再试一次。",
+    "tool": "所需工具不可用。请在“系统依赖”中检查安装状态。",
+    "ntfs3gMissing": "未找到 ntfs-3g。请在“系统依赖”中安装或重新安装它。",
+    "fsKitVersion": "FSKit 需要 macOS 15.4 或更高版本。你也可以在设置中选择 ntfs-3g（兼容）。",
+    "compatibility": "此操作需要 ntfs-3g。请在设置中将挂载后端切换为 ntfs-3g（兼容）。",
+    "volumeChanged": "无法确认所选分区仍是原来的 NTFS 卷。操作已停止，请刷新卷列表。",
+    "formatIdentity": "无法确认新分区，已停止格式化。请先在“磁盘工具”中检查分区。",
+    "readOnly": "无法确认该卷已进入只读模式。它可能仍可写，请刷新并检查挂载状态。",
+    "checkDisk": "请检查设备连接，刷新卷列表并确认挂载状态。",
+    "denied": "macOS 拒绝了对该卷的访问。请检查访问权限。",
+    "busy": "该卷正被占用。",
+    "unsafeVolume": "该 NTFS 卷可能未正常关闭或仍处于休眠状态。请先在 Windows 中检查该卷。",
+    "labelWrite": "未能写入卷标。{error}"
+  },
   "messages": {
     "processing": "处理中...",
     "mountSuccess": "卷“{name}”已挂载为读写模式",

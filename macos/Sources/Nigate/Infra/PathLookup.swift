@@ -70,7 +70,7 @@ enum PathLookup {
         if let trusted = Shell.trustedExecutable(path) { return trusted }
         let prefixed = "/System/Volumes/Data" + path
         if let trusted = Shell.trustedExecutable(prefixed) { return trusted }
-        throw AppError.failed("ntfs-3g 路径不存在或不受信任: \(path)")
+        throw AppError.ntfs3gMissing
     }
 }
 

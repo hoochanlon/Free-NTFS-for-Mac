@@ -51,7 +51,8 @@ final class DeviceActionCancellationTests: XCTestCase {
             model.devices = [target, device("disk4s3", name: "Untitled")]
             let alert = model.deviceErrorAlert(AppError.mountTimeout(seconds: 30), on: target)
             XCTAssertEqual(alert.kind, .error)
-            XCTAssertEqual(alert.mountTimeoutVolume, "disk4 › Untitled (disk4s2)")
+            XCTAssertEqual(alert.volume, "disk4 › Untitled (disk4s2)")
+            XCTAssertEqual(alert.hints, [.closeApps, .permissions, .windows])
             XCTAssertEqual(alert.title, "读写挂载超时")
             XCTAssertTrue(alert.message.contains("30 秒"))
             model.alert = alert
@@ -60,11 +61,13 @@ final class DeviceActionCancellationTests: XCTestCase {
             XCTAssertFalse(model.hasPresentedDialog)
 
             let generic = model.deviceErrorAlert(AppError.timeout("test timeout"), on: target)
-            XCTAssertNil(generic.mountTimeoutVolume)
-            XCTAssertEqual(generic.message, "test timeout")
+            XCTAssertEqual(generic.volume, alert.volume)
+            XCTAssertTrue(generic.hints.isEmpty)
+            XCTAssertEqual(generic.message, L10n.t("messages.operationTimeout"))
             let dirty = model.deviceErrorAlert(AppError.uncleanVolume, on: target)
-            XCTAssertNil(dirty.mountTimeoutVolume)
-            XCTAssertEqual(dirty.message, L10n.t("messages.mountUnclean"))
+            XCTAssertEqual(dirty.volume, alert.volume)
+            XCTAssertEqual(dirty.hints, [.windows])
+            XCTAssertEqual(dirty.message, L10n.t("errors.unsafeVolume"))
         }
     }
 
@@ -83,7 +86,7 @@ final class DeviceActionCancellationTests: XCTestCase {
                     XCTAssertNotEqual(L10n.t(key), key, "\(language): \(key)")
                 }
                 for width in [CGFloat(480), TrayLayout.width] {
-                    let card = MountTimeoutCard(alert: alert).padding(24).frame(width: width)
+                    let card = AppAlertCard(alert: alert).padding(24).frame(width: width)
                         .fixedSize(horizontal: false, vertical: true).environmentObject(model)
                     let size = NSHostingView(rootView: card).fittingSize
                     XCTAssertEqual(size.width, width, accuracy: 1, language.rawValue)
@@ -91,6 +94,91 @@ final class DeviceActionCancellationTests: XCTestCase {
                     XCTAssertLessThan(size.height, WindowLayout.minHeight, language.rawValue)
                 }
             }
+        }
+    }
+
+    func testDeviceAlertClassifiesDiagnosticsWithoutDisplayingThem() {
+        withModel(.zhCN) { model in
+            let target = device()
+            let unknown = "stderr: /private/path\n" + String(repeating: "x", count: 5000)
+            for error: Error in [AppError.failed(unknown), AppError.coded("UNKNOWN_CODE:\(unknown)"),
+                                 NSError(domain: "test", code: 2, userInfo: [NSLocalizedDescriptionKey: unknown])] {
+                let alert = model.deviceErrorAlert(error, on: target, action: .eject)
+                XCTAssertEqual(alert.title, L10n.t("messages.ejectError"))
+                XCTAssertEqual(alert.message, L10n.t("errors.checkDisk"))
+                XCTAssertTrue(alert.hints.isEmpty)
+            }
+            let busy = model.deviceErrorAlert(AppError.failed("Resource busy: \(unknown)"), on: target, action: .unmount)
+            XCTAssertEqual(busy.message, L10n.t("errors.busy"))
+            XCTAssertEqual(busy.hints, [.closeApps])
+            let denied = model.deviceErrorAlert(AppError.failed("umount: Operation not permitted"), on: target)
+            XCTAssertEqual(denied.message, L10n.t("errors.denied"))
+            XCTAssertEqual(denied.hints, [.closeApps, .permissions])
+            let label = model.deviceErrorAlert(AppError.coded("RENAME_LABEL_FAILED:\(unknown)"), on: target, action: .rename)
+            XCTAssertEqual(label.message, L10n.t("errors.labelWrite", ["error": L10n.t("errors.checkDisk")]))
+            XCTAssertTrue(label.hints.isEmpty)
+            let dirty = model.deviceErrorAlert(AppError.coded("RENAME_LABEL_FAILED:Volume is dirty"), on: target, action: .rename)
+            XCTAssertEqual(dirty.hints, [.windows])
+            XCTAssertTrue(dirty.message.contains(L10n.t("errors.unsafeVolume")))
+        }
+    }
+
+    func testAlertsLocalizeDeviceStagesAndKeepCompletedWorkVisible() {
+        let stages: [(DeviceAction, String, String)] = [
+            (.repair, "REPAIR_UNMOUNT_FAILED", "repairUnmountFailed"),
+            (.repair, "REPAIR_FILESYSTEM_FAILED", "repairFilesystemFailed"),
+            (.repair, "REPAIR_REMOUNT_FAILED", "repairRemountFailed"),
+            (.rename, "RENAME_UNMOUNT_FAILED", "renameUnmountFailed"),
+            (.rename, "RENAME_REMOUNT_FAILED", "renameRemountFailed"),
+            (.format, "FORMAT_ERASE_FAILED", "formatEraseFailed"),
+            (.format, "FORMAT_UNMOUNT_FAILED", "formatUnmountFailed"),
+            (.format, "FORMAT_MKNTFS_FAILED", "formatMkntfsFailed"),
+            (.format, "FORMAT_REMOUNT_FAILED", "formatRemountFailed")
+        ]
+        for language in AppLanguage.allCases where language != .system {
+            withModel(language) { model in
+                for (action, code, key) in stages {
+                    let error = AppError.coded("\(code):Resource busy: /private/path")
+                    let alert = model.deviceErrorAlert(error, on: device(), action: action)
+                    let titleAction: DeviceAction = code.hasSuffix("_REMOUNT_FAILED") ? .mount : action
+                    XCTAssertEqual(alert.title, L10n.t("messages.\(titleAction.rawValue)Error"))
+                    XCTAssertEqual(alert.message, L10n.t("messages.\(key)", ["error": L10n.t("errors.busy")]))
+                    XCTAssertTrue(alert.message.contains(L10n.t("errors.busy")), "\(language): \(key)")
+                    XCTAssertEqual(alert.hints, [.closeApps])
+                    XCTAssertFalse(alert.message.contains("/private"))
+                }
+                for key in ["launchTitle", "instanceLock", "extensions", "installer", "passwordPending", "tool",
+                            "ntfs3gMissing", "fsKitVersion", "compatibility", "volumeChanged", "formatIdentity",
+                            "readOnly", "checkDisk", "denied", "busy", "unsafeVolume", "labelWrite"] {
+                    let text = L10n.t("errors.\(key)", ["error": "test"])
+                    XCTAssertFalse(text.isEmpty || text == "errors.\(key)" || text.contains("{"), "\(language): \(key)")
+                }
+            }
+        }
+    }
+
+    func testAlertCardBoundsLongMessagesAndDismissesOnlyCurrentAlert() {
+        _ = NSApplication.shared
+        withModel(.de) { model in
+            let short = AppAlert(title: "Nigate", message: "Test", kind: .info)
+            let long = AppAlert(title: "Nigate", message: String(repeating: "Test message.\n", count: 100), kind: .error)
+            model.alert = short
+            model.alert = long
+            model.dismissAlert(short.id)
+            XCTAssertEqual(model.alert, long)
+            for width in [CGFloat(480), TrayLayout.width] {
+                func height(_ alert: AppAlert) -> CGFloat {
+                    let card = AppAlertCard(alert: alert).padding(24).frame(width: width).environmentObject(model)
+                    return NSHostingView(rootView: card).fittingSize.height
+                }
+                let shortHeight = height(short)
+                XCTAssertLessThan(shortHeight, 250)
+                let longHeight = height(long)
+                XCTAssertGreaterThan(longHeight, shortHeight)
+                XCTAssertLessThan(longHeight, WindowLayout.minHeight)
+            }
+            model.dismissAlert(long.id)
+            XCTAssertFalse(model.hasPresentedDialog)
         }
     }
 

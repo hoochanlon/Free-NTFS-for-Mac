@@ -132,6 +132,13 @@ final class AppModel: ObservableObject {
     @Published var alert: AppAlert? {
         didSet { if alert == nil { resumeAutoMountAfterDialog() } }
     }
+
+    func dismissAlert(_ id: AppAlert.ID) {
+        // 旧卡片退场时，同批次的下一条提示可能已到达。
+        guard alert?.id == id else { return }
+        alert = nil
+    }
+
     @Published var aboutOpen = false {
         didSet { if !aboutOpen { resumeAutoMountAfterDialog() } }
     }
@@ -439,7 +446,7 @@ extension AppModel {
         _ key: String, _ params: [String: String], for action: DeviceAction, owner: UUID
     ) async throws -> String {
         guard settings.authorizationMode == .password else {
-            throw AppError.failed(L10n.systemAuthorizationUnavailable)
+            throw AppError.userMessage(L10n.systemAuthorizationUnavailable)
         }
         guard !passwordStorageBusy, passwordContinuation == nil else { throw AppError.passwordRequestInProgress }
         let mode = settings.passwordRetention

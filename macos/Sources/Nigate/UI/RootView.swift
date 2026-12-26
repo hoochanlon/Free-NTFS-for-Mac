@@ -317,8 +317,8 @@ struct RootView: View {
             SkinBackground().ignoresSafeArea(.container, edges: .top)
         }
         .background(MainWindowLock())
-        .disabled(model.alert?.mountTimeoutVolume != nil)
-        .accessibilityHidden(model.alert?.mountTimeoutVolume != nil)
+        .disabled(model.alert != nil)
+        .accessibilityHidden(model.alert != nil)
         .sheet(item: Binding(
             get: { model.passwordSheet },
             set: { [id = model.passwordSheet?.id] sheet in
@@ -342,7 +342,6 @@ struct RootView: View {
             RenameSheet(device: device)
                 .background { SkinBackground(surface: .dialog).ignoresSafeArea() }
         }
-        .standardAppAlert($model.alert)
         .overlay {
             GeometryReader { proxy in
                 windowModal(size: proxy.size)
@@ -485,8 +484,8 @@ struct RootView: View {
     }
 
     private func windowModal(size: CGSize) -> some View {
-        let timeout = model.alert.flatMap { $0.mountTimeoutVolume == nil ? nil : $0 }
-        let isPresented = timeout != nil || model.quitConfirmOpen || model.windowConfirm != nil
+        let alert = model.alert
+        let isPresented = alert != nil || model.quitConfirmOpen || model.windowConfirm != nil
         return ZStack {
             // 切换确认卡片时复用整窗遮罩，保留灰底拖动窗口的热区。
             if isPresented {
@@ -494,10 +493,10 @@ struct RootView: View {
                     .overlay { WindowMoveScrim().frame(width: size.width, height: size.height) }
                     .transition(.opacity)
             }
-            if let timeout {
-                MountTimeoutCard(alert: timeout)
+            if let alert {
+                AppAlertCard(alert: alert)
                     .windowConfirmChrome(width: 480)
-                    .id(timeout.id)
+                    .id(alert.id)
                     .transition(.opacity)
                     .zIndex(1)
             } else if model.quitConfirmOpen {
@@ -512,7 +511,7 @@ struct RootView: View {
             }
         }
         .frame(width: size.width, height: size.height)
-        .animation(popupAnimation, value: timeout?.id)
+        .animation(popupAnimation, value: alert?.id)
         .animation(popupAnimation, value: model.quitConfirmOpen)
         .animation(popupAnimation, value: model.windowConfirm?.id)
         // 关闭即放行点击，不让淡出中的拖窗遮罩截走下一次操作。

@@ -181,17 +181,11 @@ struct DependenciesPane: View {
                     let result = try await Shell.run("/usr/bin/open", [
                         "x-apple.systempreferences:com.apple.ExtensionsPreferences?extensionPointIdentifier=com.apple.fskit.fsmodule"
                     ])
-                    if !result.ok {
-                        model.alert = AppAlert(
-                            title: L10n.t("dialog.error"),
-                            message: result.text,
-                            kind: .error
-                        )
-                    }
+                    guard result.ok else { throw AppError.failed(result.text) }
                 } catch {
                     model.alert = AppAlert(
-                        title: L10n.t("dialog.error"),
-                        message: error.localizedDescription,
+                        title: L10n.t("dependencies.openFileSystemExtensions"),
+                        message: L10n.t("errors.extensions"),
                         kind: .error
                     )
                 }

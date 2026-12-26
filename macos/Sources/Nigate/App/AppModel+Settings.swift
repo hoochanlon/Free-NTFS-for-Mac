@@ -192,7 +192,7 @@ extension AppModel {
         guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.Terminal"),
               NSWorkspace.shared.open(url) else {
             alert = AppAlert(
-                title: L10n.t("dialog.error"),
+                title: L10n.t("dependencies.title"),
                 message: L10n.t("dependencies.openTerminalFailed"),
                 kind: .error
             )
@@ -205,7 +205,8 @@ extension AppModel {
             try Installer.openTerminal(language: settings.language)
             showToast(L10n.t("dependencies.autoInstallOpened"))
         } catch {
-            alert = AppAlert(title: L10n.t("dialog.error"), message: L10n.t("dependencies.autoInstallFailed", ["error": error.localizedDescription]), kind: .error)
+            alert = AppAlert(title: L10n.t("dependencies.autoInstall"),
+                             message: L10n.t("errors.installer"), kind: .error)
         }
     }
 

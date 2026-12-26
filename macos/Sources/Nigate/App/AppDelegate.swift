@@ -47,7 +47,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             acquired = try InstanceLock.acquire()
         } catch {
             // 不能把锁文件错误当成已独占，也不能误报成另一实例正在运行。
-            NSAlert(error: error).runModal()
+            // 此时可能还没有 SwiftUI 窗口或已初始化的语言表。
+            L10n.apply(SettingsStore.load().language)
+            let alert = NSAlert()
+            alert.alertStyle = .critical
+            alert.messageText = L10n.t("errors.launchTitle")
+            alert.informativeText = L10n.t("errors.instanceLock")
+            alert.addButton(withTitle: L10n.t("dialog.ok"))
+            alert.runModal()
             Darwin._exit(1)
         }
         guard acquired else {

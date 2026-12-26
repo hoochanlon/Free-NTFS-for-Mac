@@ -178,7 +178,7 @@ final class FSKitControlPlaneTests: XCTestCase {
                 if click { _ = try await service.mount(device) }
                 else { try await service.beginMountExecution() }
                 XCTFail("Missing module entitlement")
-            } catch AppError.failed(let message) {
+            } catch AppError.userMessage(let message) {
                 XCTAssertEqual(message, L10n.fsKitDiagnosticText(.moduleEntitlementMissing))
                 XCTAssertTrue(message.contains(Probe.moduleEntitlement))
             }

@@ -379,7 +379,7 @@ extension AppModel {
         } catch {
             finishOperation()
             transitions.dropPin(device.devicePath)
-            alert = deviceErrorAlert(error, on: device)
+            alert = deviceErrorAlert(error, on: device, action: action)
             // 推出失败时分区可能已卸载，按真实状态回读后再恢复文件监听。
             await scanDevicesLocked(background: true)
             if action == .mount { scanQueue.requestAutoMount() }
@@ -481,46 +481,93 @@ extension AppModel {
         }
     }
 
-    func deviceErrorAlert(_ error: Error, on device: NTFSDevice) -> AppAlert {
-        if case AppError.mountTimeout = error {
-            return AppAlert(title: L10n.t("messages.mountTimeout.title"), message: error.localizedDescription,
-                            kind: .error, mountTimeoutVolume: device.noticeName(in: devices))
+    func deviceErrorAlert(_ error: Error, on device: NTFSDevice, action: DeviceAction = .mount) -> AppAlert {
+        var alert = AppAlert(title: L10n.t("messages.\(action.rawValue)Error"),
+                             message: L10n.t("errors.checkDisk"), kind: .error,
+                             volume: device.noticeName(in: devices))
+        switch error {
+        case AppError.mountTimeout:
+            alert.title = L10n.t("messages.mountTimeout.title")
+            alert.message = error.localizedDescription
+            alert.symbol = "clock.badge.exclamationmark"
+            alert.hints = [.closeApps, .permissions, .windows]
+        case AppError.timeout:
+            alert.message = L10n.t("messages.operationTimeout")
+            alert.symbol = "clock.badge.exclamationmark"
+        case AppError.coded(let code):
+            alert.applyDeviceCode(code)
+        case AppError.failed(let detail):
+            alert.applyCommandFailure(detail)
+        case AppError.missingTool:
+            alert.message = L10n.t("errors.tool")
+        case AppError.unmountNotPermitted:
+            alert.applyAccessDenied()
+        case AppError.uncleanVolume:
+            alert.applyUnsafeVolume()
+        case let app as AppError:
+            alert.message = app.localizedDescription
+        default:
+            alert.applyCommandFailure(error.localizedDescription)
         }
-        return AppAlert(title: L10n.t("dialog.error"), message: deviceErrorMessage(error), kind: .error)
+        return alert
+    }
+}
+
+private extension AppAlert {
+    mutating func applyAccessDenied() {
+        message = L10n.t("errors.denied")
+        symbol = "lock.shield"
+        hints = [.closeApps, .permissions]
     }
 
-    private func deviceErrorMessage(_ error: Error) -> String {
-        if NTFSMountIssue.isUnclean(error) {
-            return L10n.t("messages.mountUnclean")
+    mutating func applyUnsafeVolume() {
+        message = L10n.t("errors.unsafeVolume")
+        symbol = "externaldrive.badge.exclamationmark"
+        hints = [.windows]
+    }
+
+    // 只用原始输出判断原因，不把 stderr、路径或内部码插入译文。
+    mutating func applyCommandFailure(_ detail: String) {
+        if NTFSMountIssue.isUnclean(detail) {
+            applyUnsafeVolume()
+            return
         }
-        if let app = error as? AppError, case .unmountNotPermitted = app {
-            return L10n.t("messages.unmountNotPermitted")
+        switch VolumeUnmount.classify(detail) {
+        case .notPermitted: applyAccessDenied()
+        case .busy:
+            message = L10n.t("errors.busy")
+            hints = [.closeApps]
+        case .alreadyUnmounted, .other: break
         }
-        // 旧路径仍可能抛 AppError.failed("umount: ... Operation not permitted")。
-        if VolumeUnmount.classify(error.localizedDescription) == .notPermitted {
-            return L10n.t("messages.unmountNotPermitted")
+    }
+
+    mutating func applyDeviceCode(_ code: String) {
+        let parts = code.split(separator: ":", maxSplits: 1, omittingEmptySubsequences: false)
+        guard let stage = parts.first else { return }
+        let key: String
+        switch stage {
+        case "REPAIR_INVALID_PATH": key = "messages.repairDeviceUnavailable"
+        case "RENAME_INVALID_PATH": key = "messages.renameDeviceUnavailable"
+        case "FORMAT_INVALID_PATH": key = "messages.formatDeviceUnavailable"
+        case "RENAME_INVALID_NAME": key = "messages.renameInvalidName"
+        case "RENAME_TOOL_MISSING": key = "messages.renameToolMissing"
+        case "FORMAT_NOT_ALLOWED": key = "messages.formatNotAllowed"
+        case "FORMAT_TOOL_MISSING": key = "messages.formatToolMissing"
+        case "REPAIR_UNMOUNT_FAILED": key = "messages.repairUnmountFailed"
+        case "REPAIR_FILESYSTEM_FAILED": key = "messages.repairFilesystemFailed"
+        case "REPAIR_REMOUNT_FAILED": key = "messages.repairRemountFailed"
+        case "RENAME_UNMOUNT_FAILED": key = "messages.renameUnmountFailed"
+        case "RENAME_LABEL_FAILED": key = "errors.labelWrite"
+        case "RENAME_REMOUNT_FAILED": key = "messages.renameRemountFailed"
+        case "FORMAT_ERASE_FAILED": key = "messages.formatEraseFailed"
+        case "FORMAT_UNMOUNT_FAILED": key = "messages.formatUnmountFailed"
+        case "FORMAT_MKNTFS_FAILED": key = "messages.formatMkntfsFailed"
+        case "FORMAT_REMOUNT_FAILED": key = "messages.formatRemountFailed"
+        default: return
         }
-        guard let app = error as? AppError, let code = app.code else { return error.localizedDescription }
-        let detailMessages = [
-            ("REPAIR_UNMOUNT_FAILED:", "messages.repairUnmountFailed"),
-            ("REPAIR_FILESYSTEM_FAILED:", "messages.repairFilesystemFailed"),
-            ("REPAIR_REMOUNT_FAILED:", "messages.repairRemountFailed"),
-            ("RENAME_UNMOUNT_FAILED:", "messages.renameUnmountFailed"),
-            ("RENAME_REMOUNT_FAILED:", "messages.renameRemountFailed")
-        ]
-        for (prefix, key) in detailMessages where code.hasPrefix(prefix) {
-            return L10n.t(key, ["error": String(code.dropFirst(prefix.count))])
-        }
-        if code.hasPrefix("RENAME_LABEL_FAILED:") {
-            // 脏卷导致写标失败时，引导用户在 Windows 上进行磁盘检查。
-            return L10n.t("messages.renameFailedNeedChkdsk")
-        }
-        switch code {
-        case "RENAME_INVALID_NAME": return L10n.t("messages.renameInvalidName")
-        case "RENAME_TOOL_MISSING": return L10n.t("messages.renameToolMissing")
-        case "FORMAT_NOT_ALLOWED": return L10n.t("messages.formatNotAllowed")
-        case "FORMAT_TOOL_MISSING": return L10n.t("messages.formatToolMissing")
-        default: return code
-        }
+        // 保留已经完成的步骤，尤其不能让用户误以为需要再次抹盘。
+        if stage.hasSuffix("_REMOUNT_FAILED") { title = L10n.t("messages.mountError") }
+        if parts.count == 2 { applyCommandFailure(String(parts[1])) }
+        message = L10n.t(key, ["error": message])
     }
 }

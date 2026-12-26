@@ -87,13 +87,17 @@ final class MountAuthorizationTests: XCTestCase {
         do {
             try await native.mountAuthorization.perform(request, keep: true) { XCTFail("No helper may run") }
             XCTFail("Unavailable service accepted a request")
-        } catch AppError.failed { }
+        } catch AppError.userMessage(let message) {
+            XCTAssertEqual(message, L10n.systemAuthorizationUnavailable)
+        }
         XCTAssertFalse(native.mountAuthorization.active)
         XCTAssertEqual(native.settings.authorizationMode, .system)
         do {
             _ = try await native.askPassword("", [:], for: .mount, owner: UUID())
             XCTFail("System authorization must not use a password")
-        } catch AppError.failed { }
+        } catch AppError.userMessage(let message) {
+            XCTAssertEqual(message, L10n.systemAuthorizationUnavailable)
+        }
         XCTAssertNil(native.passwordSheet)
         native.busyDisks.insert(device.devicePath)
         native.selectAuthorization(.password)

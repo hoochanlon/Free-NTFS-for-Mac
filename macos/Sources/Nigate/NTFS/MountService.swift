@@ -19,7 +19,7 @@ struct MountService {
 
     /// 原生路径没有工具路径、命令参数或密码入口。设备身份由辅助服务独立复核。
     func systemRequest(for action: DeviceAction, device: NTFSDevice) throws -> MountRequest {
-        let unsupported = AppError.failed(L10n.t("settings.authorization.unsupported"))
+        let unsupported = AppError.userMessage(L10n.t("settings.authorization.unsupported"))
         guard backend == .ntfs3gCompatibility, device.devicePath == "/dev/\(device.disk)" else {
             throw unsupported
         }
@@ -63,7 +63,7 @@ struct MountService {
             if operation == .mount { writeMarker(device.disk) } else { clearMarker(device.disk) }
             return DeviceActionSuccess(key: key)
         }
-        throw AppError.failed(L10n.t("settings.authorization.operationFailed"))
+        throw AppError.userMessage(L10n.t("settings.authorization.operationFailed"))
     }
 
     /// 只排除明确的用户取消，不按错误文案或任务状态推断。
@@ -372,7 +372,7 @@ struct MountService {
         try await Task.sleep(nanoseconds: 500_000_000)
         // 查询失败或目标已变化时，不能再用旧盘号执行清理命令。
         guard let dataPath = await gptDataPartition(parent) else {
-            throw AppError.failed("无法确认新建的 NTFS 数据分区，已停止格式化以避免写入错误设备")
+            throw AppError.userMessage(L10n.t("errors.formatIdentity"))
         }
         try await assertPostEraseTarget(parent: parent, dataPath: dataPath)
         do {
@@ -395,7 +395,7 @@ struct MountService {
         let state = await probeFSKit()
         MountBackendPolicy.updateControlPlaneState(state)
         guard state.isControlPlaneAvailable else {
-            throw AppError.failed(L10n.fsKitDiagnosticText(state.diagnostic ?? .controlPlaneUnavailable))
+            throw AppError.userMessage(L10n.fsKitDiagnosticText(state.diagnostic ?? .controlPlaneUnavailable))
         }
     }
 
@@ -679,7 +679,7 @@ struct MountService {
     /// 同一节点若还留着 ntfs-3g 读写行，第一行只读不能当作成功。
     private func assertMountedReadOnly(_ devicePath: String) async throws {
         guard MountTable.isReadOnlyOnly(devicePath: devicePath, mounts: try await MountTable.current()) else {
-            throw AppError.failed("系统已挂载但未进入只读模式（可能被 FSKit 以读写挂上），操作已停止")
+            throw AppError.userMessage(L10n.t("errors.readOnly"))
         }
     }
 

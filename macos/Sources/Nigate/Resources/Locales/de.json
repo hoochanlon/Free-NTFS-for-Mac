@@ -551,6 +551,25 @@
     "quitConfirmMessage": "Nigate wirklich beenden?",
     "tooltip": "Nigate – NTFS-Geräteverwaltung\nKlicken, um die Geräteliste anzuzeigen"
   },
+  "errors": {
+    "launchTitle": "Nigate konnte nicht starten",
+    "instanceLock": "Der Datenordner konnte nicht gesperrt werden. Prüfe, ob dein Account den Ordner „Nigate“ in „Application Support“ lesen und beschreiben darf.",
+    "extensions": "Die Einstellungen für Erweiterungen konnten nicht geöffnet werden. Suche in den Systemeinstellungen nach „Dateisystemerweiterungen“.",
+    "installer": "Das Installationsprogramm konnte nicht gestartet werden. Prüfe den freien Speicherplatz und ob sich Terminal öffnen lässt.",
+    "passwordPending": "Schließe zuerst die aktuelle Passwortabfrage ab.",
+    "tool": "Ein benötigtes Programm ist nicht verfügbar. Prüfe die Installation unter „Abhängigkeiten“.",
+    "ntfs3gMissing": "ntfs-3g wurde nicht gefunden. Installiere es unter „Abhängigkeiten“ erneut.",
+    "fsKitVersion": "FSKit benötigt macOS 15.4 oder neuer. Alternativ kannst du in den Einstellungen ntfs-3g (Kompatibilität) wählen.",
+    "compatibility": "Diese Aktion erfordert ntfs-3g. Wähle in den Einstellungen ntfs-3g (Kompatibilität) als Backend zum Einbinden.",
+    "volumeChanged": "Es ließ sich nicht bestätigen, dass die Partition noch dasselbe NTFS-Volume ist. Der Vorgang wurde gestoppt. Aktualisiere die Volume-Liste.",
+    "formatIdentity": "Die Formatierung wurde gestoppt, weil die neue Partition nicht bestätigt werden konnte. Prüfe die Partitionen zuerst im Festplattendienstprogramm.",
+    "readOnly": "Der Schreibschutz konnte nicht bestätigt werden. Das Volume ist möglicherweise noch beschreibbar. Aktualisiere die Liste und prüfe den Status.",
+    "checkDisk": "Prüfe die Verbindung zum Laufwerk, aktualisiere die Volume-Liste und prüfe den Einbindungsstatus.",
+    "denied": "macOS hat den Zugriff auf dieses Volume verweigert. Prüfe die Zugriffsrechte.",
+    "busy": "Das Volume wird gerade verwendet.",
+    "unsafeVolume": "Das NTFS-Volume wurde möglicherweise nicht ordnungsgemäß geschlossen oder befindet sich im Ruhezustand. Prüfe es zuerst unter Windows.",
+    "labelWrite": "Der Volume-Name konnte nicht geschrieben werden. {error}"
+  },
   "messages": {
     "processing": "Wird verarbeitet …",
     "mountSuccess": "„{name}“ wurde mit Lese- und Schreibzugriff aktiviert.",

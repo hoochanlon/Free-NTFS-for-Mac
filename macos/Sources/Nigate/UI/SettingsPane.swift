@@ -175,7 +175,7 @@ final class CommandLineToolUI: ObservableObject {
                 return
             } catch {
                 model.alert = AppAlert(
-                    title: L10n.t("dialog.error"),
+                    title: L10n.t("settings.commandLineTool.title"),
                     message: L10n.t(action == .uninstall ? "settings.commandLineTool.uninstallFailed" : "settings.commandLineTool.installFailed"),
                     kind: .error
                 )

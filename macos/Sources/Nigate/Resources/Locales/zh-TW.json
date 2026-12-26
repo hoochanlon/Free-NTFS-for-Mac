@@ -551,6 +551,25 @@
     "quitConfirmMessage": "確定要結束應用程式嗎？",
     "tooltip": "Nigate - NTFS 卷宗管理\n按一下以顯示卷宗清單"
   },
+  "errors": {
+    "launchTitle": "無法啟動 Nigate",
+    "instanceLock": "無法鎖定應用程式的資料夾。請確認目前的帳號有權讀寫 Application Support 中的 Nigate 資料夾。",
+    "extensions": "無法打開延伸功能設定。請在「系統設定」中搜尋「檔案系統延伸功能」。",
+    "installer": "無法啟動安裝程式。請檢查磁碟可用空間，並確認「終端機」可以正常開啟。",
+    "passwordPending": "請先完成目前的密碼驗證再試一次。",
+    "tool": "所需的工具無法使用。請在「系統相依項目」中檢查安裝狀態。",
+    "ntfs3gMissing": "找不到 ntfs-3g。請安裝或重新安裝 ntfs-3g。",
+    "fsKitVersion": "FSKit 需要 macOS 15.4 或以上版本。你也可以在設定中選擇 ntfs-3g（相容）。",
+    "compatibility": "此操作需要 ntfs-3g。請在設定中將掛載後端切換為 ntfs-3g（相容）。",
+    "volumeChanged": "無法確認所選分割區仍是原來的 NTFS 卷宗。操作已停止，請重新整理卷宗列表。",
+    "formatIdentity": "無法確認新的分割區，已停止格式化。請先在「磁碟工具程式」中檢查分割區。",
+    "readOnly": "無法確認卷宗已進入唯讀模式。卷宗可能仍可寫入，請重新整理並檢查掛載狀態。",
+    "checkDisk": "請檢查裝置連線，重新整理卷宗列表並確認掛載狀態。",
+    "denied": "macOS 拒絕存取此卷宗。請檢查存取權限。",
+    "busy": "此卷宗正在使用中。",
+    "unsafeVolume": "此 NTFS 卷宗可能未正常關閉或仍在休眠。請先在 Windows 中檢查卷宗。",
+    "labelWrite": "無法寫入卷宗標籤。{error}"
+  },
   "messages": {
     "processing": "處理中…",
     "mountSuccess": "卷宗「{name}」已掛載為讀寫模式",
