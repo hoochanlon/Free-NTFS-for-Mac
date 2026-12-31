@@ -68,7 +68,7 @@ CD_WATCHED = (
     WEB_ROOT / "js" / "download.js",
 )
 
-PAGES = {"/": "README.md", "/index.html": "README.md", "/_preview.html": "README.md"}
+PAGES = {"/": "README.md", "/index.html": "README.md", "/_preview.html": "README.md", "/download.html": "download.html"}
 for source in LANGUAGES:
     PAGES[f"/{source}"] = source
     PAGES[f"/{Path(source).with_suffix('.html')}"] = source
@@ -213,7 +213,9 @@ TEMPLATE = """<!DOCTYPE html>
     <script src="/assets/js/visitors.js?__QS__" defer></script>
     __LAZY_HEAD__
     <script src="/assets/js/github-alerts.js?__QS__" defer></script>
-    <script src="/assets/js/theme.js?__QS__" defer data-wallpapers="__WALLPAPERS__"></script>
+    <script src="/assets/js/theme.js?__QS__" defer
+      data-wallpapers="{{ site.wallpapers | jsonify | escape }}"
+      data-wallpaper-start="{{ site.wallpaper_start | jsonify | escape }}"></script>
     __POEM_HEAD__
     __CD_HEAD__
   </head>
@@ -323,9 +325,19 @@ def wrap_fences(html: str) -> str:
     return PRE_RE.sub(repl, html)
 
 
+def apply_wallpaper_config(template: str, config: dict) -> str:
+    for key in ("wallpapers", "wallpaper_start"):
+        value = json.dumps(config.get(key), ensure_ascii=False)
+        template = template.replace("{{ site." + key + " | jsonify | escape }}", escape(value))
+    return template
+
+
 def render(source: str) -> bytes:
     raw = (ROOT / source).read_text(encoding="utf-8")
     config = site_config()
+    if source == "download.html":
+        html = re.sub(r"\A---\n.*?\n---\n", "", raw, count=1, flags=re.S)
+        return apply_wallpaper_config(html, config).encode("utf-8")
     lazy_loading = config.get("lazy_loading_enabled") is not False
     liquid_loading_value = "lazy" if lazy_loading else "eager"
     raw = raw.replace(
@@ -361,10 +373,8 @@ def render(source: str) -> bytes:
     if tracks:
         cd_json = json.dumps(tracks, ensure_ascii=False, separators=(",", ":"))
         cd_head = CD_HEAD.replace("__CD_ASSETS__", cd_json.replace("<", "\\u003c"))
-    wallpapers = json.dumps(config.get("wallpapers", []), ensure_ascii=False)
     page = (
-        TEMPLATE.replace("__LANG__", LANGUAGES[source])
-        .replace("__WALLPAPERS__", escape(wallpapers))
+        apply_wallpaper_config(TEMPLATE, config).replace("__LANG__", LANGUAGES[source])
         .replace("__LANGUAGE_LINKS__", "\n    ".join(LANGUAGE_LINKS))
         .replace("__I18N_SCRIPT__", I18N_SCRIPT.read_text(encoding="utf-8"))
         .replace("__TOOLTIPS__", "false" if config.get("tooltips_enabled") is False else "true")

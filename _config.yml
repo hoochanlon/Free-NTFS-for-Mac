@@ -7,11 +7,16 @@ baseurl: /Free-NTFS-for-Mac
 music_enabled: false
 music_playlist: []
 
-# 桌布：只顯示下列 assets/wallpapers/ 中的圖片，第一張為預設桌布。
-# 預設桌布的名稱留空時，使用目前語言的名稱。
+# 進入或重新整理網頁時的桌布：
+# default 沿用上次手動選擇，首次使用第一張；fixed 指定 file；random 每次隨機選一張。
+wallpaper_start:
+  mode: random
+  file: "心欲吶喊.jpg"  # 僅 fixed 使用，須與下方 file 相同，找不到時使用第一張。
+
+# 只使用下列 assets/wallpapers/ 中的圖片。名稱留空時，顯示不含副檔名的檔名。
 wallpapers:
   - file: "macOS 極簡白色桌布.webp"
-    name: ""
+    name: "macOS 極簡白色桌布"
   - file: "心欲吶喊.jpg"
     name: "心欲吶喊"
 

@@ -11,6 +11,7 @@
     },
     "assets": {
       "wallpapers": {
+        "macOS 極簡白色桌布.webp": "macOS 极简白色壁纸",
         "心欲吶喊.jpg": "心欲呐喊"
       }
     },
@@ -36,7 +37,6 @@
     },
     "wallpaper": {
       "choose": "选择壁纸",
-      "default": "默认壁纸",
       "enterFocus": "进入沉浸模式",
       "exitFocus": "退出沉浸模式 (Esc)"
     },
@@ -114,7 +114,6 @@
     },
     "wallpaper": {
       "choose": "選擇桌布",
-      "default": "預設桌布",
       "enterFocus": "進入沉浸模式",
       "exitFocus": "結束沉浸模式 (Esc)"
     },
@@ -185,9 +184,13 @@
       "hideLyrics": "Hide lyrics",
       "moveLyrics": "Drag to move lyrics, double-click to reset"
     },
+    "assets": {
+      "wallpapers": {
+        "macOS 極簡白色桌布.webp": "macOS Minimal White"
+      }
+    },
     "wallpaper": {
       "choose": "Choose wallpaper",
-      "default": "Default wallpaper",
       "enterFocus": "Enter immersive mode",
       "exitFocus": "Exit immersive mode (Esc)"
     },
@@ -258,9 +261,13 @@
       "hideLyrics": "歌詞を非表示にする",
       "moveLyrics": "ドラッグで歌詞を移動、ダブルクリックで元の位置に戻す"
     },
+    "assets": {
+      "wallpapers": {
+        "macOS 極簡白色桌布.webp": "macOS 白のミニマル壁紙"
+      }
+    },
     "wallpaper": {
       "choose": "壁紙を選択",
-      "default": "デフォルトの壁紙",
       "enterFocus": "没入モードに入る",
       "exitFocus": "没入モードを終了 (Esc)"
     },

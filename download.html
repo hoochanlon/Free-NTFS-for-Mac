@@ -1,3 +1,6 @@
+---
+layout: null
+---
 <!doctype html>
 <html lang="zh-CN">
   <head>
@@ -5,6 +8,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     <script src="./assets/js/i18n.js" data-auto-lang defer></script>
+    <script src="./assets/js/theme.js" defer
+      data-wallpapers="{{ site.wallpapers | jsonify | escape }}"
+      data-wallpaper-start="{{ site.wallpaper_start | jsonify | escape }}"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-regular.css" media="print" onload="this.media='all'">
     <link rel="stylesheet" href="./assets/css/visitors.css">
     <script src="./assets/js/visitors.js" defer></script>
@@ -14,15 +20,6 @@
       const root = document.documentElement;
       root.dataset.wallpaper = 'default';
       try {
-        const wallpaper = localStorage.getItem('nigate-wallpaper');
-        if (wallpaper === '心欲吶喊.jpg') {
-          const image = new Image();
-          image.onload = () => {
-            root.style.setProperty('--wallpaper', `url("${image.src}")`);
-            root.dataset.wallpaper = wallpaper;
-          };
-          image.src = `./assets/wallpapers/${encodeURIComponent(wallpaper)}`;
-        }
         const theme = localStorage.getItem('nigate-theme');
         const dark = theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
         document.documentElement.dataset.theme = dark ? 'dark' : 'light';

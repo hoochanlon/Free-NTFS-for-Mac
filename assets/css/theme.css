@@ -84,34 +84,25 @@ html {
   --page-ink: #24292f;
   --page-muted: #57606a;
   --page-link: #0969da;
-  --page-surface: transparent;
   --page-surface-strong: rgba(255, 255, 255, 0.92);
-  --page-border: transparent;
-  --page-shadow: none;
   background-color: #ffffff;
 }
 
-/* 阅读时让壁纸的颜色透过正文，在明暗两种主题下保留文字对比度。 */
+/* 在明暗两种主题下保留正文与壁纸的对比度。 */
 html[data-wallpaper-tone='dark'] {
   --accent-gradient: linear-gradient(90deg, #b4232f, #d86b32);
   --section-rule: rgba(20, 53, 91, 0.28);
   --page-ink: #101828;
   --page-muted: #303c4e;
   --page-link: #004d9e;
-  --page-surface: rgba(255, 255, 255, 0.72);
   --page-surface-strong: rgba(255, 255, 255, 0.90);
-  --page-border: rgba(255, 255, 255, 0.38);
-  --page-shadow: 0 16px 60px rgba(0, 0, 0, 0.16);
 }
 
 html[data-theme='dark'][data-wallpaper-tone='dark'] {
   --page-ink: #f5f8ff;
   --page-muted: #d3dce8;
   --page-link: #a8d6ff;
-  --page-surface: rgba(9, 14, 23, 0.72);
   --page-surface-strong: rgba(13, 20, 34, 0.90);
-  --page-border: rgba(255, 255, 255, 0.16);
-  --page-shadow: 0 16px 60px rgba(0, 0, 0, 0.28);
 }
 
 /* 壁纸单独成层，夜间滤镜不影响正文和演示图。 */
@@ -143,6 +134,29 @@ html[data-theme='dark'] .page-wallpaper[data-scene='default'] {
   filter: brightness(.3) saturate(.82) contrast(1.04);
 }
 
+/* 让明暗渐变随整张壁纸淡入淡出，不在正文边缘形成分界。 */
+html[data-theme='dark'] .page-wallpaper {
+  --wallpaper-tint: 9 14 23;
+}
+
+.page-wallpaper:not([data-scene='default'])::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  --tint: var(--wallpaper-tint, 255 255 255);
+  background: linear-gradient(90deg,
+    rgb(var(--tint) / .18) calc(50% - 50rem),
+    rgb(var(--tint) / .75) calc(50% - 20rem) calc(50% + 20rem),
+    rgb(var(--tint) / .18) calc(50% + 50rem));
+  transition: opacity 720ms cubic-bezier(.22, .61, .36, 1);
+}
+
+/* 诗文和沉浸模式各自已有独立的渐变。 */
+body:has(> #poems:not([hidden])) .page-wallpaper::before,
+html.is-immersive .page-wallpaper::before {
+  opacity: 0;
+}
+
 /* 沉浸模式下保持画面中心通透，只压暗边缘。 */
 html.is-immersive .page-wallpaper::after {
   content: '';
@@ -164,7 +178,8 @@ html.is-immersive .page-wallpaper::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .page-wallpaper--next {
+  .page-wallpaper--next,
+  .page-wallpaper:not([data-scene='default'])::before {
     transition: none;
   }
 }
@@ -187,43 +202,15 @@ body,
   color: var(--page-muted);
 }
 
-/* 内容容器会随壁纸配置平滑切换形态，而不是把整张壁纸盖成一层白。 */
+/* 所有壁纸共用透明正文，切换时只改变文字颜色，不改变排版。 */
 .markdown-body:is(main, .main-content) {
   padding: 0 16px;
-  border: 1px solid transparent;
-  border-radius: 0;
-  background: var(--page-surface);
-  box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  transition:
-    padding 720ms cubic-bezier(.22, .61, .36, 1),
-    background-color 720ms cubic-bezier(.22, .61, .36, 1),
-    border-color 720ms cubic-bezier(.22, .61, .36, 1),
-    border-radius 720ms cubic-bezier(.22, .61, .36, 1),
-    box-shadow 720ms cubic-bezier(.22, .61, .36, 1),
-    backdrop-filter 720ms cubic-bezier(.22, .61, .36, 1),
-    color 720ms cubic-bezier(.22, .61, .36, 1);
+  background: transparent;
 }
 
+.markdown-body:is(main, .main-content),
 .markdown-body:is(main, .main-content) :is(a, h1, h2, h3, h4, h5, h6, blockquote) {
   transition: color 720ms cubic-bezier(.22, .61, .36, 1);
-}
-
-/* 深色壁纸上使用内容卡片，保证正文的局部对比度。 */
-html[data-wallpaper-tone='dark'] .markdown-body:is(main, .main-content) {
-  padding: clamp(1.2rem, 3.5vw, 2.8rem) clamp(1rem, 4.5vw, 3.2rem);
-  border: 1px solid var(--page-border);
-  border-radius: 28px;
-  background: var(--page-surface);
-  box-shadow: var(--page-shadow);
-  -webkit-backdrop-filter: blur(18px) saturate(1.12);
-  backdrop-filter: blur(18px) saturate(1.12);
-  transition:
-    background-color 720ms cubic-bezier(.22, .61, .36, 1),
-    border-color 720ms cubic-bezier(.22, .61, .36, 1),
-    box-shadow 720ms cubic-bezier(.22, .61, .36, 1),
-    color 720ms cubic-bezier(.22, .61, .36, 1);
 }
 
 html[data-wallpaper-tone='dark'] .markdown-body:is(main, .main-content) :is(table th, table td) {
