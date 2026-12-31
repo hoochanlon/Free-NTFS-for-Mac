@@ -130,7 +130,9 @@ The views expressed are mine alone and do not represent the original creators or
 
 I’ve credited online images and GIFs wherever possible, but some sources remain unknown. Copyrights and trademarks in third-party works belong to their respective owners and are not covered by this project’s [MIT License](./LICENSE). If you’re a creator or rights holder, or know the original source, please [email me](mailto:hoochanlon@outlook.com). I’ll promptly review the details and add credit, correct the source, or remove the material as appropriate.
 
-You can omit *Cyberpunk 2027* at any time by changing `IncludeCyberpunk2027` in [`macos/BuildConfig.plist`](./macos/BuildConfig.plist#L5-L7) from the default `<true/>` to `<false/>` and repackaging the Full edition. The new app package excludes the entire chapter and all images, videos, music, and lyrics used only in it. The first seven chapters of the guide remain unchanged.
+All translations of *Cyberpunk 2027* and the images, videos, music, lyrics, and other assets used only in this feature are in `macos/Sources/Nigate/Resources/Help/cyberpunk2027/`. **Delete this directory to remove the entire feature from the next app package.** No other source files or build settings need to change. The app still builds and packages normally, and the first seven chapters of the guide remain intact.
+
+To keep the source files but omit the feature from a release, change `IncludeCyberpunk2027` in [`macos/BuildConfig.plist`](./macos/BuildConfig.plist#L5-L7) from the default `<true/>` to `<false/>`, then repackage the Full edition.
 
 ## Feedback and support
 

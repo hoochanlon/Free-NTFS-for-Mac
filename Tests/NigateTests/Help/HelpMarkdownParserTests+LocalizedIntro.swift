@@ -11,7 +11,7 @@ extension HelpMarkdownParserTests {
         defer { L10n.apply(previousLanguage) }
         let names = ["16-plus", "violence", "blood", "sexual-themes", "bad-language", "distress", "substances", "flashing-lights"]
         for language in AppLanguage.allCases {
-            let blocks = HelpMarkdownParser.parse(try loadGuide(language))
+            let blocks = HelpMarkdownParser.parse(try loadGuide(language, includeSpecial: true))
             let chapter = try XCTUnwrap(HelpMarkdownIndex.outline(in: blocks).last)
             let firstSection = try XCTUnwrap(chapter.children.first?.heading)
             let intro = Array(blocks[(chapter.heading.blockID + 1)..<firstSection.blockID])
@@ -89,7 +89,7 @@ extension HelpMarkdownParserTests {
         _ = NSApplication.shared
         let previousLanguage = L10n.language
         defer { L10n.apply(previousLanguage) }
-        let blocks = HelpMarkdownParser.parse(try loadGuide(.zhCN))
+        let blocks = HelpMarkdownParser.parse(try loadGuide(.zhCN, includeSpecial: true))
         let names = HelpIntroImages.names(in: blocks)
         let cache = HelpIntroImages()
         XCTAssertTrue(HelpIntroImages.names(in: Array(blocks.prefix(10))).isEmpty)
@@ -107,17 +107,15 @@ extension HelpMarkdownParserTests {
 
     @MainActor
     func testIntroCanStillPrepareAnImmediatelyFollowingScreenshot() async throws {
-        let previousLanguage = L10n.language
-        defer { L10n.apply(previousLanguage) }
-        let blocks = HelpMarkdownParser.parse(try loadGuide(.zhCN))
-        let advisory = try XCTUnwrap(blocks.first { block in
-            if case .advisory = block.content { return true }
-            return false
-        })
         let screenshot = "images/1.jpg"
-        let intro = [advisory] + HelpMarkdownParser.parse("### Title\n\nText\n\n![](\(screenshot))")
+        let badge = HelpSlide(name: "images/2.jpg", alt: "Badge")
+        let advisory = HelpReadingAdvisory(title: "Title", badges: [badge], summary: "Summary",
+                                           warningTitle: "Warning", warning: "Text", recommendation: "Age")
+        let following = HelpMarkdownParser.parse("### Title\n\nText\n\n![](\(screenshot))")
+        XCTAssertTrue(HelpIntroImages.names(in: following).isEmpty)
+        let intro = [HelpBlock(id: -1, content: .advisory(advisory))] + following
         let names = HelpIntroImages.names(in: intro)
-        XCTAssertEqual(names.last, screenshot)
+        XCTAssertEqual(names, [badge.name, screenshot])
         let cache = HelpIntroImages()
         await cache.prepare(names)
         let thumbnail = try XCTUnwrap(cache.images[screenshot])
@@ -130,19 +128,23 @@ extension HelpMarkdownParserTests {
     }
 
     @MainActor
-    func testCyberpunkWordmarkKeepsHeadingTextAndFitsGuideWidths() throws {
+    func testCyberpunkWordmarkRejectsUnrelatedHeadings() {
         _ = NSApplication.shared
-        let previousLanguage = L10n.language
-        defer { L10n.apply(previousLanguage) }
         XCTAssertNil(HelpCyberpunkHeading(source: "特别篇：赛博朋克 2028", highlights: .init()))
         XCTAssertNil(HelpCyberpunkHeading(source: "特別篇：電馭叛客 2028", highlights: .init()))
         XCTAssertNil(HelpCyberpunkHeading(source: "特別編：サイバーパンク 2028", highlights: .init()))
         XCTAssertNil(HelpCyberpunkHeading(source: "Special Feature: Cyberpunk 2028", highlights: .init()))
         XCTAssertNil(HelpCyberpunkHeading(source: "Other: Cyberpunk 2027", highlights: .init()))
+    }
 
+    @MainActor
+    func testCyberpunkWordmarkKeepsHeadingTextAndFitsGuideWidths() throws {
+        _ = NSApplication.shared
+        let previousLanguage = L10n.language
+        defer { L10n.apply(previousLanguage) }
         var images: [AppLanguage: NSImage] = [:]
         for language in AppLanguage.allCases {
-            let guide = HelpMarkdownParser.parse(try loadGuide(language))
+            let guide = HelpMarkdownParser.parse(try loadGuide(language, includeSpecial: true))
             let title = try XCTUnwrap(HelpMarkdownIndex.outline(in: guide).last?.heading.title)
             for width: CGFloat in [740, 320] {
                 images[language] = try checkCyberpunkWordmark(title: title, width: width)

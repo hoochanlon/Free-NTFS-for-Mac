@@ -123,13 +123,28 @@ enum L10n {
         }
     }
 
+    @MainActor
     static func helpMarkdown() -> String {
-        let name = "help.\(resolved.value.rawValue)"
-        if let url = resource("Help/\(name).md") ?? resource("Help/help.md"),
-           let text = try? String(contentsOf: url, encoding: .utf8) {
-            return text
+        // 发布包按实际内容加载；直接 swift run 时还需遵循源码里的构建开关。
+        let includeSpecial = NigateBuildConfig.swiftPMFlags?["IncludeCyberpunk2027"] as? Bool ?? true
+        return helpMarkdown(locale: resolved.value.rawValue, includeSpecial: includeSpecial)
+    }
+
+    static func helpMarkdown(locale: String?, includeSpecial: Bool) -> String {
+        func read(_ stem: String) -> String? {
+            let localized = locale.flatMap { resource("Help/\(stem).\($0).md") }
+            guard let url = localized ?? resource("Help/\(stem).md") else { return nil }
+            return try? String(contentsOf: url, encoding: .utf8)
         }
-        return L10n.t("help.loadError", ["error": "missing"])
+
+        guard let guide = read("help") else {
+            return L10n.t("help.loadError", ["error": "missing"])
+        }
+        guard includeSpecial, let special = read("cyberpunk2027/special"), !special.isEmpty else {
+            return guide
+        }
+        // 两份 Markdown 共用 Help/ 作为资源根目录，合并后再解析目录、搜索与媒体。
+        return guide + (guide.hasSuffix("\n") ? "\n" : "\n\n") + special
     }
 
     static func resource(_ relative: String) -> URL? {

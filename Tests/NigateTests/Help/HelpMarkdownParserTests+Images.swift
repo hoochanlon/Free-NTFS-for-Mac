@@ -103,7 +103,7 @@ extension HelpMarkdownParserTests {
     func testGuidePreviewSkipsMissingImagesWithoutRenumberingSlides() throws {
         let missing = HelpSlide(name: "images/missing.jpg", alt: "")
         let first = HelpSlide(name: "images/19.jpg", alt: "")
-        let last = HelpSlide(name: "cyberpunk2027/figures/david/life-02.jpg", alt: "", previewNote: "批注")
+        let last = HelpSlide(name: "images/20.jpg", alt: "", previewNote: "批注")
         let images = HelpImageLayout.previewImages([missing, first, missing, last])
         XCTAssertEqual(images.map(\.id), [1, 3])
         XCTAssertEqual(images.map(\.url), try [first, last].map { try XCTUnwrap(HelpImageLayout.url(for: $0.name)) })

@@ -9,7 +9,7 @@ extension HelpMarkdownParserTests {
         let previousLanguage = L10n.language
         defer { L10n.apply(previousLanguage) }
         for language in AppLanguage.allCases {
-            let blocks = HelpMarkdownParser.parse(try loadGuide(language))
+            let blocks = HelpMarkdownParser.parse(try loadGuide(language, includeSpecial: true))
             let marked = blocks.filter { $0.headingEffect != nil }
             XCTAssertEqual(marked.count, 1, language.rawValue)
             let block = try XCTUnwrap(marked.first, language.rawValue)
@@ -71,7 +71,7 @@ extension HelpMarkdownParserTests {
         let previousLanguage = L10n.language
         defer { L10n.apply(previousLanguage) }
         for language in AppLanguage.allCases {
-            let blocks = HelpMarkdownParser.parse(try loadGuide(language))
+            let blocks = HelpMarkdownParser.parse(try loadGuide(language, includeSpecial: true))
             let block = try XCTUnwrap(blocks.first { $0.paragraphEffect == .glitchKeywords }, language.rawValue)
             guard case let .paragraph(text) = block.content else { return XCTFail(language.rawValue) }
             let index = HelpSearchIndex(blocks: [block])
@@ -95,7 +95,7 @@ extension HelpMarkdownParserTests {
         defer { L10n.apply(previousLanguage) }
 
         for language in AppLanguage.allCases {
-            let blocks = HelpMarkdownParser.parse(try loadGuide(language))
+            let blocks = HelpMarkdownParser.parse(try loadGuide(language, includeSpecial: true))
             let roles = blocks.flatMap { block -> [HelpChatMessage.Role] in
                 guard case let .chat(messages) = block.content else { return [] }
                 return messages.map(\.role)
@@ -132,7 +132,7 @@ extension HelpMarkdownParserTests {
         let channel = "小资历频道 · Bilibili"
         let video = "https://www.bilibili.com/video/BV1JkCez9EVN/"
         for language in AppLanguage.allCases {
-            let blocks = HelpMarkdownParser.parse(try loadGuide(language))
+            let blocks = HelpMarkdownParser.parse(try loadGuide(language, includeSpecial: true))
             let radio = try XCTUnwrap(blocks.first {
                 if case .callout(.radio, _) = $0.content { return true }
                 return false
@@ -182,7 +182,7 @@ extension HelpMarkdownParserTests {
         let previousLanguage = L10n.language
         defer { L10n.apply(previousLanguage) }
         for language in AppLanguage.allCases {
-            let blocks = HelpMarkdownParser.parse(try loadGuide(language))
+            let blocks = HelpMarkdownParser.parse(try loadGuide(language, includeSpecial: true))
             let poem = try XCTUnwrap(blocks.first { $0.poemNote != nil }, language.rawValue)
             guard case let .poem(text, attribution) = poem.content else {
                 return XCTFail("Expected a poem with a historical note: \(language.rawValue)")
@@ -231,7 +231,7 @@ extension HelpMarkdownParserTests {
             case .ru: ("Я проглотил железную луну", "Сюй Личжи (许立志)")
             case .uk: ("Я проковтнув залізний місяць", "Сюй Лічжи (许立志)")
             }
-            let poems = HelpMarkdownParser.parse(try loadGuide(language)).filter {
+            let poems = HelpMarkdownParser.parse(try loadGuide(language, includeSpecial: true)).filter {
                 if case .poem = $0.content { return true }
                 return false
             }
@@ -255,6 +255,7 @@ extension HelpMarkdownParserTests {
     }
 
     func testLocalizedGuidesKeepRoyMonologueRainStillAndPoemInSeparateEndings() throws {
+        try requireHelpSpecialPack()
         let previousLanguage = L10n.language
         defer { L10n.apply(previousLanguage) }
 
@@ -266,7 +267,7 @@ extension HelpMarkdownParserTests {
         XCTAssertTrue(video.isFileURL && FileManager.default.isReadableFile(atPath: video.path))
 
         for language in AppLanguage.allCases {
-            let blocks = HelpMarkdownParser.parse(try loadGuide(language))
+            let blocks = HelpMarkdownParser.parse(try loadGuide(language, includeSpecial: true))
             let sections = try XCTUnwrap(HelpMarkdownIndex.outline(in: blocks).last?.children, language.rawValue)
             let endings = sections.dropLast(2).suffix(5)
             let endingTwo = try XCTUnwrap(endings.dropLast(3).last, language.rawValue)

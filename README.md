@@ -131,7 +131,9 @@ swift test                       # 运行测试
 
 部分图片和动图来自互联网，已尽可能标注来源，仍有部分出处未明。第三方作品的著作权和商标权归各自权利人所有，不在本项目的 [MIT 许可证](./LICENSE) 授权范围内。欢迎原作者、权利人或知晓出处的读者[来信](mailto:hoochanlon@outlook.com)，我会及时核实，补充署名、更正来源或移除相关内容。
 
-如需移除《赛博朋克 2027》，可随时将 [`macos/BuildConfig.plist`](./macos/BuildConfig.plist#L5-L7) 中的 `IncludeCyberpunk2027` 从默认的 `<true/>` 改为 `<false/>`，然后重新打包完整版。新生成的应用不含特别篇正文及其专用图片、视频、音乐和歌词，指南前七章不受影响。
+《赛博朋克 2027》的各语言版本正文及专用图片、视频、音乐、歌词等资源都在 `macos/Sources/Nigate/Resources/Help/cyberpunk2027/`。**删除该目录即可从重新打包的应用中彻底移除特别篇**，无需修改其他源文件或构建配置，不影响应用的编译、打包和指南前七章的正常使用。
+
+如需保留源文件，仅在发布时排除特别篇，可将 [`macos/BuildConfig.plist`](./macos/BuildConfig.plist#L5-L7) 中的 `IncludeCyberpunk2027` 从默认的 `<true/>` 改为 `<false/>`，然后重新打包完整版。
 
 ## 反馈与支持
 

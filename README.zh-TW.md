@@ -130,7 +130,9 @@ swift test                       # 執行測試
 
 部分圖片與動圖取自網路，已盡可能標註來源，仍有部分出處未明。第三方作品的著作權與商標權歸各自權利人所有，不在本專案的 [MIT 授權](./LICENSE) 範圍內。歡迎原作者、權利人或知悉出處者[來信](mailto:hoochanlon@outlook.com)，我會儘速查證，補上署名、更正來源或移除相關內容。
 
-如需移除《電馭叛客 2027》，可隨時將 [`macos/BuildConfig.plist`](./macos/BuildConfig.plist#L5-L7) 中的 `IncludeCyberpunk2027` 從預設的 `<true/>` 改為 `<false/>`，再重新封裝完整版。新封裝的 App 不含特別篇正文及其專用圖片、影片、音樂與歌詞，指南前七章不受影響。
+《電馭叛客 2027》各語言版本的正文及專用圖片、影片、音樂、歌詞等資源都在 `macos/Sources/Nigate/Resources/Help/cyberpunk2027/`。**刪除這個目錄，即可從重新封裝的 App 中徹底移除特別篇**，不必修改其他原始檔或建置設定，也不影響 App 的編譯、封裝及指南前七章的正常使用。
+
+若想保留原始檔，只在發行時排除特別篇，可將 [`macos/BuildConfig.plist`](./macos/BuildConfig.plist#L5-L7) 中的 `IncludeCyberpunk2027` 從預設的 `<true/>` 改為 `<false/>`，再重新封裝完整版。
 
 ## 意見回饋與支持
 

@@ -577,7 +577,7 @@ final class LanguageSettingsTests: XCTestCase {
             let online = try XCTUnwrap(FSKitDependencyPresentation.onlineGuideURL, name)
             XCTAssertEqual(online.lastPathComponent, "help.\(name).md", name)
             XCTAssertEqual(online.fragment(percentEncoded: false), String(anchor.dropFirst()), name)
-            let guide = L10n.helpMarkdown()
+            let guide = L10n.helpMarkdown(locale: name, includeSpecial: false)
             let blocks = HelpMarkdownParser.parse(guide)
             let target = try XCTUnwrap(HelpHeadingAnchors(blocks: blocks).resolve(anchor), name)
             let heading = try XCTUnwrap(HelpMarkdownIndex.headings(in: blocks).first { $0.blockID == target.blockID }, name)

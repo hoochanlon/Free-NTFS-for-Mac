@@ -1,0 +1,71 @@
+figures/cinema/blade-runner-k.jpg
+figures/cinema/blade-runner-rain.jpg
+figures/cinema/modern-times.jpg
+figures/cyberpsychosis/scene-01.jpg
+figures/cyberpsychosis/scene-02.jpg
+figures/cyberpsychosis/scene-03.jpg
+figures/cyberpsychosis/scene-04.jpg
+figures/cyberpsychosis/scene-05.jpg
+figures/cyberpsychosis/scene-06.jpg
+figures/david/life-01.jpg
+figures/david/life-02.jpg
+figures/david/life-03.jpg
+figures/david/life-04.jpg
+figures/david/life-05.jpg
+figures/david/life-06.jpg
+figures/david/life-07.jpg
+figures/david/life-08.jpg
+figures/david/life-09.jpg
+figures/edgerunners 2/Talia Yang.jpg
+figures/endings/arasaka-tower.jpg
+figures/endings/bright-future.jpg
+figures/endings/city-fire.jpg
+figures/endings/kremlin-flags.jpg
+figures/endings/night-city.jpg
+figures/lucy-and-david/cocktail.jpg
+figures/lucy-and-david/lucy-on-moon.jpg
+figures/lucy-and-david/moon-braindance.jpg
+figures/lucy-and-david/moonlit-kiss.jpg
+figures/lucy-and-david/sandevistan.jpg
+figures/lucy-and-david/stay at your house/Starlight-With-You.jpg
+figures/lucy-and-david/stay at your house/The-Light-Between-Us.jpg
+figures/lucy-and-david/stay at your house/The-Lone-Dreamer.jpg
+figures/lucy-and-david/stay at your house/The-Sun-Is-So-Hot-1.jpg
+figures/lucy-and-david/stay at your house/The-Sun-Is-So-Hot-2.jpg
+figures/lucy-and-david/stay at your house/To-The-Moon-With-You.jpg
+figures/lucy-and-david/stay at your house/Together-In-The-Night.jpg
+figures/lucy-and-david/stay at your house/Under-The-Neon-Sky.jpg
+figures/lucy-and-david/stay at your house/Watching-Earth-From-The-Moon.jpg
+figures/samurai/cigarette.jpg
+figures/samurai/emblem.jpg
+figures/samurai/embrace.jpg
+figures/samurai/hands.jpg
+figures/samurai/stage.jpg
+figures/street-reality/comparison.jpg
+figures/street-reality/notice.jpg
+figures/street-reality/rider-and-girl.jpg
+figures/street-reality/rider-closeup.gif
+figures/street-reality/riverside.jpg
+figures/street-reality/snow.jpg
+figures/street-reality/sports-car.jpg
+figures/street-reality/tower.jpg
+lyrics/A Rusty Dream.lrc
+lyrics/I Really Want to Stay at Your House.lrc
+music/A Rusty Dream.mp3
+music/Gate K9.mp3
+music/I Really Want to Stay at Your House.mp3
+music/The Rebel Path.mp3
+ratings/rating-16-plus.svg
+ratings/rating-bad-language.svg
+ratings/rating-blood.svg
+ratings/rating-distress.svg
+ratings/rating-flashing-lights.svg
+ratings/rating-sexual-themes.svg
+ratings/rating-substances.svg
+ratings/rating-violence.svg
+videos/Night City.mp4
+videos/Roy Batty.mp4
+wordmarks/wordmark-2027-en.svg
+wordmarks/wordmark-2027-ja.svg
+wordmarks/wordmark-2027-zh-TW.svg
+wordmarks/wordmark-2027.svg

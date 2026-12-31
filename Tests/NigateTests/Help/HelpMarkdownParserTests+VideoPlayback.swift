@@ -46,8 +46,9 @@ extension HelpMarkdownParserTests {
     @MainActor
     private func mountEndingTwoPlayer(in article: NSScrollView? = nil) throws
         -> (window: NSWindow, host: NSView, view: NSView, player: AVPlayer) {
-        let guide = try XCTUnwrap(L10n.resource("Help/help.zh-CN.md"))
-        let blocks = HelpMarkdownParser.parse(try String(contentsOf: guide, encoding: .utf8))
+        let previousLanguage = L10n.language
+        defer { L10n.apply(previousLanguage) }
+        let blocks = HelpMarkdownParser.parse(try loadGuide(.zhCN, includeSpecial: true))
         let (blockID, monologue) = try XCTUnwrap(blocks.lazy.compactMap { block -> (Int, HelpMonologue)? in
             guard case let .monologue(value) = block.content, value.videoName == "Roy Batty.mp4" else { return nil }
             return (block.id, value)
@@ -90,13 +91,15 @@ extension HelpMarkdownParserTests {
     }
 
     @MainActor
-    func testEndingTwoMountsPausedLocalAVPlayerView() throws {
+    func testEndingTwoMountsPausedLocalAVPlayerView() async throws {
         let (window, host, view, player) = try mountEndingTwoPlayer()
         defer { window.close() }
         let video = try XCTUnwrap(L10n.resource("Help/cyberpunk2027/videos/Roy Batty.mp4"))
         let asset = try XCTUnwrap(player.currentItem?.asset as? AVURLAsset)
         XCTAssertTrue(asset.url.isFileURL)
         XCTAssertEqual(asset.url.standardizedFileURL, video.standardizedFileURL)
+        let playable = try await asset.load(.isPlayable)
+        XCTAssertTrue(playable, video.lastPathComponent)
         XCTAssertEqual(player.timeControlStatus, .paused)
         XCTAssertEqual(player.rate, 0)
 

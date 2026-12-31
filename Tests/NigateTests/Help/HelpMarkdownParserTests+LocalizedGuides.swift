@@ -3,7 +3,22 @@ import SwiftUI
 import XCTest
 @testable import Nigate
 
+// 只有整个可选目录不在包内才跳过；缺主手册、某个译本或媒体都应报错。
+func helpSpecialPackExists() throws -> Bool {
+    let base = try XCTUnwrap(L10n.resource("Help/help.md"))
+    let directory = base.deletingLastPathComponent().appendingPathComponent("cyberpunk2027")
+    var isDirectory: ObjCBool = false
+    let exists = FileManager.default.fileExists(atPath: directory.path, isDirectory: &isDirectory)
+    if exists { XCTAssertTrue(isDirectory.boolValue, "应为目录：\(directory.path)") }
+    return exists
+}
+
+func requireHelpSpecialPack() throws {
+    try XCTSkipUnless(try helpSpecialPackExists(), "未安装可选内容包 Help/cyberpunk2027")
+}
+
 extension HelpMarkdownParserTests {
+    @MainActor
     func testLocalizedGuidesExposeSearchableContentsHeadings() {
         let previousLanguage = L10n.language
         defer { L10n.apply(previousLanguage) }
@@ -58,7 +73,7 @@ extension HelpMarkdownParserTests {
     func testRealLifeImageRowOpensEachThumbnailInPreview() throws {
         let previousLanguage = L10n.language
         defer { L10n.apply(previousLanguage) }
-        let blocks = HelpMarkdownParser.parse(try loadGuide(.zhCN))
+        let blocks = HelpMarkdownParser.parse(try loadGuide(.zhCN, includeSpecial: true))
         let row = try XCTUnwrap(blocks.first { block in
             guard case let .imageRow(slides) = block.content else { return false }
             return slides.map(\.name) == Self.outsideImages
@@ -126,7 +141,7 @@ extension HelpMarkdownParserTests {
         _ = NSApplication.shared
         let previousLanguage = L10n.language
         defer { L10n.apply(previousLanguage) }
-        let blocks = HelpMarkdownParser.parse(try loadGuide(.zhCN))
+        let blocks = HelpMarkdownParser.parse(try loadGuide(.zhCN, includeSpecial: true))
         let grid = try XCTUnwrap(blocks.first(where: Self.isDavidLifeGrid))
         guard case let .imageGrid(slides) = grid.content else { return XCTFail("Expected David’s grid") }
         let images = HelpImageLayout.previewImages(Array(slides.suffix(2)))
@@ -192,7 +207,7 @@ extension HelpMarkdownParserTests {
         defer { L10n.apply(previousLanguage) }
 
         for language in AppLanguage.allCases {
-            let blocks = HelpMarkdownParser.parse(try loadGuide(language))
+            let blocks = HelpMarkdownParser.parse(try loadGuide(language, includeSpecial: true))
             let grids = blocks.filter { block in
                 if case .imageGrid = block.content { return true }
                 return false
@@ -240,7 +255,7 @@ extension HelpMarkdownParserTests {
         let video = "https://www.bilibili.com/video/BV1A3yNzjEVt"
         let davidImageVideo = "https://www.bilibili.com/video/BV1AEk6zrEiP"
         for language in AppLanguage.allCases {
-            let blocks = HelpMarkdownParser.parse(try loadGuide(language))
+            let blocks = HelpMarkdownParser.parse(try loadGuide(language, includeSpecial: true))
             let grid = try XCTUnwrap(blocks.first(where: Self.isDavidLifeGrid), language.rawValue)
             let caption = try XCTUnwrap(grid.imageCaption, language.rawValue)
             XCTAssertFalse(caption.isEmpty || caption.contains("\n") || caption.contains("[") || caption.contains("@"), language.rawValue)
@@ -309,30 +324,36 @@ extension HelpMarkdownParserTests {
     }
 
     @MainActor
+    private func figureFootnoteSize(_ groups: [String]) -> CGSize {
+        let host = NSHostingController(rootView: HelpFootnoteContent(
+            groups: groups, highlights: groups.map { _ in HelpTextHighlights() }, activeGroup: nil
+        ))
+        return host.sizeThatFits(in: CGSize(width: 800, height: 600))
+    }
+
+    @MainActor
+    func testFigureFootnoteSizesShortAndScrollableContent() {
+        _ = NSApplication.shared
+        let short = figureFootnoteSize(["图文来源"])
+        let long = figureFootnoteSize([String(repeating: "图文来源", count: 100)])
+        XCTAssertGreaterThan(short.height, 20)
+        XCTAssertLessThan(short.height, 60)
+        XCTAssertEqual(long.height, 260, accuracy: 1)
+        XCTAssertLessThanOrEqual(long.width, 368)
+    }
+
+    @MainActor
     func testFigureFootnoteFitsCreditsWithoutReservingScrollHeight() throws {
         _ = NSApplication.shared
         let previousLanguage = L10n.language
         defer { L10n.apply(previousLanguage) }
-        let blocks = HelpMarkdownParser.parse(try loadGuide(.zhCN))
+        let blocks = HelpMarkdownParser.parse(try loadGuide(.zhCN, includeSpecial: true))
         let groups = try XCTUnwrap(blocks.first(where: Self.isDavidLifeGrid)).footnoteGroups
-
-        func size(_ groups: [String]) -> CGSize {
-            let host = NSHostingController(rootView: HelpFootnoteContent(
-                groups: groups, highlights: groups.map { _ in HelpTextHighlights() }, activeGroup: nil
-            ))
-            return host.sizeThatFits(in: CGSize(width: 800, height: 600))
-        }
-
-        let short = size(["图文来源"])
-        let credits = size(groups)
-        let long = size([String(repeating: "图文来源", count: 100)])
-        XCTAssertGreaterThan(short.height, 20)
-        XCTAssertLessThan(short.height, 60)
+        let short = figureFootnoteSize(["图文来源"])
+        let credits = figureFootnoteSize(groups)
         XCTAssertLessThan(short.width, credits.width)
         XCTAssertGreaterThan(credits.height, short.height)
-        XCTAssertLessThan(credits.height, long.height, "含三条视频链接的致谢应完整显示，无需滚动")
-        XCTAssertEqual(long.height, 260, accuracy: 1)
-        XCTAssertLessThanOrEqual(long.width, 368)
+        XCTAssertLessThan(credits.height, 260, "含三条视频链接的致谢应完整显示，无需滚动")
     }
 
     @MainActor
@@ -340,7 +361,7 @@ extension HelpMarkdownParserTests {
         _ = NSApplication.shared
         let previousLanguage = L10n.language
         defer { L10n.apply(previousLanguage) }
-        let blocks = HelpMarkdownParser.parse(try loadGuide(.zhCN))
+        let blocks = HelpMarkdownParser.parse(try loadGuide(.zhCN, includeSpecial: true))
         let groups = try XCTUnwrap(blocks.first(where: Self.isDavidLifeGrid)).footnoteGroups
         let host = NSHostingController(rootView: HelpFootnoteContent(
             groups: groups, highlights: groups.map { _ in HelpTextHighlights() }, activeGroup: nil
@@ -376,15 +397,25 @@ extension HelpMarkdownParserTests {
         }
     }
 
-    func loadGuide(_ language: AppLanguage) throws -> String {
+    func loadGuide(_ language: AppLanguage, includeSpecial: Bool) throws -> String {
+        if includeSpecial { try requireHelpSpecialPack() }
         L10n.apply(language)
-        // 用 .system 单独覆盖回退手册，避免只重复测试本机语言的版本。
-        if language == .system {
-            let url = try XCTUnwrap(L10n.resource("Help/help.md"))
-            return try String(contentsOf: url, encoding: .utf8)
+        // .system 专门覆盖无语言后缀的回退手册，不跟随测试机的语言。
+        let locale = language == .system ? nil : language.rawValue
+        let suffix = locale.map { ".\($0)" } ?? ""
+        let base = "Help/help\(suffix).md"
+        let baseURL = try XCTUnwrap(L10n.resource(base), base)
+        var expected = try String(contentsOf: baseURL, encoding: .utf8)
+        if includeSpecial {
+            let special = "Help/cyberpunk2027/special\(suffix).md"
+            let specialURL = try XCTUnwrap(L10n.resource(special), special)
+            let text = try String(contentsOf: specialURL, encoding: .utf8)
+            XCTAssertTrue(text.hasPrefix("## "), special)
+            expected += "\n" + text
         }
-        XCTAssertNotNil(L10n.resource("Help/help.\(language.rawValue).md"), language.rawValue)
-        return L10n.helpMarkdown()
+        let markdown = L10n.helpMarkdown(locale: locale, includeSpecial: includeSpecial)
+        XCTAssertTrue(markdown == expected, "手册内容与对应语言的资源不一致：\(language.rawValue)")
+        return markdown
     }
 
     private func checkBlackwallSection(_ body: ArraySlice<HelpBlock>, language: AppLanguage) throws {
@@ -446,17 +477,8 @@ extension HelpMarkdownParserTests {
         let macOS = try TestPaths.macOS
         let source = macOS.appendingPathComponent("Sources/Nigate/Resources/Help")
         let fm = FileManager.default
-        let target = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        defer { try? fm.removeItem(at: target) }
-
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/usr/bin/xcrun")
-        process.arguments = ["swift", macOS.appendingPathComponent("Scripts/package-standard-guide.swift").path,
-                             source.path, target.path]
-        try process.run()
-        process.waitUntilExit()
-        XCTAssertEqual(process.terminationStatus, 0)
-
+        // 前七章直接随包分发，不再从最后一个二级标题裁切正文。
+        let target = try XCTUnwrap(L10n.resource("Help/help.md")).deletingLastPathComponent()
         var expected = Set<String>()
         let guides = try fm.contentsOfDirectory(atPath: source.path).filter { $0.hasSuffix(".md") }
         XCTAssertEqual(guides.count, AppLanguage.allCases.count)
@@ -464,45 +486,39 @@ extension HelpMarkdownParserTests {
             expected.insert(name)
             let original = try String(contentsOf: source.appendingPathComponent(name), encoding: .utf8)
             let text = try String(contentsOf: target.appendingPathComponent(name), encoding: .utf8)
-            let special = try XCTUnwrap(original.range(of: "\n## ", options: .backwards), name)
-            XCTAssertEqual(text, String(original[..<special.upperBound].dropLast(3)), name)
+            XCTAssertEqual(text, original, name)
             let blocks = HelpMarkdownParser.parse(text)
             XCTAssertEqual(HelpMarkdownIndex.outline(in: blocks).count, 7, name)
             XCTAssertTrue(text.contains(Self.skinPreview), name)
-            for block in blocks {
-                switch block.content {
-                case let .image(path, _): expected.insert(path)
-                case let .carousel(slides), let .flashbackCarousel(slides), let .imageRow(slides), let .imageGrid(slides):
-                    expected.formUnion(slides.map(\.name))
-                case let .monologue(item): expected.insert("cyberpunk2027/videos/\(item.videoName)")
-                default: break
-                }
-            }
+            let media = blocks.compactMap(GuideImageGroup.init).flatMap(\.names)
+            XCTAssertTrue(media.allSatisfy { $0.hasPrefix("images/") }, name)
+            XCTAssertFalse(text.contains("cyberpunk2027/"), name)
+            expected.formUnion(media)
         }
-        let files = try fm.subpathsOfDirectory(atPath: target.path).filter { path in
-            try target.appendingPathComponent(path).resourceValues(forKeys: [.isRegularFileKey]).isRegularFile == true
-        }
-        XCTAssertEqual(Set(files), expected)
+        let files = try guideFiles(in: target).filter { !$0.hasPrefix("cyberpunk2027/") }
+        XCTAssertEqual(files, expected)
     }
 
-    func testLocalizedGuidesHaveSevenChaptersAndCyberpunkSpecial() throws {
+    // 临时构建目录可能同时有 /var 和 /private/var 两种路径，直接枚举相对路径。
+    private func guideFiles(in directory: URL) throws -> Set<String> {
+        let paths = try FileManager.default.subpathsOfDirectory(atPath: directory.path)
+        return Set(try paths.filter { path in
+            guard !path.split(separator: "/").contains(where: { $0.hasPrefix(".") }) else { return false }
+            return try directory.appendingPathComponent(path).resourceValues(forKeys: [.isRegularFileKey]).isRegularFile == true
+        })
+    }
+
+    func testLocalizedGuidesKeepRegularChaptersAndInterfaceInstructions() throws {
         let previousLanguage = L10n.language
         defer { L10n.apply(previousLanguage) }
 
+        XCTAssertEqual(AppLanguage.allCases.count, 12)
         for language in AppLanguage.allCases {
-            let markdown = try loadGuide(language)
+            let markdown = try loadGuide(language, includeSpecial: false)
             let blocks = HelpMarkdownParser.parse(markdown)
             let outline = HelpMarkdownIndex.outline(in: blocks)
-            XCTAssertEqual(outline.count, 8, language.rawValue)
-            guard outline.count == 8 else { continue }
-            XCTAssertEqual(outline[7].heading.level, 2, language.rawValue)
-            let titleSuffix = switch language {
-            case .system, .zhCN: "特别篇：赛博朋克 2027"
-            case .zhTW: "特別篇：電馭叛客 2027"
-            case .ja: "特別編：サイバーパンク 2027"
-            default: "Cyberpunk 2027"
-            }
-            XCTAssertTrue(outline[7].heading.title.hasSuffix(titleSuffix), language.rawValue)
+            XCTAssertEqual(outline.count, 7, language.rawValue)
+            guard outline.count == 7 else { continue }
             XCTAssertEqual(outline[0].children.count, 2, language.rawValue)
             XCTAssertGreaterThanOrEqual(outline[2].children.count, 5, language.rawValue)
             let interface = outline[3].children.map(\.heading)
@@ -530,7 +546,27 @@ extension HelpMarkdownParserTests {
             XCTAssertFalse(outline[6].children.isEmpty, language.rawValue)
             XCTAssertTrue(markdown.contains("disk5s1"), language.rawValue)
             XCTAssertTrue(markdown.contains("ExFAT"), language.rawValue)
+        }
+    }
 
+    func testLocalizedGuidesHaveSevenChaptersAndCyberpunkSpecial() throws {
+        let previousLanguage = L10n.language
+        defer { L10n.apply(previousLanguage) }
+
+        for language in AppLanguage.allCases {
+            let markdown = try loadGuide(language, includeSpecial: true)
+            let blocks = HelpMarkdownParser.parse(markdown)
+            let outline = HelpMarkdownIndex.outline(in: blocks)
+            XCTAssertEqual(outline.count, 8, language.rawValue)
+            guard outline.count == 8 else { continue }
+            XCTAssertEqual(outline[7].heading.level, 2, language.rawValue)
+            let titleSuffix = switch language {
+            case .system, .zhCN: "特别篇：赛博朋克 2027"
+            case .zhTW: "特別篇：電馭叛客 2027"
+            case .ja: "特別編：サイバーパンク 2027"
+            default: "Cyberpunk 2027"
+            }
+            XCTAssertTrue(outline[7].heading.title.hasSuffix(titleSuffix), language.rawValue)
             let special = outline[7].children
             let sections = special.map(\.heading)
             let expectedSectionCount = 12
@@ -940,6 +976,7 @@ extension HelpMarkdownParserTests {
         }
     }
 
+    @MainActor
     func testLocalizedGuidesDocumentMixedPartitionsAndIconTokens() {
         let previousLanguage = L10n.language
         defer { L10n.apply(previousLanguage) }
@@ -971,9 +1008,8 @@ extension HelpMarkdownParserTests {
             (Self.bladeRunnerRain, ["2049", "2017"], ["2017"]),
             (Self.kremlinFlags, ["1991", "news.rambler.ru/other/41483019-"], ["1991"])
         ]
-        XCTAssertEqual(AppLanguage.allCases.count, 12)
         for language in AppLanguage.allCases {
-            let blocks = HelpMarkdownParser.parse(try loadGuide(language))
+            let blocks = HelpMarkdownParser.parse(try loadGuide(language, includeSpecial: true))
             let images = blocks.filter { block in
                 guard block.imageCaption != nil, case let .image(name, _) = block.content else { return false }
                 return expected.contains { $0.0 == name }
@@ -1025,21 +1061,34 @@ extension HelpMarkdownParserTests {
     }
 
     func testLocalizedGuidesShareTheSameHelpImages() throws {
+        try checkGuideImages(includeSpecial: false)
+    }
+
+    func testLocalizedGuidesShareTheSameSpecialImages() throws {
+        try checkGuideImages(includeSpecial: true)
+    }
+
+    private func checkGuideImages(includeSpecial: Bool) throws {
         let previousLanguage = L10n.language
         defer { L10n.apply(previousLanguage) }
 
-        // 以回退手册 help.md 的分组和阅读顺序为准，不另维护特别篇的全局清单。
-        let baseline = HelpMarkdownParser.parse(try loadGuide(.system)).compactMap(GuideImageGroup.init)
+        // 以相同内容范围的回退手册为基准，逐个比较各译本的分组和阅读顺序。
+        let fallback = try loadGuide(.system, includeSpecial: includeSpecial)
+        let baseline = HelpMarkdownParser.parse(fallback).compactMap(GuideImageGroup.init)
         let expected = baseline.flatMap(\.names)
         let standardImages = (1...22).map { $0 == 9 ? "images/9.gif" : "images/\($0).jpg" } + [Self.skinPreview]
-        XCTAssertEqual(Array(expected.prefix(standardImages.count)), standardImages)
-        XCTAssertEqual(expected.filter { $0 == Self.skinPreview }.count, 1)
+        if includeSpecial {
+            XCTAssertEqual(Array(expected.prefix(standardImages.count)), standardImages)
+            XCTAssertEqual(expected.filter { $0 == Self.skinPreview }.count, 1)
+        } else {
+            XCTAssertEqual(expected, standardImages)
+        }
         let diskSlides = (19...22).map { "images/\($0).jpg" }
         let carouselStart = "<!-- flashback-carousel -->\n<img src=\"\(HelpImageLayout.samuraiEmblem)\" alt=\""
 
         for language in AppLanguage.allCases {
-            let markdown = try loadGuide(language)
-            XCTAssertTrue(markdown.contains(carouselStart), language.rawValue)
+            let markdown = try loadGuide(language, includeSpecial: includeSpecial)
+            XCTAssertEqual(markdown.contains(carouselStart), includeSpecial, language.rawValue)
             let blocks = HelpMarkdownParser.parse(markdown)
             let actual = blocks.compactMap(GuideImageGroup.init)
             XCTAssertEqual(actual.count, baseline.count, language.rawValue)
@@ -1063,7 +1112,8 @@ extension HelpMarkdownParserTests {
             }
         }
 
-        for name in Set(expected).union([HelpImageLayout.towerPhoto]).sorted() {
+        let extras = includeSpecial ? [HelpImageLayout.towerPhoto] : []
+        for name in Set(expected).union(extras).sorted() {
             let url = try XCTUnwrap(HelpImageLayout.url(for: name), name)
             XCTAssertTrue(url.path.hasSuffix("/Help/\(name)"), name)
             XCTAssertNotNil(NSImage(contentsOf: url), name)
@@ -1073,8 +1123,9 @@ extension HelpMarkdownParserTests {
     func testSpecialFiguresHaveReferences() throws {
         let previousLanguage = L10n.language
         defer { L10n.apply(previousLanguage) }
-        let blocks = HelpMarkdownParser.parse(try loadGuide(.system))
-        var referenced = Set(blocks.compactMap(GuideImageGroup.init).flatMap(\.names))
+        let blocks = HelpMarkdownParser.parse(try loadGuide(.system, includeSpecial: true))
+        let figures = blocks.compactMap(GuideImageGroup.init).flatMap(\.names)
+        var referenced = Set(figures.filter { $0.hasPrefix(Self.figure("")) })
         for block in blocks {
             if case .rustyDream = block.content { referenced.insert(HelpLyrics.portrait) }
             if case .stayAtYourHouse = block.content { referenced.formUnion(HelpStayAtYourHouse.scenes.map(\.path)) }
@@ -1084,15 +1135,8 @@ extension HelpMarkdownParserTests {
 
         let help = try XCTUnwrap(L10n.resource("Help/help.md")).deletingLastPathComponent()
         let directory = help.appendingPathComponent(Self.figure(""), isDirectory: true)
-        let entries = try XCTUnwrap(FileManager.default.enumerator(
-            at: directory, includingPropertiesForKeys: [.isRegularFileKey], options: [.skipsHiddenFiles]
-        ))
-        var unreferenced: [String] = []
-        for case let url as URL in entries {
-            guard try url.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile == true else { continue }
-            let name = String(url.path.dropFirst(help.path.count + 1))
-            if !referenced.contains(name) { unreferenced.append(name) }
-        }
-        XCTAssertTrue(unreferenced.isEmpty, "特别篇未引用的资源：\(unreferenced.sorted())")
+        let packaged = Set(try guideFiles(in: directory).map(Self.figure))
+        XCTAssertEqual(packaged.subtracting(referenced).sorted(), [], "特别篇未引用的资源")
+        XCTAssertEqual(referenced.subtracting(packaged).sorted(), [], "特别篇缺失的资源")
     }
 }

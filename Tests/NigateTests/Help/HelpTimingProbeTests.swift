@@ -76,8 +76,10 @@ final class HelpTimingProbeTests: XCTestCase {
         let old = L10n.language
         defer { L10n.apply(old) }
         L10n.apply(.zhCN)
+        let includeSpecial = try helpSpecialPackExists()
         let start = CACurrentMediaTime()
-        let blocks = Array(HelpMarkdownParser.parse(L10n.helpMarkdown()).dropFirst())
+        let markdown = L10n.helpMarkdown(locale: AppLanguage.zhCN.rawValue, includeSpecial: includeSpecial)
+        let blocks = Array(HelpMarkdownParser.parse(markdown).dropFirst())
         let probe = Probe(HelpMarkdownIndex.outline(in: blocks))
         probe.start = start
         var heading = -1, headings = [Int: Int]()
@@ -87,7 +89,10 @@ final class HelpTimingProbeTests: XCTestCase {
         }
         let anchors = HelpHeadingAnchors(blocks: blocks)
         probe.log("loaded \(blocks.count) blocks")
-        let target = try XCTUnwrap(probe.navigation.outline.first { $0.heading.title.contains("特别篇") }).id
+        XCTAssertEqual(probe.navigation.outline.count, includeSpecial ? 8 : 7)
+        let last = try XCTUnwrap(probe.navigation.outline.last)
+        XCTAssertEqual(last.heading.title.contains("特别篇"), includeSpecial)
+        let target = last.id
         let first = try XCTUnwrap(probe.navigation.outline.first).id
         let radio = HelpRadioPlayer()
         let root = GuideProbe(blocks: blocks, headings: headings, anchors: anchors, probe: probe).environment(radio)

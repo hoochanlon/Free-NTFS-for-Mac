@@ -11,12 +11,13 @@ private final class RadioTestWindow: NSWindow {
 final class HelpRadioPlayerTests: XCTestCase {
     @MainActor
     func testRustyDreamTimelineAndResources() throws {
+        try requireHelpSpecialPack()
         let guide = HelpGuideAudio()
         let song = guide.song
         song.loadAudio()
         XCTAssertEqual(song.currentTrack?.url.lastPathComponent, "A Rusty Dream.mp3")
-        XCTAssertNotNil(HelpImageLayout.url(for: HelpLyrics.portrait))
-        XCTAssertNotNil(L10n.resource("Icons/spotify.svg"))
+        let portrait = try XCTUnwrap(HelpImageLayout.url(for: HelpLyrics.portrait))
+        XCTAssertNotNil(NSImage(contentsOf: portrait))
         XCTAssertFalse(song.isPlaying)
         XCTAssertNil(song.waveform)
         XCTAssertTrue(song.currentTrack?.url.isFileURL == true)
@@ -58,13 +59,32 @@ final class HelpRadioPlayerTests: XCTestCase {
     }
 
     @MainActor
+    func testStayAtYourHouseSceneTimingAndLinks() throws {
+        XCTAssertNotNil(L10n.resource("Icons/spotify.svg"))
+        XCTAssertEqual(HelpStayAtYourHouse.spotifyURL.absoluteString, "https://open.spotify.com/track/42W7fJXB7razFefTxMSyYp")
+        let scenes = HelpStayAtYourHouse.scenes
+        XCTAssertEqual(scenes.count, 9)
+        XCTAssertEqual(Set(scenes.map(\.path)).count, scenes.count)
+        let outro = try XCTUnwrap(scenes.last)
+        XCTAssertTrue(outro.path.hasSuffix("/The-Lone-Dreamer.jpg"))
+        XCTAssertEqual(outro.start, 241.72)
+        XCTAssertEqual(HelpStayAtYourHouse.Frame(at: 241.71, reduceMotion: false).index, 7)
+        XCTAssertEqual(HelpStayAtYourHouse.Frame(at: 241.72, reduceMotion: false).index, 8)
+        let fade = HelpStayAtYourHouse.Frame(at: 33.75, reduceMotion: false)
+        XCTAssertEqual(fade.blend, 0.5, accuracy: 0.001)
+        let still = HelpStayAtYourHouse.Frame(at: 33.75, reduceMotion: true)
+        XCTAssertEqual(still.scale, 1)
+        XCTAssertEqual(still.blend, 0)
+    }
+
+    @MainActor
     func testStayAtYourHouseMediaAndTimeline() throws {
+        try requireHelpSpecialPack()
         let player = HelpGuideAudio().stayAtYourHouse
         player.loadAudio()
         XCTAssertFalse(player.isPlaying)
         XCTAssertEqual(player.currentTrack?.url.lastPathComponent, "I Really Want to Stay at Your House.mp3")
         XCTAssertGreaterThan(player.duration, 238.72)
-        XCTAssertEqual(HelpStayAtYourHouse.spotifyURL.absoluteString, "https://open.spotify.com/track/42W7fJXB7razFefTxMSyYp")
         let lyrics = HelpStayAtYourHouse.lyrics
         XCTAssertNil(lyrics.index(at: 0))
         XCTAssertEqual(lyrics.lines.first?.start, 1.13)
@@ -74,15 +94,7 @@ final class HelpRadioPlayerTests: XCTestCase {
         XCTAssertNotNil(lyrics.index(at: 241.71))
         XCTAssertNil(lyrics.index(at: 241.72))
         XCTAssertTrue(lyrics.inOutro(at: 241.72))
-        let scenes = HelpStayAtYourHouse.scenes
-        XCTAssertEqual(scenes.count, 9)
-        XCTAssertEqual(Set(scenes.map(\.path)).count, scenes.count)
-        let outro = try XCTUnwrap(scenes.last)
-        XCTAssertTrue(outro.path.hasSuffix("/The-Lone-Dreamer.jpg"))
-        XCTAssertEqual(outro.start, 241.72)
-        XCTAssertEqual(HelpStayAtYourHouse.Frame(at: 241.71, reduceMotion: false).index, 7)
-        XCTAssertEqual(HelpStayAtYourHouse.Frame(at: 241.72, reduceMotion: false).index, 8)
-        for (i, scene) in scenes.enumerated().reversed() {
+        for (i, scene) in HelpStayAtYourHouse.scenes.enumerated().reversed() {
             let url = try XCTUnwrap(HelpImageLayout.url(for: scene.path))
             XCTAssertNotNil(NSImage(contentsOf: url))
             player.seek(to: scene.start)
@@ -90,11 +102,6 @@ final class HelpRadioPlayerTests: XCTestCase {
             XCTAssertEqual(frame.index, i)
             XCTAssertEqual(frame.blend, 0)
         }
-        let fade = HelpStayAtYourHouse.Frame(at: 33.75, reduceMotion: false)
-        XCTAssertEqual(fade.blend, 0.5, accuracy: 0.001)
-        let still = HelpStayAtYourHouse.Frame(at: 33.75, reduceMotion: true)
-        XCTAssertEqual(still.scale, 1)
-        XCTAssertEqual(still.blend, 0)
         player.seek(to: player.duration)
         XCTAssertTrue(player.finished)
         XCTAssertEqual(HelpStayAtYourHouse.Frame(at: player.currentTime, reduceMotion: false).index, 8)
@@ -106,6 +113,7 @@ final class HelpRadioPlayerTests: XCTestCase {
 
     @MainActor
     func testStayAtYourHouseCardLoadsWithoutAutoplay() async throws {
+        try requireHelpSpecialPack()
         _ = NSApplication.shared
         let guide = HelpGuideAudio()
         let player = guide.stayAtYourHouse
@@ -152,6 +160,7 @@ final class HelpRadioPlayerTests: XCTestCase {
 
     @MainActor
     func testRustyDreamCardPreparesHeartbeatWithoutAutoplay() async throws {
+        try requireHelpSpecialPack()
         _ = NSApplication.shared
         let guide = HelpGuideAudio()
         defer { guide.stop() }
@@ -196,6 +205,7 @@ final class HelpRadioPlayerTests: XCTestCase {
 
     @MainActor
     func testRustyDreamRespectsSavedHeartbeatSwitch() async throws {
+        try requireHelpSpecialPack()
         _ = NSApplication.shared
         let suite = "HelpRadioPlayerTests.\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
@@ -287,11 +297,18 @@ final class HelpRadioPlayerTests: XCTestCase {
 
     @MainActor
     func testSongAndRadioSharePlaybackFocus() throws {
+        try requireHelpSpecialPack()
         let guide = HelpGuideAudio()
         defer { guide.stop() }
-        for player in [guide.radio, guide.song, guide.stayAtYourHouse] {
+        let players = [guide.radio, guide.song, guide.stayAtYourHouse]
+        for player in players {
             player.volume = 0
+            let track = try XCTUnwrap(player.currentTrack)
             player.loadAudio()
+            guard player.duration > 0 else { return XCTFail("无法加载 \(track.url.lastPathComponent)") }
+        }
+        // 先确认全部资源可加载，再判断测试机是否有音频输出。
+        for player in players {
             player.toggle()
             try XCTSkipUnless(player.isPlaying, "Audio output unavailable")
             XCTAssertTrue(guide.playingOffscreen === player)
@@ -310,12 +327,15 @@ final class HelpRadioPlayerTests: XCTestCase {
 
     @MainActor
     func testNightCityBackgroundPlaybackAndSavedToggle() async throws {
+        try requireHelpSpecialPack()
         _ = NSApplication.shared
+        let url = try XCTUnwrap(L10n.resource("Help/cyberpunk2027/videos/Night City.mp4"))
+        let playable = try await AVURLAsset(url: url).load(.isPlayable)
+        guard playable else { return XCTFail("无法播放 \(url.lastPathComponent)") }
         try XCTSkipIf(NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
         let suite = "HelpRadioPlayerTests.\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        let url = try XCTUnwrap(L10n.resource("Help/cyberpunk2027/videos/Night City.mp4"))
         let window = RadioTestWindow(contentRect: NSRect(x: 0, y: 0, width: 680, height: 520),
                                      styleMask: .borderless, backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
@@ -380,10 +400,10 @@ final class HelpRadioPlayerTests: XCTestCase {
 
     @MainActor
     func testRadioUsesDecodedSamplesAtPlaybackPosition() async throws {
+        try requireHelpSpecialPack()
         let player = HelpRadioPlayer()
-        guard let url = player.currentTrack?.url else {
-            throw XCTSkip("This guide has no local radio track")
-        }
+        let url = try XCTUnwrap(player.currentTrack?.url)
+        XCTAssertEqual(url.lastPathComponent, "The Rebel Path.mp3")
         XCTAssertTrue(url.isFileURL)
         await player.prepare()
         let waveform = try XCTUnwrap(player.waveform)
@@ -425,6 +445,7 @@ final class HelpRadioPlayerTests: XCTestCase {
 
     @MainActor
     func testSwitchingTracksWrapsAndUsesEachTracksAudioAndWaveform() async throws {
+        try requireHelpSpecialPack()
         let player = HelpRadioPlayer()
         XCTAssertEqual(player.currentTrack?.title, "The Rebel Path")
         player.volume = 0.2
@@ -460,10 +481,13 @@ final class HelpRadioPlayerTests: XCTestCase {
 
     @MainActor
     func testSwitchWhilePlayingStartsNewTrackAndKeepsVolume() throws {
+        try requireHelpSpecialPack()
         let player = HelpRadioPlayer()
         player.volume = 0
         player.previousTrack()
-        XCTAssertEqual(player.currentTrack?.title, "Gate K9")
+        guard player.currentTrack?.title == "Gate K9", player.duration > 0 else {
+            return XCTFail("无法加载 Gate K9.mp3")
+        }
         player.seek(to: 30)
         player.toggle()
         defer { player.stop() }
@@ -477,10 +501,12 @@ final class HelpRadioPlayerTests: XCTestCase {
 
     @MainActor
     func testMoviePausesRadioAndStopResetsPosition() async throws {
+        try requireHelpSpecialPack()
         let player = HelpRadioPlayer()
-        guard player.currentTrack != nil else { throw XCTSkip("No local radio track") }
+        let track = try XCTUnwrap(player.currentTrack)
         player.volume = 0
         await player.prepare()
+        guard player.duration > 0 else { return XCTFail("无法加载 \(track.url.lastPathComponent)") }
         defer { player.stop() }
         player.seek(to: 2)
         player.toggle()

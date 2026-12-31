@@ -167,10 +167,8 @@ copy_resources() {
   local resource_dir="$MACOS_ROOT/Sources/Nigate/Resources"
 
   # 只从 SwiftPM 资源包复制当前资源目录，避免增量构建残留旧版平铺图标、壁纸及 BuildConfig。
-  local filters=(--exclude='/Contents/_CodeSignature')
-  if [[ "$PACKAGE_NAME" == "Nigate-Lite" || "$INCLUDE_CYBERPUNK_2027" == false ]]; then
-    filters+=(--exclude="$prefix/Help")
-  fi
+  # Help 始终从源码单独组装，避免已删除的特别篇被 SwiftPM 增量缓存带回。
+  local filters=(--exclude='/Contents/_CodeSignature' --exclude="$prefix/Help")
   # 完整版也可用 --lite 启动；Lite 不携带义眼、视频及其封面。
   if [[ "$PACKAGE_NAME" == "Nigate-Lite" ]]; then
     filters+=(--exclude="$prefix/Icons/cyber-eye.svg"
@@ -231,11 +229,8 @@ copy_resources() {
   elif [[ ! -f "$resources/Icons/cyber-eye.svg" || ! -f "$video" || ! -f "$poster" ]]; then
     echo "Missing Full resources in $target" >&2
     exit 1
-  elif [[ "$INCLUDE_CYBERPUNK_2027" == true ]]; then
-    # 默认构建须保留所有语言、图片和视频，防止打包时静默缺失。
-    diff -rq -x .DS_Store "$help_source" "$resources/Help"
   else
-    swift "$MACOS_ROOT/Scripts/package-standard-guide.swift" "$help_source" "$resources/Help"
+    swift "$MACOS_ROOT/Scripts/package-guide.swift" "$help_source" "$resources/Help" "$INCLUDE_CYBERPUNK_2027"
   fi
 
   # 资源变化后不能沿用 SwiftPM 的原签名。

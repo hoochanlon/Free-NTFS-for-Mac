@@ -41,12 +41,14 @@ final class HelpTextSelectionTests: XCTestCase {
     }
 
     func testNewsprintKeepsBothParagraphsSelectableAndFitsTheIllustration() throws {
+        try requireHelpSpecialPack()
         _ = NSApplication.shared
         let previousLanguage = L10n.language
         defer { L10n.apply(previousLanguage) }
         for language in [AppLanguage.zhCN, .en] {
             L10n.apply(language)
-            let blocks = HelpMarkdownParser.parse(L10n.helpMarkdown())
+            let markdown = L10n.helpMarkdown(locale: language.rawValue, includeSpecial: true)
+            let blocks = HelpMarkdownParser.parse(markdown)
             let block = try XCTUnwrap(blocks.first { if case .newsprint = $0.content { return true }; return false })
             guard case let .newsprint(paragraphs) = block.content else { return XCTFail(language.rawValue) }
             let card = HelpNewsprint(paragraphs: paragraphs, blockID: block.id,
@@ -76,12 +78,14 @@ final class HelpTextSelectionTests: XCTestCase {
     }
 
     func testShatterTitleScalesLikeFlashbackSlidesAndKeepsSelectionCentered() throws {
+        try requireHelpSpecialPack()
         _ = NSApplication.shared
         let previousLanguage = L10n.language
         defer { L10n.apply(previousLanguage) }
         for language in AppLanguage.allCases where language != .system {
             L10n.apply(language)
-            let blocks = HelpMarkdownParser.parse(L10n.helpMarkdown())
+            let markdown = L10n.helpMarkdown(locale: language.rawValue, includeSpecial: true)
+            let blocks = HelpMarkdownParser.parse(markdown)
             let block = try XCTUnwrap(blocks.first { $0.paragraphEffect == .shatter }, language.rawValue)
             guard case let .paragraph(title) = block.content else { return XCTFail(language.rawValue) }
             let intro = try XCTUnwrap(block.shatterIntro, language.rawValue)
