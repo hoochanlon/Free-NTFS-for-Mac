@@ -90,6 +90,7 @@ html {
 
 /* 在明暗两种主题下保留正文与壁纸的对比度。 */
 html[data-wallpaper-tone='dark'] {
+  background-color: #c7d3e2;
   --accent-gradient: linear-gradient(90deg, #b4232f, #d86b32);
   --section-rule: rgba(20, 53, 91, 0.28);
   --page-ink: #101828;
@@ -105,14 +106,22 @@ html[data-theme='dark'][data-wallpaper-tone='dark'] {
   --page-surface-strong: rgba(13, 20, 34, 0.90);
 }
 
-/* 壁纸单独成层，夜间滤镜不影响正文和演示图。 */
+/* 首屏先用选好的壁纸，工具栏挂载后由切换层接手。 */
 html::before {
   content: '';
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: url('../wallpapers/macOS 極簡白色桌布.webp') center / cover no-repeat;
+  background: var(--wallpaper, url('../wallpapers/macOS 極簡白色桌布.webp')) center / cover no-repeat;
+}
+
+html:has(> body > .page-wallpaper)::before {
+  content: none;
+}
+
+html[data-wallpaper-tone='dark']::before {
+  background-image: var(--wallpaper-shade), var(--wallpaper);
 }
 
 /* 切换壁纸时叠加新图，用透明度交叉淡化，避免背景瞬间跳变。 */
@@ -130,24 +139,29 @@ html::before {
 }
 
 /* 常规夜间模式也要处理默认浅色壁纸；否则白底会压过浅色文字。 */
+html[data-theme='dark'][data-wallpaper='default']::before,
 html[data-theme='dark'] .page-wallpaper[data-scene='default'] {
   filter: brightness(.3) saturate(.82) contrast(1.04);
 }
 
-/* 让明暗渐变随整张壁纸淡入淡出，不在正文边缘形成分界。 */
-html[data-theme='dark'] .page-wallpaper {
+/* 首屏与切换层使用同一渐变，工具栏就绪时不改变画面明暗。 */
+html[data-theme='dark'] {
   --wallpaper-tint: 9 14 23;
+}
+
+html {
+  --tint: var(--wallpaper-tint, 255 255 255);
+  --wallpaper-shade: linear-gradient(90deg,
+    rgb(var(--tint) / .18) calc(50% - 50rem),
+    rgb(var(--tint) / .75) calc(50% - 20rem) calc(50% + 20rem),
+    rgb(var(--tint) / .18) calc(50% + 50rem));
 }
 
 .page-wallpaper:not([data-scene='default'])::before {
   content: '';
   position: absolute;
   inset: 0;
-  --tint: var(--wallpaper-tint, 255 255 255);
-  background: linear-gradient(90deg,
-    rgb(var(--tint) / .18) calc(50% - 50rem),
-    rgb(var(--tint) / .75) calc(50% - 20rem) calc(50% + 20rem),
-    rgb(var(--tint) / .18) calc(50% + 50rem));
+  background: var(--wallpaper-shade);
   transition: opacity 720ms cubic-bezier(.22, .61, .36, 1);
 }
 
@@ -394,7 +408,7 @@ html[data-theme='dark'] {
   background-color: #0d1117;
 }
 
-html[data-theme='dark']::before {
+html[data-theme='dark']:not([data-wallpaper])::before {
   /* 反转明暗后还原暖色弧线，让浅色底融入夜间底色。 */
   filter: invert(1) hue-rotate(180deg);
   mix-blend-mode: screen;

@@ -1,0 +1,37 @@
+<script data-wallpapers="{{ site.wallpapers | jsonify | escape }}"
+        data-wallpaper-start="{{ site.wallpaper_start | jsonify | escape }}">
+  // 在样式表和翻译加载前选一次，工具栏直接沿用首屏结果。
+  window.NigateWallpaper = (function () {
+    const config = document.currentScript.dataset;
+    const choices = JSON.parse(config.wallpapers || '[]');
+    if (!choices?.length) return;
+    const start = JSON.parse(config.wallpaperStart || 'null');
+    const key = 'nigate-wallpaper';
+    const defaultFile = choices[0].file;
+    let file;
+    if (start?.mode === 'random') {
+      file = choices[Math.floor(Math.random() * choices.length)].file;
+    } else if (start?.mode === 'fixed') {
+      file = start.file;
+    } else {
+      try { file = localStorage.getItem(key); } catch {}
+    }
+    if (!choices.some(item => item.file === file)) file = defaultFile;
+
+    const root = document.documentElement;
+    const url = name => new URL('./assets/wallpapers/' + encodeURIComponent(name), document.baseURI).href;
+    function apply(name) {
+      root.dataset.wallpaper = name === defaultFile ? 'default' : name;
+      root.dataset.wallpaperTone = name === defaultFile ? 'light' : 'dark';
+      root.style.setProperty('--wallpaper', `url("${url(name)}")`);
+    }
+    apply(file);
+    const preload = document.createElement('link');
+    preload.rel = 'preload';
+    preload.as = 'image';
+    preload.href = url(file);
+    preload.fetchPriority = 'high';
+    document.head.appendChild(preload);
+    return { choices, key, url, apply, initialFile: file };
+  })();
+</script>

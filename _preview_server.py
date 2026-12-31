@@ -41,10 +41,12 @@ PORT = 4173
 I18N = WEB_ROOT / "i18n.json"
 LANGUAGES = {values["readme"]: lang for lang, values in json.loads(I18N.read_text(encoding="utf-8")).items()}
 I18N_SCRIPT = WEB_ROOT / "js" / "i18n.js"
+WALLPAPER_INIT = ROOT / "_includes" / "wallpaper-init.html"
 WATCHED = (
     CONFIG,
     I18N,
     I18N_SCRIPT,
+    WALLPAPER_INIT,
     *(ROOT / source for source in LANGUAGES),
     ROOT / "_preview_server.py",
     WEB_ROOT / "css" / "github-alerts.css",
@@ -196,6 +198,7 @@ TEMPLATE = """<!DOCTYPE html>
     <title>Nigate(Free-NTFS-for-Mac)</title>
     __LANGUAGE_LINKS__
     <script>__I18N_SCRIPT__</script>
+    {% include wallpaper-init.html %}
     <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/images/icons/favicon.svg">
     <script>
       (function () {
@@ -213,9 +216,7 @@ TEMPLATE = """<!DOCTYPE html>
     <script src="/assets/js/visitors.js?__QS__" defer></script>
     __LAZY_HEAD__
     <script src="/assets/js/github-alerts.js?__QS__" defer></script>
-    <script src="/assets/js/theme.js?__QS__" defer
-      data-wallpapers="{{ site.wallpapers | jsonify | escape }}"
-      data-wallpaper-start="{{ site.wallpaper_start | jsonify | escape }}"></script>
+    <script src="/assets/js/theme.js?__QS__" defer></script>
     __POEM_HEAD__
     __CD_HEAD__
   </head>
@@ -326,6 +327,7 @@ def wrap_fences(html: str) -> str:
 
 
 def apply_wallpaper_config(template: str, config: dict) -> str:
+    template = template.replace("{% include wallpaper-init.html %}", WALLPAPER_INIT.read_text(encoding="utf-8"))
     for key in ("wallpapers", "wallpaper_start"):
         value = json.dumps(config.get(key), ensure_ascii=False)
         template = template.replace("{{ site." + key + " | jsonify | escape }}", escape(value))

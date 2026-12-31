@@ -1,21 +1,4 @@
 /* 夜间模式和壁纸共用右上角的工具栏。 */
-const themeScript = document.currentScript;
-const wallpaperKey = 'nigate-wallpaper';
-
-// 每个文档只选一次。随机和指定模式不读写访客手动保存的偏好。
-function initialWallpaper(choices, start) {
-  if (start?.mode === 'random') {
-    return choices[Math.floor(Math.random() * choices.length)].file;
-  }
-  let file;
-  if (start?.mode === 'fixed') {
-    file = start.file;
-  } else {
-    try { file = localStorage.getItem(wallpaperKey); } catch {}
-  }
-  return choices.find(item => item.file === file)?.file || choices[0].file;
-}
-
 window.NigateI18n.then(function ({ t, assets }) {
   var KEY = 'nigate-theme';
 
@@ -92,28 +75,11 @@ window.NigateI18n.then(function ({ t, assets }) {
       .catch(function () {});
   }
 
-  // 只接受站点配置中列出的壁纸，旧版保存的其他图片自动回到默认值。
   function mountWallpapers(wrap) {
-    const choices = JSON.parse(themeScript.dataset.wallpapers || '[]');
-    if (!choices?.length) return;
+    if (!window.NigateWallpaper) return;
+    const { choices, initialFile, key, url, apply: applyWallpaper } = window.NigateWallpaper;
     const root = document.documentElement;
     const defaultFile = choices[0].file;
-    const base = new URL('../wallpapers/', themeScript.src);
-    const url = file => new URL(encodeURIComponent(file), base).href;
-    const start = JSON.parse(themeScript.dataset.wallpaperStart || 'null');
-    const initialFile = initialWallpaper(choices, start);
-
-    // 独立下载页不挂载工具栏，图片加载成功后再替换背景。
-    if (!wrap) {
-      const image = new Image();
-      image.onload = () => {
-        root.style.setProperty('--wallpaper', `url("${image.src}")`);
-        root.dataset.wallpaper = initialFile === defaultFile ? 'default' : initialFile;
-        root.dataset.wallpaperTone = initialFile === defaultFile ? 'light' : 'dark';
-      };
-      image.src = url(initialFile);
-      return;
-    }
     let layer;
 
     function iconButton(className) {
@@ -154,13 +120,13 @@ window.NigateI18n.then(function ({ t, assets }) {
       if (layer?.dataset.scene === name) return;
       focus.hidden = isDefault;
       if (isDefault && root.classList.contains('is-immersive')) setImmersive(false);
-      root.dataset.wallpaper = name;
-      root.dataset.wallpaperTone = isDefault ? 'light' : 'dark';
       const previous = layer;
+      if (previous) applyWallpaper(file);
       const next = document.createElement('div');
       next.className = 'page-wallpaper';
       next.dataset.scene = name;
-      next.style.backgroundImage = `url("${url(file)}")`;
+      // 每层固定自己的图片，切换时旧层继续参与淡出。
+      next.style.backgroundImage = root.style.getPropertyValue('--wallpaper');
       if (previous) next.classList.add('page-wallpaper--next');
       document.body.appendChild(next);
       layer = next;
@@ -185,7 +151,7 @@ window.NigateI18n.then(function ({ t, assets }) {
           button.append(image, assets.wallpapers?.[file] || name?.trim() || file.replace(/\.[^.]+$/, ''));
           button.addEventListener('click', () => {
             select(file);
-            try { localStorage.setItem(wallpaperKey, file); } catch {}
+            try { localStorage.setItem(key, file); } catch {}
             showPicker(false);
             toggle.focus();
           });
@@ -225,10 +191,7 @@ window.NigateI18n.then(function ({ t, assets }) {
   }
 
   function mount() {
-    if (document.getElementById('download-page')) {
-      mountWallpapers(null);
-      return;
-    }
+    if (document.getElementById('download-page')) return;
     if (document.querySelector('.theme-toggle-wrap')) return;
 
     var wrap = document.createElement('div');

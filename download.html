@@ -7,18 +7,15 @@ layout: null
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
+    {% include wallpaper-init.html %}
     <script src="./assets/js/i18n.js" data-auto-lang defer></script>
-    <script src="./assets/js/theme.js" defer
-      data-wallpapers="{{ site.wallpapers | jsonify | escape }}"
-      data-wallpaper-start="{{ site.wallpaper_start | jsonify | escape }}"></script>
+    <script src="./assets/js/theme.js" defer></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-regular.css" media="print" onload="this.media='all'">
     <link rel="stylesheet" href="./assets/css/visitors.css">
     <script src="./assets/js/visitors.js" defer></script>
     <title>Nigate for macOS</title>
     <link rel="icon" type="image/svg+xml" sizes="any" href="./assets/images/icons/favicon.svg">
     <script>
-      const root = document.documentElement;
-      root.dataset.wallpaper = 'default';
       try {
         const theme = localStorage.getItem('nigate-theme');
         const dark = theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
@@ -29,7 +26,8 @@ layout: null
       :root { color-scheme: light dark; font: 1rem/1.6 system-ui, sans-serif; }
       html { min-height: 100%; background: #fff; }
       html[data-theme='light'] { color-scheme: light; color: #24292f; }
-      html[data-theme='dark'] { color-scheme: dark; color: #f5f8ff; }
+      html[data-wallpaper-tone='dark'] { background-color: #c7d3e2; }
+      html[data-theme='dark'] { color-scheme: dark; color: #f5f8ff; background-color: #0d1117; }
       html::before {
         content: '';
         position: fixed;

@@ -124,13 +124,17 @@ If Terminal can’t find `nigate`, open **Settings** → **Operations & Safety**
 
 Thank you to CD PROJEKT RED (CDPR), TRIGGER, the musicians and everyone who worked behind the scenes on *Cyberpunk 2077* and *Cyberpunk: Edgerunners*. My thanks also go to the creators who document everyday life online through images and words.
 
-*Cyberpunk 2027*, a special feature in Nigate’s user guide, is an unofficial fan work. It draws on imagery, music, and the setting of both works to bring Night City’s stories into our everyday lives. Cyberpunk becomes “deliverypunk,” and the legends of Night City give way to a rider on our streets who dreams of becoming the “King of Deliveries.” I wanted to portray the ordinary people racing to make ends meet as algorithms push them to work ever faster—our real-life “edgerunners.”
+*Cyberpunk 2027*, a special feature in Nigate’s user guide, is an unofficial fan work. It draws on imagery, music, and the setting of both works to bring Night City’s stories into our everyday lives. “Cyberpunk” becomes “deliverypunk,” and the legends of Night City give way to a rider on our streets who dreams of becoming the “King of Deliveries.” I wanted to portray the ordinary people racing to make ends meet as algorithms push them to work ever faster—our real-life “edgerunners.”
 
 The views expressed are mine alone and do not represent the original creators or rights holders.
 
 I’ve credited online images and GIFs wherever possible, but some sources remain unknown. Copyrights and trademarks in third-party works belong to their respective owners and are not covered by this project’s [MIT License](./LICENSE). If you’re a creator or rights holder, or know the original source, please [email me](mailto:hoochanlon@outlook.com). I’ll promptly review the details and add credit, correct the source, or remove the material as appropriate.
 
-All translations of *Cyberpunk 2027* and the images, videos, music, lyrics, and other assets used only in this feature are in `macos/Sources/Nigate/Resources/Help/cyberpunk2027/`. **Delete this directory to remove the entire feature from the next app package.** No other source files or build settings need to change. The app still builds and packages normally, and the first seven chapters of the guide remain intact.
+All translations of *Cyberpunk 2027* and the images, videos, music, lyrics, and other assets used only in this feature are in the following directory:
+
+`macos/Sources/Nigate/Resources/Help/cyberpunk2027/`
+
+**Delete this directory to remove the entire feature from the next app package.** No other source files or build settings need to change. The app still builds and packages normally, and the first seven chapters of the guide remain intact.
 
 To keep the source files but omit the feature from a release, change `IncludeCyberpunk2027` in [`macos/BuildConfig.plist`](./macos/BuildConfig.plist#L5-L7) from the default `<true/>` to `<false/>`, then repackage the Full edition.
 
