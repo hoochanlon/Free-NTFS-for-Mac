@@ -367,7 +367,7 @@ extension HelpMarkdownParserTests {
         XCTAssertGreaterThan(short.height, 20)
         XCTAssertLessThan(short.height, 60)
         XCTAssertEqual(long.height, 260, accuracy: 1)
-        XCTAssertLessThanOrEqual(long.width, 368)
+        XCTAssertEqual(long.width, 408, accuracy: 1)
     }
 
     @MainActor

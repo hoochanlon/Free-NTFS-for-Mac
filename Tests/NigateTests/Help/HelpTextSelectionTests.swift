@@ -281,6 +281,9 @@ final class HelpTextSelectionTests: XCTestCase {
         let caption = HelpFootnote.placement(icon: nil, size: CGSize(width: 120, height: 20),
                                              viewport: viewport.offsetBy(dx: 0, dy: -300))
         XCTAssertEqual(caption.edge, .top)
+        let narrow = HelpFootnote.placement(icon: nil, size: CGSize(width: 120, height: 20),
+                                            viewport: CGRect(x: 0, y: 0, width: 320, height: 540))
+        XCTAssertEqual(narrow.width, 320)
         for width: CGFloat in [320, 596, 740] {
             for x in stride(from: CGFloat.zero, through: width - 14, by: 5) {
                 let icon = CGRect(x: x, y: 24, width: 14, height: 18)
@@ -348,7 +351,7 @@ final class HelpTextSelectionTests: XCTestCase {
         [{icon:bilibili} Comments on 《夜之城没有活着的传奇单王》 ↗](https://example.com/short)
         """
         let host = NSHostingView(rootView: HelpFootnoteContent(
-            groups: [group], highlights: [HelpTextHighlights()], activeGroup: nil
+            groups: [group], highlights: [HelpTextHighlights()], activeGroup: nil, availableWidth: 368
         ))
         host.setFrameSize(host.fittingSize)
         host.layoutSubtreeIfNeeded()
@@ -373,6 +376,50 @@ final class HelpTextSelectionTests: XCTestCase {
         XCTAssertEqual(lines[3], "\u{FFFC} Comments on")
         XCTAssertEqual(lines[4], "《赛博朋克：大卫，你太依赖“使俺胃舒坦”了》 ↗")
         XCTAssertEqual(lines[5], "\u{FFFC} Comments on 《夜之城没有活着的传奇单王》 ↗")
+    }
+
+    func testFootnoteKeepsVideoTitleAndItsLinkIntactAtDifferentWidths() throws {
+        _ = NSApplication.shared
+        let title = "赛博朋克2077疯狂努力跑外卖摇奶茶一定可以爬上荒坂塔顶层"
+        let url = try XCTUnwrap(URL(string: "https://example.com/video"))
+        let group = "视频来源：\n[{icon:bilibili} \(title) ↗](\(url.absoluteString))\n其他来源"
+        for width: CGFloat in [408, 368, 180] {
+            let host = NSHostingView(rootView: HelpFootnoteContent(
+                groups: [group], highlights: [HelpTextHighlights()], activeGroup: nil, availableWidth: width
+            ))
+            host.setFrameSize(host.fittingSize)
+            host.layoutSubtreeIfNeeded()
+            let text = try XCTUnwrap(texts(in: host).first)
+            XCTAssertEqual(text.string, HelpInlineText.searchableString(group) as String)
+            let layout = try XCTUnwrap(text.layoutManager)
+            let container = try XCTUnwrap(text.textContainer)
+            layout.ensureLayout(for: container)
+            var lines: [String] = []
+            var baselines: [CGFloat] = []
+            layout.enumerateLineFragments(forGlyphRange: layout.glyphRange(for: container)) { rect, _, _, glyphs, _ in
+                let range = layout.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil)
+                let line = (text.string as NSString).substring(with: range).trimmingCharacters(in: .whitespacesAndNewlines)
+                if lines.count > 0, line != "其他来源" {
+                    XCTAssertEqual(text.textStorage?.attribute(.link, at: range.location, effectiveRange: nil) as? URL, url)
+                }
+                lines.append(line)
+                baselines.append(rect.minY + layout.location(forGlyphAt: glyphs.location).y)
+            }
+            let video = lines.dropFirst().dropLast()
+            XCTAssertTrue(video.contains { $0.contains("奶茶") }, "\(lines)")
+            XCTAssertTrue(video.contains { $0.contains("2077") }, "\(lines)")
+            XCTAssertFalse(video.contains("\u{FFFC}") || video.contains("↗"), "\(lines)")
+            if width == 408 {
+                XCTAssertEqual(video.count, 1, "\(lines)")
+            } else if width == 368 {
+                XCTAssertEqual(video.count, 2, "\(lines)")
+                if baselines.count == 4 {
+                    XCTAssertLessThan(baselines[2] - baselines[1], baselines[3] - baselines[2])
+                }
+            } else {
+                XCTAssertGreaterThanOrEqual(video.count, 3, "\(lines)")
+            }
+        }
     }
 
     func testLongFootnoteScrollViewReachesPopoverEdgeWithoutCoveringText() throws {

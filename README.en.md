@@ -126,6 +126,14 @@ Thank you to CD PROJEKT RED (CDPR), TRIGGER, the musicians and everyone who work
 
 *Cyberpunk 2027*, a special feature in Nigate’s user guide, is an unofficial fan work. It draws on imagery, music, and the setting of both works to bring Night City’s stories into our everyday lives. “Cyberpunk” becomes “deliverypunk,” and the legends of Night City give way to a rider on our streets who dreams of becoming the “King of Deliveries.” I wanted to portray the ordinary people racing to make ends meet as algorithms push them to work ever faster—our real-life “edgerunners.”
 
+My thanks to the filmmakers and crews behind the three films whose stills and footage appear in the feature:
+
+- *Modern Times* (1936, directed by Charlie Chaplin): a still of the Tramp being pulled into the gears of a machine.
+- *Blade Runner* (1982, directed by Ridley Scott): a clip of Roy Batty’s final monologue, “Tears in Rain.”
+- *Blade Runner 2049* (2017, directed by Denis Villeneuve): stills of K recognizing Joi’s face in a holographic ad and of a scene in the rain.
+
+I also pay tribute to the poet Xu Lizhi, whose poem “I Swallowed a Moon Made of Iron” is quoted in the feature.
+
 The views expressed are mine alone and do not represent the original creators or rights holders.
 
 I’ve credited online images and GIFs wherever possible, but some sources remain unknown. Copyrights and trademarks in third-party works belong to their respective owners and are not covered by this project’s [MIT License](./LICENSE). If you’re a creator or rights holder, or know the original source, please [email me](mailto:hoochanlon@outlook.com). I’ll promptly review the details and add credit, correct the source, or remove the material as appropriate.

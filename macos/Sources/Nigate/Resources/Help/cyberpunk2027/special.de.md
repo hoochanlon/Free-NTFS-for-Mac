@@ -557,9 +557,23 @@ Diese Situationen unterscheiden sich und lassen sich nicht unbedingt auf eine ei
 
 Night City ist erfunden. Doch die Menschen, die durch die Straßen unserer Städte eilen, leben mitten unter uns.
 
+<img src="cyberpunk2027/figures/thanks/david's-jacket.jpg" alt="Die gelbe Jacke von David Martinez" />
+
 Mein herzlicher Dank gilt CD PROJEKT RED (CDPR), dem Animationsstudio TRIGGER, allen Musikerinnen und Musikern und allen, die hinter den Kulissen an „Cyberpunk 2077“ und „Cyberpunk: Edgerunners“ mitgewirkt haben. Danke, dass ihr uns mit nach Night City genommen und dafür gesorgt habt, dass uns die ganz normalen Menschen in Erinnerung bleiben, die dort im Neonlicht leben.
 
-Cyberpunk 2027 ist ein inoffizielles Fanprojekt, das auf dem Spiel und der Serie basiert. Für dieses Spezial habe ich mir aus beiden Werken Bilder, Musik und einzelne Elemente ihrer gemeinsamen Welt geliehen. Die Geschichten aus Night City sind mein Ausgangspunkt, um von der Wirklichkeit zu erzählen, wie ich sie sehe. Ich danke auch allen, die den Alltag mit der Kamera festhalten und ihn in Worte fassen. Erst diese Bilder und Texte, verstreut bis in die hintersten Winkel des Internets, haben es uns ermöglicht, aus der Welt des Cyberpunk herauszutreten und David und Lucy im wirklichen Leben zu begegnen.
+Cyberpunk 2027 ist ein inoffizielles Fanprojekt, das auf dem Spiel und der Serie basiert. Für dieses Spezial habe ich mir aus beiden Werken Bilder, Musik und einzelne Elemente ihrer gemeinsamen Welt geliehen. Die Geschichten aus Night City sind mein Ausgangspunkt, um von der Wirklichkeit zu erzählen, wie ich sie sehe.
+
+Mein Dank gilt Charlie Chaplin und dem ganzen Team von „Moderne Zeiten“. 1936 geriet der Tramp zwischen die Zahnräder einer Maschine. Gut neunzig Jahre später sind die Zahnräder kaum noch zu sehen. Auf dem Handydisplay erscheinen sie als Countdown, als Annahmequote für Aufträge, als Leistungsbewertung. An der Kreuzung hält die rote Ampel den Fahrradkurier auf. Der Countdown für die Lieferung hält keine Sekunde inne.
+
+Ich danke Ridley Scott, Denis Villeneuve und allen, die an „Blade Runner“ und „Blade Runner 2049“ mitgewirkt haben. Von Roys Monolog im Regen bis zu den Schneeflocken auf Ks Gesicht hat mich beim Schreiben dieses Spezials eine Frage aus den beiden Filmen nicht mehr losgelassen: Was heißt es, wirklich gelebt zu haben?
+
+Dem Dichter Xu Lizhi, dessen Gedicht „Ich schluckte einen Mond aus Eisen“ ich hier zitiert habe, möchte ich meinen Respekt erweisen. Während wir uns mithilfe der Science-Fiction noch vorstellten, wie die Menschen in Zukunft arbeiten würden, schrieb er längst aus eigener Erfahrung über den Alltag am Fließband. In seinem Gedicht kommt der Einzelne zu Wort, den wir so oft unter dem Sammelbegriff „Arbeiter“ aus dem Blick verlieren. Sein erstes Wort ist „Ich“.
+
+Ich danke auch allen, die den Alltag mit der Kamera festhalten und ihn in Worte fassen. Erst diese Bilder und Texte, verstreut bis in die hintersten Winkel des Internets, haben es uns ermöglicht, aus der Welt des Cyberpunk herauszutreten und David und Lucy im wirklichen Leben zu begegnen.
+
+Und zum Schluss danke ich dir, dass du mich so weit begleitet hast – ausgerechnet in einer Anleitung zum Lesen und Schreiben auf NTFS-Laufwerken.
+
+<img src="cyberpunk2027/figures/thanks/Talia and Roman.jpg" alt="Roman und Talia verabschieden sich voneinander" />
 
 Einige der Bilder und animierten Grafiken in diesem Spezial stammen aus dem Internet. Weil sie vielfach weiterverbreitet wurden oder Angaben zur Erstveröffentlichung fehlen, konnte ich bei manchen noch nicht klären, wer sie geschaffen hat und wo sie zuerst erschienen sind. Bekannte Quellen habe ich nach Möglichkeit angegeben. Ich danke allen, die diese Werke geschaffen haben. Die in diesem Spezial geäußerten Ansichten sind meine eigenen. Ich spreche weder für die Schöpfer der Originalwerke noch für die jeweiligen Rechteinhaber.
 

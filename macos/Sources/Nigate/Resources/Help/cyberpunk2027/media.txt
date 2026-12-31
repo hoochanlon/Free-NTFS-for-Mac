@@ -53,6 +53,8 @@ figures/street-reality/riverside.jpg
 figures/street-reality/snow.jpg
 figures/street-reality/sports-car.jpg
 figures/street-reality/tower.jpg
+figures/thanks/Talia and Roman.jpg
+figures/thanks/david's-jacket.jpg
 lyrics/A Rusty Dream.lrc
 lyrics/I Really Want to Stay at Your House.lrc
 music/A Rusty Dream.mp3

@@ -7,6 +7,7 @@ struct HelpMarkdownText: NSViewRepresentable {
     let font: NSFont
     var color: NSColor = .labelColor
     var lineSpacing: CGFloat = 0
+    var paragraphSpacing: CGFloat = 0
     var alignment: NSTextAlignment = .left
     var firstLineIndent: CGFloat = 0
     var tracking: CGFloat = 0
@@ -46,6 +47,7 @@ struct HelpMarkdownText: NSViewRepresentable {
         var source = ""
         var fontSize: CGFloat = 0
         var lineSpacing: CGFloat = -1
+        var paragraphSpacing: CGFloat = 0
         var alignment: NSTextAlignment = .natural
         var firstLineIndent: CGFloat = 0
         var tracking: CGFloat = 0
@@ -116,6 +118,7 @@ struct HelpMarkdownText: NSViewRepresentable {
             || context.coordinator.isLiteral != isLiteral
             || context.coordinator.fontSize != font.pointSize
             || context.coordinator.lineSpacing != lineSpacing
+            || context.coordinator.paragraphSpacing != paragraphSpacing
             || context.coordinator.alignment != alignment
             || context.coordinator.firstLineIndent != firstLineIndent
             || context.coordinator.tracking != tracking
@@ -145,6 +148,7 @@ struct HelpMarkdownText: NSViewRepresentable {
             context.coordinator.source = source
             context.coordinator.fontSize = font.pointSize
             context.coordinator.lineSpacing = lineSpacing
+            context.coordinator.paragraphSpacing = paragraphSpacing
             context.coordinator.alignment = alignment
             coordinator.firstLineIndent = firstLineIndent
             coordinator.tracking = tracking
@@ -209,6 +213,24 @@ struct HelpMarkdownText: NSViewRepresentable {
         return CGSize(width: width, height: height)
     }
 
+    // TextKit 的断点是 UTF-16 下标。用系统分词保护词内位置，仍由排版器处理避头尾和超宽单词。
+    private func protectedBreaks(in string: String) -> IndexSet {
+        var blocked = IndexSet()
+        func keepTogether(_ range: NSRange) {
+            guard range.length > 1 else { return }
+            blocked.insert(integersIn: (range.location + 1)..<NSMaxRange(range))
+        }
+        let text = string as NSString
+        text.enumerateSubstrings(in: NSRange(location: 0, length: text.length), options: [.byWords, .substringNotRequired]) {
+            _, word, _, _ in keepTogether(word)
+        }
+        // 附件跟随后面的文字，外链箭头跟随前面的文字，连同中间的空格一起保护。
+        for match in string.matches(of: /\u{FFFC}\h*\S|\S\h*↗/) {
+            keepTogether(NSRange(match.range, in: string))
+        }
+        return blocked
+    }
+
     // 说明在标题前时从左书名号换行；日文等把说明放在标题后，图标留在标题行。
     private func titleBreak(in text: NSAttributedString, width: CGFloat) -> Int? {
         let string = text.string as NSString
@@ -235,7 +257,7 @@ struct HelpMarkdownText: NSViewRepresentable {
         paragraph.lineSpacing = lineSpacing
         paragraph.alignment = alignment
         paragraph.firstLineHeadIndent = firstLineIndent
-        paragraph.paragraphSpacing = 0
+        paragraph.paragraphSpacing = paragraphSpacing
         paragraph.paragraphSpacingBefore = 0
         let result = NSMutableAttributedString(attributedString: parsed)
         let range = NSRange(location: 0, length: result.length)
@@ -261,16 +283,25 @@ struct HelpMarkdownText: NSViewRepresentable {
             (result.string as NSString).enumerateSubstrings(in: renderedRange, options: [.byParagraphs, .substringNotRequired]) {
                 _, range, paragraphRange, _ in
                 let content = result.attributedSubstring(from: range)
-                let line = HelpTableTextMeasurement(content)
-                guard line.idealWidth > width, line.idealWidth <= 2 * width else { return }
+                let local = Coordinator()
+                local.blockedBreaks = protectedBreaks(in: content.string)
+                let line = HelpTableTextMeasurement(content, delegate: local)
+                guard line.idealWidth > width else { return }
+                // 试排只测这一段，实际显示和整组测高使用整组的字符位置。
+                defer {
+                    var breaks = local.blockedBreaks
+                    breaks.shift(startingAt: 0, by: range.location)
+                    coordinator.blockedBreaks.formUnion(breaks)
+                }
+                guard line.idealWidth <= 2 * width else { return }
                 if let split = titleBreak(in: content, width: width) {
                     // TextKit 从行尾回溯断点，跳过第二行内部的候选位置。
-                    coordinator.blockedBreaks.insert(integersIn: (range.location + split + 1)..<NSMaxRange(range))
+                    local.blockedBreaks.insert(integersIn: (split + 1)..<range.length)
                     return
                 }
-                // 在中点附近给词语和标点留出余量，若仍需三行则逐步放宽。
-                var target = ceil(line.idealWidth / 2) + 2 * font.pointSize
-                while target < width, !line.fitsInTwoLines(width: target) { target += font.pointSize }
+                // 从宽度中点开始，寻找能容纳两个完整行的最小宽度。
+                var target = ceil(line.idealWidth / 2)
+                while target < width, !line.fitsInTwoLines(width: target) { target += font.pointSize / 2 }
                 guard target < width else { return }
                 let style = NSMutableParagraphStyle()
                 style.setParagraphStyle(paragraph)

@@ -555,9 +555,23 @@ These situations differ, and they may not all have the same cause. Together, the
 
 Night City is fictional, but the people hurrying through our city streets are real. They live among us.
 
+<img src="cyberpunk2027/figures/thanks/david's-jacket.jpg" alt="David Martinez’s yellow jacket" />
+
 My heartfelt thanks to CD PROJEKT RED (CDPR), animation studio TRIGGER, and all the musicians and people who worked behind the scenes on *Cyberpunk 2077* and *Cyberpunk: Edgerunners*. Thank you for taking us into Night City and making sure we remember the ordinary people who live under its neon lights.
 
-Cyberpunk 2027 is an unofficial fan work based on the game and the series. In this special feature, I’ve borrowed some of their imagery, music, and lore, using the stories of Night City as a starting point to describe the world as I see it. My thanks also go to those who capture everyday life on camera and put it into words. It’s thanks to these images and writings, scattered across the far corners of the internet, that we can step out of the world of cyberpunk and see the Davids and Lucys of our own world.
+Cyberpunk 2027 is an unofficial fan work based on the game and the series. In this special feature, I’ve borrowed some of their imagery, music, and lore, using the stories of Night City as a starting point to describe the world as I see it.
+
+My thanks to Charlie Chaplin and everyone who made *Modern Times*. In 1936, the gears of a machine swallowed up the Tramp. More than ninety years later, the gears have all but vanished from sight. On a phone screen, they take the form of a countdown, an order acceptance rate, a performance rating. At the intersection, a red light stops the rider. The delivery clock doesn’t stop for a second.
+
+Thank you to Ridley Scott, Denis Villeneuve, and everyone who worked on *Blade Runner* and *Blade Runner 2049*. From Roy’s monologue in the rain to the snow settling on K’s face, one question from those two films has stayed with me as I’ve written this feature: What does it mean to have truly lived?
+
+I want to pay tribute to the poet Xu Lizhi, whose poem “I Swallowed a Moon Made of Iron” I’ve quoted here. While we were still turning to science fiction to imagine the workers of the future, he was already writing about life on the assembly line from firsthand experience. In his poem, the person we so often lump in with all the others under the word “worker” opens his mouth and says “I.”
+
+My thanks also go to those who capture everyday life on camera and put it into words. It’s thanks to these images and writings, scattered across the far corners of the internet, that we can step out of the world of cyberpunk and see the Davids and Lucys of our own world.
+
+And finally, thank you for coming this far with me, of all places, in a guide to reading and writing NTFS drives.
+
+<img src="cyberpunk2027/figures/thanks/Talia and Roman.jpg" alt="Roman and Talia saying goodbye to each other" />
 
 I found some of the still and animated images in this feature online. Some have been reposted so often, or have so little information about their original publication, that I haven’t yet been able to verify who created them or where they first appeared. I’ve credited known sources wherever possible. Thank you to everyone who created these works. The views expressed in this feature are mine alone and do not represent those of the original creators or rights holders.
 

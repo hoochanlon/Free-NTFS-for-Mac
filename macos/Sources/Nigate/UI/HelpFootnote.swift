@@ -26,7 +26,7 @@ struct HelpFootnote: View {
         let gap: CGFloat = 20 // 原生浮窗箭头和边框
         let vertical: Edge = above > below ? .top : .bottom
         let height = min(HelpFootnoteContent.maximumHeight, max(1, max(above, below) - gap))
-        let maximum = HelpFootnoteContent.maximumWidth
+        let maximum = min(HelpFootnoteContent.maximumWidth, max(1, viewport?.width ?? .infinity))
         guard let icon, size.width > 0 else {
             return Placement(edge: vertical, anchor: anchor, width: maximum, height: height)
         }
@@ -136,7 +136,7 @@ struct HelpFootnote: View {
 }
 
 struct HelpFootnoteContent: View {
-    static let maximumWidth: CGFloat = 368
+    static let maximumWidth: CGFloat = 408
     static let maximumHeight: CGFloat = 260
     private static let inset: CGFloat = 16
     let groups: [String]
@@ -185,7 +185,7 @@ struct HelpFootnoteContent: View {
                 if i > 0 { Divider().frame(maxWidth: 96) }
                 HelpMarkdownText(
                     source: groups[i], font: .preferredFont(forTextStyle: .callout),
-                    lineSpacing: 4, alignment: .center, balancedWrapWidth: textWidth,
+                    lineSpacing: 2, paragraphSpacing: 4, alignment: .center, balancedWrapWidth: textWidth,
                     reportsIdealWidth: true, allowsSelection: false, underlinesLinks: false, highlights: highlights[i]
                 )
                 .id(i)

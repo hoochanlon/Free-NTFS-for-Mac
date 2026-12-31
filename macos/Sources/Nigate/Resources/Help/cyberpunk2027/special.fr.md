@@ -557,9 +557,23 @@ Ces situations sont différentes et ne s’expliquent pas forcément par une cau
 
 Night City est une ville fictive, mais les gens qui se pressent dans les rues de nos villes sont bien réels. Ils vivent à nos côtés.
 
+<img src="cyberpunk2027/figures/thanks/david's-jacket.jpg" alt="La veste jaune de David Martinez" />
+
 J’adresse mes plus sincères remerciements à CD PROJEKT RED (CDPR), au studio d’animation TRIGGER, aux musiciennes et musiciens et à toutes les personnes qui ont œuvré dans l’ombre à la création de *Cyberpunk 2077* et de *Cyberpunk: Edgerunners*. Merci de nous avoir emmenés à Night City. Grâce à vous, nous gardons en mémoire les gens ordinaires qui vivent à la lueur de ses néons.
 
-Cyberpunk 2027 est une création de fan non officielle inspirée du jeu et de la série. Pour cette édition spéciale, j’ai emprunté aux deux œuvres des images, de la musique et des éléments de leur univers. Les histoires de Night City me servent de point de départ pour raconter la réalité telle que je la vois. Merci aussi à celles et ceux qui saisissent le quotidien à travers leur objectif et le racontent avec des mots. C’est grâce à ces images et à ces textes, éparpillés aux quatre coins d’Internet, que nous avons pu sortir de l’univers du cyberpunk et découvrir les David et les Lucy de la vie réelle.
+Cyberpunk 2027 est une création de fan non officielle inspirée du jeu et de la série. Pour cette édition spéciale, j’ai emprunté aux deux œuvres des images, de la musique et des éléments de leur univers. Les histoires de Night City me servent de point de départ pour raconter la réalité telle que je la vois.
+
+Merci à Charlie Chaplin et à toute l’équipe des *Temps modernes*. En 1936, les engrenages d’une machine happaient Charlot. Plus de quatre-vingt-dix ans après, les rouages sont devenus presque invisibles. Sur l’écran d’un téléphone, ils ont pris la forme d’un compte à rebours, d’un taux d’acceptation des commandes, d’une note de performance. Au carrefour, le feu rouge arrête le livreur. Le compte à rebours de la livraison, lui, ne s’arrête pas une seconde.
+
+Merci à Ridley Scott, à Denis Villeneuve et aux équipes de *Blade Runner* et de *Blade Runner 2049*. Du monologue de Roy sous la pluie aux flocons qui se posent sur le visage de K, une question héritée de ces deux films m’a accompagné tout au long de l’écriture de cette édition spéciale : qu’est-ce qu’avoir vraiment vécu ?
+
+Je tiens à rendre hommage au poète Xu Lizhi, dont j’ai cité ici le poème « J’ai avalé une lune de fer ». Alors que nous puisions encore dans la science-fiction pour imaginer les travailleurs de demain, lui écrivait déjà ce qu’il vivait au quotidien sur la chaîne de montage. Dans son poème, celui que nous confondons si souvent avec tant d’autres sous le nom d’« ouvrier » prend la parole et dit « je ».
+
+Merci aussi à celles et ceux qui saisissent le quotidien à travers leur objectif et le racontent avec des mots. C’est grâce à ces images et à ces textes, éparpillés aux quatre coins d’Internet, que nous avons pu sortir de l’univers du cyberpunk et découvrir les David et les Lucy de la vie réelle.
+
+Et enfin, merci à vous d’avoir fait tout ce chemin avec moi au fil d’un guide consacré à la lecture et à l’écriture sur les disques NTFS.
+
+<img src="cyberpunk2027/figures/thanks/Talia and Roman.jpg" alt="Roman et Talia se disent au revoir" />
 
 J’ai trouvé sur Internet certaines des images fixes et animées de cette édition spéciale. À force de partages successifs ou faute d’informations sur la première publication, je n’ai pas encore pu établir qui a créé certaines de ces images ni où elles ont été publiées pour la première fois. J’ai indiqué les sources connues dans la mesure du possible. Je remercie ici l’ensemble des créatrices et des créateurs. Les opinions exprimées dans cette édition spéciale n’engagent que moi. Elles ne représentent pas le point de vue des créateurs des œuvres originales ni celui des ayants droit.
 

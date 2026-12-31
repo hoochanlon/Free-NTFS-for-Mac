@@ -557,9 +557,23 @@ Essas situações são diferentes e talvez não tenham todas a mesma causa. Junt
 
 A Cidade da Noite é fictícia, mas as pessoas que vão e vêm na correria das ruas são de carne e osso. Elas vivem ao nosso lado.
 
+<img src="cyberpunk2027/figures/thanks/david's-jacket.jpg" alt="A jaqueta amarela de David Martinez" />
+
 Meus sinceros agradecimentos à CD PROJEKT RED (CDPR), ao estúdio de animação TRIGGER, aos músicos e a todos que trabalharam nos bastidores de *Cyberpunk 2077* e *Cyberpunk: Mercenários*. Obrigado por nos levarem à Cidade da Noite e por fazerem com que a gente se lembre das pessoas comuns que vivem sob suas luzes de neon.
 
-Cyberpunk 2027 é uma criação não oficial de fã baseada no jogo e na série. Para este especial, tomei emprestadas algumas imagens e músicas das duas obras, além de elementos do universo que elas compartilham. Parti das histórias da Cidade da Noite para contar como vejo a realidade ao meu redor. Agradeço também a quem registra o cotidiano com uma câmera e o traduz em palavras. Foi graças a essas imagens e a esses textos espalhados pelos cantos da internet que pudemos sair do mundo do cyberpunk e enxergar o David e a Lucy da vida real.
+Cyberpunk 2027 é uma criação não oficial de fã baseada no jogo e na série. Para este especial, tomei emprestadas algumas imagens e músicas das duas obras, além de elementos do universo que elas compartilham. Parti das histórias da Cidade da Noite para contar como vejo a realidade ao meu redor.
+
+Agradeço a Charlie Chaplin e a toda a equipe de *Tempos modernos*. Em 1936, as engrenagens de uma máquina engoliram Carlitos. Mais de noventa anos depois, essas engrenagens quase sumiram de vista. Na tela do celular, viraram uma contagem regressiva, uma taxa de aceitação de pedidos, uma avaliação de desempenho. No cruzamento, o sinal vermelho faz o entregador parar. A contagem regressiva para a entrega não para nem por um segundo.
+
+Obrigado a Ridley Scott, a Denis Villeneuve e às equipes de *Blade Runner – O Caçador de Androides* e *Blade Runner 2049*. Do monólogo de Roy na chuva à neve que pousa no rosto de K, os dois filmes me deixaram uma pergunta que me acompanhou durante toda a escrita deste especial: o que significa ter vivido de verdade?
+
+Presto aqui minha homenagem ao poeta Xu Lizhi, de quem citei o poema “Engoli uma lua de ferro”. Enquanto a gente ainda recorria à ficção científica para imaginar os trabalhadores do futuro, ele já escrevia sobre o que vivia no dia a dia da linha de montagem. No poema dele, aquela pessoa que tantas vezes se perde no meio de tantas outras sob o rótulo de “operário” toma a palavra e diz “eu”.
+
+Agradeço também a quem registra o cotidiano com uma câmera e o traduz em palavras. Foi graças a essas imagens e a esses textos espalhados pelos cantos da internet que pudemos sair do mundo do cyberpunk e enxergar o David e a Lucy da vida real.
+
+E, por fim, obrigado a você por ter vindo até aqui comigo, logo num guia sobre como ler e gravar dados em discos NTFS.
+
+<img src="cyberpunk2027/figures/thanks/Talia and Roman.jpg" alt="Roman e Talia se despedem" />
 
 Encontrei na internet algumas das imagens estáticas e animadas deste especial. Como muitas foram compartilhadas inúmeras vezes ou já não trazem informações sobre a publicação original, em alguns casos ainda não consegui confirmar a autoria nem a fonte original. Indiquei as fontes conhecidas sempre que possível. Agradeço a todos os criadores. As opiniões que expresso neste especial são exclusivamente minhas. Não representam a posição dos criadores das obras originais nem a dos titulares dos direitos.
 
