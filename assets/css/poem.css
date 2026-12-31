@@ -1,0 +1,140 @@
+/* 阅读页和首页共用壁纸与主题。 */
+#nigate-home[hidden],
+#poems[hidden],
+html.is-immersive .theme-toggle-wrap > .poems-open {
+  display: none;
+}
+
+/* 只在所选壁纸上叠加渐变，保持诗文清晰可读。 */
+body:has(> #poems[data-poem='台中.txt'])::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  --paper: var(--poem-paper, 255 255 255);
+  background: linear-gradient(90deg, rgb(var(--paper) / .25),
+    rgb(var(--paper) / .78) calc(50% - 7rem) calc(50% + 7rem), rgb(var(--paper) / .25));
+  opacity: 0;
+  transition: opacity 720ms cubic-bezier(.22, .61, .36, 1);
+}
+
+html[data-theme='dark'] body {
+  --poem-paper: 9 14 23;
+}
+
+html:not(.is-immersive) body:has(> #poems:not([hidden]))::after {
+  opacity: 1;
+  @starting-style { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body:has(> #poems[data-poem='台中.txt'])::after { transition: none; }
+}
+
+/* 渐变已为诗文留出对比度，不再叠加磨砂卡片。 */
+#poems[data-poem='台中.txt'] {
+  padding-top: 0;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+#poems {
+  text-align: center;
+  padding-bottom: 6rem;
+}
+
+.theme-toggle-wrap > .poems-open[aria-expanded='true'] svg {
+  color: #0969da;
+  fill: currentColor;
+  fill-opacity: .15;
+}
+
+html[data-theme='dark'] .poems-open[aria-expanded='true'] svg {
+  color: #79b8ff;
+}
+
+#poems-heading {
+  text-align: left;
+  font-size: 1.5rem;
+}
+
+/* 浅色阅读页：旧站红砖与海峡的青蓝色。 */
+html[data-theme='light'] #poems-heading {
+  color: #823b2c;
+  --accent-gradient: linear-gradient(90deg, currentColor, #c98a50);
+  --section-rule: rgba(130, 59, 44, .28);
+  text-shadow: 0 1px 3px rgba(255, 255, 255, .85);
+}
+
+html[data-theme='light'] #poem-title {
+  color: #0f5755;
+}
+
+html[data-theme='light'] #poem-text {
+  color: #183e54;
+}
+
+#poems article {
+  margin: 2rem auto 0;
+  max-width: 36em;
+  font-size: clamp(1rem, 2vw, 1.125rem);
+  line-height: 1.9;
+  letter-spacing: .05em;
+  overflow-wrap: anywhere;
+}
+
+#poem-title {
+  margin: 0 0 1em;
+  padding: 0;
+  border: none;
+  font-size: 1.4em;
+  letter-spacing: .12em;
+}
+
+#poem-text p {
+  margin: 0;
+  font-size: clamp(1.125rem, 1rem + .5vw, 1.375rem);
+  white-space: pre-wrap;
+  text-wrap: pretty;
+}
+
+#poem-text p + p {
+  margin-top: .45em;
+}
+
+#poems button {
+  min-height: 44px;
+  padding: .5rem .75rem;
+  border: none;
+  background: none;
+  color: var(--page-link);
+  font: 500 .9375rem/1.5 -apple-system, BlinkMacSystemFont, sans-serif;
+  cursor: pointer;
+}
+
+html[data-theme='dark'] #poems button {
+  color: #79b8ff;
+}
+
+#poems button:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+
+#poems .poem-nav:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(.25rem, 2vw, 1.5rem);
+  margin-top: .5rem;
+  font-size: .875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+#poems .poem-nav span {
+  white-space: nowrap;
+}

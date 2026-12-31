@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="6 6 128 128" role="img">
+  <title>Nigate Lite · DMG 挂载卷</title>
+  <defs>
+    <filter id="nigate-lite-volume-soft" x="-30%" y="-150%" width="160%" height="400%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="2.6"/></filter>
+    <filter id="nigate-lite-volume-fine" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="0.95"/></filter>
+    <linearGradient id="nigate-lite-volume-top" x2="0" y2="1">
+      <stop offset="0" stop-color="#939295"/>
+      <stop offset=".8" stop-color="#c9c9ca"/>
+      <stop offset="1" stop-color="#f6f6f6"/>
+    </linearGradient>
+    <linearGradient id="nigate-lite-volume-fascia" x2="1" y2="0">
+      <stop offset="0" stop-color="#696a6e"/>
+      <stop offset=".015" stop-color="#bfc0c2"/>
+      <stop offset=".04" stop-color="#e5e5e7"/>
+      <stop offset=".08" stop-color="#c5c6c8"/>
+      <stop offset=".65" stop-color="#d9d9d9"/>
+      <stop offset=".94" stop-color="#c4c5c6"/>
+      <stop offset=".986" stop-color="#efefef"/>
+      <stop offset="1" stop-color="#7b7b7d"/>
+    </linearGradient>
+    <linearGradient id="nigate-lite-volume-round" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".95"/>
+      <stop offset=".16" stop-color="#ffffff" stop-opacity=".08"/>
+      <stop offset=".64" stop-color="#7a7a80" stop-opacity=".06"/>
+      <stop offset=".88" stop-color="#78797f" stop-opacity=".13"/>
+      <stop offset=".94" stop-color="#f1f2f4" stop-opacity=".42"/>
+      <stop offset="1" stop-color="#34363a" stop-opacity=".59"/>
+    </linearGradient>
+    <radialGradient id="nigate-lite-volume-halo" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".36" stop-color="#ffffff" stop-opacity=".5"/>
+      <stop offset=".62" stop-color="#f0f7ff" stop-opacity=".21"/>
+      <stop offset="1" stop-color="#faffff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="nigate-lite-volume-enamel" x2="0" y2="1">
+      <stop offset="0" stop-color="#f1f0ef"/>
+      <stop offset=".035" stop-color="#e6e5e5"/>
+      <stop offset=".35" stop-color="#dbdadb"/>
+      <stop offset=".85" stop-color="#c7c7c8"/>
+      <stop offset="1" stop-color="#b9b9bb"/>
+    </linearGradient>
+    <linearGradient id="nigate-lite-volume-enamel-bevel" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".95"/>
+      <stop offset=".16" stop-color="#ffffff" stop-opacity=".46"/>
+      <stop offset=".48" stop-color="#ffffff" stop-opacity=".12"/>
+      <stop offset=".75" stop-color="#85858b" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#494951" stop-opacity=".48"/>
+    </linearGradient>
+  </defs>
+  <g id="nigate-lite-volume-plinth">
+    <rect x="10" y="101" width="120" height="22.5" rx="7" fill="#131418" opacity=".43" filter="url(#nigate-lite-volume-soft)"/>
+    <path d="M22 82H118Q125 82 126 86L130.4 103Q131.5 107 124 107H16Q8.5 107 9.6 103L14 86Q15 82 22 82Z" fill="url(#nigate-lite-volume-top)" stroke="#97989b" stroke-width="0.64" opacity="1"/>
+    <ellipse cx="70" cy="102" rx="51" ry="4.3" fill="#101016" opacity=".41" filter="url(#nigate-lite-volume-soft)"/>
+  </g>
+  <rect x="22.50" y="17.30" width="95" height="95" rx="22.80" fill="#121018" opacity=".27" filter="url(#nigate-lite-volume-soft)"/>
+  <rect x="22.50" y="15.25" width="95" height="95" rx="22.80" fill="#18171e" opacity=".2" filter="url(#nigate-lite-volume-fine)"/>
+  <g id="nigate-lite-volume-tile">
+    <g transform="translate(70 61.5) scale(0.05763164) translate(-1024 -1024)">
+      <path fill="url(#nigate-lite-volume-enamel)" stroke="url(#nigate-lite-volume-enamel-bevel)" stroke-width="14" d="M 412.732 258.429 C 504.551 198.553 677.135 200 783.902 199.645 L 1013.64 199.5 L 1250.84 199.563 C 1370.08 199.846 1547.72 196.163 1648.98 266.818 C 1658.07 270.366 1668.52 278.944 1676.62 284.801 C 1733.32 325.894 1778.05 381.339 1806.22 445.438 C 1851.63 548.9 1848.18 686.745 1848.28 798.021 L 1848.29 1016.63 L 1848.31 1243.96 C 1848.3 1345.58 1851.21 1487.72 1814.2 1583.03 C 1806.5 1603.3 1797.08 1622.88 1786.05 1641.55 L 1779.04 1653.67 C 1750.21 1696.98 1733.08 1715.2 1694.77 1749.5 C 1690.58 1752.59 1686.26 1755.69 1682.15 1758.87 C 1634.9 1795.39 1584.85 1816.57 1526.86 1830.08 L 1524.08 1829.95 C 1519.15 1832.05 1512.24 1833.08 1506.85 1834.05 C 1427.17 1848.35 1346.15 1848.19 1265.5 1848.23 L 1084.38 1848.26 L 739.572 1848.15 C 719.858 1848.26 700.144 1847.98 680.441 1847.3 C 673.426 1847.02 651.752 1845.48 645.484 1845.89 C 635.573 1844.17 613.235 1843.35 601.225 1842.12 C 565.324 1838.46 495.221 1828.41 462.814 1812.79 C 458.92 1812.17 442.122 1804.6 437.62 1802.64 C 432.879 1799.58 424.862 1795.96 419.679 1793.32 C 363.2 1764.51 319.12 1722.51 281.392 1672.13 C 279.752 1668.79 265.87 1648.18 262.534 1642.7 C 257.482 1633.76 252.679 1624.68 248.129 1615.48 C 196.771 1510.51 199.987 1365.2 199.951 1250.25 L 199.94 1036.69 L 199.89 804.939 C 199.884 697.171 197.199 575.896 230.946 472.603 C 257.807 390.39 334.311 296.901 412.732 258.429 z"/>
+    </g>
+  </g>
+  <g id="nigate-lite-volume-usb" transform="translate(70 60) scale(0.05764597) translate(-1024 -1024)">
+    <path fill="rgb(0,154,174)" fill-rule="evenodd" d="M 1162.14 485.144 C 1185.48 482.56 1195.29 488.144 1211.4 503.968 L 1449.65 742.222 L 1517.52 809.967 C 1537.08 829.449 1562.93 847.898 1563.34 876.47 C 1563.71 902.149 1544.01 917.322 1527.58 933.667 L 1493.36 967.892 L 1363.29 1097.96 C 1373.75 1106.48 1390.41 1123.81 1400.54 1133.77 C 1390.11 1142.85 1377.15 1156.42 1367.1 1166.46 L 1311.05 1222.52 L 1137.63 1396.02 C 1050.75 1483.05 1010.26 1533.83 884.782 1558.98 C 874.075 1560.7 863.291 1561.89 852.467 1562.55 C 550.431 1580.65 374.609 1241.86 560.16 1005.19 C 575.736 985.32 595.238 967.003 613.131 949.169 L 679.367 883.068 L 830.614 731.814 C 856.156 706.298 890.775 673.598 914.534 647.168 C 922.862 657.396 940.403 674.514 950.217 684.843 L 1079.79 555.368 L 1115.71 519.337 C 1130.37 504.599 1141.19 490.284 1162.14 485.144 z       M 1171.22 601.883 C 1177.63 607.238 1193.22 623.688 1199.89 630.374 L 1259.3 689.819 L 1446.46 876.957 C 1396.25 924.757 1343.87 978.522 1294.72 1027.87 C 1291.05 1026.46 1241.61 975.833 1234.41 968.625 L 1096.68 830.658 C 1071.79 805.708 1045.23 778.028 1019.71 753.998 C 1038.35 736.803 1058.24 715.701 1076.28 697.478 L 1171.22 601.883 z       M 1313.5 803.711 C 1316.69 805.239 1375.4 866.164 1382.87 873.734 C 1374.27 880.875 1363.26 892.418 1355.21 900.465 C 1341.23 914.255 1327.45 928.234 1313.85 942.398 L 1272.75 900.981 C 1264.19 892.38 1253.7 881.306 1244.68 873.756 C 1267.76 850.546 1290.7 827.198 1313.5 803.711 z       M 1174.14 665.646 C 1177.63 668.009 1191.77 682.356 1195.54 685.988 C 1212.06 701.876 1228.09 718.807 1245.03 734.281 C 1222.31 754.829 1197.23 780.497 1175.29 802.354 C 1171.93 801.231 1113.63 742.106 1105.34 734.035 C 1108.95 731.339 1112.91 727.474 1116.08 724.256 C 1135.29 704.715 1155.52 685.716 1174.14 665.646 z       M 824.71 1072.83 C 906.183 1071.23 973.531 1135.97 975.128 1217.45 C 976.726 1298.92 911.968 1366.26 830.495 1367.85 C 749.037 1369.43 681.714 1304.69 680.117 1223.23 C 678.519 1141.78 743.253 1074.44 824.71 1072.83 z       M 821.662 1171.87 C 848.254 1168.59 872.522 1187.35 876.037 1213.91 C 879.552 1240.47 860.999 1264.9 834.469 1268.65 C 807.611 1272.44 782.814 1253.61 779.256 1226.72 C 775.698 1199.83 794.743 1175.2 821.662 1171.87 z"/>
+  </g>
+  <g id="nigate-lite-volume-tray">
+    <path d="M9.6 102.8Q10 105.3 18 105.3H122Q130 105.3 130.4 102.8V114.8Q130.4 120.6 121.2 120.6H18.8Q9.6 120.6 9.6 114.8Z" fill="url(#nigate-lite-volume-fascia)" stroke="#747578" stroke-width="0.64" opacity="1"/>
+    <path d="M9.6 102.8Q10 105.3 18 105.3H122Q130 105.3 130.4 102.8V114.8Q130.4 120.6 121.2 120.6H18.8Q9.6 120.6 9.6 114.8Z" fill="url(#nigate-lite-volume-round)" stroke="none" stroke-width="0" opacity="1"/>
+    <path d="M10.2 103.4Q11 105.5 18 105.5H122Q129 105.5 129.8 103.4" stroke="#fff" opacity=".9" stroke-width=".66" fill="none"/>
+    <rect x="54" y="112.1" width="32" height="1.7" rx=".85" fill="white" opacity=".9"/>
+    <rect x="54" y="111.65" width="32" height="1.43" rx=".71" fill="#77787c"/>
+    <path d="M56 112H84" stroke="#494b51" stroke-width=".55"/>
+    <g id="nigate-lite-volume-led" transform="translate(115.6 112.6)">
+      <circle r="2.43" fill="#5b6067" opacity=".56"/>
+      <circle r="6.4" fill="url(#nigate-lite-volume-halo)"/>
+      <circle r="1.94" fill="#fff"/>
+    </g>
+  </g>
+</svg>

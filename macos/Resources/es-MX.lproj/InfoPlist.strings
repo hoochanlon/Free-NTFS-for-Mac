@@ -1,0 +1,2 @@
+"NSAppleEventsUsageDescription" = "Nigate necesita controlar la app Terminal para instalar el software necesario.";
+"NSRemovableVolumesUsageDescription" = "Nigate necesita acceder a las unidades extraíbles para desmontar los volúmenes NTFS y volver a montarlos en modo de lectura y escritura.";

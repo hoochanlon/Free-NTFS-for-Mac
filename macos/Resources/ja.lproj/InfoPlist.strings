@@ -1,0 +1,2 @@
+"NSAppleEventsUsageDescription" = "Nigateが必要なソフトウェアをインストールするには、「ターミナル」を制御する必要があります。";
+"NSRemovableVolumesUsageDescription" = "NigateがNTFSボリュームのマウントを解除し、読み書き可能な状態で再マウントするには、リムーバブルドライブへのアクセスが必要です。";

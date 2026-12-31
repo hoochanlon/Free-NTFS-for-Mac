@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 140 140" role="img">
+  <title>Nigate · 角标磁盘</title>
+  <defs>
+    <filter id="nigate-dmg-02-badge-soft" x="-30%" y="-150%" width="160%" height="400%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="2.6"/></filter>
+    <filter id="nigate-dmg-02-badge-fine" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="0.95"/></filter>
+    <linearGradient id="nigate-dmg-02-badge-edge" x2="1" y2="0">
+      <stop offset="0" stop-color="#535359"/>
+      <stop offset=".012" stop-color="#85858a"/>
+      <stop offset=".034" stop-color="#c1c1c3"/>
+      <stop offset=".048" stop-color="#919094"/>
+      <stop offset=".083" stop-color="#606065"/>
+      <stop offset=".17" stop-color="#6d6d70"/>
+      <stop offset=".48" stop-color="#767678"/>
+      <stop offset=".81" stop-color="#77777a"/>
+      <stop offset=".926" stop-color="#5c5b60"/>
+      <stop offset=".969" stop-color="#919195"/>
+      <stop offset=".99" stop-color="#aaaaae"/>
+      <stop offset="1" stop-color="#515159"/>
+    </linearGradient>
+    <linearGradient id="nigate-dmg-02-badge-recess" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b0d11" stop-opacity=".62"/>
+      <stop offset=".45" stop-color="#20212a" stop-opacity=".43"/>
+      <stop offset=".62" stop-color="#161720" stop-opacity=".07"/>
+      <stop offset=".92" stop-color="#ffffff" stop-opacity=".06"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity=".68"/>
+    </linearGradient>
+    <linearGradient id="nigate-dmg-02-badge-silver" x2="0" y2="1">
+      <stop offset="0" stop-color="#bfbfc1"/>
+      <stop offset=".028" stop-color="#ccccce"/>
+      <stop offset=".24" stop-color="#d2d2d4"/>
+      <stop offset=".86" stop-color="#e7e6e6"/>
+      <stop offset=".967" stop-color="#edeced"/>
+      <stop offset="1" stop-color="#cacacc"/>
+    </linearGradient>
+    <linearGradient id="nigate-dmg-02-badge-brushed" x2="1" y2="0">
+      <stop offset="0" stop-color="#45474e" stop-opacity=".26"/>
+      <stop offset=".033" stop-color="#656770" stop-opacity=".14"/>
+      <stop offset=".07" stop-color="#ffffff" stop-opacity=".015"/>
+      <stop offset=".084" stop-color="#52525e" stop-opacity=".09"/>
+      <stop offset=".16" stop-color="#ffffff" stop-opacity=".085"/>
+      <stop offset=".54" stop-color="#ffffff" stop-opacity=".01"/>
+      <stop offset=".8" stop-color="#ffffff" stop-opacity=".045"/>
+      <stop offset=".905" stop-color="#777781" stop-opacity=".055"/>
+      <stop offset=".955" stop-color="#666775" stop-opacity=".13"/>
+      <stop offset="1" stop-color="#575964" stop-opacity=".28"/>
+    </linearGradient>
+    <linearGradient id="nigate-dmg-02-badge-rim" x2="0" y2="1">
+      <stop offset="0" stop-color="#e9e9eb"/>
+      <stop offset=".06" stop-color="#b1b1b6"/>
+      <stop offset=".76" stop-color="#9d9fa6"/>
+      <stop offset=".93" stop-color="#fafafa"/>
+      <stop offset="1" stop-color="#ffffff"/>
+    </linearGradient>
+    <linearGradient id="nigate-dmg-02-badge-enamel" x2="0" y2="1">
+      <stop offset="0" stop-color="#f1f0ef"/>
+      <stop offset=".035" stop-color="#e6e5e5"/>
+      <stop offset=".35" stop-color="#dbdadb"/>
+      <stop offset=".85" stop-color="#c7c7c8"/>
+      <stop offset="1" stop-color="#b9b9bb"/>
+    </linearGradient>
+    <linearGradient id="nigate-dmg-02-badge-enamel-bevel" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".95"/>
+      <stop offset=".16" stop-color="#ffffff" stop-opacity=".46"/>
+      <stop offset=".48" stop-color="#ffffff" stop-opacity=".12"/>
+      <stop offset=".75" stop-color="#85858b" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#494951" stop-opacity=".48"/>
+    </linearGradient>
+    <linearGradient id="nigate-dmg-02-badge-etch" x2="0" y2="1">
+      <stop offset="0" stop-color="#737479"/>
+      <stop offset=".04" stop-color="#838487"/>
+      <stop offset=".64" stop-color="#79797a"/>
+      <stop offset="1" stop-color="#78787a"/>
+    </linearGradient>
+  </defs>
+  <rect x="13" y="93" width="114" height="31" rx="9" fill="#151318" opacity=".36" filter="url(#nigate-dmg-02-badge-soft)"/>
+  <rect x="15" y="108" width="110" height="14" rx="7" fill="#0d0c10" opacity=".36" filter="url(#nigate-dmg-02-badge-fine)"/>
+  <g id="nigate-dmg-02-badge-drive">
+    <path d="M13.2 96.7H126.8V112C126.8 117.8 123 120.7 116.1 120.7H23.9C17 120.7 13.2 117.8 13.2 112Z" fill="url(#nigate-dmg-02-badge-edge)" stroke="#53545a" stroke-width="0.72" opacity="1"/>
+    <path d="M13.2 96.7H126.8V112C126.8 117.8 123 120.7 116.1 120.7H23.9C17 120.7 13.2 117.8 13.2 112Z" fill="url(#nigate-dmg-02-badge-recess)" stroke="none" stroke-width="0" opacity="1"/>
+    <path d="M16 116Q18 120 25 120H115Q122 120 124 116" stroke="#eeeef0" stroke-width=".8" fill="none" opacity=".84"/>
+    <path d="M32 18.2H108Q116.4 18.2 117.5 25.7L126.76 95.1C127.55 101.3 124.1 104.25 117 104.25H23C15.9 104.25 12.45 101.3 13.24 95.1L22.5 25.7Q23.6 18.2 32 18.2Z" transform="translate(0 1.5)" opacity=".64" fill="#4d4d54" filter="url(#nigate-dmg-02-badge-fine)"/>
+    <path d="M32 18.2H108Q116.4 18.2 117.5 25.7L126.76 95.1C127.55 101.3 124.1 104.25 117 104.25H23C15.9 104.25 12.45 101.3 13.24 95.1L22.5 25.7Q23.6 18.2 32 18.2Z" fill="url(#nigate-dmg-02-badge-silver)" stroke="#8c8d93" stroke-width="0.96" opacity="1"/>
+    <path d="M32 18.2H108Q116.4 18.2 117.5 25.7L126.76 95.1C127.55 101.3 124.1 104.25 117 104.25H23C15.9 104.25 12.45 101.3 13.24 95.1L22.5 25.7Q23.6 18.2 32 18.2Z" fill="url(#nigate-dmg-02-badge-brushed)" stroke="url(#nigate-dmg-02-badge-rim)" stroke-width="0.64" opacity="1"/>
+    <path d="M16 100.8Q18 103.4 24 103.4H116Q122 103.4 124 100.8" stroke="white" fill="none" stroke-width=".74" opacity=".95"/>
+  </g>
+  <g id="nigate-dmg-02-badge-download">
+    <path d="M65.4 43.4H74.6Q78 43.4 78 46.8V62.1H88.4C91.7 62.1 93.1 65.2 90.6 67.7L73 84.1Q70 86.7 67 84.1L49.4 67.7C46.9 65.2 48.3 62.1 51.6 62.1H62V46.8Q62 43.4 65.4 43.4Z" fill="white" opacity=".76" transform="translate(0 1)"/>
+    <path d="M65.4 43.4H74.6Q78 43.4 78 46.8V62.1H88.4C91.7 62.1 93.1 65.2 90.6 67.7L73 84.1Q70 86.7 67 84.1L49.4 67.7C46.9 65.2 48.3 62.1 51.6 62.1H62V46.8Q62 43.4 65.4 43.4Z" fill="url(#nigate-dmg-02-badge-etch)" stroke="#727377" stroke-width=".54"/>
+  </g>
+  <rect x="85.00" y="80.80" width="36" height="36" rx="8.64" fill="#121018" opacity=".27" filter="url(#nigate-dmg-02-badge-soft)"/>
+  <rect x="85.00" y="78.75" width="36" height="36" rx="8.64" fill="#18171e" opacity=".2" filter="url(#nigate-dmg-02-badge-fine)"/>
+  <g id="nigate-dmg-02-badge-tile">
+    <g transform="translate(103 95.5) scale(0.02183936) translate(-1024 -1024)">
+      <path fill="url(#nigate-dmg-02-badge-enamel)" stroke="url(#nigate-dmg-02-badge-enamel-bevel)" stroke-width="14" d="M 412.732 258.429 C 504.551 198.553 677.135 200 783.902 199.645 L 1013.64 199.5 L 1250.84 199.563 C 1370.08 199.846 1547.72 196.163 1648.98 266.818 C 1658.07 270.366 1668.52 278.944 1676.62 284.801 C 1733.32 325.894 1778.05 381.339 1806.22 445.438 C 1851.63 548.9 1848.18 686.745 1848.28 798.021 L 1848.29 1016.63 L 1848.31 1243.96 C 1848.3 1345.58 1851.21 1487.72 1814.2 1583.03 C 1806.5 1603.3 1797.08 1622.88 1786.05 1641.55 L 1779.04 1653.67 C 1750.21 1696.98 1733.08 1715.2 1694.77 1749.5 C 1690.58 1752.59 1686.26 1755.69 1682.15 1758.87 C 1634.9 1795.39 1584.85 1816.57 1526.86 1830.08 L 1524.08 1829.95 C 1519.15 1832.05 1512.24 1833.08 1506.85 1834.05 C 1427.17 1848.35 1346.15 1848.19 1265.5 1848.23 L 1084.38 1848.26 L 739.572 1848.15 C 719.858 1848.26 700.144 1847.98 680.441 1847.3 C 673.426 1847.02 651.752 1845.48 645.484 1845.89 C 635.573 1844.17 613.235 1843.35 601.225 1842.12 C 565.324 1838.46 495.221 1828.41 462.814 1812.79 C 458.92 1812.17 442.122 1804.6 437.62 1802.64 C 432.879 1799.58 424.862 1795.96 419.679 1793.32 C 363.2 1764.51 319.12 1722.51 281.392 1672.13 C 279.752 1668.79 265.87 1648.18 262.534 1642.7 C 257.482 1633.76 252.679 1624.68 248.129 1615.48 C 196.771 1510.51 199.987 1365.2 199.951 1250.25 L 199.94 1036.69 L 199.89 804.939 C 199.884 697.171 197.199 575.896 230.946 472.603 C 257.807 390.39 334.311 296.901 412.732 258.429 z"/>
+    </g>
+  </g>
+  <g id="nigate-dmg-02-badge-usb" transform="translate(103 95.5) scale(0.02187210) translate(-1024 -1024)">
+    <path fill="rgb(225,22,22)" fill-rule="evenodd" d="M 1162.14 485.144 C 1185.48 482.56 1195.29 488.144 1211.4 503.968 L 1449.65 742.222 L 1517.52 809.967 C 1537.08 829.449 1562.93 847.898 1563.34 876.47 C 1563.71 902.149 1544.01 917.322 1527.58 933.667 L 1493.36 967.892 L 1363.29 1097.96 C 1373.75 1106.48 1390.41 1123.81 1400.54 1133.77 C 1390.11 1142.85 1377.15 1156.42 1367.1 1166.46 L 1311.05 1222.52 L 1137.63 1396.02 C 1050.75 1483.05 1010.26 1533.83 884.782 1558.98 C 874.075 1560.7 863.291 1561.89 852.467 1562.55 C 550.431 1580.65 374.609 1241.86 560.16 1005.19 C 575.736 985.32 595.238 967.003 613.131 949.169 L 679.367 883.068 L 830.614 731.814 C 856.156 706.298 890.775 673.598 914.534 647.168 C 922.862 657.396 940.403 674.514 950.217 684.843 L 1079.79 555.368 L 1115.71 519.337 C 1130.37 504.599 1141.19 490.284 1162.14 485.144 z
+      M 1171.22 601.883 C 1177.63 607.238 1193.22 623.688 1199.89 630.374 L 1259.3 689.819 L 1446.46 876.957 C 1396.25 924.757 1343.87 978.522 1294.72 1027.87 C 1291.05 1026.46 1241.61 975.833 1234.41 968.625 L 1096.68 830.658 C 1071.79 805.708 1045.23 778.028 1019.71 753.998 C 1038.35 736.803 1058.24 715.701 1076.28 697.478 L 1171.22 601.883 z
+      M 1313.5 803.711 C 1316.69 805.239 1375.4 866.164 1382.87 873.734 C 1374.27 880.875 1363.26 892.418 1355.21 900.465 C 1341.23 914.255 1327.45 928.234 1313.85 942.398 L 1272.75 900.981 C 1264.19 892.38 1253.7 881.306 1244.68 873.756 C 1267.76 850.546 1290.7 827.198 1313.5 803.711 z
+      M 1174.14 665.646 C 1177.63 668.009 1191.77 682.356 1195.54 685.988 C 1212.06 701.876 1228.09 718.807 1245.03 734.281 C 1222.31 754.829 1197.23 780.497 1175.29 802.354 C 1171.93 801.231 1113.63 742.106 1105.34 734.035 C 1108.95 731.339 1112.91 727.474 1116.08 724.256 C 1135.29 704.715 1155.52 685.716 1174.14 665.646 z
+      M 824.71 1072.83 C 906.183 1071.23 973.531 1135.97 975.128 1217.45 C 976.726 1298.92 911.968 1366.26 830.495 1367.85 C 749.037 1369.43 681.714 1304.69 680.117 1223.23 C 678.519 1141.78 743.253 1074.44 824.71 1072.83 z
+      M 821.662 1171.87 C 848.254 1168.59 872.522 1187.35 876.037 1213.91 C 879.552 1240.47 860.999 1264.9 834.469 1268.65 C 807.611 1272.44 782.814 1253.61 779.256 1226.72 C 775.698 1199.83 794.743 1175.2 821.662 1171.87 z"/>
+  </g>
+</svg>

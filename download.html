@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <script src="./assets/js/i18n.js" data-auto-lang defer></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-regular.css" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="./assets/css/visitors.css">
+    <script src="./assets/js/visitors.js" defer></script>
+    <title>Nigate for macOS</title>
+    <link rel="icon" type="image/svg+xml" sizes="any" href="./assets/images/icons/favicon.svg">
+    <script>
+      const root = document.documentElement;
+      root.dataset.wallpaper = 'default';
+      try {
+        const wallpaper = localStorage.getItem('nigate-wallpaper');
+        if (wallpaper === '心欲吶喊.jpg') {
+          const image = new Image();
+          image.onload = () => {
+            root.style.setProperty('--wallpaper', `url("${image.src}")`);
+            root.dataset.wallpaper = wallpaper;
+          };
+          image.src = `./assets/wallpapers/${encodeURIComponent(wallpaper)}`;
+        }
+        const theme = localStorage.getItem('nigate-theme');
+        const dark = theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      } catch {}
+    </script>
+    <style>
+      :root { color-scheme: light dark; font: 1rem/1.6 system-ui, sans-serif; }
+      html { min-height: 100%; background: #fff; }
+      html[data-theme='light'] { color-scheme: light; color: #24292f; }
+      html[data-theme='dark'] { color-scheme: dark; color: #f5f8ff; }
+      html::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background: var(--wallpaper, url('./assets/wallpapers/macOS 極簡白色桌布.webp')) center / cover no-repeat;
+      }
+      html[data-theme='dark'][data-wallpaper='default']::before { filter: brightness(.3) saturate(.82) contrast(1.04); }
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: transparent; }
+    </style>
+    <!-- Shared with the same-document download view on the homepage. -->
+    <style id="download-style">
+      #download-page { padding: 2rem 1rem; text-align: center; overflow-wrap: anywhere; font: 1rem/1.6 'LXGW WenKai', '霞鹜文楷', 'Kaiti SC', 'Kaiti TC', KaiTi, serif; }
+      #download-page h1 { margin: .25rem 0; font-size: 1.6rem; letter-spacing: -.02em; }
+      #download-page p { margin: 1rem 0; }
+      #download-page a { color: var(--page-link, #0969da); text-underline-offset: .2em; }
+      html[data-theme='dark'] #download-page a { color: var(--page-link, #58a6ff); }
+      #download-page #file:not([hidden]) {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: .55rem;
+        padding: .65rem 1.25rem;
+        border: 1px solid #a6a6a6;
+        border-radius: .75rem;
+        background: #000;
+        color: #fff;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      #download-page #file:not([hidden]):hover { background: #242424; }
+      #download-page .action-icon { width: 1.15em; height: 1.15em; flex: 0 0 auto; }
+      #download-page .return-links { display: flex; justify-content: center; flex-wrap: wrap; gap: .65rem; margin-top: 1.25rem; }
+      #download-page .return-links a {
+        display: inline-flex;
+        align-items: center;
+        gap: .45rem;
+        padding: .45rem .85rem;
+        border: 1px solid rgba(100, 110, 120, .45);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, .82);
+        color: #24292f;
+        font-weight: 600;
+        text-decoration: none;
+        backdrop-filter: blur(10px);
+      }
+      #download-page .return-links a:hover { background: rgba(255, 255, 255, .96); }
+      html[data-theme='dark'] #download-page .return-links a { background: rgba(20, 25, 34, .82); color: #f5f8ff; border-color: rgba(255, 255, 255, .35); }
+      html[data-theme='dark'] #download-page .return-links a:hover { background: rgba(20, 25, 34, .96); }
+      #nigate-home ~ #download-page {
+        display: grid;
+        place-items: center;
+        min-height: calc(100dvh - 120px - env(safe-area-inset-bottom, 0px));
+        box-sizing: border-box;
+        padding-top: 5rem;
+      }
+      html[data-wallpaper-tone='dark'] #download-page > div {
+        padding: clamp(1rem, 4vw, 2rem);
+        border-radius: 28px;
+        background: var(--page-surface);
+        box-shadow: var(--page-shadow);
+        -webkit-backdrop-filter: blur(18px);
+        backdrop-filter: blur(18px);
+      }
+      html.is-immersive #download-page { visibility: hidden; }
+    </style>
+  </head>
+  <body>
+    <main id="download-page">
+      <div>
+        <img id="brand-icon" src="./assets/images/icons/nigate.svg" alt="" width="96" height="96">
+        <h1>Nigate for macOS</h1>
+        <p id="message" role="status"></p>
+        <a id="file" target="_blank" rel="noopener noreferrer" hidden><svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><span id="file-name"></span></a>
+        <p><a id="release" href="https://github.com/hoochanlon/Free-NTFS-for-Mac/releases/latest" target="_blank" rel="noopener noreferrer">在 GitHub 查看最新版本</a></p>
+        <nav class="return-links" aria-label="页面导航">
+          <a id="website" href="https://hoochanlon.github.io/Free-NTFS-for-Mac/"><svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg><span id="website-label">返回官网</span></a>
+          <a id="project" href="https://github.com/hoochanlon/Free-NTFS-for-Mac" target="_blank" rel="noopener noreferrer"><svg class="action-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.08c-3.1.67-3.76-1.32-3.76-1.32-.5-1.29-1.24-1.63-1.24-1.63-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15 1 .1.66 2.62 3.8 1.87.1-.72.39-1.22.7-1.5-2.47-.28-5.07-1.24-5.07-5.5 0-1.22.44-2.21 1.15-2.99-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.05 1.14a10.6 10.6 0 0 1 5.55 0c2.11-1.44 3.04-1.14 3.04-1.14.61 1.54.23 2.68.12 2.96.71.78 1.14 1.77 1.14 2.99 0 4.27-2.6 5.21-5.08 5.49.4.35.75 1.02.75 2.06v3.07c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/></svg><span id="project-label">返回项目主页</span></a>
+        </nav>
+      </div>
+    </main>
+    <script type="module">
+      import { showDownload } from './assets/js/download.js';
+      showDownload(document.getElementById('download-page'), await window.NigateI18n);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,2 @@
+"NSAppleEventsUsageDescription" = "Nigate 需要控制「終端機」來安裝所需的軟體。";
+"NSRemovableVolumesUsageDescription" = "Nigate 需要存取卸除式磁碟，以便卸載 NTFS 卷宗，再以讀寫模式重新掛載。";

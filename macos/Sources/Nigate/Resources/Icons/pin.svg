@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <g transform="rotate(45 12 12)">
+    <path fill="#A3ACB8" d="M13 15 V23 Q13 24.5 12 26 Q11 24.5 11 23 V15 Z"/>
+    <path fill="#FF383C" d="M8 2 H16 A1.5 1.5 0 0 1 16 5 H15.5 L16 10
+      C16 11.5 19 12 19 15 Q19 16 18 16 H6 Q5 16 5 15
+      C5 12 8 11.5 8 10 L8.5 5 H8 A1.5 1.5 0 0 1 8 2 Z"/>
+  </g>
+</svg>
