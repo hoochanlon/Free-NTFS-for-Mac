@@ -120,10 +120,6 @@ html:has(> body > .page-wallpaper)::before {
   content: none;
 }
 
-html[data-wallpaper-tone='dark']::before {
-  background-image: var(--wallpaper-shade), var(--wallpaper);
-}
-
 /* 切换壁纸时叠加新图，用透明度交叉淡化，避免背景瞬间跳变。 */
 .page-wallpaper {
   position: fixed;
@@ -142,19 +138,6 @@ html[data-wallpaper-tone='dark']::before {
 html[data-theme='dark'][data-wallpaper='default']::before,
 html[data-theme='dark'] .page-wallpaper[data-scene='default'] {
   filter: brightness(.3) saturate(.82) contrast(1.04);
-}
-
-/* 首屏与切换层使用同一渐变，工具栏就绪时不改变画面明暗。 */
-html[data-theme='dark'] {
-  --wallpaper-tint: 9 14 23;
-}
-
-html {
-  --tint: var(--wallpaper-tint, 255 255 255);
-  --wallpaper-shade: linear-gradient(90deg,
-    rgb(var(--tint) / .18) calc(50% - 50rem),
-    rgb(var(--tint) / .75) calc(50% - 20rem) calc(50% + 20rem),
-    rgb(var(--tint) / .18) calc(50% + 50rem));
 }
 
 .page-wallpaper:not([data-scene='default'])::before {
@@ -640,6 +623,7 @@ html.is-immersive .wallpaper-picker {
   object-fit: cover;
 }
 
+body:not(.has-cd-player) .wallpaper-focus,
 .theme-toggle-wrap > button[hidden] {
   display: none;
 }

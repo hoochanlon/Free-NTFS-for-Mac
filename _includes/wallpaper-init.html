@@ -35,3 +35,17 @@
     return { choices, key, url, apply, initialFile: file };
   })();
 </script>
+<style>
+  /* 首页和独立下载页共用整幅壁纸的渐变，正文无需单独铺底。 */
+  html {
+    --wallpaper-tint: 255 255 255;
+    --wallpaper-shade: linear-gradient(90deg,
+      rgb(var(--wallpaper-tint) / .18) calc(50% - 50rem),
+      rgb(var(--wallpaper-tint) / .75) calc(50% - 20rem) calc(50% + 20rem),
+      rgb(var(--wallpaper-tint) / .18) calc(50% + 50rem));
+  }
+  html[data-theme='dark'] { --wallpaper-tint: 9 14 23; }
+  html[data-wallpaper-tone='dark']::before {
+    background-image: var(--wallpaper-shade), var(--wallpaper);
+  }
+</style>
