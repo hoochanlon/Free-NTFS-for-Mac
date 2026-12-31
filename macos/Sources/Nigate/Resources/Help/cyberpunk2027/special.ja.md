@@ -34,7 +34,7 @@
 >
 > お相手はあんたらのダチ、街の風来坊、地下鉄のガラクタ拾い、無法者にして一人のエッジランナー、山田太郎だ。さあ、夢を追うこの街の新しい一日、俺と一緒に始めようぜ！」
 <figcaption>電波の発信元：[{icon:bilibili} 小资历频道 · Bilibili ↗](https://www.bilibili.com/video/BV1JkCez9EVN/)<br>放送原稿は元の動画から引用し、パーソナリティの自己紹介のみ変更しました。</figcaption>
-<figcaption>関連動画：[{icon:youtube-1} 『岸はどこにあるのか』 · YouTube ↗](https://www.youtube.com/watch?v=AT5wV8r65mk)</figcaption>
+<figcaption>関連動画：[{icon:youtube-1} 岸はどこにあるのか · YouTube ↗](https://www.youtube.com/watch?v=AT5wV8r65mk)</figcaption>
 
 #### SAMURAI（般若の面、街の片隅からの怒り） <!-- toc: SAMURAI -->
 
@@ -316,9 +316,9 @@ Kはバーチャルな恋人ジョイを失ったばかりだ。巨大なホロ�
 ![](cyberpunk2027/figures/david/life-01.jpg)
 ![](cyberpunk2027/figures/david/life-02.jpg)
 ![](cyberpunk2027/figures/david/life-03.jpg)
-![](cyberpunk2027/figures/david/life-04.jpg)
-![](cyberpunk2027/figures/david/life-05.jpg)
-![](cyberpunk2027/figures/david/life-06.jpg)
+<img src="cyberpunk2027/figures/david/life-04.jpg" data-crossfade="cyberpunk2027/figures/david/life-11.jpg" alt="" />
+<img src="cyberpunk2027/figures/david/life-05.jpg" data-crossfade="cyberpunk2027/figures/david/life-10.jpg | cyberpunk2027/figures/david/life-13.jpg" alt="" />
+<img src="cyberpunk2027/figures/david/life-06.jpg" data-crossfade="cyberpunk2027/figures/david/life-12.jpg" alt="" />
 ![](cyberpunk2027/figures/david/life-07.jpg)
 ![](cyberpunk2027/figures/david/life-08.jpg)
 <img src="cyberpunk2027/figures/david/life-09.jpg" alt="" data-preview-note="こんな宣伝を作れること自体、事態がいかに深刻かを物語っている。人々の苦労や痛みなど、まるで考えていない。いや、そもそも彼らの目には、もう人々の姿など映っていないのだ……" />
@@ -331,9 +331,10 @@ Kはバーチャルな恋人ジョイを失ったばかりだ。巨大なホロ�
     一部の画像の出典：Bilibili 投稿者 [{icon:bilibili} @小克莱哟 ↗](https://space.bilibili.com/360245186)
 
     以下の動画のコメント欄で視聴者が共有した画像も使用しています。
-    [{icon:bilibili}「赛博朋克：大卫，你太依赖“使俺胃舒坦”了」↗](https://www.bilibili.com/video/BV1A3yNzjEVt)
-    [{icon:bilibili}「夜之城没有活着的传奇单王」↗](https://www.bilibili.com/video/BV1AEk6zrEiP)
-    [{icon:bilibili}「赛博朋克2077疯狂努力跑外卖摇奶茶一定可以爬上荒坂塔顶层」↗](https://www.bilibili.com/video/BV1ttUvzDEYN)
+    [{icon:bilibili} 赛博朋克：大卫，你太依赖“使俺胃舒坦”了 ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)
+    [{icon:bilibili} 夜之城没有活着的传奇单王 ↗](https://www.bilibili.com/video/BV1AEk6zrEiP)
+    [{icon:bilibili} 赛博朋克2077疯狂努力跑外卖摇奶茶一定可以爬上荒坂塔顶层 ↗](https://www.bilibili.com/video/BV1ttUvzDEYN)
+    [{icon:bilibili} 外卖黑钻可以优先送 ↗](https://www.bilibili.com/video/BV1r34Z6NEuW)
 
 #### ナイトシティ最年少の伝説に乾杯
 
@@ -481,7 +482,7 @@ AIは現実から切り離され、宙に浮いているわけではない。動
 
     撮影所の内外で、エキストラや職人、地元の村人、小さな店の店主など十数万人が撮影隊を相手に生計を立てている。ショートドラマ市場が変化し、AIの波が実写撮影にも及ぶなか、仕事の声がかかる回数も稼ぎも変わり、暮らしが揺らぐ。横店とそこに暮らす人々は、再び新たな道を探す岐路に立っている。
 
-    [{icon:bilibili} 『横店の30年――10万人のエキストラ、映像業界の半分、そして小さな町の浮き沈み』↗](https://www.bilibili.com/video/BV1STUfzpEX4)
+    [{icon:bilibili} 横店の30年――10万人のエキストラ、映像業界の半分、そして小さな町の浮き沈み ↗](https://www.bilibili.com/video/BV1STUfzpEX4)
 
 > [!POEM]
 > 僕は鉄でできた月をひとつ呑み込んだ
@@ -500,7 +501,7 @@ AIは現実から切り離され、宙に浮いているわけではない。動
 
 ### エンディング5：ソ連、日常のほころびから帝国の崩壊へ
 
-この結末には、[{icon:youtube-1} 『ソ連崩壊前の七つの兆し』↗](https://www.youtube.com/watch?v=vt-DQsFtYeY) を見て感じたことを綴った。書くにあたっては、BBCニュース中国語版の報道 [{icon:bbc-news} 『「上岸」──中国の大卒者一千万人の就職活動』↗](https://www.youtube.com/watch?v=4QO1Io4IrOE) からも着想を得た。
+この結末には、[{icon:youtube-1} 「ソ連崩壊前の七つの兆し」↗](https://www.youtube.com/watch?v=vt-DQsFtYeY) を見て感じたことを綴った。書くにあたっては、BBCニュース中国語版の報道 [{icon:bbc-news} 「『上岸』──中国の大卒者一千万人の就職活動」↗](https://www.youtube.com/watch?v=4QO1Io4IrOE) からも着想を得た。
 
 前の結末の題を読み返してみた。「私たちみんなに明るい未来が待っている」。私は「私たち」という言葉で立ち止まった。パンを買うために列に並んでいる人や、履歴書を送って返事を待っている人は、この言葉を聞いて、自分もその中に入っていると思えるだろうか。
 

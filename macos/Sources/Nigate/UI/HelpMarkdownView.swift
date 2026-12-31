@@ -111,11 +111,15 @@ enum HelpImageLayout {
         }
     }
 
+    static func previewImage(named name: String, id: Int, note: String?, prepared: NSImage? = nil) -> HelpPreviewImage? {
+        guard let url = url(for: name), let image = prepared ?? NSImage(contentsOf: url),
+              image.size.width > 0, image.size.height > 0 else { return nil }
+        return HelpPreviewImage(id: id, url: url, image: image, previewNote: note)
+    }
+
     static func previewImages(_ slides: [HelpSlide], prepared: [String: NSImage] = [:]) -> [HelpPreviewImage] {
         slides.enumerated().compactMap { index, slide in
-            guard let url = url(for: slide.name), let image = prepared[slide.name] ?? NSImage(contentsOf: url),
-                  image.size.width > 0, image.size.height > 0 else { return nil }
-            return HelpPreviewImage(id: index, url: url, image: image, previewNote: slide.previewNote)
+            previewImage(named: slide.name, id: index, note: slide.previewNote, prepared: prepared[slide.name])
         }
     }
 
@@ -757,9 +761,14 @@ private struct HelpBlockView: View {
                                 ForEach(rows[index]) { item in
                                     let size = CGSize(width: rowHeight * item.ratio, height: rowHeight)
                                     let thumbnail = imageContent(url: item.url, image: item.image, size: size)
-                                    let alt = accessibilityAlt(slides[item.id].alt)
-                                    HelpImageThumbnail(image: thumbnail, alt: alt) {
-                                        preview.present(item, in: images)
+                                    let slide = slides[item.id]
+                                    let frames = slide.crossfadeImages.compactMap { name in
+                                        HelpImageLayout.previewImage(named: name, id: item.id, note: slide.previewNote)
+                                    }
+                                    HelpImageThumbnail(image: thumbnail, alt: accessibilityAlt(slide.alt), crossfadeFrames: frames) { frame in
+                                        // 同一格的各帧共用预览位置，不改变前后翻图的顺序。
+                                        let current = frame ?? item
+                                        preview.present(current, in: images.map { $0.id == item.id ? current : $0 })
                                     }
                                 }
                             }

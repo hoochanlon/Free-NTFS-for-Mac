@@ -349,6 +349,25 @@ extension HelpMarkdownParserTests {
         XCTAssertTrue(index.search("image-grid").matches.isEmpty)
     }
 
+    func testGridCrossfadeKeepsOneCellAndDoesNotIndexExtraFrames() throws {
+        let blocks = HelpMarkdownParser.parse("""
+        <!-- image-grid -->
+        ![First](images/first.jpg)
+        <img src="images/base.jpg" alt="Center" data-crossfade="./images/base.jpg | images/Night City.jpg | | ./images/Night City.jpg" data-preview-note="Note" />
+        ![Last](images/last.jpg)
+        <figcaption>Credits</figcaption>
+        """)
+        let block = try XCTUnwrap(blocks.first)
+        guard case let .imageGrid(slides) = block.content else { return XCTFail("Expected a grid") }
+        XCTAssertEqual(slides.map(\.crossfadeImages), [[], ["images/Night City.jpg"], []])
+        XCTAssertTrue(block.crossfadeImages.isEmpty)
+        XCTAssertEqual(slides.first { $0.alt == "Center" }?.previewNote, "Note")
+        let index = HelpSearchIndex(blocks: blocks)
+        XCTAssertTrue(index.search("Night City").matches.isEmpty)
+        XCTAssertEqual(index.search("Center").matches.map(\.part), [.item(1)])
+        XCTAssertEqual(index.search("Credits").matches.map(\.part), [.item(3)])
+    }
+
     func testExplicitImageRowKeepsThreeSlidesAsAnImageRow() {
         let blocks = HelpMarkdownParser.parse("""
         <!-- image-row -->

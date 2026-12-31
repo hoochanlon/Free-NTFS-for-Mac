@@ -16,6 +16,10 @@ figures/david/life-06.jpg
 figures/david/life-07.jpg
 figures/david/life-08.jpg
 figures/david/life-09.jpg
+figures/david/life-10.jpg
+figures/david/life-11.jpg
+figures/david/life-12.jpg
+figures/david/life-13.jpg
 figures/edgerunners 2/Talia Yang.jpg
 figures/endings/arasaka-tower.jpg
 figures/endings/bright-future.jpg

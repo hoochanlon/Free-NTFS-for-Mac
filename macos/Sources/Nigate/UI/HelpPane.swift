@@ -482,21 +482,28 @@ struct HelpOutlineRow: View {
 
     @Environment(\.colorScheme) private var colorScheme
 
+    // 展开分支和目录定位可能在同一帧发生，只动画化颜色、透明度和箭头角度，不插值行的位置。
+    private var selectionMotion: Animation? { reduceMotion ? nil : .easeInOut(duration: 0.2) }
+    private var previewMotion: Animation? { reduceMotion ? nil : .easeOut(duration: 0.1) }
+
     private var rowTitle: some View {
         let title = Text(node.heading.outlineTitle ?? node.heading.title)
         let dark = colorScheme == .dark
-        let opacity = depth == 0 ? 1.0 : 0.8 + (dark ? 0.2 * (previewProgress ?? 0) : 0)
+        let progress = previewProgress ?? 0
+        let opacity = depth == 0 ? 1.0 : 0.8 + (dark ? 0.2 * progress : 0)
         // 应用与系统外观可能不同。保留 SwiftUI 的动态正文色，夜间只叠加少量强调色。
         return title
-            .foregroundStyle(isActive ? Color.accentColor : Color.primary.opacity(opacity))
+            .animation(selectionMotion) { content in
+                content.foregroundStyle(isActive ? Color.accentColor : Color.primary.opacity(opacity))
+            }
             .frame(maxWidth: .infinity, alignment: .leading)
             .overlay(alignment: .leading) {
-                if let progress = previewProgress {
-                    title.foregroundStyle(Color.accentColor)
-                        .opacity(progress * (dark ? 0.32 : 0.85))
-                        .allowsHitTesting(false)
-                        .accessibilityHidden(true)
-                }
+                title.foregroundStyle(Color.accentColor)
+                    .animation(previewMotion) { content in
+                        content.opacity(progress * (dark ? 0.32 : 0.85))
+                    }
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
             }
             .font(.system(size: 13, weight: depth == 0 || isActive ? .medium : .regular))
             .multilineTextAlignment(.leading)
@@ -512,14 +519,14 @@ struct HelpOutlineRow: View {
                         .frame(width: 16, height: 18)
                 } else {
                     Button {
-                        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.16)) {
-                            navigation.toggle(node.id)
-                        }
+                        navigation.toggle(node.id)
                     } label: {
                         Image(systemName: "chevron.right")
                             .font(.system(size: 11, weight: .bold))
                             .foregroundStyle(.secondary)
-                            .rotationEffect(.degrees(isExpanded ? 90 : 0))
+                            .animation(reduceMotion ? nil : .easeInOut(duration: 0.16)) { content in
+                                content.rotationEffect(.degrees(isExpanded ? 90 : 0))
+                            }
                             .frame(width: 16, height: 20)
                             .contentShape(Rectangle())
                     }
@@ -543,7 +550,10 @@ struct HelpOutlineRow: View {
             .padding(.trailing, 4)
             .background {
                 RoundedRectangle(cornerRadius: 7, style: .continuous)
-                    .fill(Color.accentColor.opacity(isActive ? 0.14 : 0))
+                    .fill(Color.accentColor)
+                    .animation(selectionMotion) { content in
+                        content.opacity(isActive ? 0.14 : 0)
+                    }
             }
             .overlay(alignment: .leading) {
                 Capsule()
@@ -551,12 +561,12 @@ struct HelpOutlineRow: View {
                     .frame(width: 2)
                     .padding(.vertical, 6)
                     .padding(.leading, 2)
-                    .opacity(previewProgress.map { 0.3 + 0.5 * $0 } ?? 0)
+                    .animation(previewMotion) { content in
+                        content.opacity(previewProgress.map { 0.3 + 0.5 * $0 } ?? 0)
+                    }
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
             }
-            .animation(reduceMotion ? nil : .easeOut(duration: 0.1), value: previewProgress)
-            .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: isActive)
             .padding(.horizontal, 8)
             .id(node.heading.blockID)
 

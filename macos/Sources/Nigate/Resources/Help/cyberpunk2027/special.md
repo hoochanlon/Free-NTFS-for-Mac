@@ -34,7 +34,7 @@
 >
 > 我是你们的铁哥们 ——  城市流浪汉、地铁拾荒者，法外狂徒，一名边缘行者，张三。和我一起，开启逐梦之城的新一天吧！”
 <figcaption>信号来源：[{icon:bilibili} 小资历频道 · Bilibili ↗](https://www.bilibili.com/video/BV1JkCez9EVN/)<br>广播词引自原视频，仅对主播的自我介绍作了调整。</figcaption>
-<figcaption>延伸观看：[{icon:youtube-1} 《上岸上岸何处是岸》 · YouTube ↗](https://www.youtube.com/watch?v=AT5wV8r65mk)</figcaption>
+<figcaption>延伸观看：[{icon:youtube-1} 上岸上岸何处是岸 · YouTube ↗](https://www.youtube.com/watch?v=AT5wV8r65mk)</figcaption>
 
 #### 武侍乐队（般若鬼面，边缘之怒） <!-- toc: 武侍乐队 -->
 
@@ -316,9 +316,9 @@ K 刚失去虚拟伴侣 Joi。巨幅全息广告里的 Joi 俯身唤他“乔”
 ![](cyberpunk2027/figures/david/life-01.jpg)
 ![](cyberpunk2027/figures/david/life-02.jpg)
 ![](cyberpunk2027/figures/david/life-03.jpg)
-![](cyberpunk2027/figures/david/life-04.jpg)
-![](cyberpunk2027/figures/david/life-05.jpg)
-![](cyberpunk2027/figures/david/life-06.jpg)
+<img src="cyberpunk2027/figures/david/life-04.jpg" data-crossfade="cyberpunk2027/figures/david/life-11.jpg" alt="" />
+<img src="cyberpunk2027/figures/david/life-05.jpg" data-crossfade="cyberpunk2027/figures/david/life-10.jpg | cyberpunk2027/figures/david/life-13.jpg" alt="" />
+<img src="cyberpunk2027/figures/david/life-06.jpg" data-crossfade="cyberpunk2027/figures/david/life-12.jpg" alt="" />
 ![](cyberpunk2027/figures/david/life-07.jpg)
 ![](cyberpunk2027/figures/david/life-08.jpg)
 <img src="cyberpunk2027/figures/david/life-09.jpg" alt="" data-preview-note="他们能做出这样的宣传广告就已经说明问题已经很严重了，他们完全没有考虑人民的艰难与痛苦，&#10;可问题是在他们眼中已经就没有人民了..." />
@@ -331,9 +331,10 @@ K 刚失去虚拟伴侣 Joi。巨幅全息广告里的 Joi 俯身唤他“乔”
     部分配图来自 B 站 UP 主 [{icon:bilibili} @小克莱哟 ↗](https://space.bilibili.com/360245186)
 
     部分配图来自以下视频评论区的网友分享
-    [{icon:bilibili}《赛博朋克：大卫，你太依赖“使俺胃舒坦”了》↗](https://www.bilibili.com/video/BV1A3yNzjEVt)
-    [{icon:bilibili}《夜之城没有活着的传奇单王》↗](https://www.bilibili.com/video/BV1AEk6zrEiP)
-    [{icon:bilibili}《赛博朋克2077疯狂努力跑外卖摇奶茶一定可以爬上荒坂塔顶层》↗](https://www.bilibili.com/video/BV1ttUvzDEYN)
+    [{icon:bilibili} 赛博朋克：大卫，你太依赖“使俺胃舒坦”了 ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)
+    [{icon:bilibili} 夜之城没有活着的传奇单王 ↗](https://www.bilibili.com/video/BV1AEk6zrEiP)
+    [{icon:bilibili} 赛博朋克2077疯狂努力跑外卖摇奶茶一定可以爬上荒坂塔顶层 ↗](https://www.bilibili.com/video/BV1ttUvzDEYN)
+    [{icon:bilibili} 外卖黑钻可以优先送 ↗](https://www.bilibili.com/video/BV1r34Z6NEuW)
 
 #### 致敬夜之城最年轻的传奇
 
@@ -481,7 +482,7 @@ K 刚失去虚拟伴侣 Joi。巨幅全息广告里的 Joi 俯身唤他“乔”
 
     而在这座小镇的片场内外，十几万群演、手艺人、本地村民和小店家靠着剧组过日子。随着短剧市场的变化与 AI 浪潮对真人拍摄的冲击，他们的通告、工钱和生计也跟着起落。如今，横店和这群人又一次走到了重寻出路的关口。
 
-    [{icon:bilibili} 《横店三十年：十万路人甲、半个影视圈，与一座小镇的浮沉》↗](https://www.bilibili.com/video/BV1STUfzpEX4)
+    [{icon:bilibili} 横店三十年：十万路人甲、半个影视圈，与一座小镇的浮沉↗](https://www.bilibili.com/video/BV1STUfzpEX4)
 
 > [!POEM]
 > 我咽下一枚铁做的月亮

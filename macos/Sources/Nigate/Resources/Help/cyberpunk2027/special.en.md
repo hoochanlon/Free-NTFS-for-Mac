@@ -44,7 +44,7 @@
 <img src="cyberpunk2027/figures/samurai/stage.jpg" alt="A leap above the stage: between the spotlights and a sea of faces, a lone silhouette sets Night City’s wild heart ablaze." />
 <img src="cyberpunk2027/figures/samurai/embrace.jpg" alt="An embrace under neon lights: in this brutal city, a moment of tenderness in cool hues is fleeting but real." />
 <img src="cyberpunk2027/figures/samurai/hands.jpg" alt="Hands entwined: fingers close tight around wrists. Cyan melts into pink and violet. Desire builds with each soft moan and quickening breath." />
-<figcaption>1: SAMURAI logo from Cyberpunk 2077 · 2–5: Cyberpunk: Night City Stories</figcaption>
+<figcaption>1: SAMURAI logo from *Cyberpunk 2077* · 2–5: Cyberpunk: Night City Stories</figcaption>
 
 **A rockerboy’s emblem of defiance.** SAMURAI was Johnny Silverhand’s chrome rock band. Their weapon was music, and they turned it on the likes of Arasaka and Militech, megacorps that exploited people and stripped them of their humanity. That mask once stood for what the corps feared most: people at the bottom fighting back against the system.
 
@@ -107,7 +107,7 @@ May David and Lucy make it to the moon together in this world.
 ![A delivery rider lying face up on an electric scooter in the snow](cyberpunk2027/figures/street-reality/snow.jpg)
 ![A notice on a glass door and a union slogan inside](cyberpunk2027/figures/street-reality/notice.jpg)
 ![Four comparisons, including military cyberware and a modified electric scooter](cyberpunk2027/figures/street-reality/comparison.jpg)
-<figcaption>Top left: Behind a delivery rider and a sports car, a sign reads, “The people’s aspirations for a better life are what we strive for.”<br>Top center: In the snow, a delivery rider has collapsed from exhaustion and lies on their back on an electric scooter.<br>Top right: A union slogan promising warmth alongside a sign barring delivery workers (photo from the web, already pixelated in the original).<br>Bottom: Four parallels between Night City in Cyberpunk 2077 and the streets of today.</figcaption>
+<figcaption>Top left: Behind a delivery rider and a sports car, a sign reads, “The people’s aspirations for a better life are what we strive for.”<br>Top center: In the snow, a delivery rider has collapsed from exhaustion and lies on their back on an electric scooter.<br>Top right: A union slogan promising warmth alongside a sign barring delivery workers (photo from the web, already pixelated in the original).<br>Bottom: Four parallels between Night City in *Cyberpunk 2077* and the streets of today.</figcaption>
 
 #### Night City Legends in Real Life
 
@@ -254,7 +254,7 @@ Suffocation, repression, despair, breakdown, frenzy, debauchery, the spotlight, 
 ![](cyberpunk2027/figures/cyberpsychosis/scene-04.jpg)
 ![](cyberpunk2027/figures/cyberpsychosis/scene-05.jpg)
 ![](cyberpunk2027/figures/cyberpsychosis/scene-06.jpg)
-<figcaption>On the brink of a mental breakdown, as cyberpsychosis erupts, lost in erotic braindances that offer no release—all await execution.<br>Stills from Cyberpunk: Edgerunners and Cyberpunk: Edgerunners 2</figcaption>
+<figcaption>On the brink of a mental breakdown, as cyberpsychosis erupts, lost in erotic braindances that offer no release—all await execution.<br>Stills from *Cyberpunk: Edgerunners* and *Cyberpunk: Edgerunners 2*</figcaption>
 
 > [!CHAT-GLITCH-LEFT] @#$%^&*+(!<br>Break the silence. That saves me too.<br>Please stop saving me. Don’t define me.<br>It’s nothing. You’ll understand.<br>!?@#￥%&×
 > [!CHAT-GLITCH-RIGHT] !?@#￥%&×<br>I’m not broken! I can still work!<br>KPIs! Overtime! More! More!<br>Another can of caffeine, another hit of nicotine!<br>Hahaha… Am I on top this time?<br>Don’t move… There’s a fucking red box around your face!<br>Every face! Every face! Every face!<br>…Mom? What are you doing here, too?<br>My mom is… Who am I?....AAAAH<br>.......
@@ -273,7 +273,7 @@ Suffocation, repression, despair, breakdown, frenzy, debauchery, the spotlight, 
 >
 > **The tower wasn’t necessarily mine.**
 
-The Night City we see in Cyberpunk: Edgerunners isn’t a fantasy about some distant future. It’s a portrait of the world we live in, with the logic of late capitalism pushed to its limit. Fredric Jameson saw cyberpunk as the supreme literary expression of late capitalism precisely because it strips human life of everything sacred. Gloria, an ordinary woman, works herself to the bone to put her son through school. When she’s badly injured in a car crash, the Trauma Team crew at the scene refuses to treat her because she isn’t a subscriber. She later dies of her injuries in the hospital. Even her ashes come out of a self-service crematorium. The moment she dies, the system locks her rent and utility accounts. A human life comes down to a stack of bills and past-due notices. Capitalism goes further still, crossing the boundaries of the body into the age of “biocapitalism.” On the job market, having an entirely organic body is practically a disability. Organs and nerves are parts you can swap out and upgrade. When David gets military-grade cyberware, he puts up his central nervous system and the years he has left as collateral. He borrows against his life for a fleeting competitive edge. Just staying alive means signing yourself away for good.
+The Night City we see in *Cyberpunk: Edgerunners* isn’t a fantasy about some distant future. It’s a portrait of the world we live in, with the logic of late capitalism pushed to its limit. Fredric Jameson saw cyberpunk as the supreme literary expression of late capitalism precisely because it strips human life of everything sacred. Gloria, an ordinary woman, works herself to the bone to put her son through school. When she’s badly injured in a car crash, the Trauma Team crew at the scene refuses to treat her because she isn’t a subscriber. She later dies of her injuries in the hospital. Even her ashes come out of a self-service crematorium. The moment she dies, the system locks her rent and utility accounts. A human life comes down to a stack of bills and past-due notices. Capitalism goes further still, crossing the boundaries of the body into the age of “biocapitalism.” On the job market, having an entirely organic body is practically a disability. Organs and nerves are parts you can swap out and upgrade. When David gets military-grade cyberware, he puts up his central nervous system and the years he has left as collateral. He borrows against his life for a fleeting competitive edge. Just staying alive means signing yourself away for good.
 
 Public authority has withdrawn altogether. In its place, megacorporations like Arasaka and Militech have established a new feudal order. They command private armies and enjoy extraterritorial rights. The NCPD and Trauma Team offer different levels of service depending on what you pay. By design, the people at the bottom are expendable, not worth saving. The city’s vertical layout sets class divisions in stone. Down below, people never see sunlight. They live on synthetic food and dodge stray bullets. Up above, there’s sunshine, real meat, technology that extends your life, even a way out to the moon. The price of the hardware you need for school puts education out of reach, too. For a poor kid, even a pirated chip comes at a terrible cost. Trying to get ahead on your own only destroys you. Three times David draws near Arasaka Tower. In the end, the corporation’s forces crush him without breaking a sweat. The way up was sealed off long ago.
 
@@ -289,15 +289,15 @@ Presenting: Mirage City, Where Dreams Shatter
 
 When labor serves only to keep us alive, it alienates us from our species-being. It torments the body and crushes the spirit. Such labor is forced, not voluntary. Flesh-and-blood human beings must submit to the abstract demands of the production process: when the machine speeds up, the workers have to speed up with it. A person becomes a cog in the machine, a mere appendage to it. Capitalists judge work by one measure alone: how much gets done in a given time. In this way, the alienation of labor leads to the alienation of human beings.
 
-Workers are treated not only as disposable supplies, easily replaced, but also as lambs led to the slaughter. Driven along by the vast machinery of capitalism, they are reduced to means of production, tools for capitalists to make money in an economy based on private property. Modern Times is about precisely this conflict between private enterprise and the human pursuit of happiness in the industrial age. The Tramp goes mad, smashes up the factory, throws everything into disarray and smiles for the first time in ages. In that moment, it’s suddenly hard to tell who’s truly human.
+Workers are treated not only as disposable supplies, easily replaced, but also as lambs led to the slaughter. Driven along by the vast machinery of capitalism, they are reduced to means of production, tools for capitalists to make money in an economy based on private property. *Modern Times* is about precisely this conflict between private enterprise and the human pursuit of happiness in the industrial age. The Tramp goes mad, smashes up the factory, throws everything into disarray and smiles for the first time in ages. In that moment, it’s suddenly hard to tell who’s truly human.
 
 <img src="cyberpunk2027/figures/cinema/modern-times.jpg" alt="Still from Modern Times" />
-<figcaption>In Modern Times (1936), the Tramp, played by Charlie Chaplin, is pulled into the gears of a machine.</figcaption>
+<figcaption>In *Modern Times* (1936), the Tramp, played by Charlie Chaplin, is pulled into the gears of a machine.</figcaption>
 
 K has just lost his virtual companion, Joi. In a giant holographic ad, Joi leans down and calls him “Joe” — the name he thought she’d chosen just for him. Humans made K’s body, implanted his memories, and even wrote the code for the woman closest to him. Even the name he took as a sign of Joi’s love might be a lie. He does the work humans won’t do and endures their cruelty and contempt. But in these last moments of my life, the snow falling on my face is real. What I feel is real. I am truly myself.
 
 <img src="cyberpunk2027/figures/cinema/blade-runner-k.jpg" alt="Blade Runner K" />
-<figcaption>In Blade Runner 2049 (2017), K recognizes his lost love Joi’s face in a holographic ad.</figcaption>
+<figcaption>In *Blade Runner 2049* (2017), K recognizes his lost love Joi’s face in a holographic ad.</figcaption>
 
 <!-- reveal-on-hover -->
 What would it take to prove I’m truly alive? What does this world mean to me, and what do I mean to it? What does it even mean to be “me”?
@@ -316,24 +316,25 @@ There are no living legends in Night City. In the end, every legend lends their 
 ![](cyberpunk2027/figures/david/life-01.jpg)
 ![](cyberpunk2027/figures/david/life-02.jpg)
 ![](cyberpunk2027/figures/david/life-03.jpg)
-![](cyberpunk2027/figures/david/life-04.jpg)
-![](cyberpunk2027/figures/david/life-05.jpg)
-![](cyberpunk2027/figures/david/life-06.jpg)
+<img src="cyberpunk2027/figures/david/life-04.jpg" data-crossfade="cyberpunk2027/figures/david/life-11.jpg" alt="" />
+<img src="cyberpunk2027/figures/david/life-05.jpg" data-crossfade="cyberpunk2027/figures/david/life-10.jpg | cyberpunk2027/figures/david/life-13.jpg" alt="" />
+<img src="cyberpunk2027/figures/david/life-06.jpg" data-crossfade="cyberpunk2027/figures/david/life-12.jpg" alt="" />
 ![](cyberpunk2027/figures/david/life-07.jpg)
 ![](cyberpunk2027/figures/david/life-08.jpg)
 <img src="cyberpunk2027/figures/david/life-09.jpg" alt="" data-preview-note="The very fact that they could make an ad like this shows how bad things have gotten. They gave no thought to the hardships and pain people face. The trouble is, they stopped seeing the people long ago…" />
 <figcaption>Sources[^david-grid]</figcaption>
 
-[^david-grid]: All anime stills are from Cyberpunk: Edgerunners.
+[^david-grid]: All anime stills are from *Cyberpunk: Edgerunners*.
 
     The poem in the images is by [@不世出的作词家](https://space.bilibili.com/398389415).
 
     Some images are from Bilibili creator [{icon:bilibili} @小克莱哟 ↗](https://space.bilibili.com/360245186).
 
     Viewers shared other images in the comments on these videos:
-    [{icon:bilibili} 《赛博朋克：大卫，你太依赖“使俺胃舒坦”了》 ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)
-    [{icon:bilibili} 《夜之城没有活着的传奇单王》 ↗](https://www.bilibili.com/video/BV1AEk6zrEiP)
-    [{icon:bilibili} 《赛博朋克2077疯狂努力跑外卖摇奶茶一定可以爬上荒坂塔顶层》 ↗](https://www.bilibili.com/video/BV1ttUvzDEYN)
+    [{icon:bilibili} 赛博朋克：大卫，你太依赖“使俺胃舒坦”了 ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)
+    [{icon:bilibili} 夜之城没有活着的传奇单王 ↗](https://www.bilibili.com/video/BV1AEk6zrEiP)
+    [{icon:bilibili} 赛博朋克2077疯狂努力跑外卖摇奶茶一定可以爬上荒坂塔顶层 ↗](https://www.bilibili.com/video/BV1ttUvzDEYN)
+    [{icon:bilibili} 外卖黑钻可以优先送 ↗](https://www.bilibili.com/video/BV1r34Z6NEuW)
 
 #### A Toast to Night City’s Youngest Legend
 
@@ -369,7 +370,7 @@ Maine wanted you to have a life of your own, not one swallowed up by his legacy 
 By then, Lucy had long since stopped dreaming of the moon. She dreamed of you, of quiet days together.
 
 <img src="cyberpunk2027/figures/lucy-and-david/moon-braindance.jpg" data-crossfade="cyberpunk2027/figures/lucy-and-david/moonlit-kiss.jpg | cyberpunk2027/figures/lucy-and-david/lucy-on-moon.jpg" alt="Lucy and David on the Moon in a braindance, their kiss in the moonlight outside Arasaka Tower, and Lucy alone on the Moon" />
-<figcaption>In a braindance, Lucy took you to the Moon. In the moonlight outside Arasaka Tower, she brought you back with a kiss.<br>Later, she made it to the Moon for real. The sun was just as hot, but you were no longer beside her.<br>Stills from episodes 2 and 10 of Cyberpunk: Edgerunners.<br>[{icon:bilibili} 重看《赛博朋克：边缘行者》｜瓶子君152 ↗](https://www.bilibili.com/video/BV1xpX5BEEE7)</figcaption>
+<figcaption>In a braindance, Lucy took you to the Moon. In the moonlight outside Arasaka Tower, she brought you back with a kiss.<br>Later, she made it to the Moon for real. The sun was just as hot, but you were no longer beside her.<br>Stills from episodes 2 and 10 of *Cyberpunk: Edgerunners*.<br>[{icon:bilibili} 重看《赛博朋克：边缘行者》｜瓶子君152 ↗](https://www.bilibili.com/video/BV1xpX5BEEE7)</figcaption>
 
 <!-- stay-at-your-house -->
 <figcaption>The sun was just as hot.</figcaption>
@@ -418,7 +419,7 @@ On whose backs is this prosperity built? For whom does the bell toll? Let this b
 <img src="cyberpunk2027/figures/endings/arasaka-tower.jpg" alt="Johnny Silverhand and the rebels open fire on Arasaka Tower." />
 <img src="cyberpunk2027/figures/endings/night-city.jpg" alt="In Night City, the neon sign for ‘Ruin’ outshines every dream." />
 <img src="cyberpunk2027/figures/endings/city-fire.jpg" alt="The city’s glitter is a mirage, but the fire we lit is real." />
-<figcaption>The first image is from Cyberpunk 2077 (2020). The other two are stills from the Update 2.5 launch trailer.</figcaption>
+<figcaption>The first image is from *Cyberpunk 2077* (2020). The other two are stills from the Update 2.5 launch trailer.</figcaption>
 
 ### Ending 2: Tears in Rain Monologue
 
@@ -432,7 +433,7 @@ Tears mingle with rain. There’s no telling which drops are tears and which are
 > I've seen things you people wouldn't believe. Attack ships on fire off the shoulder of Orion. I watched C-beams glitter in the dark near the Tannhäuser Gate. All those moments will be lost in time, like tears in rain. Time to die.
 >
 > —— Roy Batty
-<figcaption>Roy Batty (Rutger Hauer) delivers his final monologue, “Tears in Rain.”<br>Clip from Blade Runner (1982), directed by Ridley Scott.</figcaption>
+<figcaption>Roy Batty (Rutger Hauer) delivers his final monologue, “Tears in Rain.”<br>Clip from *Blade Runner* (1982), directed by Ridley Scott.</figcaption>
 
 ### Ending 3: Fate, the Inescapable Fact of the First Person
 
@@ -449,7 +450,7 @@ It doesn’t hover somewhere outside reality. Every time it runs, it draws on ve
 It’s trained on every account of suffering humanity has left behind. It can reproduce a cry of anguish to perfection and turn out eulogies by the thousand. All it’s doing is stringing words together according to probability. So reality gets a little more absurd and a lot more convenient. The ones who suffer are still pinned inside their own flesh, paying every bit of the real price. The ones watching can now outsource even a token expression of sympathy to a machine. What someone else lives through in flesh and blood comes back as a string of characters, the cost kept in check, no firsthand experience required.
 
 <img src="cyberpunk2027/figures/cinema/blade-runner-rain.jpg" alt="A scene in the rain from Blade Runner 2049" />
-<figcaption>Even the illusion of rain can’t cross the line between what you feel and what I feel.<br>Still from Blade Runner 2049 (2017), directed by Denis Villeneuve.</figcaption>
+<figcaption>Even the illusion of rain can’t cross the line between what you feel and what I feel.<br>Still from *Blade Runner 2049* (2017), directed by Denis Villeneuve.</figcaption>
 
 ### Ending 4: We All Have a Bright Future
 
@@ -498,7 +499,7 @@ From the electronic shackles around our necks<br>to the industrial screws we swa
 
 ### Ending 5: The Soviet Union, from the Breakdown of Daily Life to the Fall of an Empire
 
-I wrote this ending to put into words what stayed with me after watching [{icon:youtube-1} Seven Signs Before the Soviet Union Fell Apart ↗](https://www.youtube.com/watch?v=vt-DQsFtYeY). I also drew inspiration from the BBC News Chinese report [{icon:bbc-news} “Making It Ashore”: Millions of Chinese Graduates Look for Work ↗](https://www.youtube.com/watch?v=4QO1Io4IrOE).
+I wrote this ending to put into words what stayed with me after watching [{icon:youtube-1} “Seven Signs Before the Soviet Union Fell Apart” ↗](https://www.youtube.com/watch?v=vt-DQsFtYeY). I also drew inspiration from the BBC News Chinese report [{icon:bbc-news} “‘Making It Ashore’: Millions of Chinese Graduates Look for Work” ↗](https://www.youtube.com/watch?v=4QO1Io4IrOE).
 
 When I reread the title of the previous ending, “We All Have a Bright Future,” I stopped at the word “we.” Would someone standing in line for bread, or waiting to hear back about a job application, hear that promise and think it was meant for them, too?
 
@@ -554,7 +555,7 @@ These situations differ, and they may not all have the same cause. Together, the
 
 Night City is fictional, but the people hurrying through our city streets are real. They live among us.
 
-My heartfelt thanks to CD PROJEKT RED (CDPR), animation studio TRIGGER, and all the musicians and people who worked behind the scenes on Cyberpunk 2077 and Cyberpunk: Edgerunners. Thank you for taking us into Night City and making sure we remember the ordinary people who live under its neon lights.
+My heartfelt thanks to CD PROJEKT RED (CDPR), animation studio TRIGGER, and all the musicians and people who worked behind the scenes on *Cyberpunk 2077* and *Cyberpunk: Edgerunners*. Thank you for taking us into Night City and making sure we remember the ordinary people who live under its neon lights.
 
 Cyberpunk 2027 is an unofficial fan work based on the game and the series. In this special feature, I’ve borrowed some of their imagery, music, and lore, using the stories of Night City as a starting point to describe the world as I see it. My thanks also go to those who capture everyday life on camera and put it into words. It’s thanks to these images and writings, scattered across the far corners of the internet, that we can step out of the world of cyberpunk and see the Davids and Lucys of our own world.
 

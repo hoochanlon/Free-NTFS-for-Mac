@@ -84,7 +84,7 @@
 
 ### 指南手册：赛博义眼
 
-- `images/cyber-eye.jpg`：换肤截图中展示的早期版本内置背景图取自 Bilibili 用户 @保安队长叶大宝 的视频 [《赛博朋克:边缘配送》小子，你太依赖使俺胃舒坦了【AI整活放映厅】](https://www.bilibili.com/video/BV1pSkmzYE1e) 及其评论区。
+- `images/cyber-eye.jpg`：换肤截图中展示的早期版本内置背景图取自 Bilibili 用户 @保安队长叶大宝 的视频 [《〈赛博朋克:边缘配送〉小子，你太依赖使俺胃舒坦了【AI整活放映厅】》](https://www.bilibili.com/video/BV1pSkmzYE1e) 及其评论区。
 
 ### 特别篇：赛博朋克 2027
 

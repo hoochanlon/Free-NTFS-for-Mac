@@ -218,6 +218,14 @@ extension HelpMarkdownParserTests {
             }
             XCTAssertEqual(story.map(\.name), Self.storyImageGrid, language.rawValue)
             XCTAssertEqual(david.map(\.name), Self.davidLifeGrid, language.rawValue)
+            XCTAssertEqual(david.map(\.crossfadeImages), [
+                [], [], [],
+                [Self.figure("david/life-11.jpg")],
+                [Self.figure("david/life-10.jpg"), Self.figure("david/life-13.jpg")],
+                [Self.figure("david/life-12.jpg")],
+                [], [], []
+            ], language.rawValue)
+            XCTAssertTrue(story.allSatisfy { $0.crossfadeImages.isEmpty }, language.rawValue)
             XCTAssertTrue(story.allSatisfy { !$0.alt.isEmpty }, language.rawValue)
             XCTAssertTrue(david.allSatisfy { $0.alt.isEmpty }, language.rawValue)
             XCTAssertTrue((story + david.dropLast()).allSatisfy { $0.previewNote == nil }, language.rawValue)
@@ -265,8 +273,23 @@ extension HelpMarkdownParserTests {
             XCTAssertTrue(index.search("david-grid").matches.isEmpty, language.rawValue)
             XCTAssertTrue(index.search("@不寻轨迹的风").matches.isEmpty, language.rawValue)
 
+            let animeTitle: String = switch language {
+            case .system, .zhCN: "《赛博朋克：边缘行者》"
+            case .zhTW: "《電馭叛客：邊緣行者》"
+            case .ja: "『サイバーパンク エッジランナーズ』"
+            case .ko: "〈사이버펑크: 엣지러너〉"
+            case .en, .fr, .esMX: "*Cyberpunk: Edgerunners*"
+            case .ptBR: "*Cyberpunk: Mercenários*"
+            case .de: "„Cyberpunk: Edgerunners“"
+            case .ru: "«Киберпанк: Бегущие по краю»"
+            case .uk: "«Кіберпанк: Ті, що біжать по краю»"
+            }
+            let credit = try XCTUnwrap(grid.footnoteGroups.first, language.rawValue)
+            XCTAssertTrue(credit.contains(animeTitle), language.rawValue)
+            let visibleCredit = HelpInlineText.parse(credit).string
+            XCTAssertEqual(index.search(visibleCredit).matches.map(\.part), [.footnote(0)], language.rawValue)
+
             if language == .system || language == .zhCN {
-                XCTAssertEqual(index.search("动画截图均出自《赛博朋克：边缘行者》").matches.map(\.part), [.footnote(0)])
                 XCTAssertEqual(index.search("图中诗作").matches.map(\.part), [.footnote(1)])
                 XCTAssertEqual(index.search("部分配图").matches.map(\.part), [.footnote(2), .footnote(3)])
                 XCTAssertEqual(index.search("评论区的网友分享").matches.map(\.part), [.footnote(3)])
@@ -281,7 +304,8 @@ extension HelpMarkdownParserTests {
                     nil,
                     (title, video),
                     ("夜之城没有活着的传奇单王", davidImageVideo),
-                    ("赛博朋克2077疯狂努力跑外卖摇奶茶一定可以爬上荒坂塔顶层", "https://www.bilibili.com/video/BV1ttUvzDEYN")
+                    ("赛博朋克2077疯狂努力跑外卖摇奶茶一定可以爬上荒坂塔顶层", "https://www.bilibili.com/video/BV1ttUvzDEYN"),
+                    ("外卖黑钻可以优先送", "https://www.bilibili.com/video/BV1r34Z6NEuW")
                 ]
             ]
             for (group, links) in expected.enumerated() {
@@ -296,7 +320,11 @@ extension HelpMarkdownParserTests {
                         XCTAssertFalse(line.isEmpty || line.contains("@") || line.contains("]("), language.rawValue)
                         continue
                     }
-                    XCTAssertTrue(line.contains(label), "\(language.rawValue): \(label)")
+                    if group == 3 {
+                        XCTAssertEqual(line, "[{icon:bilibili} \(label) ↗](\(destination))", language.rawValue)
+                    } else {
+                        XCTAssertTrue(line.contains(label), "\(language.rawValue): \(label)")
+                    }
                     let range = (text.string as NSString).range(of: label)
                     guard range.location != NSNotFound else { continue }
                     let url = text.attribute(.link, at: range.location, effectiveRange: nil) as? URL
@@ -353,7 +381,7 @@ extension HelpMarkdownParserTests {
         let credits = figureFootnoteSize(groups)
         XCTAssertLessThan(short.width, credits.width)
         XCTAssertGreaterThan(credits.height, short.height)
-        XCTAssertLessThan(credits.height, 260, "含三条视频链接的致谢应完整显示，无需滚动")
+        XCTAssertLessThan(credits.height, 260, "含四条视频链接的致谢应完整显示，无需滚动")
     }
 
     @MainActor
@@ -791,7 +819,7 @@ extension HelpMarkdownParserTests {
             XCTAssertEqual(stills.map(\.name), Self.cyberpsychosisSlides, language.rawValue)
             XCTAssertTrue(stills.allSatisfy { $0.alt.isEmpty }, language.rawValue)
             let trailerCaption = try XCTUnwrap(trailers.imageCaption, language.rawValue)
-            let trailerLines = trailerCaption.split(separator: "\n")
+            let trailerLines = HelpInlineText.parse(trailerCaption).string.split(separator: "\n")
             XCTAssertEqual(trailerLines.count, 2, language.rawValue)
             XCTAssertTrue(trailerLines.last?.contains("2") == true, language.rawValue)
             if language == .system || language == .zhCN {
@@ -1054,7 +1082,7 @@ extension HelpMarkdownParserTests {
                 names = slides.map(\.name)
             case let .imageGrid(slides):
                 kind = .grid
-                names = slides.map(\.name)
+                names = slides.flatMap { [$0.name] + $0.crossfadeImages }
             default: return nil
             }
         }

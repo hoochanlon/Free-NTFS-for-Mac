@@ -44,7 +44,7 @@
 <img src="cyberpunk2027/figures/samurai/stage.jpg" alt="Ein Sprung über der Bühne: Zwischen Scheinwerfern und Menschenmeer entfacht eine Silhouette die ganze Wildheit von Night City." />
 <img src="cyberpunk2027/figures/samurai/embrace.jpg" alt="Eine Umarmung im Neonlicht: Zärtlichkeit in kühlen Farben, flüchtig und doch echt in dieser grausamen Stadt." />
 <img src="cyberpunk2027/figures/samurai/hands.jpg" alt="Verschlungene Hände: Finger schließen sich fest um die Handgelenke. Türkisblau, Rosa und Violett verschmelzen. Mit leisem Stöhnen und raschem Atem wächst das Verlangen." />
-<figcaption>1: SAMURAI-Logo aus Cyberpunk 2077 · 2–5: Cyberpunk: Night City Stories</figcaption>
+<figcaption>1: SAMURAI-Logo aus „Cyberpunk 2077“ · 2–5: Cyberpunk: Night City Stories</figcaption>
 
 **Das Zeichen des Widerstands der Rockerboys.** SAMURAI war die Chromerock-Band von Johnny Silverhand. Ihre Waffe war die Musik. Damit stellten sie sich Megakonzernen wie Arasaka und Militech entgegen, die Menschen ausbeuteten und ihnen ihre Menschlichkeit nahmen. Die Maske stand einst für das, was die Konzerne am meisten fürchteten: dass sich die ganz unten gegen das System auflehnen.
 
@@ -107,7 +107,7 @@ Mögen David und Lucy es in dieser Welt gemeinsam bis zum Mond schaffen.
 ![Ein Kurier liegt im Schnee rücklings auf seinem Elektroroller](cyberpunk2027/figures/street-reality/snow.jpg)
 ![Zutrittsverbot an der Glastür und Gewerkschaftsspruch dahinter](cyberpunk2027/figures/street-reality/notice.jpg)
 ![Vier Gegenüberstellungen, darunter militärische Cyberware und ein getunter Elektroroller](cyberpunk2027/figures/street-reality/comparison.jpg)
-<figcaption>Oben links: Hinter einem Essenskurier und einem Sportwagen steht auf einem Plakat: „Unser Ziel ist es, den Wunsch der Menschen nach einem besseren Leben zu erfüllen.“<br>Oben Mitte: Im Schnee ist ein Essenskurier vor Erschöpfung zusammengebrochen und liegt auf dem Rücken auf seinem Elektroroller.<br>Oben rechts: Ein Gewerkschaftsslogan, der Wärme verspricht, neben einem Zutrittsverbot für Lieferboten (Foto aus dem Netz, im Original bereits teilweise verpixelt).<br>Unten: Vier Parallelen zwischen Night City aus Cyberpunk 2077 und dem Alltag auf den Straßen von heute.</figcaption>
+<figcaption>Oben links: Hinter einem Essenskurier und einem Sportwagen steht auf einem Plakat: „Unser Ziel ist es, den Wunsch der Menschen nach einem besseren Leben zu erfüllen.“<br>Oben Mitte: Im Schnee ist ein Essenskurier vor Erschöpfung zusammengebrochen und liegt auf dem Rücken auf seinem Elektroroller.<br>Oben rechts: Ein Gewerkschaftsslogan, der Wärme verspricht, neben einem Zutrittsverbot für Lieferboten (Foto aus dem Netz, im Original bereits teilweise verpixelt).<br>Unten: Vier Parallelen zwischen Night City aus „Cyberpunk 2077“ und dem Alltag auf den Straßen von heute.</figcaption>
 
 #### Die Legenden von Night City im echten Leben
 
@@ -254,7 +254,7 @@ Atemnot, Beklemmung, Verzweiflung, Zusammenbruch, Raserei, Ausschweifung, Rampen
 ![](cyberpunk2027/figures/cyberpsychosis/scene-04.jpg)
 ![](cyberpunk2027/figures/cyberpsychosis/scene-05.jpg)
 ![](cyberpunk2027/figures/cyberpsychosis/scene-06.jpg)
-<figcaption>Am Rande eines Nervenzusammenbruchs, während die Cyberpsychose ausbricht, verloren in erotischen Braindances, die kein Verlangen stillen – alle warten auf ihre Hinrichtung.<br>Standbilder aus Cyberpunk: Edgerunners und Cyberpunk: Edgerunners 2</figcaption>
+<figcaption>Am Rande eines Nervenzusammenbruchs, während die Cyberpsychose ausbricht, verloren in erotischen Braindances, die kein Verlangen stillen – alle warten auf ihre Hinrichtung.<br>Standbilder aus „Cyberpunk: Edgerunners“ und „Cyberpunk: Edgerunners 2“</figcaption>
 
 > [!CHAT-GLITCH-LEFT] @#$%^&*+(!<br>Brich dein Schweigen. Auch das rettet mich.<br>Bitte rette mich nicht mehr. Leg mich nicht fest.<br>Das ist nichts. Du wirst es verstehen.<br>!?@#￥%&×
 > [!CHAT-GLITCH-RIGHT] !?@#￥%&×<br>Ich bin nicht kaputt! Ich kann noch arbeiten!<br>KPIs! Überstunden! Mehr! Mehr!<br>Noch ’ne Dose Koffein, noch ’nen Zug Nikotin!<br>Hahaha… Bin ich diesmal ganz oben?<br>Halt still… Um dein Gesicht ist so ein verdammter roter Rahmen!<br>Überall! Überall! Überall!<br>…Mama? Was machst du denn hier?<br>Meine Mutter ist… Wer bin ich?....AAAAH<br>.......
@@ -273,7 +273,7 @@ Atemnot, Beklemmung, Verzweiflung, Zusammenbruch, Raserei, Ausschweifung, Rampen
 >
 > **Der Drang nach oben gehört mir. Der Turm nicht unbedingt.**
 
-Night City, wie wir es in Cyberpunk: Edgerunners sehen, ist keine Fantasie von einer fernen Zukunft. Es ist ein Bild unserer Wirklichkeit, das die Logik des Spätkapitalismus auf die Spitze treibt. Für Fredric Jameson war der Cyberpunk gerade deshalb der höchste literarische Ausdruck des Spätkapitalismus, weil er dem Leben alles Heilige nimmt. Gloria ist eine ganz gewöhnliche Frau. Sie schuftet bis zum Umfallen, damit ihr Sohn zur Schule gehen kann. Bei einem Autounfall wird sie schwer verletzt. Die Einsatzkräfte von Trauma Team sind vor Ort, helfen ihr aber nicht, weil sie kein Abo hat. Später erliegt sie im Krankenhaus ihren Verletzungen. Selbst ihre Asche kommt aus einem Selbstbedienungskrematorium. Kaum ist sie tot, sperrt das System ihre Konten für Miete, Strom und Wasser. Was von einem Menschen bleibt, ist eine Summe aus Rechnungen und Mahnungen. Der Kapitalismus überschreitet schließlich sogar die Grenzen des Körpers und tritt in die Phase des „Biokapitalismus“ ein. Auf dem Arbeitsmarkt gilt ein rein organischer Körper schon fast als Behinderung. Organe und Nerven sind Bauteile, die man ausbauen und durch leistungsfähigere ersetzen kann. Als David sich militärische Cyberware einsetzen lässt, verpfändet er sein zentrales Nervensystem und die Jahre, die ihm noch bleiben. Für einen kurzen Vorsprung vor der Konkurrenz nimmt er einen Vorschuss auf sein Leben. Allein um weiterzuleben, muss man sich verkaufen, und der Vertrag ist unkündbar.
+Night City, wie wir es in „Cyberpunk: Edgerunners“ sehen, ist keine Fantasie von einer fernen Zukunft. Es ist ein Bild unserer Wirklichkeit, das die Logik des Spätkapitalismus auf die Spitze treibt. Für Fredric Jameson war der Cyberpunk gerade deshalb der höchste literarische Ausdruck des Spätkapitalismus, weil er dem Leben alles Heilige nimmt. Gloria ist eine ganz gewöhnliche Frau. Sie schuftet bis zum Umfallen, damit ihr Sohn zur Schule gehen kann. Bei einem Autounfall wird sie schwer verletzt. Die Einsatzkräfte von Trauma Team sind vor Ort, helfen ihr aber nicht, weil sie kein Abo hat. Später erliegt sie im Krankenhaus ihren Verletzungen. Selbst ihre Asche kommt aus einem Selbstbedienungskrematorium. Kaum ist sie tot, sperrt das System ihre Konten für Miete, Strom und Wasser. Was von einem Menschen bleibt, ist eine Summe aus Rechnungen und Mahnungen. Der Kapitalismus überschreitet schließlich sogar die Grenzen des Körpers und tritt in die Phase des „Biokapitalismus“ ein. Auf dem Arbeitsmarkt gilt ein rein organischer Körper schon fast als Behinderung. Organe und Nerven sind Bauteile, die man ausbauen und durch leistungsfähigere ersetzen kann. Als David sich militärische Cyberware einsetzen lässt, verpfändet er sein zentrales Nervensystem und die Jahre, die ihm noch bleiben. Für einen kurzen Vorsprung vor der Konkurrenz nimmt er einen Vorschuss auf sein Leben. Allein um weiterzuleben, muss man sich verkaufen, und der Vertrag ist unkündbar.
 
 Die öffentliche Gewalt hat sich vollständig zurückgezogen. An ihre Stelle sind Megakonzerne wie Arasaka und Militech getreten, die eine neue Feudalordnung errichtet haben. Sie unterhalten Privatarmeen und genießen extraterritoriale Rechte. Was das NCPD und Trauma Team für einen tun, hängt vom gebuchten Tarif ab. Wer ganz unten lebt, ist in diesem System von vornherein als Schwund einkalkuliert. Eine Rettung lohnt sich nicht. Die vertikale Gliederung der Stadt zementiert die Klassentrennung. Unten sieht man nie die Sonne, ernährt sich von synthetischen Lebensmitteln und geht vor Querschlägern in Deckung. Oben gibt es Sonnenlicht, echtes Fleisch und Technik, die das Leben verlängert. Wer will, kann sogar auf den Mond fliehen. Auch den Zugang zu Bildung regelt der Preis der vorgeschriebenen Hardware. Ein Kind aus armen Verhältnissen zahlt selbst für einen raubkopierten Chip einen bitteren Preis. Wer sich aus eigener Kraft hocharbeiten will, richtet sich nur zugrunde. Dreimal kommt David dem Arasaka Tower nahe. Am Ende zermalmen ihn die Truppen des Konzerns mühelos. Der Weg nach oben war längst versperrt.
 
@@ -316,24 +316,25 @@ In Night City gibt es keine lebenden Legenden. Am Ende steht der Name jeder Lege
 ![](cyberpunk2027/figures/david/life-01.jpg)
 ![](cyberpunk2027/figures/david/life-02.jpg)
 ![](cyberpunk2027/figures/david/life-03.jpg)
-![](cyberpunk2027/figures/david/life-04.jpg)
-![](cyberpunk2027/figures/david/life-05.jpg)
-![](cyberpunk2027/figures/david/life-06.jpg)
+<img src="cyberpunk2027/figures/david/life-04.jpg" data-crossfade="cyberpunk2027/figures/david/life-11.jpg" alt="" />
+<img src="cyberpunk2027/figures/david/life-05.jpg" data-crossfade="cyberpunk2027/figures/david/life-10.jpg | cyberpunk2027/figures/david/life-13.jpg" alt="" />
+<img src="cyberpunk2027/figures/david/life-06.jpg" data-crossfade="cyberpunk2027/figures/david/life-12.jpg" alt="" />
 ![](cyberpunk2027/figures/david/life-07.jpg)
 ![](cyberpunk2027/figures/david/life-08.jpg)
 <img src="cyberpunk2027/figures/david/life-09.jpg" alt="" data-preview-note="Dass sie so einen Werbespot machen können, zeigt schon, wie ernst die Lage ist. An die Not und das Leid der Menschen haben sie gar nicht gedacht. Das Problem ist, dass sie die Menschen längst nicht mehr sehen …" />
 <figcaption>Quellen[^david-grid]</figcaption>
 
-[^david-grid]: Alle Anime-Standbilder stammen aus Cyberpunk: Edgerunners.
+[^david-grid]: Alle Anime-Standbilder stammen aus „Cyberpunk: Edgerunners“.
 
     Das Gedicht im Bild stammt von [@不世出的作词家](https://space.bilibili.com/398389415).
 
     Einige Bilder stammen von [{icon:bilibili} @小克莱哟 ↗](https://space.bilibili.com/360245186) auf Bilibili.
 
     Weitere Bilder haben Zuschauer in den Kommentaren zu diesen Videos geteilt:
-    [{icon:bilibili} 《赛博朋克：大卫，你太依赖“使俺胃舒坦”了》 ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)
-    [{icon:bilibili} 《夜之城没有活着的传奇单王》 ↗](https://www.bilibili.com/video/BV1AEk6zrEiP)
-    [{icon:bilibili} 《赛博朋克2077疯狂努力跑外卖摇奶茶一定可以爬上荒坂塔顶层》 ↗](https://www.bilibili.com/video/BV1ttUvzDEYN)
+    [{icon:bilibili} 赛博朋克：大卫，你太依赖“使俺胃舒坦”了 ↗](https://www.bilibili.com/video/BV1A3yNzjEVt)
+    [{icon:bilibili} 夜之城没有活着的传奇单王 ↗](https://www.bilibili.com/video/BV1AEk6zrEiP)
+    [{icon:bilibili} 赛博朋克2077疯狂努力跑外卖摇奶茶一定可以爬上荒坂塔顶层 ↗](https://www.bilibili.com/video/BV1ttUvzDEYN)
+    [{icon:bilibili} 外卖黑钻可以优先送 ↗](https://www.bilibili.com/video/BV1r34Z6NEuW)
 
 #### Auf die jüngste Legende von Night City
 
@@ -369,7 +370,7 @@ Maine wollte nur, dass du dein eigenes Leben führst, statt dich von seinem Verm
 Und Lucy träumte längst nicht mehr vom Mond. Sie träumte von dir, von einem ruhigen Leben an deiner Seite.
 
 <img src="cyberpunk2027/figures/lucy-and-david/moon-braindance.jpg" data-crossfade="cyberpunk2027/figures/lucy-and-david/moonlit-kiss.jpg | cyberpunk2027/figures/lucy-and-david/lucy-on-moon.jpg" alt="Lucy und David im Braindance auf dem Mond, ihr Kuss im Mondlicht vor dem Arasaka Tower und Lucy allein auf dem Mond" />
-<figcaption>Im Braindance nahm Lucy dich mit auf den Mond. Im Mondlicht vor dem Arasaka Tower holte sie dich mit einem Kuss zurück.<br>Später stand sie wirklich auf dem Mond. Die Sonne brannte genauso heiß, aber du warst nicht mehr an ihrer Seite.<br>Standbilder aus den Folgen 2 und 10 von Cyberpunk: Edgerunners.<br>[{icon:bilibili} 重看《赛博朋克：边缘行者》｜瓶子君152 ↗](https://www.bilibili.com/video/BV1xpX5BEEE7)</figcaption>
+<figcaption>Im Braindance nahm Lucy dich mit auf den Mond. Im Mondlicht vor dem Arasaka Tower holte sie dich mit einem Kuss zurück.<br>Später stand sie wirklich auf dem Mond. Die Sonne brannte genauso heiß, aber du warst nicht mehr an ihrer Seite.<br>Standbilder aus den Folgen 2 und 10 von „Cyberpunk: Edgerunners“.<br>[{icon:bilibili} 重看《赛博朋克：边缘行者》｜瓶子君152 ↗](https://www.bilibili.com/video/BV1xpX5BEEE7)</figcaption>
 
 <!-- stay-at-your-house -->
 <figcaption>Die Sonne brannte genauso heiß.</figcaption>
@@ -418,7 +419,7 @@ Auf wessen Rücken ist dieser Wohlstand aufgebaut? Wem läutet die Totenglocke? 
 <img src="cyberpunk2027/figures/endings/arasaka-tower.jpg" alt="Johnny Silverhand und die Rebellen eröffnen das Feuer auf den Arasaka-Tower." />
 <img src="cyberpunk2027/figures/endings/night-city.jpg" alt="In Night City leuchtet das Wort „Untergang“ heller als jeder Traum." />
 <img src="cyberpunk2027/figures/endings/city-fire.jpg" alt="Der Glanz der Stadt ist nur Schein, doch das Feuer, das wir entfacht haben, ist echt." />
-<figcaption>Das erste Bild stammt aus Cyberpunk 2077 (2020), die beiden anderen aus dem Launch-Trailer zu Update 2.5.</figcaption>
+<figcaption>Das erste Bild stammt aus „Cyberpunk 2077“ (2020), die beiden anderen aus dem Launch-Trailer zu Update 2.5.</figcaption>
 
 ### Ende 2: Monolog „Tränen im Regen“
 
@@ -500,7 +501,7 @@ Von den elektronischen Fesseln um den Hals<br>bis zur verschluckten Industriesch
 
 ### Ende 5: Die Sowjetunion – vom Zerfall des Alltags bis zum Ende eines Imperiums
 
-In diesem Ende habe ich festgehalten, was mich nach dem Video [{icon:youtube-1} Sieben Vorzeichen des Zerfalls der Sowjetunion ↗](https://www.youtube.com/watch?v=vt-DQsFtYeY) noch beschäftigt hat. Eine weitere Anregung gab mir die Reportage von BBC News Chinese [{icon:bbc-news} „An Land kommen“: Millionen chinesischer Hochschulabsolventen auf Jobsuche ↗](https://www.youtube.com/watch?v=4QO1Io4IrOE).
+In diesem Ende habe ich festgehalten, was mich nach dem Video [{icon:youtube-1} „Sieben Vorzeichen des Zerfalls der Sowjetunion“ ↗](https://www.youtube.com/watch?v=vt-DQsFtYeY) noch beschäftigt hat. Eine weitere Anregung gab mir die Reportage von BBC News Chinese [{icon:bbc-news} „‚An Land kommen‘: Millionen chinesischer Hochschulabsolventen auf Jobsuche“ ↗](https://www.youtube.com/watch?v=4QO1Io4IrOE).
 
 Als ich den Titel des vorigen Endes noch einmal las, „Wir alle haben eine strahlende Zukunft vor uns“, blieb ich am Wort „wir“ hängen. Wer für Brot ansteht oder auf eine Antwort auf seine Bewerbung wartet – fühlt sich so jemand von diesem Versprechen mitgemeint?
 
@@ -556,7 +557,7 @@ Diese Situationen unterscheiden sich und lassen sich nicht unbedingt auf eine ei
 
 Night City ist erfunden. Doch die Menschen, die durch die Straßen unserer Städte eilen, leben mitten unter uns.
 
-Mein herzlicher Dank gilt CD PROJEKT RED (CDPR), dem Animationsstudio TRIGGER, allen Musikerinnen und Musikern und allen, die hinter den Kulissen an Cyberpunk 2077 und Cyberpunk: Edgerunners mitgewirkt haben. Danke, dass ihr uns mit nach Night City genommen und dafür gesorgt habt, dass uns die ganz normalen Menschen in Erinnerung bleiben, die dort im Neonlicht leben.
+Mein herzlicher Dank gilt CD PROJEKT RED (CDPR), dem Animationsstudio TRIGGER, allen Musikerinnen und Musikern und allen, die hinter den Kulissen an „Cyberpunk 2077“ und „Cyberpunk: Edgerunners“ mitgewirkt haben. Danke, dass ihr uns mit nach Night City genommen und dafür gesorgt habt, dass uns die ganz normalen Menschen in Erinnerung bleiben, die dort im Neonlicht leben.
 
 Cyberpunk 2027 ist ein inoffizielles Fanprojekt, das auf dem Spiel und der Serie basiert. Für dieses Spezial habe ich mir aus beiden Werken Bilder, Musik und einzelne Elemente ihrer gemeinsamen Welt geliehen. Die Geschichten aus Night City sind mein Ausgangspunkt, um von der Wirklichkeit zu erzählen, wie ich sie sehe. Ich danke auch allen, die den Alltag mit der Kamera festhalten und ihn in Worte fassen. Erst diese Bilder und Texte, verstreut bis in die hintersten Winkel des Internets, haben es uns ermöglicht, aus der Welt des Cyberpunk herauszutreten und David und Lucy im wirklichen Leben zu begegnen.
 

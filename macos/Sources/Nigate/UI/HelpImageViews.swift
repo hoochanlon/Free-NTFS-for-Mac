@@ -85,6 +85,8 @@ struct HelpIllustrationLayout: Layout {
 /// 底图始终不透明，后续图片按顺序叠加，画幅由底图决定。
 struct HelpCrossfadeOverlay: View {
     let images: [NSImage]
+    var contentMode: ContentMode = .fit
+    var onFrameChange: ((Int) -> Void)?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.controlActiveState) private var activeState
     @Environment(\.isDialogBackgroundLocked) private var locked
@@ -102,8 +104,9 @@ struct HelpCrossfadeOverlay: View {
                         Image(nsImage: images[index])
                             .resizable()
                             .interpolation(.high)
-                            .scaledToFit()
+                            .aspectRatio(contentMode: contentMode)
                     }
+                    .clipped()
                     .compositingGroup()
                     .opacity(index < visibleCount ? 1 : 0)
                     .animation(hideImmediately ? nil : .easeInOut(duration: fade), value: visibleCount)
@@ -119,7 +122,18 @@ struct HelpCrossfadeOverlay: View {
                 }
             } catch { return }
         }
-        .onDisappear { visibleCount = 0 }
+        .task(id: visibleCount) {
+            guard let onFrameChange else { return }
+            // 过渡到一半时，新画面开始占主导，点击预览也随之切换。
+            do {
+                try await Task.sleep(for: .seconds(fade / 2))
+                onFrameChange(visibleCount)
+            } catch { return }
+        }
+        .onDisappear {
+            visibleCount = 0
+            onFrameChange?(0)
+        }
     }
 }
 
@@ -251,14 +265,26 @@ private struct HelpThumbnailCursor: NSViewRepresentable {
 struct HelpImageThumbnail<Content: View>: View {
     let image: Content
     let alt: String
-    let preview: () -> Void
+    let crossfadeFrames: [HelpPreviewImage]
+    let preview: (HelpPreviewImage?) -> Void
     @Environment(\.isDialogBackgroundLocked) private var locked
     @State private var hovering = false
+    @State private var previewFrame = 0
 
     var body: some View {
         let zoomLabel = Text(verbatim: L10n.t("help.zoomImage"))
-        Button(action: preview) {
+        Button {
+            let index = previewFrame - 1 // 第 0 帧是底图。
+            preview(crossfadeFrames.indices.contains(index) ? crossfadeFrames[index] : nil)
+        } label: {
             image
+                .overlay {
+                    if !crossfadeFrames.isEmpty {
+                        HelpCrossfadeOverlay(images: crossfadeFrames.map(\.image), contentMode: .fill) {
+                            previewFrame = $0
+                        }
+                    }
+                }
                 .allowsHitTesting(false) // GIF 的 NSImageView 也由外层按钮接收点击。
                 .overlay(alignment: .topTrailing) {
                     Image(systemName: "plus.magnifyingglass")

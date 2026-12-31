@@ -226,6 +226,7 @@ enum HelpCalloutKind: String {
 struct HelpSlide {
     let name: String
     let alt: String
+    var crossfadeImages: [String] = []
     // 只在手册的图片预览里显示，不并入正文图注或缩略图的辅助说明。
     var previewNote: String? = nil
 }
@@ -264,18 +265,9 @@ enum HelpMarkdownParser {
             return caption.replacingOccurrences(of: "<br>", with: "\n")
         }
 
-        func appendImage(_ image: HelpSlide, source: String) {
-            // 以 | 分隔后续帧，保留路径中的空格。所有帧共用 alt、图注和搜索定位。
-            var crossfade: [String] = []
-            if source.hasPrefix("<"), let paths = htmlAttribute("data-crossfade", in: source) {
-                var seen: Set<String> = [image.name]
-                for path in paths.split(separator: "|") {
-                    let name = normalizeImageName(String(path))
-                    if !name.isEmpty && seen.insert(name).inserted { crossfade.append(name) }
-                }
-            }
+        func appendImage(_ image: HelpSlide) {
             blocks.append(HelpBlock(id: blocks.count, content: .image(name: image.name, alt: image.alt),
-                                    imageCaption: takeCaption(), crossfadeImages: crossfade))
+                                    imageCaption: takeCaption(), crossfadeImages: image.crossfadeImages))
         }
 
         while index < lines.count {
@@ -368,11 +360,11 @@ enum HelpMarkdownParser {
                         blocks.append(HelpBlock(id: blocks.count, content: .imageGrid(slides), imageCaption: takeCaption()))
                     }
                 } else if let image = slides.first {
-                    appendImage(image, source: lines[index - 1].trimmingCharacters(in: .whitespaces))
+                    appendImage(image)
                 }
             } else if let image = parseImage(in: trimmed) {
                 index += 1
-                appendImage(image, source: trimmed)
+                appendImage(image)
             } else if parseListItem(line) != nil {
                 let items = parseList(at: &index, lines: lines)
                 append(.list(items))
@@ -542,8 +534,17 @@ enum HelpMarkdownParser {
         let note = htmlAttribute("data-preview-note", in: trimmed)?
             .replacingOccurrences(of: "&#10;", with: "\n")
             .trimmingCharacters(in: .whitespacesAndNewlines)
+        // 后续帧与底图共用一个格子、alt 和搜索定位，路径中的空格原样保留。
+        var crossfade: [String] = []
+        if let paths = htmlAttribute("data-crossfade", in: trimmed) {
+            var seen: Set<String> = [name]
+            for path in paths.split(separator: "|") {
+                let frame = normalizeImageName(String(path))
+                if !frame.isEmpty && seen.insert(frame).inserted { crossfade.append(frame) }
+            }
+        }
         return HelpSlide(name: name, alt: htmlAttribute("alt", in: trimmed) ?? "",
-                         previewNote: note?.isEmpty == true ? nil : note)
+                         crossfadeImages: crossfade, previewNote: note?.isEmpty == true ? nil : note)
     }
 
     private static func normalizeImageName(_ raw: String) -> String {

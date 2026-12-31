@@ -21,6 +21,25 @@ final class HelpTextSelectionTests: XCTestCase {
         return view.subviews.flatMap { texts(in: $0) }
     }
 
+    func testFootnoteRendersItalicTitleWithoutMarkdownDelimiters() throws {
+        _ = NSApplication.shared
+        let host = NSHostingView(rootView: HelpFootnoteContent(
+            groups: ["All anime stills are from *Cyberpunk: Edgerunners*."],
+            highlights: [HelpTextHighlights()], activeGroup: nil
+        ))
+        host.setFrameSize(host.fittingSize)
+        host.layoutSubtreeIfNeeded()
+        let text = try XCTUnwrap(texts(in: host).first?.textStorage)
+        XCTAssertEqual(text.string, "All anime stills are from Cyberpunk: Edgerunners.")
+        let title = try XCTUnwrap(text.string.range(of: "Cyberpunk: Edgerunners"))
+        let start = NSRange(title, in: text.string).location
+        let titleFont = try XCTUnwrap(text.attribute(.font, at: start, effectiveRange: nil) as? NSFont)
+        let bodyFont = try XCTUnwrap(text.attribute(.font, at: 0, effectiveRange: nil) as? NSFont)
+        XCTAssertTrue(titleFont.fontDescriptor.symbolicTraits.contains(.italic))
+        XCTAssertFalse(bodyFont.fontDescriptor.symbolicTraits.contains(.italic))
+        XCTAssertEqual(titleFont.pointSize, bodyFont.pointSize)
+    }
+
     func testPoemIntroFollowsLightAndDarkAppearance() throws {
         _ = NSApplication.shared
         let blocks = HelpMarkdownParser.parse("<!-- poem-intro -->\n从挂在脖子上的电子镣铐，<br>到咽进身体里的工业螺丝。")
