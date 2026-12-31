@@ -375,7 +375,7 @@ By then, Lucy had long since stopped dreaming of the moon. She dreamed of you, o
 <!-- stay-at-your-house -->
 <figcaption>The sun was just as hot.</figcaption>
 
-### Ending 1: Arasaka Tower in Flames
+### Ending 1: Let This Broken Body of Mine Become a Raging Fire
 
 We’re all part of one whole. Another’s misfortune is your own. So never ask for whom the bell tolls. It tolls for you. Society is a great ship, and we’re all aboard. When misfortune strikes someone on deck, you could well be next. So never turn away from the misfortune and suffering of others. In an avalanche, no snowflake is innocent.
 

@@ -375,7 +375,7 @@ Hacía tiempo que Lucy ya no soñaba con la Luna. Soñaba contigo, con una vida 
 <!-- stay-at-your-house -->
 <figcaption>El sol quemaba igual.</figcaption>
 
-### Final 1: Arde la Torre Arasaka
+### Final 1: Haré de lo que queda de mi cuerpo una hoguera
 
 Todos somos uno. La desgracia de los demás también es la tuya. Por eso, no preguntes por quién doblan las campanas. Doblan por ti. La sociedad es un barco enorme y todos vamos en él. Si hoy la desgracia golpea a alguien a bordo, mañana bien podría tocarte a ti. Así que nunca te quedes indiferente ante la desgracia y el sufrimiento de los demás. En una avalancha, ni un solo copo de nieve es inocente.
 

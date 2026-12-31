@@ -375,7 +375,7 @@ E a Lucy já fazia tempo que não sonhava mais com a Lua. Sonhava com você, com
 <!-- stay-at-your-house -->
 <figcaption>O sol queimava do mesmo jeito.</figcaption>
 
-### Final 1: A Torre Arasaka em chamas
+### Final 1: Farei do que resta do meu corpo uma fogueira
 
 Somos todos um só. A desgraça dos outros também é a sua. Por isso, não pergunte por quem os sinos dobram. Eles dobram por você. A sociedade é um imenso navio, e estamos todos a bordo. Se hoje a desgraça atinge um de nós, amanhã pode muito bem ser a sua vez. Então, nunca fique indiferente à desgraça e ao sofrimento dos outros. Numa avalanche, nenhum floco de neve é inocente.
 

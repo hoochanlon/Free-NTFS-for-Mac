@@ -375,7 +375,7 @@ Und Lucy träumte längst nicht mehr vom Mond. Sie träumte von dir, von einem r
 <!-- stay-at-your-house -->
 <figcaption>Die Sonne brannte genauso heiß.</figcaption>
 
-### Ende 1: Der Arasaka Tower steht in Flammen
+### Ende 1: Ich will meinen zerschundenen Leib in loderndes Feuer verwandeln
 
 Wir alle sind Teil eines Ganzen. Das Unglück der anderen ist auch dein Unglück. Darum frag nicht, wem die Totenglocke läutet. Sie läutet dir. Die Gesellschaft ist ein großes Schiff, und wir sind alle an Bord. Trifft das Unglück heute einen von uns, kann es morgen schon dich treffen. Darum dürfen dir das Unglück und das Leid anderer nie gleichgültig sein. In einer Lawine ist keine einzige Schneeflocke unschuldig.
 

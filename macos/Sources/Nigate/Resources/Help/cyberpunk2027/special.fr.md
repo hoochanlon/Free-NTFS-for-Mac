@@ -375,7 +375,7 @@ Et Lucy, depuis longtemps déjà, ne rêvait plus de la Lune. Elle rêvait de to
 <!-- stay-at-your-house -->
 <figcaption>Le soleil brûlait tout autant.</figcaption>
 
-### Fin 1 : La tour Arasaka s’embrase
+### Fin 1 : De mon corps brisé, je ferai un brasier
 
 Nous ne faisons qu’un. Le malheur des autres est aussi le tien. Ne demande donc pas pour qui sonne le glas : il sonne pour toi. La société, c’est un immense navire. Nous sommes tous à bord. Si le malheur frappe l’un de nous aujourd’hui, il pourrait bien te frapper demain. Alors ne reste jamais indifférent au malheur ni à la souffrance des autres. Dans une avalanche, pas un seul flocon de neige n’est innocent.
 
