@@ -628,9 +628,9 @@ extension HelpMarkdownParserTests {
             guard sections.count == expectedSectionCount else { continue }
             let prologue = special[0].children.map(\.heading)
             let lifepaths = special[1].children.map(\.heading)
-            XCTAssertEqual(prologue.map(\.level), Array(repeating: 4, count: 7), language.rawValue)
+            XCTAssertEqual(prologue.map(\.level), Array(repeating: 4, count: 8), language.rawValue)
             XCTAssertEqual(lifepaths.map(\.level), [4, 4, 4, 4], language.rawValue)
-            guard prologue.count == 7, lifepaths.count == 4 else { continue }
+            guard prologue.count == 8, lifepaths.count == 4 else { continue }
             XCTAssertTrue(sections[1].title.contains("2027"), language.rawValue)
             XCTAssertNotNil(sections[1].outlineTitle, language.rawValue)
             for (number, section) in zip(1...5, sections.dropLast(2).suffix(5)) {
@@ -693,7 +693,7 @@ extension HelpMarkdownParserTests {
                 XCTAssertEqual(dateline, "—— 记于2026年12月31日", language.rawValue)
                 XCTAssertEqual(prologue.map(\.title), [
                     "夜之城电台（ニガテ）", "武侍乐队（般若鬼面，边缘之怒）", "黑墙里的数据残骸", "现实中的大卫与露西",
-                    "便利店里的夜之城传奇", "社会三大成人礼", "高尚者的墓志铭"
+                    "便利店里的夜之城传奇", "这里是狗镇", "社会三大成人礼", "高尚者的墓志铭"
                 ], language.rawValue)
                 XCTAssertEqual(lifepaths.map(\.title), ["边缘行者", "公司牛马", "性偶", "赛博精神病患者"], language.rawValue)
                 XCTAssertEqual(sections.map(\.title), [
@@ -725,8 +725,8 @@ extension HelpMarkdownParserTests {
             let legendsCredit = try XCTUnwrap(legends.last?.footnoteGroups.first, language.rawValue)
             XCTAssertTrue(legendsCredit.contains("{icon:bilibili}"), language.rawValue)
             XCTAssertTrue(legendsCredit.contains("](https://www.bilibili.com/video/BV1cqkzzzECp)"), language.rawValue)
-            let rites = body(after: prologue[5], before: prologue[6])
-            let epitaph = body(after: prologue[6], before: sections[1])
+            let rites = body(after: prologue[6], before: prologue[7])
+            let epitaph = body(after: prologue[7], before: sections[1])
             guard case let .blackwall(intro)? = rites.first?.content,
                   let closing = epitaph.last, case let .paragraph(closingLine) = closing.content,
                   let furtherReading = closing.furtherReading else {
@@ -740,6 +740,9 @@ extension HelpMarkdownParserTests {
             XCTAssertTrue(ritesCredit.contains("](\(ritesQuestion)/answer/2119388786123658371)"), language.rawValue)
             XCTAssertTrue(ritesNote.contains("](\(ritesQuestion))"), language.rawValue)
             XCTAssertTrue(furtherReading.contains("](https://www.zhihu.com/question/2121252376862651986)"), language.rawValue)
+            let furtherViewing = try XCTUnwrap(closing.furtherViewing, language.rawValue)
+            XCTAssertTrue(furtherViewing.contains("](https://www.bilibili.com/video/BV1BS21zbEVA/)"), language.rawValue)
+            XCTAssertFalse(furtherViewing.contains("{sf:film}"), language.rawValue)
             let listSizes = epitaph.compactMap { block -> Int? in
                 guard case let .list(items) = block.content else { return nil }
                 return items.count

@@ -200,7 +200,7 @@ struct HelpSearchIndex {
             case let .callout(.radio, text):
                 var fragments = [inline(text)]
                 if let credit = block.radioCredit { fragments.append(inline(credit, part: .item(0))) }
-                if let viewing = block.radioFurtherViewing { fragments.append(inline(viewing, part: .item(1))) }
+                if let viewing = block.furtherViewing { fragments.append(inline(viewing, part: .item(1))) }
                 return fragments
             case let .blackwall(paragraphs), let .newsprint(paragraphs), let .memoir(paragraphs):
                 let fragments = paragraphs.enumerated().map { index, text in inline(text, part: .item(index)) }
@@ -209,6 +209,7 @@ struct HelpSearchIndex {
                 if block.imageCaption != nil { return [inline(text)] + figureCaption(at: 0) }
                 var fragments = [inline(text)] + footnotes()
                 if let reading = block.furtherReading { fragments.append(inline(reading, part: .item(0))) }
+                if let viewing = block.furtherViewing { fragments.append(inline(viewing, part: .item(1))) }
                 return fragments
             case let .heading(_, text), let .callout(_, text):
                 return [inline(text)]

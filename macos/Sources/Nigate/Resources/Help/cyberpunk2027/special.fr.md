@@ -129,6 +129,56 @@ Dans la vraie vie, il n’y a ni Night City ni boisson vraiment légendaire. Mai
 
 [^night-city-legends]: Certaines observations de ce texte sont inspirées de [{icon:bilibili} cette vidéo sur Bilibili ↗](https://www.bilibili.com/video/BV1cqkzzzECp).
 
+#### Ici, c’est Dogtown
+
+Un lundi matin, dans ton enfance. Debout dans la cour de l’école, tu lèves les yeux vers le drapeau national qui monte lentement le long du mât.
+
+Bien des années plus tard, un autre lundi matin. Tu as pris une demi-journée de congé. Debout dans le hall d’une administration, tu lèves les yeux vers l’écran, en attendant d’y voir apparaître ton numéro.
+
+**Les deux fois où tu as levé les yeux, c’est l’État que tu as vu.**
+
+Enfants, nous croyions que l’État était juste. Mais entre l’adolescence et l’âge adulte, nous sommes de plus en plus nombreux à avoir le sentiment qu’il l’est de moins en moins.
+
+Est-ce l’État qui a changé, ou est-ce nous qui avons fini par grandir ?
+
+Dans ton enfance, tu connaissais l’État surtout à travers la cérémonie du lever des couleurs, les récits de tes manuels scolaires et le journal télévisé du soir. En pleine inondation, quelqu’un partait en canot à moteur secourir des gens coincés sur un toit. Une route arrivait enfin dans un village de montagne, et les enfants n’avaient plus à traverser la rivière à gué pour aller à l’école. « C’est ça, l’État », te disaient tes parents et tes professeurs. À l’époque, c’était facile de savoir qui était du côté de la justice : celui qui venait en aide à la personne qui en avait le plus besoin.
+
+Combien d’années les gens du village avaient attendu cette route, combien d’allers-retours ils avaient faits, à combien de portes ils avaient frappé, tu avais rarement l’occasion de l’apprendre. Au journal télévisé, l’histoire commençait le jour où l’on coupait le ruban.
+
+À l’adolescence, tu commences à comparer ce qu’on t’enseigne dans les livres avec ce qui se passe autour de toi. Deux élèves ont triché au même examen. Pourquoi l’un doit-il lire son autocritique devant toute l’école, alors que l’autre s’en tire avec quelques remontrances en salle des profs ? Tu poses la question à ton professeur. « Il y a des choses que tu comprendras quand tu seras grand. »
+
+À cet âge-là, tu es particulièrement sensible à l’hypocrisie. Les adultes viennent de t’apprendre à juger tout le monde à la même aune. Et les voilà qui font deux poids, deux mesures. À force de discuter avec tes camarades et de lire ce qui se dit en ligne, tu découvres que dans d’autres écoles, dans d’autres villes, d’autres ont eu droit au même « Tu comprendras quand tu seras grand ».
+
+Et puis un jour, te voilà grand. Tu travailles, tu paies des impôts et des cotisations sociales, tu accompagnes tes parents à l’hôpital. En cas de litige avec l’hôpital, à qui t’adresser ? Et si ton employeur te doit plusieurs mois de salaire, à qui t’adresser ? Avant, quand tu voyais quelqu’un en difficulté au journal télévisé, tu attendais de voir qui viendrait à son secours. Aujourd’hui, c’est à toi d’aller chercher cette personne.
+
+Pour réclamer les salaires que te doit ton ancien employeur, il faut demander un congé au nouveau. Les heures d’ouverture du guichet coïncident exactement avec tes heures de travail. En attendant qu’on appelle ton numéro, tu vérifies ton dossier une fois de plus. S’il manque une pièce et que tu dois reprendre une demi-journée, est-ce que tu toucheras quand même ta prime d’assiduité ce mois-ci ?
+
+Celui qui te doit ton salaire, lui, n’a pas eu à prendre un seul jour de congé.
+
+Peu à peu, tu comprends que l’État, cette immense organisation, fait ses propres comptes. Les finances locales vont-elles tenir ? La stabilité sociale sera-t-elle préservée ? Le service va-t-il s’attirer des ennuis ? Les grands projets aboutiront-ils dans les délais ? Toutes ces questions risquent de passer avant ta demande. Pour la personne au guichet, le dossier est peut-être clos dès qu’elle a transmis ta réclamation au service compétent. Pour toi, il ne le sera que lorsque l’argent sera sur ton compte.
+
+Difficile de dire, à partir de ces deux instants où tu as levé les yeux, à quel point l’État a changé au fil des ans. Toi, en tout cas, tu as quitté ta place devant la télé pour te retrouver parmi les gens du village qui attendaient leur route.
+
+Ta façon de mesurer la justice a changé, elle aussi. Enfant, tu voulais savoir si les gentils gagnaient à la fin de l’histoire. Aujourd’hui, tu as d’autres questions. Une même règle vaut-elle pour tout le monde ? Quelqu’un qui ne peut pas se permettre de prendre ne serait-ce qu’une demi-journée de congé peut-il récupérer son salaire ? Et quand ceux qui détiennent le pouvoir commettent une faute, qui leur demande des comptes ?
+
+À force de poser ces questions, tu finis par te sentir impuissant. Il est si facile alors de se retrancher derrière un « De toute façon, ça ne sert à rien ». Mais si, en grandissant, on a seulement appris à accepter l’injustice, à se moquer des idéaux et à appeler ça la maturité, à quel moment notre éducation a-t-elle déraillé ?
+
+Si tu ressens une telle déception, c’est peut-être justement parce qu’à l’époque, tu écoutais très attentivement. Tu crois toujours que la personne qui a le plus besoin d’aide devrait en recevoir. Seulement, aujourd’hui, tu sais ce qu’il faut pour qu’elle puisse s’absenter du travail, trouver à qui s’adresser et tenir jusqu’à ce que sa démarche aboutisse. Il faut des gens pour se battre à ses côtés, et des institutions qui lui garantissent de ne pas avoir à reprendre le combat à zéro à chaque fois.
+
+Dans Phantom Liberty, l’extension de Cyberpunk 2077, il faut passer un poste de contrôle pour entrer dans Dogtown depuis Night City. Une fois de l’autre côté, tu le sais : désormais, les règles ne sont plus les mêmes. Ceux qui les fixent non plus.
+
+Dans la vraie vie, ce poste de contrôle n’existe pas.
+
+Tu n’as pas déménagé, tu n’es pas parti à l’étranger, tu n’as même pas quitté la ville de ton enfance. Tu as simplement grandi, et un jour tu as eu besoin de quelqu’un pour te rendre justice.
+
+Ton numéro s’affiche enfin à l’écran. Tu serres ta liasse de papiers en t’approchant du guichet. Et soudain te reviennent ces phrases de tes manuels d’enfance qui parlaient d’équité, de justice et du peuple.
+
+**Quand tu étais enfant, ils t’ont fait apprendre ces mots par cœur.**
+
+**Aujourd’hui, tu espères simplement qu’ils s’en souviennent, eux aussi.**
+
+Ici, c’est Dogtown.
+
 #### Les trois grands rites de passage de notre société
 
 > [!BLACKWALL]
@@ -190,6 +240,7 @@ Le poème de Bei Dao est né dans le contexte bien particulier d’une époque. 
 
 Mais dans la vraie vie, c’est tout le contraire qui se passe…
 <figcaption>Pour aller plus loin : [{icon:zhihu} discussion sur le sujet sur Zhihu ↗](https://www.zhihu.com/question/2121252376862651986)</figcaption>
+<figcaption>À voir aussi : [{icon:bilibili} 日本的“鸿茅药酒”事件，后来怎么样了？ · Bilibili ↗](https://www.bilibili.com/video/BV1BS21zbEVA/)</figcaption>
 
 ### Origines : en 2027, choisis une identité qui n’appartient qu’à toi <!-- toc: Choisis tes origines -->
 

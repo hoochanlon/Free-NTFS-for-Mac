@@ -37,8 +37,8 @@ struct HelpBlock: Identifiable {
     var crossfadeImages: [String] = []
     var footnoteGroups: [String] = []
     var radioCredit: String? = nil
-    var radioFurtherViewing: String? = nil
     var furtherReading: String? = nil
+    var furtherViewing: String? = nil
     var poemNote: String? = nil
     enum ParagraphEffect: String {
         case centered = "<!-- center -->"
@@ -329,7 +329,7 @@ enum HelpMarkdownParser {
                 case .callout(.radio, _):
                     // 电台的两条相邻标注分别是信号来源和可选的延伸观看。
                     blocks.append(HelpBlock(id: blocks.count, content: content,
-                                            radioCredit: takeCaption(), radioFurtherViewing: takeCaption()))
+                                            radioCredit: takeCaption(), furtherViewing: takeCaption()))
                 case .monologue, .blackwall, .chat:
                     blocks.append(HelpBlock(id: blocks.count, content: content, imageCaption: takeCaption()))
                 case .poem:
@@ -403,6 +403,7 @@ enum HelpMarkdownParser {
                     blocks.append(HelpBlock(id: blocks.count, content: .paragraph(paragraph),
                                             imageCaption: effect == .shatter ? caption : nil,
                                             furtherReading: effect == nil ? caption : nil,
+                                            furtherViewing: effect == nil && caption != nil ? takeCaption() : nil,
                                             paragraphEffect: effect,
                                             shatterIntro: HelpShatterIntro(title: paragraph, marker: marker)))
                 }

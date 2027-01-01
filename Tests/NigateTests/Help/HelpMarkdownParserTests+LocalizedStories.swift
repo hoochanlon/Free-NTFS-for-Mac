@@ -159,7 +159,7 @@ extension HelpMarkdownParserTests {
             ], language.rawValue)
             XCTAssertTrue(index.search(video).matches.isEmpty, language.rawValue)
 
-            let viewing = try XCTUnwrap(radio.radioFurtherViewing, language.rawValue)
+            let viewing = try XCTUnwrap(radio.furtherViewing, language.rawValue)
             XCTAssertTrue(viewing.contains("{icon:youtube-1}"), language.rawValue)
             let related = NSMutableAttributedString(attributedString: HelpInlineText.parse(viewing))
             HelpInlineText.embedSymbols(in: related, font: .preferredFont(forTextStyle: .callout), color: .secondaryLabelColor)

@@ -190,6 +190,7 @@ final class HelpMarkdownParserTests: XCTestCase {
         let blocks = HelpMarkdownParser.parse("""
         结束语。[^source]
         <figcaption>扩展阅读：[{icon:zhihu} 相关讨论 ↗](https://example.org)</figcaption>
+        <figcaption>延伸观看：[{icon:bilibili} 相关视频 ↗](https://example.org/video)</figcaption>
 
         [^source]: 正文出处
 
@@ -203,6 +204,7 @@ final class HelpMarkdownParserTests: XCTestCase {
         let index = HelpSearchIndex(blocks: blocks)
         XCTAssertEqual(index.search("结束语").matches.map(\.part), [.body])
         XCTAssertEqual(index.search("相关讨论").matches.map(\.part), [.item(0)])
+        XCTAssertEqual(index.search("相关视频").matches.map(\.part), [.item(1)])
         XCTAssertTrue(index.search("example.org").matches.isEmpty)
     }
 

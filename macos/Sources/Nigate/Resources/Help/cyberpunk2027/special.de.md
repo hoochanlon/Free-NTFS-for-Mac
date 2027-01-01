@@ -129,6 +129,56 @@ Im echten Leben gibt es kein Night City und keine wahrhaft legendären Drinks. A
 
 [^night-city-legends]: Einige Beobachtungen in diesem Text gehen auf Anregungen aus [{icon:bilibili} diesem Video auf Bilibili ↗](https://www.bilibili.com/video/BV1cqkzzzECp) zurück.
 
+#### Hier ist Dogtown
+
+Ein Montagmorgen in deiner Kindheit. Du stehst auf dem Schulhof und siehst zu, wie die Nationalflagge langsam am Mast emporsteigt. Den Kopf hast du in den Nacken gelegt.
+
+Viele Jahre später, wieder an einem Montagmorgen. Du hast dir einen halben Tag freigenommen und stehst in der Wartehalle einer Behörde. Den Kopf im Nacken, wartest du darauf, dass deine Nummer auf der Anzeigetafel erscheint.
+
+**Zweimal hast du aufgeblickt. Beide Male hast du den Staat gesehen.**
+
+Als Kinder glaubten wir, der Staat sei gerecht. Doch von der Pubertät bis ins Erwachsenenalter beschleicht immer mehr von uns das Gefühl, der Staat werde zusehends ungerechter.
+
+Hat sich der Staat verändert, oder sind wir endlich erwachsen geworden?
+
+Als Kind kanntest du den Staat vor allem vom feierlichen Hissen der Flagge, aus den Geschichten in deinen Schulbüchern und aus den Abendnachrichten. Bei Hochwasser fuhr jemand mit dem Rettungsboot los, um Menschen von einem Hausdach zu holen. Ein Bergdorf bekam eine Straße, und die Kinder mussten auf dem Schulweg nicht mehr durch den Fluss waten. Das ist der Staat, sagten deine Eltern und Lehrer. Damals war es leicht zu erkennen, wer auf der Seite der Gerechtigkeit stand: wer dem Menschen zu Hilfe kam, der die Hilfe am dringendsten brauchte.
+
+Wie viele Jahre die Leute im Dorf auf diese Straße gewartet hatten, wie viele Wege sie dafür hatten machen müssen, an wie viele Türen sie geklopft hatten, davon erfuhrst du selten etwas. In den Nachrichten begann die Geschichte an dem Tag, an dem das Band durchschnitten wurde.
+
+Als Teenager fängst du an, das, was in den Schulbüchern steht, mit dem zu vergleichen, was um dich herum geschieht. Zwei Schüler haben bei einer Prüfung geschummelt. Warum muss der eine vor der ganzen Schule eine schriftliche Selbstkritik verlesen, während der andere mit einer kurzen Standpauke im Lehrerzimmer davonkommt? Du fragst nach. „Manches verstehst du erst, wenn du groß bist“, sagt dein Lehrer.
+
+Für Heuchelei hast du in dem Alter ein besonders feines Gespür. Gerade haben dir die Erwachsenen beigebracht, Recht und Unrecht mit demselben Maß zu messen, da legen sie selbst schon ein anderes an. In Gesprächen mit Mitschülern und beim Lesen im Netz merkst du, dass auch an anderen Schulen, in anderen Städten Kinder diesen Satz zu hören bekommen: „Das verstehst du, wenn du groß bist.“
+
+Und dann bist du tatsächlich groß. Du gehst arbeiten, zahlst Steuern und Sozialabgaben, begleitest deine Eltern zu Untersuchungen ins Krankenhaus. An wen wendest du dich, wenn es Streit mit dem Krankenhaus gibt? Und an wen, wenn die Firma dir seit Monaten den Lohn schuldig bleibt? Früher hast du in den Nachrichten jemanden in Not gesehen und gewartet, wer ihm zu Hilfe kommt. Jetzt musst du diesen Menschen selbst ausfindig machen.
+
+Um den ausstehenden Lohn aus deinem letzten Job einzufordern, musst du dir im neuen Job freinehmen. Die Öffnungszeiten des Schalters decken sich genau mit deiner Arbeitszeit. Während du wartest, bis deine Nummer aufgerufen wird, gehst du die Unterlagen noch einmal durch. Wenn doch noch ein Blatt fehlt und du dir einen weiteren halben Tag freinehmen musst, bekommst du dann diesen Monat noch die Anwesenheitsprämie?
+
+Wer dir den Lohn schuldet, hat sich dafür keinen einzigen Tag freigenommen.
+
+Allmählich siehst du, dass der Staat als riesiger Verwaltungsapparat seine eigene Rechnung aufmacht. Hält der kommunale Haushalt das aus? Bleibt die Gesellschaft stabil? Gibt es Ärger in der Behörde? Werden die wichtigen Projekte rechtzeitig fertig? All das kann Vorrang vor deinem Anliegen haben. Für die Person am Schalter ist die Sache womöglich erledigt, sobald sie deine Beschwerde an die zuständige Stelle weitergeleitet hat. Für dich ist sie erst erledigt, wenn das Geld auf deinem Konto ist.
+
+Wie sehr sich der Staat in all den Jahren verändert hat, lässt sich an den beiden Momenten, in denen du aufgeblickt hast, kaum ablesen. Du aber bist vom Fernseher aufgestanden und stehst jetzt mitten unter den Leuten, die damals auf ihre Straße gewartet haben.
+
+Auch dein Maßstab hat sich verändert. Als Kind wolltest du wissen, ob am Ende der Geschichte die Guten gewinnen. Heute willst du noch mehr wissen. Gilt dieselbe Regel auch dann, wenn es um jemand anderen geht? Kann jemand, der sich nicht einmal einen halben Tag freinehmen kann, seinen Lohn eintreiben? Und wenn jemand seine Macht missbraucht, wer zieht ihn zur Rechenschaft?
+
+Wer lange genug fragt, fühlt sich irgendwann ohnmächtig. Wie leicht zieht man sich dann auf ein „Bringt ja doch nichts“ zurück. Aber wenn wir beim Erwachsenwerden nur gelernt haben, uns mit Unrecht abzufinden, über Ideale zu lachen und das Ganze Reife zu nennen, wo genau ist dann in unserer Erziehung etwas schiefgelaufen?
+
+Vielleicht bist du gerade deshalb enttäuscht, weil du damals so gut zugehört hast. Du glaubst noch immer, dass der Mensch, der Hilfe am dringendsten braucht, sie auch bekommen sollte. Nur weißt du heute, was es braucht, damit er sich freinehmen, eine Ansprechperson finden und bis zu einer Entscheidung durchhalten kann. Es braucht Menschen, die mit ihm dafür kämpfen, und Regeln, die dafür sorgen, dass er nicht jedes Mal von vorn anfangen muss.
+
+In Phantom Liberty, der Erweiterung für Cyberpunk 2077, kommst du auf dem Weg von Night City nach Dogtown durch einen Kontrollpunkt. Sobald du ihn passiert hast, weißt du: Von hier an gelten andere Regeln. Und es sind andere, die sie machen.
+
+Im wirklichen Leben gibt es diesen Kontrollpunkt nicht.
+
+Du bist nicht umgezogen, nicht ins Ausland gegangen, hast nicht einmal die Stadt verlassen, in der du aufgewachsen bist. Du bist nur erwachsen geworden. Und eines Tages hast du jemanden gebraucht, der dir zu deinem Recht verhilft.
+
+Endlich leuchtet deine Nummer auf. Mit dem Stapel Unterlagen fest in der Hand gehst du zum Schalter. Da fallen dir plötzlich die Sätze von damals wieder ein, die Sätze aus deinen Schulbüchern über Gleichbehandlung, Gerechtigkeit und das Volk.
+
+**Als du klein warst, haben sie dich diese Worte auswendig lernen lassen.**
+
+**Heute hoffst du nur, dass sie sich selbst noch daran erinnern.**
+
+Hier ist Dogtown.
+
 #### Die drei großen Initiationsriten unserer Gesellschaft
 
 > [!BLACKWALL]
@@ -190,6 +240,7 @@ Bei Dao schrieb sein Gedicht in einer ganz bestimmten Zeit. Dass es heute noch s
 
 Doch im echten Leben geht es genau andersherum aus …
 <figcaption>Zum Weiterlesen: [{icon:zhihu} Diskussion zum Thema auf Zhihu ↗](https://www.zhihu.com/question/2121252376862651986)</figcaption>
+<figcaption>Zum Weiterschauen: [{icon:bilibili} 日本的“鸿茅药酒”事件，后来怎么样了？ · Bilibili ↗](https://www.bilibili.com/video/BV1BS21zbEVA/)</figcaption>
 
 ### Lebensweg: Wähle 2027 deine ganz eigene Identität <!-- toc: Wähle deinen Lebensweg -->
 

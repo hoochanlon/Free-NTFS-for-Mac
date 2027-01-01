@@ -443,7 +443,12 @@ private struct HelpBlockView: View {
                         footnote(value, paragraphFont: bodyFont)
                     }
                     if let reading = block.furtherReading {
-                        iconCaption(reading, symbol: "book", part: .item(0))
+                        VStack(alignment: .leading, spacing: 3) {
+                            iconCaption(reading, symbol: "book", part: .item(0))
+                            if let viewing = block.furtherViewing {
+                                iconCaption(viewing, symbol: "film", part: .item(1))
+                            }
+                        }
                     }
                 }
             }
@@ -492,7 +497,7 @@ private struct HelpBlockView: View {
                 if let credit = block.radioCredit {
                     iconCaption(credit, symbol: HelpCalloutKind.radio.symbol, part: .item(0))
                 }
-                if let viewing = block.radioFurtherViewing {
+                if let viewing = block.furtherViewing {
                     iconCaption(viewing, symbol: "film", part: .item(1))
                 }
             }
