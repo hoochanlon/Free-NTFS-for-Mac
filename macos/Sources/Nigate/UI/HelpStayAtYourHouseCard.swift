@@ -188,7 +188,7 @@ struct HelpSongCinema<Content: View>: View {
             .frame(maxWidth: HelpImageLayout.width)
             .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             .onAppear { player.loadAudio() }
-            .onGeometryChange(for: Bool.self) { proxy in
+            .onGeometryChange(for: Bool.self) { [controlsInset] proxy in
                 guard let viewport = proxy.bounds(of: .scrollView) else { return true }
                 return viewport.contains(CGPoint(x: proxy.size.width / 2, y: proxy.size.height - controlsInset))
             } action: { visible in
