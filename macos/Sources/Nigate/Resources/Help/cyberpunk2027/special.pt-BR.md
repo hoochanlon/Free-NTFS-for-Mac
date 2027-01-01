@@ -131,51 +131,33 @@ Na vida real não existe Night City, nem bebida que seja de fato lendária. Mas 
 
 #### Aqui é Dogtown
 
-Uma segunda-feira de manhã, na sua infância. De pé no pátio da escola, você levanta a cabeça e vê a bandeira nacional subir devagar pelo mastro.
+Uma segunda-feira de manhã, na sua infância. De pé no pátio da escola, você levanta a cabeça e vê a bandeira nacional subir devagar pelo mastro. Muitos anos depois, outra segunda-feira de manhã. Você pediu meio dia de folga. De pé na sala de espera de uma repartição pública, você levanta a cabeça e espera sua senha aparecer no painel. **Das duas vezes que levantou a cabeça, o que você viu foi o Estado.**
 
-Muitos anos depois, outra segunda-feira de manhã. Você pediu meio dia de folga. De pé na sala de espera de uma repartição pública, você levanta a cabeça e espera sua senha aparecer no painel.
+Quando criança, você acreditava que o Estado era justo. Hoje já não tem tanta certeza. Foi o Estado que mudou ou foi você que cresceu?
 
-**Das duas vezes que levantou a cabeça, o que você viu foi o Estado.**
+Você conheceu o Estado primeiro nas cerimônias de hasteamento da bandeira, nas histórias dos livros da escola e no telejornal “Xinwen Lianbo”. Vinha a enchente e alguém saía de bote pra resgatar quem tinha ficado ilhado em cima do telhado. Uma estrada chegava a um povoado na serra, uma ponte ligava as duas margens do rio e as crianças já não precisavam entrar na água pra atravessar o rio a caminho da escola. Isso é o Estado, diziam seus pais e professores. Naquela época, era fácil saber quem estava do lado da justiça: quem ia socorrer a pessoa que mais precisava de ajuda.
 
-Quando criança, a gente acreditava que o Estado era justo. Mas, da adolescência à vida adulta, cada vez mais gente começa a achar que o Estado anda cada dia mais injusto.
+Um ano, o professor pediu à turma uma redação com o título “Meu sonho chinês”. Você escreveu que, quando crescesse, queria ser engenheiro e construir estradas e pontes pras crianças da serra. Naquela noite, você não parava de perguntar ao seu pai: “Se não dá pra tirar toda a água do rio, como é que eles levantam os pilares da ponte?” Se o país ficasse rico e forte, a vida dos seus pais não ia ficar um pouco mais fácil? Isso você não perguntou. Precisava? Você não tinha como saber quantos anos o pessoal do povoado tinha esperado por aquela estrada que aparecia na TV, quantas viagens tinha feito, em quantas portas tinha batido. No noticiário, a história começava no dia em que cortavam a fita de inauguração.
 
-Foi o Estado que mudou ou foi a gente que finalmente cresceu?
+No ensino médio, você percebe que os adultos mal acabaram de ensinar que a régua pra medir o certo e o errado tem que ser a mesma pra todo mundo e já estão usando outra. Dois alunos colaram na prova. Por que um tem que ler um pedido de desculpas na frente da escola inteira e o outro só leva uma bronca na sala dos professores? Você vai perguntar ao professor. “Tem coisa que você só vai entender quando crescer.”
 
-Na infância, você conheceu o Estado principalmente nas cerimônias de hasteamento da bandeira, nas histórias dos livros da escola e no noticiário da noite. Vinha a enchente e alguém saía de bote pra resgatar quem tinha ficado ilhado em cima do telhado. Uma estrada chegava a um povoado na serra e as crianças já não precisavam entrar na água pra atravessar o rio a caminho da escola. Isso é o Estado, diziam seus pais e professores. Naquela época, era fácil saber quem estava do lado da justiça: quem ia socorrer a pessoa que mais precisava de ajuda.
+E aí você cresce mesmo. Começa a trabalhar, a pagar impostos, a contribuir pra previdência. Se a empresa está te devendo meses de salário, a quem recorrer? Antes, você via alguém em apuros no noticiário e esperava pra ver quem ia aparecer pra ajudar. Agora é você que tem que sair à procura dessa pessoa.
 
-Você quase nunca ficava sabendo quantos anos o pessoal do povoado tinha esperado por aquela estrada, quantas viagens tinha feito, em quantas portas tinha batido. No noticiário, a história começava no dia em que cortavam a fita de inauguração.
+Pra receber o salário que ficaram te devendo no emprego anterior, você tem que pedir folga no emprego atual. O horário de atendimento do guichê é justamente o seu horário de trabalho. Você confere os documentos mais uma vez. Se faltar um papel e você precisar tirar mais meio dia de folga, será que ainda recebe o bônus de assiduidade deste mês? Quem ficou te devendo o salário, por sinal, não precisou tirar um dia sequer de folga.
 
-Na adolescência, você começa a comparar o que aprendeu nos livros com o que acontece à sua volta. Dois alunos colaram na prova. Por que um tem que ler um pedido de desculpas na frente da escola inteira e o outro só leva uma bronca na sala dos professores? Você vai perguntar ao professor. “Tem coisa que você só vai entender quando crescer.”
+O Estado também faz as próprias contas. O orçamento local vai dar conta? A estabilidade social vai se manter? Os projetos prioritários vão sair no prazo? Qualquer uma dessas preocupações pode passar na frente do seu pedido. Pra quem atende no guichê, talvez o assunto esteja encerrado assim que a reclamação for encaminhada ao setor responsável. Pra você, só vai estar encerrado quando o dinheiro cair na conta.
 
-Nessa idade, você tem um faro especial pra hipocrisia. Os adultos mal acabaram de ensinar que a régua pra medir o certo e o errado tem que ser a mesma pra todo mundo e já estão usando outra. De tanto conversar com os colegas e ler o que o pessoal escreve na internet, você descobre que em outras escolas, em outras cidades, também teve gente que ouviu aquele “quando você crescer, vai entender”.
+É difícil dizer o quanto o Estado mudou nesses anos todos só por aquelas duas vezes em que você levantou a cabeça. Você, por sua vez, saiu da frente da TV e foi parar no meio daquele povo que esperava pela estrada. Hoje já se constroem pontes até no mar. Faz tempo que você sabe como se levantam os pilares de uma ponte. Agora, enquanto espera chamarem sua senha, você quer perguntar outra coisa. **No dia em que cortaram a fita, quem construiu a estrada já tinha recebido o salário?**
 
-E aí você cresce mesmo. Começa a trabalhar, a pagar impostos, a contribuir pra previdência, a acompanhar seus pais nas consultas no hospital. Se houver uma disputa com o hospital, a quem recorrer? E se a empresa estiver devendo meses de salário, a quem recorrer? Antes, você via alguém em apuros no noticiário e esperava pra ver quem ia aparecer pra ajudar. Agora é você que tem que sair à procura dessa pessoa.
+A régua que você tem na mão também mudou. Na infância, você só queria saber se os mocinhos ganhavam no fim da história. Hoje quer saber mais. Se muda a pessoa, a regra continua valendo? Quem não pode se dar ao luxo de faltar nem meio dia ao trabalho consegue receber o salário atrasado? E quando alguém no poder faz algo errado, quem vai responsabilizá-lo?
 
-Pra receber o salário que ficaram te devendo no emprego anterior, você tem que pedir folga no emprego atual. O horário de atendimento do guichê é justamente o seu horário de trabalho. Enquanto espera chamarem sua senha, você confere os documentos mais uma vez. Se faltar um papel e você precisar tirar mais meio dia de folga, será que ainda recebe o bônus de assiduidade deste mês?
-
-Quem ficou te devendo o salário, por sinal, não precisou tirar um dia sequer de folga.
-
-Aos poucos, você vai percebendo que o Estado, uma organização imensa, faz as próprias contas. O orçamento local vai dar conta? A estabilidade social vai se manter? Vai estourar algum problema no setor? Os projetos prioritários vão sair no prazo? Qualquer uma dessas preocupações pode passar na frente do seu pedido. Pra quem atende no guichê, talvez o assunto esteja encerrado assim que a reclamação for encaminhada ao setor responsável. Pra você, só vai estar encerrado quando o dinheiro cair na conta.
-
-É difícil dizer o quanto o Estado mudou nesses anos todos só por aquelas duas vezes em que você levantou a cabeça. Você, por sua vez, saiu da frente da TV e foi parar no meio daquele povo que esperava pela estrada.
-
-A régua que você tem na mão também mudou. Na infância, você queria saber se os mocinhos ganhavam no fim da história. Hoje quer saber mais. A mesma regra vale pra todo mundo? Quem não pode se dar ao luxo de faltar nem meio dia ao trabalho consegue receber o salário atrasado? E quando alguém no poder faz algo errado, quem vai cobrar explicações e responsabilizar essa pessoa?
-
-De tanto perguntar, uma hora bate a sensação de impotência. É fácil se refugiar num “não adianta mesmo”. Mas, se tudo o que a gente aprendeu ao crescer foi aceitar a injustiça, rir dos ideais e chamar isso de maturidade, em que momento a educação que a gente recebeu na infância deu errado?
+De tanto perguntar, uma hora bate a sensação de impotência. É fácil se refugiar num “não adianta mesmo”. Mas, se tudo o que você aprendeu ao crescer foi aceitar a injustiça, rir dos ideais e chamar isso de maturidade, em que momento a educação que você recebeu na infância deu errado?
 
 Talvez a decepção venha justamente de você ter prestado tanta atenção naquela época. Você ainda acredita que quem mais precisa de ajuda deve receber ajuda. Só que hoje sabe o que é preciso pra essa pessoa poder tirar uma folga, achar a quem recorrer e aguentar até sair uma solução. É preciso gente pra lutar ao lado dela e instituições que garantam que ela não tenha que recomeçar a luta do zero a cada vez.
 
-Em Phantom Liberty, a expansão de Cyberpunk 2077, você passa por um posto de controle pra entrar em Dogtown vindo de Night City. Assim que passa, já sabe: daqui pra frente, as regras são outras. E quem dita as regras também mudou.
+Em Phantom Liberty, a expansão de Cyberpunk 2077, você passa por um posto de controle pra entrar em Dogtown vindo de Night City. Assim que passa, já sabe: daqui pra frente, as regras são outras. E quem dita as regras também mudou. Na vida real, não existe esse posto de controle. Você não mudou de casa, não foi pro exterior, nem sequer saiu da cidade onde cresceu. Você só cresceu e, um dia, precisou de alguém que fizesse justiça por você.
 
-Na vida real, não existe esse posto de controle.
-
-Você não mudou de casa, não foi pro exterior, nem sequer saiu da cidade onde cresceu. Você só cresceu e, um dia, precisou de alguém que fizesse justiça por você.
-
-Sua senha finalmente aparece no painel. Você aperta a pilha de documentos nas mãos e vai até o guichê. De repente, vêm à memória aquelas frases dos livros da escola sobre equidade, justiça e o povo.
-
-**Na infância, fizeram você decorar aquelas palavras.**
-
-**Agora que cresceu, você só espera que eles também se lembrem delas.**
+Sua senha finalmente aparece no painel. Você aperta a pilha de documentos nas mãos e vai até o guichê. De repente, vêm à memória aquelas frases dos livros da escola sobre equidade, justiça e o povo. **Na infância, fizeram você decorar aquelas palavras. Agora que cresceu, você só espera que eles também se lembrem delas.**
 
 Aqui é Dogtown.
 

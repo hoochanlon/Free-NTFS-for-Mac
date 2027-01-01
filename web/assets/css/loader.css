@@ -1,9 +1,9 @@
 .loader {
     --color-1: #fff;
-    --color-2: #ddd;
-    --color-3: #bbb;
-    --color-4: #aaa;
-    --color-5: #eee;
+    --color-2: #bac9d8;
+    --color-3: #71859b;
+    --color-4: #526981;
+    --color-5: #dae4ee;
     --color-6: #0000;
     --color-7: #bbdefb;
     --color-8: #0004;
@@ -155,7 +155,9 @@
 
 .lazy-image-indicator .loader {
   --size: clamp(0.65px, 0.12vw, 1.25px);
-  --color-1: transparent;
+  box-shadow:
+    0 0 0 calc(2 * var(--size)) var(--color-3),
+    0 calc(6 * var(--size)) calc(12 * var(--size)) rgb(40 63 87 / 16%);
 }
 
 .lazy-image-frame.is-loaded .lazy-image-indicator,

@@ -131,51 +131,33 @@ En la vida real no existe Night City ni hay bebidas verdaderamente legendarias. 
 
 #### Esto es Dogtown
 
-Un lunes por la mañana, en tu infancia, estás de pie en el patio de la escuela. Levantas la vista y ves cómo la bandera nacional sube despacio por el asta.
+Un lunes por la mañana, en tu infancia, estás de pie en el patio de la escuela. Levantas la vista y ves cómo la bandera nacional sube despacio por el asta. Muchos años después, otro lunes por la mañana. Pediste medio día de permiso en el trabajo. Estás de pie en la sala de espera de una oficina de gobierno. Levantas la vista y esperas a que aparezca tu número en la pantalla. **Las dos veces que levantaste la vista, viste al Estado.**
 
-Muchos años después, otro lunes por la mañana. Pediste medio día de permiso en el trabajo. Estás de pie en la sala de espera de una oficina de gobierno. Levantas la vista, a la espera de que aparezca tu número en la pantalla.
+De niño creías que el Estado era justo. Hoy ya no estás tan seguro. ¿Cambió el Estado o creciste tú?
 
-**Las dos veces que levantaste la vista, lo que viste fue al Estado.**
+Lo primero que supiste del Estado venía de los honores a la bandera, de las historias de tus libros de texto y del noticiero «Xinwen Lianbo». Había una inundación y alguien salía en lancha a rescatar a las personas atrapadas en una azotea. Se abría un camino en la sierra, se tendía un puente sobre el río y los niños ya no tenían que meterse al agua para cruzarlo de camino a la escuela. Eso es el Estado, te decían tus papás y tus maestros. En aquel entonces era fácil reconocer quién estaba del lado de la justicia: quien acudía a ayudar a la persona que más lo necesitaba.
 
-De niños creíamos que el Estado era justo. Pero entre la adolescencia y la edad adulta, a muchos nos empieza a parecer que el Estado es cada vez más injusto.
+Un año, el maestro les pidió que escribieran una composición titulada «Mi sueño chino». Escribiste que de grande querías ser ingeniero y construir caminos y puentes para los niños de la sierra. Esa noche no dejabas de preguntarle a tu papá: «Si no se puede sacar toda el agua del río, ¿cómo le hacen para levantar los pilares del puente?». Si el país se hacía rico y fuerte, ¿no les iría un poco mejor a tus papás? Eso no lo preguntaste. ¿Acaso hacía falta? No tenías manera de saber cuántos años había esperado la gente del pueblo por aquel camino que veías en la tele, cuántas vueltas había dado, cuántas puertas había tocado. En el noticiero, la historia empezaba el día del corte del listón.
 
-¿Cambió el Estado o por fin crecimos nosotros?
+En la secundaria descubres que los adultos apenas acaban de enseñarte a medir a todos con la misma vara y en cuanto se dan la vuelta sacan otra. Dos alumnos copiaron en un examen. ¿Por qué uno tiene que leer una disculpa ante toda la escuela y al otro nada más le dan un regaño en la sala de maestros? Vas y le preguntas a tu maestro. «Hay cosas que vas a entender cuando seas grande».
 
-De niño, lo que sabías del Estado venía sobre todo de los honores a la bandera, de las historias de tus libros de texto y del noticiero de la noche. Había una inundación y alguien salía en lancha a rescatar a las personas atrapadas en una azotea. Se abría un camino en la sierra y los niños ya no tenían que meterse al río para cruzarlo de camino a la escuela. Eso es el Estado, te decían tus papás y tus maestros. En aquel entonces era fácil reconocer quién estaba del lado de la justicia: quien acudía a ayudar a la persona que más lo necesitaba.
+Y un día ya eres grande. Empiezas a trabajar, a pagar impuestos y cuotas del seguro social. Si la empresa te debe varios meses de sueldo, ¿a quién acudes? Antes veías a alguien en apuros en el noticiero y esperabas a ver quién llegaba a ayudarle. Ahora te toca salir a buscar a esa persona.
 
-Rara vez te enterabas de cuántos años había esperado la gente del pueblo para que se hiciera ese camino, cuántas vueltas había dado, cuántas puertas había tocado. En el noticiero, la historia empezaba el día del corte del listón.
+Para cobrar lo que te deben en tu trabajo anterior, tienes que pedir permiso en el de ahora. El horario de atención en ventanilla coincide exactamente con tu horario de trabajo. Vuelves a revisar tus papeles. Si te falta uno y tienes que pedir otro medio día, ¿todavía te van a dar el bono de asistencia de este mes? Quien te debe el sueldo, en cambio, no ha tenido que pedir ni un día de permiso.
 
-En la adolescencia empiezas a comparar lo que te enseñan los libros con lo que ves a tu alrededor. Dos alumnos copiaron en un examen. ¿Por qué uno tiene que leer una disculpa ante toda la escuela y al otro nada más le dan un regaño en la sala de maestros? Vas y le preguntas a tu maestro. «Hay cosas que vas a entender cuando seas grande».
+El Estado también hace sus propias cuentas. ¿Va a alcanzar el presupuesto local? ¿Se va a mantener la estabilidad social? ¿Van a salir a tiempo los proyectos prioritarios? Cualquiera de esos asuntos puede ir primero que el tuyo. Para quien te atiende en la ventanilla, el asunto quizá se acabe en cuanto turne tu queja al área correspondiente. Para ti se acaba cuando te depositan el dinero en la cuenta.
 
-A esa edad detectas la hipocresía de inmediato. Los adultos apenas acaban de enseñarte a medir a todos con la misma vara y en cuanto se dan la vuelta sacan otra. Entre las pláticas con tus compañeros y lo que lees en internet, descubres que en otras escuelas, en otras ciudades, hay quienes también han oído eso de «cuando seas grande vas a entender».
+Es difícil saber cuánto ha cambiado el Estado en estos años solo por esas dos veces que levantaste la vista. Tú, en cambio, dejaste tu lugar frente a la televisión y ahora estás entre la gente de aquel pueblo que esperaba su camino. Hoy ya se construyen puentes hasta en el mar. Hace mucho que sabes cómo se levantan los pilares de un puente. Ahora, mientras esperas a que llamen tu número, quieres preguntar otra cosa. **¿El día que cortaron el listón ya les habían pagado a los que hicieron el camino?**
 
-Y un día ya eres grande. Empiezas a trabajar, a pagar impuestos y cuotas del seguro social, a acompañar a tus papás al hospital. Si tienes un problema con la atención médica, ¿a quién acudes? Si la empresa te debe varios meses de sueldo, ¿a quién acudes entonces? Antes veías a alguien en apuros en el noticiero y esperabas a ver quién llegaba a ayudarle. Ahora te toca salir a buscar a esa persona.
+También cambió la vara con la que mides. De niño solo querías saber si al final del cuento ganaban los buenos. Ahora también te preguntas: si se trata de otra persona, ¿sigue valiendo la misma regla? ¿Puede cobrar lo que le deben alguien que no se puede dar el lujo de faltar al trabajo ni medio día? Y si alguien en el poder hace algo indebido, ¿quién le pide cuentas?
 
-Para cobrar lo que te deben en tu trabajo anterior, tienes que pedir permiso en el de ahora. El horario de atención en ventanilla coincide exactamente con tu horario de trabajo. Mientras esperas a que llamen tu número, vuelves a revisar tus papeles. Si te falta uno y tienes que pedir otro medio día, ¿todavía te van a dar el bono de asistencia de este mes?
-
-Quien te debe el sueldo, en cambio, no ha tenido que pedir ni un día de permiso.
-
-Poco a poco te das cuenta de que el Estado, con todo lo grande que es, hace sus propias cuentas. ¿Va a alcanzar el presupuesto local? ¿Se va a mantener la estabilidad social? ¿Habrá problemas en la dependencia? ¿Van a salir a tiempo los proyectos prioritarios? Cualquiera de esos asuntos puede ir primero que el tuyo. Para quien te atiende en la ventanilla, el asunto quizá se acabe en cuanto turne tu queja al área correspondiente. Para ti se acaba cuando te depositan el dinero en la cuenta.
-
-Es difícil saber cuánto ha cambiado el Estado en estos años solo por esas dos veces que levantaste la vista. Tú, en cambio, dejaste tu lugar frente a la televisión y ahora estás entre la gente de aquel pueblo que esperaba su camino.
-
-También cambió la vara con la que mides. De niño querías saber si al final del cuento ganaban los buenos. Ahora quieres saber otras cosas. ¿La misma regla vale igual para todos? ¿Puede cobrar lo que le deben alguien que no se puede dar el lujo de faltar al trabajo ni medio día? Y si alguien en el poder hace algo indebido, ¿quién le pide cuentas?
-
-De tanto preguntar, acabas por sentirte impotente. Es fácil refugiarse en un «de todos modos, no sirve de nada». Pero si al crecer lo único que aprendimos fue a aceptar la injusticia, a burlarnos de los ideales y a llamar a eso madurez, ¿en qué momento falló la educación que recibimos de niños?
+De tanto preguntar, acabas por sentirte impotente. Es fácil refugiarse en un «de todos modos, no sirve de nada». Pero si al crecer lo único que aprendiste fue a aceptar la injusticia, a burlarte de los ideales y a llamar a eso madurez, ¿en qué momento falló la educación que recibiste de niño?
 
 A lo mejor te decepcionaste precisamente porque en aquel entonces pusiste mucha atención. Sigues creyendo que quien más necesita ayuda debería recibirla. Solo que hoy sabes lo que hace falta para que esa persona pueda pedir permiso en el trabajo, encontrar a quién acudir y aguantar hasta que le resuelvan el problema. Hace falta gente que luche a su lado e instituciones que le garanticen que no tendrá que empezar de cero cada vez.
 
-En Phantom Liberty, la expansión de Cyberpunk 2077, pasas por un puesto de control para entrar a Dogtown desde Night City. En cuanto lo cruzas, lo sabes: de aquí en adelante las reglas son otras. Y también son otros los que las ponen.
+En Phantom Liberty, la expansión de Cyberpunk 2077, pasas por un puesto de control para entrar a Dogtown desde Night City. En cuanto lo cruzas, lo sabes: de aquí en adelante las reglas son otras. Y también son otros los que las ponen. En la vida real no hay tal puesto de control. No te mudaste, no saliste del país, ni siquiera te fuiste de la ciudad en la que creciste. Simplemente te hiciste grande y un día necesitaste que alguien te hiciera justicia.
 
-En la vida real no hay tal puesto de control.
-
-No te mudaste, no saliste del país, ni siquiera te fuiste de la ciudad en la que creciste. Simplemente te hiciste grande y un día necesitaste que alguien te hiciera justicia.
-
-Por fin aparece tu número en la pantalla. Te acercas a la ventanilla, apretando un montón de papeles entre las manos, y de pronto te acuerdas de aquellas frases de tus libros de primaria sobre la equidad, la justicia y el pueblo.
-
-**De niño, te hicieron aprender esas palabras de memoria.**
-
-**Ahora que ya eres grande, solo esperas que ellos también las recuerden.**
+Por fin aparece tu número en la pantalla. Te acercas a la ventanilla, apretando un montón de papeles entre las manos, y de pronto te acuerdas de aquellas frases de tus libros de primaria sobre la equidad, la justicia y el pueblo. **De niño, te hicieron aprender esas palabras de memoria. Ahora que ya eres grande, solo esperas que ellos también las recuerden.**
 
 Esto es Dogtown.
 

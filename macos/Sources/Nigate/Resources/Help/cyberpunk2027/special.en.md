@@ -131,51 +131,33 @@ There’s no Night City in real life, no truly legendary drink. But the capital,
 
 #### This Is Dogtown
 
-It’s a Monday morning. You’re a kid standing in the schoolyard, looking up as the national flag slowly rises.
+It’s a Monday morning. You’re a kid standing in the schoolyard, looking up as the national flag slowly rises. Years later, another Monday morning. You’ve taken half a day off work. You’re standing in a government office, looking up at a screen, waiting for your number to come up. **Both times you looked up, what you saw was the state.**
 
-Years later, another Monday morning. You’ve taken half a day off work. You’re standing in a government office, looking up at a screen, waiting for your number to come up.
+As a child, you believed the state was just. Now you’re not so sure. Has the state changed, or have you grown up?
 
-**Both times you looked up, what you saw was the state.**
+Your first impressions of the state came from flag-raising ceremonies, stories in your textbooks and CCTV’s nightly newscast, Xinwen Lianbo. Floodwaters rose, and someone took a rescue boat out to get people off a roof. A road opened in the mountains, a bridge went up over the river, and children no longer had to wade across to get to school. That’s the state, your parents and teachers told you. Back then, justice was easy to spot. Whoever went to the aid of the person who needed it most was on the side of justice.
 
-As children, we believed the state was just. Somewhere between adolescence and adulthood, more and more of us start to feel that it’s growing less just by the day.
+One year your teacher assigned an essay called “My Chinese Dream.” You wrote that when you grew up you’d be an engineer and build roads and bridges for kids in the mountains. That night you kept pestering your dad. “You can’t pump a whole river dry. How do they get the pillars up?” Would life get a little easier for Mom and Dad as the country grew richer and stronger? That you didn’t ask. Why would you need to? You had no way of knowing how many years the villagers had waited for that road on TV, how many trips they’d made, how many doors they’d knocked on. The news story began the day they cut the ribbon.
 
-Has the state changed, or have we finally grown up?
+By middle school, you notice that the adults have barely finished teaching you to measure right and wrong by the same yardstick before they turn around and reach for a different one. Two students cheat on an exam. Why does one have to read a written apology to the whole school while the other gets a quiet talking-to in the staff room? You ask your teacher. “Some things you’ll understand when you grow up.”
 
-As a kid, most of what you knew about the state came from flag-raising ceremonies, stories in your textbooks and the evening news. Floodwaters rose, and someone took a rescue boat out to get people off a roof. A road opened in the mountains, and children no longer had to wade across a river to get to school. That’s the state, your parents and teachers told you. Back then, justice was easy to spot. Whoever went to the aid of the person who needed it most was on the side of justice.
+And then you do grow up. You get a job, pay taxes, pay into the social insurance system. Your employer owes you months of back pay. Who do you go to? You used to watch someone in trouble on the news and wait to see who’d come to help. Now it’s up to you to find that person.
 
-You rarely got to hear how many years the villagers had waited for that road, how many trips they’d made, how many doors they’d knocked on. The news story began the day they cut the ribbon.
+To collect the wages you’re owed from your last job, you have to ask for time off from your current one. The hours the counter is open happen to be the hours you’re at work. You go through your papers one more time. If you’re missing a document and have to take another half day off, will you still get this month’s attendance bonus? The person who owes you the money hasn’t had to take a single day off.
 
-In your teens, you start comparing what you’ve read in your textbooks with what goes on around you. Two students cheat on an exam. Why does one have to stand up and read a written apology to the whole school while the other gets a quiet talking-to in the staff room? You ask your teacher. “Some things you’ll understand when you grow up.”
+The state keeps its own set of books, too. Can the local government balance its budget? Will society remain stable? Will the big projects come in on time? Any of those concerns might take precedence over yours. For the clerk, the matter may be settled once your complaint has been forwarded to the right department. For you, it won’t be settled until the money’s in your account.
 
-At that age, you’re especially quick to spot hypocrisy. The adults have just taught you to measure right and wrong by the same yardstick. Then they turn around and reach for a different one. Talking to classmates and reading what people post online, you discover that kids at other schools, in other cities, have heard it too. “You’ll understand when you grow up.”
+It’s hard to tell from those two moments of looking up how much the state has changed over the years. You, though, have left your seat in front of the TV and joined the villagers waiting for their road. These days, bridges stretch out across the sea. You figured out long ago how they get those pillars up. As you wait for your number to be called, you have a different question. **By the day they cut the ribbon, had the people who built that road been paid?**
 
-And then you do grow up. You get a job, pay taxes, make social insurance contributions, take your parents to their hospital appointments. If you have a dispute with the hospital, who do you go to? If your employer owes you months of back pay, who do you go to then? You used to watch someone in trouble on the news and wait to see who’d come to help. Now it’s up to you to find that person.
-
-To collect the wages you’re owed from your last job, you have to ask for time off from your current one. The hours the counter is open happen to be the hours you’re at work. While you wait for your number, you go through your papers one more time. If you’re missing a document and have to take another half day off, will you still get this month’s attendance bonus?
-
-The person who owes you the money hasn’t had to take a single day off.
-
-Gradually you come to see that the state, a vast organization, keeps its own set of books. Can the local government balance its budget? Will society remain stable? Can the department stay out of trouble? Will the big projects come in on time? Any of those concerns might take precedence over yours. For the clerk, the matter may be settled once your complaint has been forwarded to the right department. For you, it won’t be settled until the money’s in your account.
-
-It’s hard to tell from those two moments of looking up how much the state has changed over the years. You, though, have left your seat in front of the TV and joined the villagers waiting for their road.
-
-Your yardstick has changed, too. As a kid, you wanted to know if the good guys won in the end. Now you have other questions. Does the same rule hold no matter who it’s applied to? Can someone who can’t afford to take even half a day off get their wages back? And when someone in power does wrong, who holds them to account?
+Your yardstick has changed, too. As a kid, all you asked was whether the good guys won in the end. Now you have other questions. Does the same rule hold no matter who it’s applied to? Can someone who can’t afford to take even half a day off get their wages back? And when someone in power does wrong, who holds them to account?
 
 Ask long enough and you start to feel helpless. It’s easy to fall back on “What’s the point?” But if all you learn as you grow up is to put up with injustice, laugh at ideals and call it maturity, where exactly did those childhood lessons go wrong?
 
 Maybe you’re disappointed precisely because you were listening so closely back then. You still believe the person who needs help most should get it. Only now you know what it takes for someone to be able to afford the time off, find a person who can help and see the matter through. They need others to fight alongside them, and a system that won’t make them start that fight from scratch every time.
 
-In Phantom Liberty, the expansion for Cyberpunk 2077, you pass through a checkpoint on the way into Dogtown from Night City. Once you’re through, you know the rules are different up ahead. So are the people who make them.
+In Phantom Liberty, the expansion for Cyberpunk 2077, you pass through a checkpoint on the way into Dogtown from Night City. Once you’re through, you know the rules are different up ahead. So are the people who make them. In real life, there’s no checkpoint. You haven’t moved house or gone abroad. You haven’t even left the city you grew up in. You just grew up, and one day you needed someone to see that justice was done.
 
-In real life, there’s no checkpoint.
-
-You haven’t moved house or gone abroad. You haven’t even left the city you grew up in. You just grew up, and one day you needed someone to see that justice was done.
-
-Your number finally flashes on the screen. As you walk up to the counter, clutching a stack of papers, you suddenly remember those lines in your schoolbooks about fairness, justice and the people.
-
-**When you were a child, they made you learn those words by heart.**
-
-**Now that you’re grown, you just hope they remember them too.**
+Your number finally flashes on the screen. As you walk up to the counter, clutching a stack of papers, you suddenly remember those lines in your schoolbooks about fairness, justice and the people. **When you were a child, they made you learn those words by heart. Now that you’re grown, you just hope they remember them too.**
 
 This is Dogtown.
 
