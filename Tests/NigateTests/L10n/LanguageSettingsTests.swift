@@ -186,6 +186,34 @@ final class LanguageSettingsTests: XCTestCase {
         }
     }
 
+    func testUpdatePromptsInEveryLanguage() {
+        let previous = L10n.language
+        defer { L10n.apply(previous) }
+        let keys = [
+            "about.checkUpdates", "about.checkingUpdates", "about.upToDate", "about.updateAvailable",
+            "about.versionAhead", "about.checkFailed", "about.invalidRelease", "about.viewReleases",
+            "update.source", "update.direct", "update.proxy", "update.switchRestarts",
+            "update.download", "update.later", "update.downloading", "update.verifying", "update.ready",
+            "update.downloadFailed", "update.invalid", "update.openFailed", "update.unavailable",
+            "update.digestOnly", "update.signed", "update.instructions", "update.safety",
+            "update.reveal", "update.open", "dependencies.copyCommand", "dialog.cancel", "menu.close"
+        ]
+        let versions = ["version": "6.2.7", "latestVersion": "6.2.3"]
+        for language in AppLanguage.allCases where language != .system {
+            L10n.apply(language)
+            for key in keys {
+                let text = L10n.t(key, versions)
+                XCTAssertNotEqual(text, key, language.rawValue)
+                XCTAssertFalse(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, "\(language): \(key)")
+                XCTAssertFalse(text.contains("{"), "\(language): \(key)")
+            }
+            let ahead = L10n.t("about.versionAhead", versions)
+            XCTAssertTrue(ahead.contains("6.2.7") && ahead.contains("6.2.3"), language.rawValue)
+            XCTAssertTrue(L10n.t("about.updateAvailable", versions).contains("6.2.7"), language.rawValue)
+            XCTAssertFalse(L10n.t("update.instructions").contains("xattr"), "命令按安装包版本单独提供，不写入译文")
+        }
+    }
+
     func testAuthorizationSettingsInEveryLanguage() throws {
         let previous = L10n.language
         defer { L10n.apply(previous) }

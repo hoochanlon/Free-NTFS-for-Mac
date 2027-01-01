@@ -210,16 +210,20 @@ extension AppModel {
         }
     }
 
-    func checkUpdates(refresh: Bool = false) async {
+    func checkUpdates() async {
+        // 先收起“关于”，即使已有检查或下载在进行，也不要让 sheet 挡住主窗口的提示。
+        let fromAbout = aboutOpen
+        if fromAbout { aboutOpen = false }
         guard !isCheckingUpdates else { return }
         let inApp = NigateBuildConfig.downloadsUpdates
         if inApp {
-            if !aboutOpen { revealMainWindow() }
-            if updates.busy || (!refresh && updates.isReady) {
-                updates.anchor = aboutOpen ? .about : .title
+            if !fromAbout { revealMainWindow() }
+            // 仅复用进行中的任务。手动检查需要重新确认发布版本和本地文件。
+            if updates.busy {
+                updates.isPanelPresented = true
                 return
             }
-            updates.anchor = nil
+            updates.isPanelPresented = false
         }
         isCheckingUpdates = true
         defer { isCheckingUpdates = false }
@@ -228,7 +232,7 @@ extension AppModel {
         let hasUpdate = updates.release?.comparison == .orderedAscending
         // 可操作的结果只显示面板；关闭灵动岛时也要让用户看到检查结果。
         if inApp && (hasUpdate || notice.isError || !settings.dynamicIslandHints) {
-            updates.anchor = aboutOpen ? .about : .title
+            updates.isPanelPresented = true
             return
         }
         updateCheckNotices.send(notice)

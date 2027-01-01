@@ -740,6 +740,10 @@
     "toggleDark": "Switch to dark theme"
   },
   "update": {
+    "source": "Download source",
+    "direct": "GitHub (direct)",
+    "proxy": "GH-Proxy (third party)",
+    "switchRestarts": "Changing the source restarts the download from the beginning.",
     "download": "Download Update",
     "later": "Later",
     "downloading": "Downloading update…",
@@ -749,9 +753,9 @@
     "invalid": "File missing or verification failed. Check for updates again.",
     "openFailed": "Unable to open the disk image. Check Downloads.",
     "unavailable": "No verifiable disk image for this edition. See the releases page.",
-    "digestOnly": "Only GitHub’s SHA-256 is checked. The publisher’s identity is not verified.",
-    "signed": "The release signature is checked with the built-in public key.",
-    "instructions": "Open the DMG. Once disk operations finish, quit Nigate and drag the new version into Applications. Verification is not Apple notarization. Stop if macOS reports damage.",
+    "digestOnly": "Nigate automatically checks that the download is complete and intact.",
+    "signed": "Nigate automatically verifies the installer’s signature after download.",
+    "instructions": "After dragging the new app to Applications, you may see a macOS warning that the app “is damaged” and should be moved to the Trash when you first open it. Click Cancel.\n\nOnly if you’ve confirmed the download is intact and came from the official release page, open Applications → Utilities → Terminal and run this command to clear the app’s extended attributes, including its quarantine flag:",
     "safety": "Apple’s guide to opening apps safely",
     "reveal": "Show in Finder",
     "open": "Open Disk Image"

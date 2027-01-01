@@ -373,7 +373,6 @@ K 剛失去虛擬伴侶 Joi。巨幅全息廣告裡的 Joi 俯下身，喚他「
 <figcaption>幻舞裡，露西帶你去了月球。荒坂塔外的月光下，她又用一個吻把你帶了回來。<br>後來，她真的到了月球。陽光還是那麼燙，身邊卻沒有你了。<br>畫面擷取自《電馭叛客：邊緣行者》第 2 集和第 10 集。<br>[{icon:bilibili} 重看《赛博朋克：边缘行者》｜瓶子君152 ↗](https://www.bilibili.com/video/BV1xpX5BEEE7)</figcaption>
 
 <!-- stay-at-your-house -->
-<figcaption>陽光還是那麼燙。</figcaption>
 
 ### 結局1：以我殘軀化烈火
 

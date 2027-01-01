@@ -740,6 +740,10 @@
     "toggleDark": "切換到深色主題"
   },
   "update": {
+    "source": "下載來源",
+    "direct": "GitHub 直連",
+    "proxy": "GH-Proxy（第三方加速）",
+    "switchRestarts": "切換來源後將從頭下載。",
     "download": "下載更新",
     "later": "稍後",
     "downloading": "正在下載更新…",
@@ -749,9 +753,9 @@
     "invalid": "檔案遺失或驗證失敗。請重新檢查更新。",
     "openFailed": "無法打開安裝檔，請檢查「下載項目」檔案夾。",
     "unavailable": "找不到可驗證的對應版本安裝檔，請查看版本發布頁面。",
-    "digestOnly": "僅比對 GitHub 提供的 SHA-256，未驗證發布者身分。",
-    "signed": "使用內建公鑰驗證發布簽章。",
-    "instructions": "打開 DMG，等磁碟操作完成後結束 Nigate，再將新版拖入「應用程式」。驗證安裝檔不等於 Apple 公證。若提示損毀，請停止安裝。",
+    "digestOnly": "下載完成後，Nigate 會自動檢查安裝檔是否完整。",
+    "signed": "下載完成後，Nigate 會自動驗證安裝檔的簽章。",
+    "instructions": "將新版拖到「應用程式」後，首次開啟時，macOS 的安全性檢查可能會提示「App 已損毀，應移到垃圾桶」。請按一下「取消」。\n\n只有在確認安裝檔來自官方發布頁面且檔案完整時，才開啟「應用程式」→「工具程式」→「終端機」，執行以下指令清除 App 的延伸屬性（包括隔離標記）：",
     "safety": "Apple 安全打開 App 說明",
     "reveal": "在 Finder 中顯示",
     "open": "打開安裝檔"

@@ -740,6 +740,10 @@
     "toggleDark": "Zum dunklen Erscheinungsbild wechseln"
   },
   "update": {
+    "source": "Downloadquelle",
+    "direct": "GitHub (direkt)",
+    "proxy": "GH-Proxy (Drittanbieter)",
+    "switchRestarts": "Bei einem Wechsel der Quelle beginnt der Download von vorn.",
     "download": "Update laden",
     "later": "Später",
     "downloading": "Update wird geladen …",
@@ -749,9 +753,9 @@
     "invalid": "Datei fehlt oder Prüfung fehlgeschlagen. Erneut nach Updates suchen.",
     "openFailed": "Image lässt sich nicht öffnen. Bitte „Downloads“ prüfen.",
     "unavailable": "Kein prüfbares Image für diese Ausgabe. Siehe Veröffentlichungen.",
-    "digestOnly": "Nur der SHA-256-Wert von GitHub wird geprüft, nicht die Identität des Herausgebers.",
-    "signed": "Die Signatur wird mit dem integrierten öffentlichen Schlüssel geprüft.",
-    "instructions": "DMG öffnen, laufende Laufwerksvorgänge abwarten, Nigate beenden und die neue Version in „Programme“ ziehen. Die Prüfung ersetzt keine Apple-Notarisierung. Bei einer Schadensmeldung abbrechen.",
+    "digestOnly": "Nigate prüft nach dem Download automatisch, ob die Datei unbeschädigt ist.",
+    "signed": "Nigate prüft nach dem Download automatisch die Signatur des Installationspakets.",
+    "instructions": "Ziehen Sie die neue Version in „Programme“. Meldet macOS beim ersten Öffnen, die App sei beschädigt und solle in den Papierkorb gelegt werden, klicken Sie auf „Abbrechen“.\n\nNur wenn die Datei von der offiziellen Release-Seite stammt und unbeschädigt ist, öffnen Sie „Programme“ → „Dienstprogramme“ → „Terminal“. Dieser Befehl entfernt die erweiterten Attribute der App einschließlich der Quarantänemarkierung:",
     "safety": "Apple: Apps sicher öffnen",
     "reveal": "Im Finder zeigen",
     "open": "Image öffnen"

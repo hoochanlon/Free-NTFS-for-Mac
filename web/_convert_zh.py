@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parent
 CD = ROOT / 'assets/CD'
 WALL = ROOT / 'assets/wallpapers'
 TEXT = {'.lrc', '.txt', '.md', '.srt', '.vtt'}
-WEB = ('../_config.yml', 'assets/i18n.json', 'assets/js/cd-player.js',
+WEB = ('_config.yml', 'assets/i18n.json', 'assets/js/cd-player.js',
        'assets/css/theme.css', 'download.html')
 KANA = re.compile(r'[ぁ-ヿｦ-ﾟ]')
 

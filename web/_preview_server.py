@@ -35,7 +35,7 @@ from markdown.extensions.toc import slugify_unicode
 
 WEB_DIR = Path(__file__).resolve().parent
 ROOT = WEB_DIR.parent
-CONFIG = ROOT / "_config.yml"
+CONFIG = WEB_DIR / "_config.yml"
 ASSETS = WEB_DIR / "assets"
 CD_ROOT = ASSETS / "CD"
 WALLPAPER_ROOT = ASSETS / "wallpapers"

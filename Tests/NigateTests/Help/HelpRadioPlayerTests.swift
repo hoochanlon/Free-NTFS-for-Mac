@@ -86,6 +86,7 @@ final class HelpRadioPlayerTests: XCTestCase {
         XCTAssertEqual(player.currentTrack?.url.lastPathComponent, "I Really Want to Stay at Your House.mp3")
         XCTAssertGreaterThan(player.duration, 238.72)
         let lyrics = HelpStayAtYourHouse.lyrics
+        XCTAssertFalse(lyrics.lines.contains { $0.text.contains(#/\p{Han}/#) })
         XCTAssertNil(lyrics.index(at: 0))
         XCTAssertEqual(lyrics.lines.first?.start, 1.13)
         XCTAssertNotNil(lyrics.index(at: 91.95))
@@ -122,7 +123,7 @@ final class HelpRadioPlayerTests: XCTestCase {
                                      styleMask: .borderless, backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         defer { window.close() }
-        let card = HelpStayAtYourHouseCard(player: player, epilogue: "阳光还是那么烫。")
+        let card = HelpStayAtYourHouseCard(player: player, epilogue: "")
         let host = NSHostingView(rootView: card)
         host.sizingOptions = []
         window.contentView = host

@@ -745,13 +745,13 @@ extension HelpMarkdownParserTests {
                 XCTFail("Expected Lucy and David’s crossfade followed by their lyric panel: \(language.rawValue)")
                 continue
             }
-            XCTAssertFalse(epilogue.isEmpty, language.rawValue)
+            let isChineseGuide = language == .system || language == .zhCN || language == .zhTW
+            XCTAssertEqual(epilogue.isEmpty, isChineseGuide, language.rawValue)
             let panelCredit = HelpInlineText.parse(try XCTUnwrap(panel.imageCaption, language.rawValue))
             XCTAssertEqual(panelCredit.string.components(separatedBy: "\n"), [
                 "{sf:music.note} \(HelpStayAtYourHouse.title) · Cyberpunk: Edgerunners",
                 "{icon:spotify} Spotify ↗　{icon:bilibili} Bilibili ↗"
             ], language.rawValue)
-            XCTAssertFalse(panelCredit.string.contains(epilogue), language.rawValue)
             for (label, destination) in [
                 ("{icon:spotify} Spotify ↗", HelpStayAtYourHouse.spotifyURL.absoluteString),
                 ("{icon:bilibili} Bilibili ↗", "https://www.bilibili.com/video/BV1LB4y1E7iD/")

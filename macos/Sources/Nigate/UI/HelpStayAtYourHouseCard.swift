@@ -116,25 +116,19 @@ private struct HouseSubtitle: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        let index = House.lyrics.index(at: time)
+        let index = finished ? nil : House.lyrics.index(at: time)
         ZStack {
-            if finished {
+            if finished, !epilogue.isEmpty {
                 Text(verbatim: epilogue)
                     .font(.system(size: fontSize * 0.88, weight: .medium, design: .serif))
                     .tracking(1.5)
                     .transition(.opacity)
             } else if let index {
-                let line = House.lyrics.lines[index]
-                VStack(spacing: 3) {
-                    Text(verbatim: line.text)
-                        .font(.system(size: fontSize, weight: .semibold))
-                        .lineLimit(2)
-                    if let translation = line.translation {
-                        Text(verbatim: translation).font(.system(size: fontSize * 0.76))
-                    }
-                }
-                .id(index)
-                .transition(.opacity)
+                Text(verbatim: House.lyrics.lines[index].text)
+                    .font(.system(size: fontSize, weight: .semibold))
+                    .lineLimit(2)
+                    .id(index)
+                    .transition(.opacity)
             }
         }
         .minimumScaleFactor(0.7)

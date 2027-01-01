@@ -740,6 +740,10 @@
     "toggleDark": "Passer en mode sombre"
   },
   "update": {
+    "source": "Source du téléchargement",
+    "direct": "GitHub (direct)",
+    "proxy": "GH-Proxy (service tiers)",
+    "switchRestarts": "Si vous changez de source, le téléchargement reprendra depuis le début.",
     "download": "Télécharger la mise à jour",
     "later": "Plus tard",
     "downloading": "Téléchargement en cours…",
@@ -749,9 +753,9 @@
     "invalid": "Fichier absent ou vérification échouée. Recherchez à nouveau les mises à jour.",
     "openFailed": "Ouverture impossible. Vérifiez le dossier Téléchargements.",
     "unavailable": "Aucune image vérifiable pour cette édition. Consultez les versions publiées.",
-    "digestOnly": "Seule la somme SHA-256 de GitHub est vérifiée, pas l’identité de l’éditeur.",
-    "signed": "La signature est vérifiée avec la clé publique intégrée.",
-    "instructions": "Ouvrez le DMG. Une fois les opérations disque terminées, quittez Nigate et faites glisser la nouvelle version dans Applications. Ce contrôle ne remplace pas la notarisation Apple. En cas d’alerte de dommage, arrêtez l’installation.",
+    "digestOnly": "Nigate vérifie automatiquement que le fichier téléchargé est intact.",
+    "signed": "Après le téléchargement, Nigate vérifie automatiquement la signature du programme d’installation.",
+    "instructions": "Faites glisser la nouvelle version dans Applications. Si, au premier lancement, macOS indique que l’app est endommagée et doit être placée dans la Corbeille, cliquez sur Annuler.\n\nUniquement si vous avez vérifié que le fichier provient de la page officielle des versions et qu’il est intact, ouvrez Applications → Utilitaires → Terminal. Exécutez cette commande pour supprimer les attributs étendus de l’app, y compris l’indicateur de quarantaine :",
     "safety": "Apple : ouvrir des apps en toute sécurité",
     "reveal": "Afficher dans le Finder",
     "open": "Ouvrir le DMG"

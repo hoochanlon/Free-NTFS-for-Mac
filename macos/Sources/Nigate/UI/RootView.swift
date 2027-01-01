@@ -373,6 +373,7 @@ struct RootView: View {
             SkinBackground().ignoresSafeArea(.container, edges: .top)
         }
         .background(MainWindowLock())
+        .updatePanelOverlay(model.updates)
         .disabled(model.alert != nil)
         .accessibilityHidden(model.alert != nil)
         .sheet(item: Binding(
@@ -509,7 +510,7 @@ struct RootView: View {
         var message = notices.current
         // 应用内检查直接跟随请求，不排队，避免面板展开后仍显示“正在检查”。
         if NigateBuildConfig.downloadsUpdates, message == nil || message?.isUpdateCheck == true {
-            if model.updates.anchor != nil {
+            if model.updates.isPanelPresented {
                 message = nil
             } else if model.isCheckingUpdates {
                 message = .init(text: L10n.t("about.checkingUpdates"), isProgress: false, isUpdateCheck: true)

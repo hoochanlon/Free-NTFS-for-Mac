@@ -373,7 +373,6 @@ K 刚失去虚拟伴侣 Joi。巨幅全息广告里的 Joi 俯身唤他“乔”
 <figcaption>超梦里，露西带你去了月球。荒坂塔外的月光下，她又用一个吻把你带了回来。<br>后来，她真的到了月球。阳光还是那么烫，身边却没有你了。<br>画面截自《赛博朋克：边缘行者》第 2 集和第 10 集。<br>[{icon:bilibili} 重看《赛博朋克：边缘行者》｜瓶子君152 ↗](https://www.bilibili.com/video/BV1xpX5BEEE7)</figcaption>
 
 <!-- stay-at-your-house -->
-<figcaption>阳光还是那么烫。</figcaption>
 
 ### 结局1：以我残躯化烈火
 

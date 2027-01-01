@@ -7,7 +7,7 @@ struct TitleChrome: View {
     var body: some View {
         HStack(spacing: 10) {
             NigateTitle { Task { await model.checkUpdates() } }
-                .updatePopover(model.updates, at: .title)
+                .updatePanelSource()
             UpdateIndicator(updates: model.updates)
             Spacer()
             // 交互区必须禁止“标题栏拖窗口”，否则状态刷新后系统拖拽热区会吞掉点击。

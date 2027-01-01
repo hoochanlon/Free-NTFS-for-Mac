@@ -1,0 +1,43 @@
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/configure-pages@v5
+      # Pages 从站点根目录加载配置，保留 README*.md 和 web/ 资源的相对路径。
+      - name: Prepare Jekyll configuration
+        run: cp web/_config.yml _config.yml
+      - uses: actions/jekyll-build-pages@v1
+      - name: Check published pages
+        run: |
+          for page in index README.zh-TW README.en README.ja download; do
+            test -s "_site/$page.html"
+          done
+      - uses: actions/upload-pages-artifact@v3
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

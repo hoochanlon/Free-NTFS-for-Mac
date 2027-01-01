@@ -740,6 +740,10 @@
     "toggleDark": "切换到深色主题"
   },
   "update": {
+    "source": "下载通道",
+    "direct": "GitHub 直连",
+    "proxy": "GH-Proxy（第三方加速）",
+    "switchRestarts": "切换通道后将从头下载。",
     "download": "下载更新",
     "later": "稍后",
     "downloading": "正在下载更新…",
@@ -749,9 +753,9 @@
     "invalid": "文件缺失或验证失败。请重新检查更新。",
     "openFailed": "无法打开安装包，请检查“下载”文件夹。",
     "unavailable": "未找到可验证的对应版本安装包，请查看发布页。",
-    "digestOnly": "仅核对 GitHub 提供的 SHA-256，未验证发布者身份。",
-    "signed": "使用内置公钥验证发布签名。",
-    "instructions": "打开 DMG，等磁盘操作完成后退出 Nigate，再将新版拖入“应用程序”。安装包验证不等同于 Apple 公证。若提示损坏，请停止安装。",
+    "digestOnly": "下载完成后，Nigate 会自动检查安装包是否完整。",
+    "signed": "下载完成后，Nigate 会自动验证安装包的签名。",
+    "instructions": "将新版拖入“应用程序”后，首次打开时，macOS 的安全检查可能会提示“应用已损坏，应移到废纸篓”。请点击“取消”。\n\n仅当确认安装包来自官方发布页且文件完整时，才打开“应用程序”→“实用工具”→“终端”，运行以下命令清除应用的扩展属性（包括隔离标记）：",
     "safety": "Apple 安全打开应用说明",
     "reveal": "在 Finder 中显示",
     "open": "打开安装包"

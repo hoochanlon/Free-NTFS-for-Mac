@@ -157,7 +157,6 @@ struct AboutSheet: View {
             Button(L10n.t("about.checkUpdates")) {
                 Task { await model.checkUpdates() }
             }
-            .updatePopover(model.updates, at: .about)
             .controlSize(.large)
             .frame(maxWidth: .infinity)
         }

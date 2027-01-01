@@ -4,14 +4,14 @@ import Observation
 /// 下载归应用所有，关闭弹出面板、切换标签或收起主窗口均不取消下载。
 @MainActor @Observable
 final class AppUpdates {
-    enum Anchor { case title, about }
     enum Phase {
         case idle, checking, checked, downloading(Int64), verifying, ready(DownloadedUpdate), failed(String)
     }
 
-    var anchor: Anchor?
+    var isPanelPresented = false
     private(set) var release: UpdateRelease?
     private(set) var phase: Phase = .idle
+    private(set) var downloadSource: UpdateDownloadSource = .github
     @ObservationIgnored private var transfer: Task<Void, Never>?
 
     var busy: Bool {
@@ -21,10 +21,12 @@ final class AppUpdates {
         }
     }
 
-    var isReady: Bool {
-        if case .ready = phase { return true }
-        return false
+    var readyFile: URL? {
+        guard case .ready(let result) = phase else { return nil }
+        return result.file
     }
+
+    var isReady: Bool { readyFile != nil }
 
     var status: String {
         switch phase {
@@ -46,11 +48,25 @@ final class AppUpdates {
     }
 
     func check(lite: Bool) async -> AppToast {
+        await check(inApp: NigateBuildConfig.downloadsUpdates) {
+            try await UpdateService.latest(current: appVersion, lite: lite, publicKey: NigateBuildConfig.updatePublicKey)
+        }
+    }
+
+    func check(inApp: Bool, directory: URL? = nil, latest: () async throws -> UpdateRelease) async -> AppToast {
+        guard !busy else { return AppToast(text: status) }
         release = nil
         phase = .checking
         do {
-            release = try await UpdateService.latest(current: appVersion, lite: lite, publicKey: NigateBuildConfig.updatePublicKey)
-            phase = .checked
+            let result = try await latest()
+            release = result
+            // 本地文件不可用不影响展示发布信息；浏览器模式无需访问「下载」目录。
+            if inApp, let package = result.package,
+               let existing = try? await UpdateService.existingDownload(package, source: downloadSource, directory: directory) {
+                phase = .ready(existing)
+            } else {
+                phase = .checked
+            }
             return AppToast(text: status)
         } catch {
             phase = .failed(error is UpdateError ? "about.invalidRelease" : "about.checkFailed")
@@ -58,12 +74,27 @@ final class AppUpdates {
         }
     }
 
+    func selectSource(_ source: UpdateDownloadSource) {
+        guard source != downloadSource, release?.package != nil else { return }
+        switch phase {
+        case .checked, .failed:
+            downloadSource = source
+        case .downloading:
+            // 不拼接两个来源的部分文件；旧任务的回调在取消后不会覆盖新进度。
+            cancel()
+            downloadSource = source
+            download()
+        default: break
+        }
+    }
+
     func download() {
-        guard !busy, let package = release?.package else { return }
+        guard !busy, !isReady, let package = release?.package else { return }
+        let source = downloadSource
         phase = .downloading(0)
         transfer = Task { [weak self] in
             do {
-                let result = try await UpdateService.download(package) { [weak self] bytes in
+                let result = try await UpdateService.download(package, source: source) { [weak self] bytes in
                     if !Task.isCancelled { self?.phase = .downloading(bytes) }
                 } verifying: { [weak self] in
                     if !Task.isCancelled { self?.phase = .verifying }
@@ -92,7 +123,7 @@ final class AppUpdates {
             try await result.revalidate()
             if NSWorkspace.shared.open(result.file) {
                 phase = .ready(result)
-                anchor = nil
+                isPanelPresented = false
             } else {
                 phase = .failed("update.openFailed")
             }

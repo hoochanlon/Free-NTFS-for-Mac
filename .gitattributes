@@ -1,8 +1,6 @@
-# *.py linguist-language=AppleScript;
-# *.sh linguist-language=AppleScript;
-
-# Exclude GitHub Pages files from language statistics.
+# Exclude the entire website, including scripts and configuration, from GitHub language statistics.
 web/** linguist-detectable=false
+.github/workflows/pages.yml linguist-detectable=false
 
 # Exclude the DMG layout tool and the FSKit bridging header.
 macos/Scripts/generate-dmg-layout.m linguist-detectable=false

@@ -740,6 +740,10 @@
     "toggleDark": "Cambiar al tema oscuro"
   },
   "update": {
+    "source": "Origen de la descarga",
+    "direct": "GitHub (directo)",
+    "proxy": "GH-Proxy (de terceros)",
+    "switchRestarts": "Si cambias el origen, la descarga volverá a empezar desde cero.",
     "download": "Descargar actualización",
     "later": "Más tarde",
     "downloading": "Descargando actualización…",
@@ -749,9 +753,9 @@
     "invalid": "Falta el archivo o falló la verificación. Busca actualizaciones de nuevo.",
     "openFailed": "No se pudo abrir el archivo. Revisa Descargas.",
     "unavailable": "No hay una imagen verificable para esta edición. Consulta la página de versiones.",
-    "digestOnly": "Solo se comprueba el SHA-256 de GitHub, no la identidad del editor.",
-    "signed": "La firma se verifica con la clave pública integrada.",
-    "instructions": "Abre el DMG. Cuando terminen las operaciones de disco, sal de Nigate y arrastra la nueva versión a Aplicaciones. La verificación no equivale a la certificación de Apple. Si se indican daños, detén la instalación.",
+    "digestOnly": "Nigate comprueba automáticamente que el archivo descargado esté intacto.",
+    "signed": "Después de la descarga, Nigate verifica automáticamente la firma del instalador.",
+    "instructions": "Arrastra la nueva versión a Aplicaciones. Si al abrirla por primera vez macOS indica que la app está dañada y debe moverse al Basurero, haz clic en Cancelar.\n\nSolo si confirmaste que el archivo proviene de la página oficial de versiones y está intacto, abre Aplicaciones → Utilidades → Terminal. Ejecuta este comando para borrar los atributos extendidos de la app, incluida la marca de cuarentena:",
     "safety": "Apple: cómo abrir apps de forma segura",
     "reveal": "Mostrar en Finder",
     "open": "Abrir DMG"
