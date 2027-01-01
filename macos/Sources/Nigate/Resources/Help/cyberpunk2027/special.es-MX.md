@@ -109,7 +109,7 @@ Ojalá en este mundo David y Lucy puedan ir juntos a la Luna.
 ![Cuatro comparaciones, entre ellas la del ciberware militar con una moto eléctrica modificada](cyberpunk2027/figures/street-reality/comparison.jpg)
 <figcaption>Arriba a la izquierda: detrás de un repartidor y un auto deportivo, un cartel dice: «Nuestra meta es hacer realidad el anhelo del pueblo de una vida mejor».<br>Arriba al centro: en la nieve, un repartidor se desploma de cansancio y queda tendido boca arriba sobre su moto eléctrica.<br>Arriba a la derecha: un lema sobre la calidez del sindicato junto a un aviso que prohíbe la entrada a repartidores (foto de internet, con zonas ya pixeladas en el original).<br>Abajo: cuatro paralelismos entre Night City en *Cyberpunk 2077* y las calles de hoy.</figcaption>
 
-#### Las leyendas de Night City en la vida real
+#### Las leyendas de Night City en la tienda de la esquina
 
 Abre el refrigerador de la tienda de la esquina. Detrás de la puerta de vidrio no hay letreros de neón, solo una hilera de bebidas de unos cuantos yuanes cada una. En internet les pusieron nombres y así se convirtieron en las «leyendas» de la vida real.
 
@@ -129,7 +129,7 @@ En la vida real no existe Night City ni hay bebidas verdaderamente legendarias. 
 
 [^night-city-legends]: Algunas observaciones de este texto se inspiraron en [{icon:bilibili} este video de Bilibili ↗](https://www.bilibili.com/video/BV1cqkzzzECp).
 
-#### Los ritos de paso en la vida real
+#### Los tres grandes ritos de paso de nuestra sociedad
 
 > [!BLACKWALL]
 > **Estudias las leyes para hacer valer tus derechos.**

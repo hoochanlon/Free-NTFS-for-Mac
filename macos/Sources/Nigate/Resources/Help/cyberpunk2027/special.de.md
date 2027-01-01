@@ -109,7 +109,7 @@ Mögen David und Lucy es in dieser Welt gemeinsam bis zum Mond schaffen.
 ![Vier Gegenüberstellungen, darunter militärische Cyberware und ein getunter Elektroroller](cyberpunk2027/figures/street-reality/comparison.jpg)
 <figcaption>Oben links: Hinter einem Essenskurier und einem Sportwagen steht auf einem Plakat: „Unser Ziel ist es, den Wunsch der Menschen nach einem besseren Leben zu erfüllen.“<br>Oben Mitte: Im Schnee ist ein Essenskurier vor Erschöpfung zusammengebrochen und liegt auf dem Rücken auf seinem Elektroroller.<br>Oben rechts: Ein Gewerkschaftsslogan, der Wärme verspricht, neben einem Zutrittsverbot für Lieferboten (Foto aus dem Netz, im Original bereits teilweise verpixelt).<br>Unten: Vier Parallelen zwischen Night City aus „Cyberpunk 2077“ und dem Alltag auf den Straßen von heute.</figcaption>
 
-#### Die Legenden von Night City im echten Leben
+#### Die Legenden von Night City im Laden um die Ecke
 
 Zieh im Laden um die Ecke die Kühlschranktür auf. Hinter der Glasscheibe leuchtet keine Neonreklame. Da stehen bloß ein paar Getränke für ein paar Yuan das Stück. Im Netz hat man ihnen Namen gegeben und so sind sie zu „Legenden“ im echten Leben geworden.
 
@@ -129,7 +129,7 @@ Im echten Leben gibt es kein Night City und keine wahrhaft legendären Drinks. A
 
 [^night-city-legends]: Einige Beobachtungen in diesem Text gehen auf Anregungen aus [{icon:bilibili} diesem Video auf Bilibili ↗](https://www.bilibili.com/video/BV1cqkzzzECp) zurück.
 
-#### Initiationsriten im echten Leben
+#### Die drei großen Initiationsriten unserer Gesellschaft
 
 > [!BLACKWALL]
 > **Du machst dich mit dem Recht vertraut, um von deinen Rechten Gebrauch zu machen.**

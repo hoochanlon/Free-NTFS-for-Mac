@@ -109,7 +109,7 @@ Puissent David et Lucy, dans ce monde, aller ensemble sur la Lune.
 ![Quatre comparaisons, dont celle du cyberware militaire avec un scooter électrique modifié](cyberpunk2027/figures/street-reality/comparison.jpg)
 <figcaption>En haut à gauche : derrière un livreur et une voiture de sport, une affiche proclame : « Notre objectif est de répondre aux aspirations du peuple à une vie meilleure. »<br>En haut au centre : sous la neige, un livreur s’est effondré de fatigue et se retrouve allongé sur le dos sur son scooter électrique.<br>En haut à droite : un slogan sur la chaleur humaine du syndicat côtoie un panneau interdisant l’entrée aux livreurs (photo trouvée en ligne, déjà en partie pixellisée à l’origine).<br>En bas : quatre parallèles entre la Night City de *Cyberpunk 2077* et les rues d’aujourd’hui.</figcaption>
 
-#### Les légendes de Night City dans la vraie vie
+#### Les légendes de Night City à la supérette du coin
 
 Ouvre le frigo de la supérette du coin. Derrière la porte vitrée, pas d’enseigne au néon. Rien qu’une rangée de boissons à quelques yuans pièce. Les internautes leur ont donné des noms et en ont fait les « légendes » de la vraie vie.
 
@@ -129,7 +129,7 @@ Dans la vraie vie, il n’y a ni Night City ni boisson vraiment légendaire. Mai
 
 [^night-city-legends]: Certaines observations de ce texte sont inspirées de [{icon:bilibili} cette vidéo sur Bilibili ↗](https://www.bilibili.com/video/BV1cqkzzzECp).
 
-#### Les rites de passage dans la vraie vie
+#### Les trois grands rites de passage de notre société
 
 > [!BLACKWALL]
 > **Si tu apprends le droit, c’est pour te servir de tes droits.**

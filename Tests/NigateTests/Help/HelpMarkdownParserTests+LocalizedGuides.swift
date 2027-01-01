@@ -693,7 +693,7 @@ extension HelpMarkdownParserTests {
                 XCTAssertEqual(dateline, "—— 记于2026年12月31日", language.rawValue)
                 XCTAssertEqual(prologue.map(\.title), [
                     "夜之城电台（ニガテ）", "武侍乐队（般若鬼面，边缘之怒）", "黑墙里的数据残骸", "现实中的大卫与露西",
-                    "现实中的夜之城传奇", "现实中的成人礼", "高尚者的墓志铭"
+                    "便利店里的夜之城传奇", "社会三大成人礼", "高尚者的墓志铭"
                 ], language.rawValue)
                 XCTAssertEqual(lifepaths.map(\.title), ["边缘行者", "公司牛马", "性偶", "赛博精神病患者"], language.rawValue)
                 XCTAssertEqual(sections.map(\.title), [

@@ -109,7 +109,7 @@ May David and Lucy make it to the moon together in this world.
 ![Four comparisons, including military cyberware and a modified electric scooter](cyberpunk2027/figures/street-reality/comparison.jpg)
 <figcaption>Top left: Behind a delivery rider and a sports car, a sign reads, “The people’s aspirations for a better life are what we strive for.”<br>Top center: In the snow, a delivery rider has collapsed from exhaustion and lies on their back on an electric scooter.<br>Top right: A union slogan promising warmth alongside a sign barring delivery workers (photo from the web, already pixelated in the original).<br>Bottom: Four parallels between Night City in *Cyberpunk 2077* and the streets of today.</figcaption>
 
-#### Night City Legends in Real Life
+#### Night City Legends at the Convenience Store
 
 Pull open the cooler at a convenience store. Behind the glass there’s no neon sign, just a row of drinks going for a few yuan apiece. People online have put names to them, turning them into real-life “legends.”
 
@@ -129,7 +129,7 @@ There’s no Night City in real life, no truly legendary drink. But the capital,
 
 [^night-city-legends]: Some observations in this piece were inspired by [{icon:bilibili} this video on Bilibili ↗](https://www.bilibili.com/video/BV1cqkzzzECp).
 
-#### Rites of Passage in Real Life
+#### Society’s Three Great Rites of Passage
 
 > [!BLACKWALL]
 > **You study the law to put your rights to work.**
