@@ -51,10 +51,12 @@ enum NigateBuildConfig {
     static let downloadsUpdates = updateSetting("UpdateMode") == "download"
     static let updatePublicKey = updateSetting("UpdatePublicKey") ?? ""
 
-    static let highlightNigateTextOnUpdate: Bool = {
-        let key = "HighlightNigateTextOnUpdate"
-        return Bundle.main.object(forInfoDictionaryKey: key) as? Bool ?? swiftPMFlags?[key] as? Bool ?? false
-    }()
+    private static func boolSetting(_ key: String, default fallback: Bool) -> Bool {
+        Bundle.main.object(forInfoDictionaryKey: key) as? Bool ?? swiftPMFlags?[key] as? Bool ?? fallback
+    }
+
+    static let highlightNigateTextOnUpdate = boolSetting("HighlightNigateTextOnUpdate", default: false)
+    static let allowHelpTextSelection = boolSetting("AllowHelpTextSelection", default: true)
 }
 
 /// SwiftPM 直接运行可执行文件，不经过打包版的 shell 启动器，也不管理全局命令链接。

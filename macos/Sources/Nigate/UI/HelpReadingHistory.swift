@@ -55,7 +55,7 @@ struct HelpReadingIndex {
     }
 
     func restore(_ bookmark: HelpReadingBookmark?, reference: String?, outline: [HelpOutlineNode]) -> HelpOutlineNavigation {
-        var navigation = HelpOutlineNavigation(outline: outline)
+        let navigation = HelpOutlineNavigation(outline: outline)
         if let reference, let target = anchors.resolve(reference) {
             navigation.jump(to: target.blockID)
             return navigation

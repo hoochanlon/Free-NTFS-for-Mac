@@ -281,6 +281,8 @@ build_app() (
     plutil -replace CFBundleIconFile -string AppIcon-Lite "$APP_PLIST"
     validate_plist_value "$APP_PLIST" "CFBundleIconFile" "AppIcon-Lite"
   else
+    plutil -insert AllowHelpTextSelection -bool "$ALLOW_HELP_TEXT_SELECTION" "$APP_PLIST"
+    validate_plist_value "$APP_PLIST" AllowHelpTextSelection "$ALLOW_HELP_TEXT_SELECTION"
     cp "$SOURCE_ICON" "$APP/Contents/Resources/AppIcon.icns"
   fi
   copy_resources

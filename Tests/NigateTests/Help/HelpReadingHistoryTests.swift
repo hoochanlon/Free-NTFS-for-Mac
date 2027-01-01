@@ -20,7 +20,7 @@ final class HelpReadingHistoryTests: XCTestCase {
     private func bookmark(block: Int = 5, anchorY: CGFloat = 0.25) throws -> HelpReadingBookmark {
         let blocks = HelpMarkdownParser.parse(guide)
         let index = HelpReadingIndex(blocks: blocks)
-        var navigation = HelpOutlineNavigation(outline: HelpMarkdownIndex.outline(in: blocks))
+        let navigation = HelpOutlineNavigation(outline: HelpMarkdownIndex.outline(in: blocks))
         navigation.follow(3)
         navigation.toggle(0)
         return try XCTUnwrap(index.bookmark(at: .init(blockID: block, anchorY: anchorY), navigation: navigation))
@@ -46,7 +46,7 @@ final class HelpReadingHistoryTests: XCTestCase {
     func testRestoresCollapsedBranchAndImageProgressWithoutSavingMediaState() throws {
         let blocks = HelpMarkdownParser.parse(guide)
         let index = HelpReadingIndex(blocks: blocks)
-        var navigation = HelpOutlineNavigation(outline: HelpMarkdownIndex.outline(in: blocks))
+        let navigation = HelpOutlineNavigation(outline: HelpMarkdownIndex.outline(in: blocks))
         navigation.follow(3)
         navigation.toggle(2)
         let position = HelpReadingPosition(blockID: 6, anchorY: 0.65)
@@ -72,7 +72,7 @@ final class HelpReadingHistoryTests: XCTestCase {
 
     func testExplicitJumpWinsOverHistoryAndInitialLayout() throws {
         let saved = try bookmark()
-        var navigation = restore(saved, in: guide, reference: "#关于")
+        let navigation = restore(saved, in: guide, reference: "#关于")
         XCTAssertEqual(navigation.pendingJump?.position, .init(blockID: 1))
         navigation.follow(0)
         let index = HelpReadingIndex(blocks: HelpMarkdownParser.parse(guide))
@@ -212,7 +212,7 @@ final class HelpReadingHistoryTests: XCTestCase {
             throw XCTSkip("当前构建未包含特别篇")
         }
         let index = HelpReadingIndex(blocks: blocks)
-        var navigation = HelpOutlineNavigation(outline: HelpMarkdownIndex.outline(in: blocks))
+        let navigation = HelpOutlineNavigation(outline: HelpMarkdownIndex.outline(in: blocks))
         navigation.follow(try XCTUnwrap(index.headingIDs[card.id]))
         let saved = try XCTUnwrap(index.bookmark(at: .init(blockID: card.id, anchorY: 0.25), navigation: navigation))
         model.guideReading.update(saved, for: .zhCN)

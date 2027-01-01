@@ -17,14 +17,14 @@ private struct GuideProbe: View {
     let blocks: [HelpBlock]
     let headings: [Int: Int]
     let anchors: HelpHeadingAnchors
-    @Bindable var probe: Probe
+    let probe: Probe
     var body: some View {
         HStack(spacing: 0) {
             ScrollViewReader { toc in
                 ScrollView {
                     VStack(spacing: 2) {
                         ForEach(probe.navigation.outline) { node in
-                            HelpOutlineRow(node: node, navigation: $probe.navigation)
+                            HelpOutlineRow(node: node, navigation: probe.navigation)
                         }
                     }
                 }
@@ -34,7 +34,7 @@ private struct GuideProbe: View {
             }.frame(width: 236)
             ScrollViewReader { proxy in
                 ScrollView {
-                    HelpMarkdownView(blocks: blocks, headingIDs: headings, activeHeadingID: probe.navigation.activeHeadingID,
+                    HelpMarkdownView(blocks: blocks, headingIDs: headings, navigation: probe.navigation,
                                      results: .init(), activeMatch: nil, anchors: anchors)
                         .frame(width: 776)
                 }
@@ -71,6 +71,62 @@ private struct GuideProbe: View {
 }
 
 final class HelpTimingProbeTests: XCTestCase {
+    @MainActor func testContinuousReading() async throws {
+        _ = NSApplication.shared
+        let previousLanguage = L10n.language
+        defer { L10n.apply(previousLanguage) }
+        let model = AppModel(settings: AppSettings(language: .zhCN), hasGuide: true, readingDefaults: nil) { _ in }
+        model.setTab(.help)
+        let window = NSWindow(contentRect: NSRect(x: -3000, y: 0, width: 1012, height: 715),
+                              styleMask: .borderless, backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        defer { window.close() }
+        let host = NSHostingView(rootView: HelpPane().environmentObject(model))
+        host.sizingOptions = []
+        window.contentView = host
+        window.orderFront(nil)
+        host.layoutSubtreeIfNeeded()
+        try await Task.sleep(for: .milliseconds(150))
+        func document(in view: NSView) -> NSScrollView? {
+            if let scroll = view as? NSScrollView, scroll.bounds.width > 500 { return scroll }
+            for child in view.subviews {
+                if let found = document(in: child) { return found }
+            }
+            return nil
+        }
+        let scroll = try XCTUnwrap(document(in: host))
+        let clip = scroll.contentView
+        let initial = clip.documentRect.height
+        var height = initial, progress: CGFloat = 0, largestChange: CGFloat = 0, backwards: CGFloat = 0
+        var times: [Double] = []
+        for _ in 0..<1000 {
+            if clip.bounds.maxY >= clip.documentRect.maxY - 1 { break }
+            let start = CACurrentMediaTime()
+            clip.scroll(to: CGPoint(x: 0, y: min(clip.bounds.minY + 128, clip.documentRect.maxY - clip.bounds.height)))
+            scroll.reflectScrolledClipView(clip)
+            host.layoutSubtreeIfNeeded()
+            window.displayIfNeeded()
+            try await Task.sleep(for: .milliseconds(2))
+            host.layoutSubtreeIfNeeded()
+            times.append((CACurrentMediaTime() - start) * 1000)
+            let next = clip.documentRect.height
+            let fraction = clip.bounds.minY / max(1, next - clip.bounds.height)
+            largestChange = max(largestChange, abs(next - height))
+            backwards = max(backwards, progress - fraction)
+            height = next
+            progress = fraction
+        }
+        XCTAssertFalse(times.isEmpty)
+        guard !times.isEmpty else { return }
+        times.sort()
+        // 耗时受机器负载影响，只记录分位数。硬性约束是滚动范围不突变，滚动条不倒退。
+        print("PROBE steps \(times.count), height \(initial) -> \(height), max change \(largestChange),",
+              "backwards \(backwards), p50/p95/max (ms)", times[times.count / 2], times[times.count * 95 / 100], times[times.count - 1])
+        XCTAssertLessThan(largestChange, clip.bounds.height, "一次加载不应让文档高度变化超过一屏")
+        XCTAssertLessThanOrEqual(backwards * clip.bounds.height, 1, "连续向下阅读时滚动条不应明显回退")
+        XCTAssertEqual(progress, 1, accuracy: 0.001)
+    }
+
     @MainActor func testCold() async throws {
         _ = NSApplication.shared
         let old = L10n.language

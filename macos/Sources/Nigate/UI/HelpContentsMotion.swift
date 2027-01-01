@@ -31,6 +31,7 @@ struct HelpContentsMotion {
 @MainActor
 final class HelpDocumentViewport {
     weak var marker: NSView?
+    var readingPosition: HelpReadingPosition?
 
     func snapshot() -> NSImage? {
         guard let clip = marker?.enclosingScrollView?.contentView, clip.window != nil,

@@ -280,7 +280,7 @@ struct HelpRadioCard: View {
                     .frame(width: 340)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding()
-                    .textSelection(.enabled)
+                    .modifier(ContentTextSelection())
             }
         }
 

@@ -87,11 +87,12 @@ struct HelpMarkdownText: NSViewRepresentable {
         if view.linkTextAttributes?[.underlineStyle] as? Int != style {
             view.linkTextAttributes?[.underlineStyle] = style
         }
+        let selectable = allowsSelection && context.environment.allowsContentTextSelection
         view.interaction = context.environment.isDialogBackgroundLocked ? .disabled
-            : (allowsSelection ? .selectable : .linksOnly)
+            : (selectable ? .selectable : .linksOnly)
         view.openURL = context.environment.openURL
         view.onFootnote = onFootnote
-        view.bindSelection(allowsSelection ? context.environment.helpSelectionBlock : nil)
+        view.bindSelection(selectable ? context.environment.helpSelectionBlock : nil)
         // 查找时直接使用 TextKit 字形和高亮；不替换字符串，不改变选区或行高。
         let artwork = highlights.ranges.isEmpty ? cyberpunkWordmark : nil
         if view.cyberpunkWordmark !== artwork {
@@ -535,7 +536,7 @@ final class HelpLinkTextView: NigateTextView {
     }
 
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool {
-        if isSelectable, onFootnote != nil, let event,
+        if interaction != .disabled, onFootnote != nil, let event,
            link(at: convert(event.locationInWindow, from: nil))?.url.relativeString == "#footnote" {
             return true
         }
@@ -568,9 +569,10 @@ final class HelpLinkTextView: NigateTextView {
     }
 
     override func mouseDragged(with event: NSEvent) {
-        if pressedLink != nil {
-            // 图标内的轻微移动仍算单击，拖离图标则取消。
-            if interaction == .linksOnly || link(at: convert(event.locationInWindow, from: nil))?.url != pressedLink?.url {
+        if let pressed = pressedLink {
+            // 仅脚注图标容许轻微移动；普通链接一旦拖动就取消。
+            let isFootnote = onFootnote != nil && pressed.url.relativeString == "#footnote"
+            if !isFootnote || link(at: convert(event.locationInWindow, from: nil))?.url != pressed.url {
                 pressedLink?.cancelled = true
             }
             return
@@ -587,11 +589,7 @@ final class HelpLinkTextView: NigateTextView {
             let point = convert(event.locationInWindow, from: nil)
             guard !pressed.cancelled, visibleRect.contains(point),
                   let hit = link(at: point), hit.url == pressed.url else { return }
-            if interaction == .linksOnly {
-                openURL?(hit.url)
-            } else {
-                clicked(onLink: hit.url, at: hit.index)
-            }
+            clicked(onLink: hit.url, at: hit.index)
             return
         }
         guard isSelectable else { return }
@@ -739,8 +737,8 @@ final class HelpLinkTextView: NigateTextView {
     var onFootnote: ((CGRect) -> Void)?
 
     override func clicked(onLink link: Any, at charIndex: Int) {
-        guard isSelectable else { return }
-        if let url = Self.linkURL(link), url.relativeString.hasPrefix("#") {
+        guard interaction != .disabled else { return }
+        if let url = Self.linkURL(link), interaction == .linksOnly || url.relativeString.hasPrefix("#") {
             // 用折行后的实际字形定位浮窗，不把脚注当作目录跳转。
             if url.relativeString == "#footnote", let onFootnote, let layout = layoutManager,
                let container = textContainer, charIndex >= 0, charIndex < string.utf16.count {

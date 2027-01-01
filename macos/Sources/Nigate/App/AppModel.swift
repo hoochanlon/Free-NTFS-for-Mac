@@ -342,11 +342,7 @@ final class AppModel: ObservableObject {
                 await self?.refreshDependencies(quiet: true)
             }
         }
-        // 探测与首扫并行，等两者完成后才允许自动挂载。
-        async let firstScan: Void = refreshDevices(applyAutoMount: false)
-        await refreshDependencies()
-        await firstScan
-        await refreshDevices()
+        await refreshDevicesAtStartup { await refreshDependencies() }
         guard quitPhase != .exiting else { return }
         activityMonitor.start()
     }

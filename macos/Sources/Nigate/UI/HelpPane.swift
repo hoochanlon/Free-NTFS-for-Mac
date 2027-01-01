@@ -12,7 +12,11 @@ struct HelpPane: View {
     @State private var navigation = HelpOutlineNavigation()
     @State private var guideLanguage: AppLanguage?
     @State private var isContentsVisible = true
-    @State private var readingPosition: HelpReadingPosition?
+    // 只有目录开合和书签需要精确坐标，滚动每一帧都写入 @State 会重建整个手册。
+    private var readingPosition: HelpReadingPosition? {
+        get { viewport.readingPosition }
+        nonmutating set { viewport.readingPosition = newValue }
+    }
     @State private var searchIndex: HelpSearchIndex?
     @State private var results = HelpSearchResults()
     @State private var selectedMatch = 0
@@ -91,8 +95,10 @@ struct HelpPane: View {
         selectedMatch = 0
     }
 
-    private var currentBookmark: HelpReadingBookmark? {
-        readingIndex.bookmark(at: readingPosition, navigation: navigation)
+    private func saveReadingPosition() {
+        guard let language = guideLanguage, language == L10n.language,
+              let bookmark = readingIndex.bookmark(at: readingPosition, navigation: navigation) else { return }
+        model.guideReading.update(bookmark, for: language)
     }
 
     private func find(_ text: String) {
@@ -161,10 +167,9 @@ struct HelpPane: View {
             model.pendingHelpAnchor = nil
             if let target = anchors.resolve(reference) { navigation.jump(to: target.blockID) }
         }
-        .onChange(of: currentBookmark) { _, bookmark in
-            guard let bookmark, let language = guideLanguage, language == L10n.language else { return }
-            model.guideReading.update(bookmark, for: language)
-        }
+        .onChange(of: navigation.activeHeadingID) { saveReadingPosition() }
+        .onChange(of: navigation.manual) { saveReadingPosition() }
+        .onChange(of: navigation.automatic) { saveReadingPosition() }
         .onDisappear {
             cancelContentsMotion()
             model.guideReading.flush()
@@ -200,7 +205,7 @@ struct HelpPane: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 2) {
                         ForEach(navigation.outline) { node in
-                            HelpOutlineRow(node: node, navigation: $navigation)
+                            HelpOutlineRow(node: node, navigation: navigation)
                         }
                     }
                     .padding(.vertical, 12)
@@ -216,7 +221,7 @@ struct HelpPane: View {
                     guard !isPointerOverContents || navigation.pendingJump != nil else { return }
                     scrollImmediately(tocProxy, to: blockID)
                 }
-                .onChange(of: isContentsVisible ? navigation.preview?.headingID : nil) { _, nextID in
+                .onChange(of: isContentsVisible ? navigation.previewHeadingID : nil) { _, nextID in
                     // 当前行位于目录底端时，只滚动到能露出预告行，不跟随每一档进度。
                     guard let nextID, !isPointerOverContents else { return }
                     scrollImmediately(tocProxy, to: nextID)
@@ -232,9 +237,10 @@ struct HelpPane: View {
         ScrollViewReader { proxy in
             ScrollView {
                 HelpMarkdownView(
-                    blocks: blocks, headingIDs: headingIDs, activeHeadingID: navigation.activeHeadingID,
+                    blocks: blocks, headingIDs: headingIDs, navigation: navigation,
                     results: results, activeMatch: activeMatch, anchors: anchors
                 )
+                .environment(\.allowsContentTextSelection, NigateBuildConfig.allowHelpTextSelection)
                 // 正文一次按目标宽度排版，目录开合过程中只改变外层视口，不逐帧重排 TextKit 和表格。
                 .frame(width: width)
                 .frame(minWidth: 0, maxWidth: .infinity)
@@ -256,8 +262,9 @@ struct HelpPane: View {
             }
             .onPreferenceChange(HelpReadingPositionKey.self) { position in
                 // 恢复、跳转时首帧仍可能是文档顶部，不能用它覆盖目标位置。
-                guard navigation.pendingJump == nil, let position else { return }
+                guard navigation.pendingJump == nil, let position, position != readingPosition else { return }
                 readingPosition = position
+                saveReadingPosition()
             }
             .onPreferenceChange(HelpVisibleBlockKey.self) { candidate in
                 guard let candidate, navigation.pendingJump == nil else { return }
@@ -267,15 +274,14 @@ struct HelpPane: View {
                 guard let request else { return }
                 if !request.isReflow { cancelContentsMotion() }
                 readingPosition = request.position
+                saveReadingPosition()
                 let target = HelpScrollTarget.block(request.position.blockID)
                 let anchor = UnitPoint(x: 0.5, y: request.position.anchorY)
                 scrollImmediately(proxy, to: target, anchor: anchor)
-                // 重排时 LazyVStack 首次定位使用估高，等目标块排版后再校准一次。
+                // 跳到未排版的章节或切换栏宽时，等目标周围的占位替换完再校准锚点。
                 DispatchQueue.main.async {
                     guard navigation.pendingJump == request else { return }
-                    if request.isReflow {
-                        scrollImmediately(proxy, to: target, anchor: anchor)
-                    }
+                    scrollImmediately(proxy, to: target, anchor: anchor)
                     navigation.finishJump(request)
                     if contentsRun == nil { snapshot = nil }
                 }
@@ -446,10 +452,16 @@ private struct HelpFindBar: View {
 }
 
 /// 手动展开的分支一直保留；自动展开只跟随当前标题所在的路径。
-struct HelpOutlineNavigation {
+@Observable final class HelpOutlineNavigation {
     let outline: [HelpOutlineNode]
     private(set) var activeHeadingID: Int?
-    private(set) var preview: HelpVisibleBlockKey.Preview?
+    // 正文不订阅预告进度；目录也只有预告行会读取每一档的具体值。
+    private(set) var previewHeadingID: Int?
+    private(set) var preview: HelpVisibleBlockKey.Preview? {
+        didSet {
+            if oldValue?.headingID != preview?.headingID { previewHeadingID = preview?.headingID }
+        }
+    }
     struct Jump: Equatable {
         let id = UUID()
         let position: HelpReadingPosition
@@ -460,7 +472,7 @@ struct HelpOutlineNavigation {
     private(set) var manual: Set<Int> = []
     private(set) var automatic: Set<Int> = []
 
-    mutating func restore(_ position: HelpReadingPosition, selection: Int, manual: Set<Int>, automatic: Set<Int>) {
+    func restore(_ position: HelpReadingPosition, selection: Int, manual: Set<Int>, automatic: Set<Int>) {
         activeHeadingID = selection
         self.manual = manual
         self.automatic = automatic
@@ -476,7 +488,7 @@ struct HelpOutlineNavigation {
         manual.contains(id) || automatic.contains(id)
     }
 
-    mutating func toggle(_ id: Int) {
+    func toggle(_ id: Int) {
         if isExpanded(id) {
             manual.remove(id)
             automatic.remove(id)
@@ -485,12 +497,12 @@ struct HelpOutlineNavigation {
         }
     }
 
-    mutating func jump(to id: Int) {
+    func jump(to id: Int) {
         pendingJump = Jump(position: HelpReadingPosition(blockID: id), isReflow: false)
         select(id)
     }
 
-    mutating func preserveReadingPosition(_ current: HelpReadingPosition?, headingIDs: [Int: Int]) {
+    func preserveReadingPosition(_ current: HelpReadingPosition?, headingIDs: [Int: Int]) {
         guard let heading = activeHeadingID else { return }
         // 快速反向展开时沿用原目标；读到上一章的过期坐标时退回当前标题。
         let position = pendingJump?.position ?? current
@@ -503,19 +515,19 @@ struct HelpOutlineNavigation {
         pendingJump = Jump(position: target, isReflow: true)
     }
 
-    mutating func finishJump(_ request: Jump) {
+    func finishJump(_ request: Jump) {
         // 连续点击时，旧动画结束不能解除新跳转的保护。
         guard pendingJump == request else { return }
         pendingJump = nil
     }
 
-    mutating func follow(_ id: Int, preview: HelpVisibleBlockKey.Preview? = nil) {
+    func follow(_ id: Int, preview: HelpVisibleBlockKey.Preview? = nil) {
         guard pendingJump == nil else { return }
         if activeHeadingID != id { select(id) }
         self.preview = preview?.headingID == id ? nil : preview
     }
 
-    private mutating func select(_ id: Int) {
+    private func select(_ id: Int) {
         activeHeadingID = id
         preview = nil
         automatic.removeAll()
@@ -532,15 +544,15 @@ struct HelpOutlineNavigation {
 struct HelpOutlineRow: View {
     let node: HelpOutlineNode
     var depth: Int = 0
-    @Binding var navigation: HelpOutlineNavigation
+    let navigation: HelpOutlineNavigation
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var isExpanded: Bool { navigation.isExpanded(node.id) }
     private var isActive: Bool { node.id == navigation.activeHeadingID }
     private var previewProgress: CGFloat? {
-        guard let preview = navigation.preview, preview.headingID == node.id else { return nil }
-        return preview.progress
+        guard navigation.previewHeadingID == node.id else { return nil }
+        return navigation.preview?.progress
     }
 
     @Environment(\.colorScheme) private var colorScheme
@@ -635,7 +647,7 @@ struct HelpOutlineRow: View {
 
             if isExpanded {
                 ForEach(node.children) { child in
-                    HelpOutlineRow(node: child, depth: depth + 1, navigation: $navigation)
+                    HelpOutlineRow(node: child, depth: depth + 1, navigation: navigation)
                 }
             }
         }

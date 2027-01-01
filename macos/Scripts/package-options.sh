@@ -30,6 +30,11 @@ read_build_flag() {
 }
 
 read_build_flag IncludeCyberpunk2027 INCLUDE_CYBERPUNK_2027
+# 旧配置缺少此键时保留手册原有的选中行为。
+if [[ -z "${ALLOW_HELP_TEXT_SELECTION+x}" ]] && ! plutil -type AllowHelpTextSelection "$MACOS_ROOT/BuildConfig.plist" >/dev/null 2>&1; then
+  ALLOW_HELP_TEXT_SELECTION=true
+fi
+read_build_flag AllowHelpTextSelection ALLOW_HELP_TEXT_SELECTION
 read_build_flag HighlightNigateTextOnUpdate HIGHLIGHT_NIGATE_TEXT_ON_UPDATE
 read_build_flag ShowMyNameBadge SHOW_MY_NAME_BADGE
 read_build_flag ShowMITLicenseBadge SHOW_MIT_LICENSE_BADGE

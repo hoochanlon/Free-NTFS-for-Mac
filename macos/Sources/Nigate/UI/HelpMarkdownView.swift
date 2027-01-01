@@ -139,13 +139,14 @@ struct HelpMarkdownView: View {
 
     let blocks: [HelpBlock]
     var headingIDs: [Int: Int] = [:]
-    var activeHeadingID: Int?
+    var navigation: HelpOutlineNavigation?
     let results: HelpSearchResults
     let activeMatch: HelpSearchMatch?
     var anchors = HelpHeadingAnchors()
     @State private var selection = HelpTextSelection()
     @State private var preview = HelpImagePreview.Presenter()
     @State private var introImages = HelpIntroImages()
+    @State private var window = HelpDocumentWindow()
 
     // 图例小标题仍是可搜索的普通段落，组间距为 13 + 8 pt。
     private func legendTitleSpacing(for block: HelpBlock) -> CGFloat {
@@ -155,36 +156,22 @@ struct HelpMarkdownView: View {
     }
 
     var body: some View {
-        LazyVStack(alignment: .leading, spacing: 13) {
-            // 每个块固定对应一行，避免 LazyVStack 为确定行数而构建沿途所有分支。
+        let rows = window.rows(for: blocks)
+        VStack(alignment: .leading, spacing: HelpDocumentWindow.spacing) {
             ForEach(blocks, id: \.scrollTarget) { block in
                 let previous = blocks.indices.contains(block.id - 1) ? blocks[block.id - 1].paragraphEffect : nil
-                VStack(alignment: .leading, spacing: 0) {
-                    HelpBlockView(block: block, previousEffect: previous, results: results, activeMatch: activeMatch,
-                                  anchor: anchors[block.id], preview: preview)
-                        .environment(\.helpSelectionBlock, HelpSelectionBlock(selection: selection, id: block.id))
-                        .padding(.top, legendTitleSpacing(for: block))
-                }
-                .background {
-                    GeometryReader { geo in
-                        if let viewport = geo.bounds(of: .scrollView) {
-                            Color.clear.preference(
-                                key: HelpReadingPositionKey.self,
-                                value: HelpReadingPosition.visible(block.id, height: geo.size.height, viewport: viewport)
-                            )
-                            if let headingID = headingIDs[block.id] {
-                                Color.clear.preference(
-                                    key: HelpVisibleBlockKey.self,
-                                    value: headingID == block.id ? HelpVisibleBlockKey.heading(
-                                        headingID, minY: -viewport.minY, viewportHeight: viewport.height,
-                                        isActive: headingID == activeHeadingID
-                                    ) : .init(headingID: headingID)
-                                )
-                            }
-                        }
-                    }
-                }
+                HelpDocumentRow(row: rows[block.id], eager: activeMatch?.blockID == block.id,
+                                headingID: headingIDs[block.id], navigation: navigation,
+                                selection: selection, spacing: legendTitleSpacing(for: block),
+                                content: HelpBlockView(block: block, previousEffect: previous, results: results,
+                                                       activeMatch: activeMatch, anchor: anchors[block.id], preview: preview))
+                    .id(block.scrollTarget)
             }
+        }
+        .onGeometryChange(for: HelpDocumentWindow.Geometry.self) {
+            .init(viewport: $0.bounds(of: .scrollView), height: $0.size.height)
+        } action: { geometry in
+            window.update(geometry.viewport)
         }
         .frame(maxWidth: Self.textWidth, alignment: .leading)
         .padding(.horizontal, Self.horizontalPadding)
@@ -224,6 +211,133 @@ struct HelpMarkdownView: View {
 
         func makeNSView(context: Context) -> NSView { NSView() }
         func updateNSView(_ view: NSView, context: Context) { preview.host = view }
+    }
+}
+
+/// 整篇只观察一次视口。保留每块的滚动锚点和实测高度，只在进入缓冲区时
+/// 创建正文控件，避免一张高图改变其余几百块的估高。
+private final class HelpDocumentWindow {
+    static let spacing: CGFloat = 13
+
+    struct Geometry: Equatable {
+        let viewport: CGRect?
+        let height: CGFloat
+    }
+
+    @Observable final class Row {
+        var mounted = false
+        @ObservationIgnored var height: CGFloat
+
+        init(_ block: HelpBlock) { height = block.estimatedHeight }
+    }
+
+    private var ordered: [Row] = []
+    private var byID: [Int: Row] = [:]
+    private var loaded = 0..<0
+
+    func rows(for blocks: [HelpBlock]) -> [Int: Row] {
+        if ordered.count != blocks.count {
+            ordered = blocks.map(Row.init)
+            byID = Dictionary(uniqueKeysWithValues: zip(blocks.map(\.id), ordered))
+            loaded = 0..<0
+        }
+        return byID
+    }
+
+    func update(_ viewport: CGRect?) {
+        let buffer = viewport?.height ?? 0
+        let top = (viewport?.minY ?? 0) - buffer * 0.6
+        let bottom = (viewport?.maxY ?? .infinity) + buffer * 0.8
+        var y: CGFloat = 0, first = 0, end = 0
+        for row in ordered {
+            if y > bottom { break }
+            y += row.height
+            end += 1
+            if y < top { first = end }
+            y += Self.spacing
+        }
+        let next = first..<end
+        guard loaded != next else { return }
+        for index in loaded where !next.contains(index) { ordered[index].mounted = false }
+        for index in next where !loaded.contains(index) { ordered[index].mounted = true }
+        loaded = next
+    }
+}
+
+private struct HelpDocumentRow: View {
+    let row: HelpDocumentWindow.Row?
+    let eager: Bool
+    let headingID: Int?
+    let navigation: HelpOutlineNavigation?
+    let selection: HelpTextSelection
+    let spacing: CGFloat
+    let content: HelpBlockView
+
+    var body: some View {
+        if let row, !row.mounted && !eager {
+            Color.clear.frame(height: row.height).accessibilityHidden(true)
+        } else {
+            content
+                .environment(\.helpSelectionBlock, HelpSelectionBlock(selection: selection, id: content.block.id))
+                .padding(.top, spacing)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background { HelpBlockTracking(id: content.block.id, headingID: headingID, navigation: navigation) }
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { row?.height = $0 }
+        }
+    }
+}
+
+private struct HelpBlockTracking: View {
+    let id: Int
+    let headingID: Int?
+    let navigation: HelpOutlineNavigation?
+
+    var body: some View {
+        GeometryReader { geo in
+            if let viewport = geo.bounds(of: .scrollView) {
+                Color.clear.preference(
+                    key: HelpReadingPositionKey.self,
+                    value: HelpReadingPosition.visible(id, height: geo.size.height, viewport: viewport)
+                )
+                if let headingID {
+                    Color.clear.preference(
+                        key: HelpVisibleBlockKey.self,
+                        value: headingID == id ? HelpVisibleBlockKey.heading(
+                            headingID, minY: -viewport.minY, viewportHeight: viewport.height,
+                            isActive: navigation?.activeHeadingID == id
+                        ) : .init(headingID: headingID)
+                    )
+                }
+            }
+        }
+    }
+}
+
+private extension HelpBlock {
+    // 只为尚未排版的块预留空间，不读取图片或创建 TextKit 对象。
+    var estimatedHeight: CGFloat {
+        switch content {
+        case .heading(let level, _): return level == 2 ? 48 : 32
+        case .paragraph where paragraphEffect == .shatter: return 300
+        case .paragraph(let text): return 22 * ceil(CGFloat(max(1, text.utf8.count)) / 135)
+        case .list(let items):
+            return items.reduce(CGFloat.zero) { height, item in
+                height + 10 + 22 * ceil(CGFloat(max(1, item.text.utf8.count)) / 120)
+            }
+        case .iconLegend(let legend): return 28 + (legend.style == .grid ? 12 : 32) * CGFloat(legend.entries.count)
+        case .code(_, let source): return 58 + 18 * CGFloat(source.split(separator: "\n").count)
+        case .table(let rows): return 40 * CGFloat(rows.count)
+        case .chat(let messages): return 46 * CGFloat(messages.count)
+        case .image: return 400
+        case .carousel: return 500
+        case .imageGrid(let slides): return 245 * CGFloat(HelpImageLayout.gridRows(for: slides.count).count)
+        case .imageRow: return 190
+        case .poem(let text, _): return 115 + 24 * CGFloat(text.split(separator: "\n", omittingEmptySubsequences: false).count)
+        case .monologue: return 480
+        case .callout(.radio, _), .rustyDream, .stayAtYourHouse: return 440
+        case .authorNote, .callout: return 100
+        default: return 260
+        }
     }
 }
 

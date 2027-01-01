@@ -226,6 +226,11 @@ final class HelpTextSelectionTests: XCTestCase {
     }
 
     func testInlineFootnoteOpensOnFirstClickWithoutSelectingText() throws {
+        try checkInlineFootnote(allowSelection: true)
+        try checkInlineFootnote(allowSelection: false)
+    }
+
+    private func checkInlineFootnote(allowSelection: Bool) throws {
         _ = NSApplication.shared
         let selection = HelpTextSelection()
         var anchors: [CGRect] = []
@@ -233,7 +238,9 @@ final class HelpTextSelectionTests: XCTestCase {
             source: "落到普通人身上\(HelpInlineText.footnoteIcon)，是明天还有没有活干。",
             font: .preferredFont(forTextStyle: .callout), alignment: .center,
             onFootnote: { anchors.append($0) }
-        ).environment(\.helpSelectionBlock, HelpSelectionBlock(selection: selection, id: 0)))
+        )
+        .environment(\.allowsContentTextSelection, allowSelection)
+        .environment(\.helpSelectionBlock, HelpSelectionBlock(selection: selection, id: 0)))
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 360, height: 60),
                               styleMask: .borderless, backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
@@ -241,6 +248,8 @@ final class HelpTextSelectionTests: XCTestCase {
         window.contentView = host
         host.layoutSubtreeIfNeeded()
         let text = try XCTUnwrap(texts(in: host).first)
+        XCTAssertEqual(text.isSelectable, allowSelection)
+        XCTAssertEqual(selection.views.contains(text), allowSelection)
         let layout = try XCTUnwrap(text.layoutManager)
         let container = try XCTUnwrap(text.textContainer)
         layout.ensureLayout(for: container)

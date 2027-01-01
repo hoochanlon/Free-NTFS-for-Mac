@@ -1,5 +1,22 @@
 import SwiftUI
 
+extension EnvironmentValues {
+    // 仅在手册正文中覆盖；依赖页等其他位置的代码仍可选中。
+    @Entry var allowsContentTextSelection = true
+}
+
+struct ContentTextSelection: ViewModifier {
+    @Environment(\.allowsContentTextSelection) private var allowed
+
+    func body(content: Content) -> some View {
+        if allowed {
+            content.textSelection(.enabled)
+        } else {
+            content.textSelection(.disabled)
+        }
+    }
+}
+
 struct HighlightedCodeText: View {
     let source: String
     var language: String = ""
@@ -9,7 +26,7 @@ struct HighlightedCodeText: View {
     var body: some View {
         highlighted
             .font(.system(.body, design: .monospaced))
-            .textSelection(.enabled)
+            .modifier(ContentTextSelection())
     }
 
     private var highlighted: Text {

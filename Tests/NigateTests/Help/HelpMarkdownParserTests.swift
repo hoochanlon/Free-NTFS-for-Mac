@@ -419,7 +419,7 @@ final class HelpMarkdownParserTests: XCTestCase {
     }
 
     func testJumpToSpecialIgnoresIntermediateHeadingsThenResumesFollowing() throws {
-        var navigation = makeGuideNavigation()
+        let navigation = makeGuideNavigation()
         let intro = navigation.outline[0], setup = navigation.outline[1], special = navigation.outline[2]
         let install = setup.children[0]
         navigation.follow(intro.children[0].id)
@@ -446,11 +446,11 @@ final class HelpMarkdownParserTests: XCTestCase {
     func testOutlinePreviewStaysLegibleInDarkModeWithLightSystemAppearance() throws {
         // 应用可单独切换夜间模式，不能按 AppKit 当前的浅色外观提前解析文字颜色。
         let system = try XCTUnwrap(NSAppearance(named: .aqua))
-        var navigation = makeGuideNavigation()
+        let navigation = makeGuideNavigation()
         let next = navigation.outline[0].children[0]
         for progress: CGFloat in [0, 0.5, 1] {
             navigation.follow(navigation.outline[0].id, preview: .init(headingID: next.id, progress: progress))
-            let row = HelpOutlineRow(node: next, depth: 1, navigation: .constant(navigation))
+            let row = HelpOutlineRow(node: next, depth: 1, navigation: navigation)
                 .frame(width: 236)
                 .background(Color(white: 0.15))
                 .environment(\.colorScheme, .dark)
@@ -474,7 +474,7 @@ final class HelpMarkdownParserTests: XCTestCase {
     }
 
     func testOutlinePreviewDoesNotSelectOrExpandNextChapterAndClearsOnJump() throws {
-        var navigation = makeGuideNavigation()
+        let navigation = makeGuideNavigation()
         let intro = navigation.outline[0], setup = navigation.outline[1], special = navigation.outline[2]
         let preview = HelpVisibleBlockKey.Preview(headingID: setup.id, progress: 0.5)
         navigation.follow(intro.children[0].id, preview: preview)
@@ -492,7 +492,7 @@ final class HelpMarkdownParserTests: XCTestCase {
     }
 
     func testOutlinePreservesOnlyManuallyExpandedBranchesAcrossJumps() throws {
-        var navigation = makeGuideNavigation()
+        let navigation = makeGuideNavigation()
         let setup = navigation.outline[1], special = navigation.outline[2]
         let install = setup.children[0]
         navigation.toggle(setup.id)
@@ -513,7 +513,7 @@ final class HelpMarkdownParserTests: XCTestCase {
     }
 
     func testContentsReflowKeepsReadingBlockAndIgnoresIntermediateHeadings() throws {
-        var navigation = makeGuideNavigation()
+        let navigation = makeGuideNavigation()
         let setup = navigation.outline[1].id, special = navigation.outline[2].children[0].id
         navigation.follow(special)
         let headings = [special: special, special + 1: special, setup: setup]
@@ -560,7 +560,7 @@ final class HelpMarkdownParserTests: XCTestCase {
     }
 
     func testOlderJumpCompletionCannotUnlockNewerJump() throws {
-        var navigation = makeGuideNavigation()
+        let navigation = makeGuideNavigation()
         let setup = navigation.outline[1], special = navigation.outline[2]
         navigation.jump(to: setup.id)
         let first = try XCTUnwrap(navigation.pendingJump)

@@ -1,8 +1,47 @@
 import Darwin
 import Foundation
 import IOKit
+import os.log
 
 enum DeviceScanner {
+    private static let log = Logger(subsystem: "io.hoochanlon.github", category: "DeviceScan")
+
+    // 只记录命令名、状态和输出长度，不写入卷名、路径或命令原文。
+    enum Probe: String, Error {
+        case mount
+        case diskList = "diskutil list"
+
+        func read() async throws -> ShellResult {
+            do {
+                switch self {
+                case .mount: return try await Shell.run("/sbin/mount", timeout: 2)
+                case .diskList: return try await Shell.run("/usr/sbin/diskutil", ["list"], timeout: 3)
+                }
+            } catch is CancellationError {
+                throw CancellationError()
+            } catch AppError.timeout {
+                log.error("\(rawValue, privacy: .public) timed out")
+                throw self
+            } catch {
+                let failure = error as NSError
+                log.error("\(rawValue, privacy: .public) failed: \(failure.domain, privacy: .public) code=\(failure.code)")
+                throw self
+            }
+        }
+    }
+
+    static func validatedMounts(mount: ShellResult, list: ShellResult) throws -> [MountedVolume] {
+        guard list.ok, list.stdout.contains("/dev/disk") else {
+            log.error("diskutil list rejected: status=\(list.status) bytes=\(list.stdout.utf8.count)")
+            throw Probe.diskList
+        }
+        guard let mounts = try? MountTable.snapshot(mount) else {
+            log.error("mount rejected: status=\(mount.status) bytes=\(mount.stdout.utf8.count)")
+            throw Probe.mount
+        }
+        return mounts
+    }
+
     /// 整盘 IOMedia 在卷的卸载、重挂期间不变，物理重插后即使复用 diskN 也是新实例。
     private static func mediaID(_ parent: String) -> UInt64? {
         guard let match = IOBSDNameMatching(kIOMainPortDefault, 0, parent) else { return nil }
@@ -26,13 +65,14 @@ enum DeviceScanner {
         }
         return count == header.count ? header : nil
     }
-    static func scan(knownDevices: [NTFSDevice] = []) async -> [NTFSDevice]? {
-        async let mountTask = Shell.runQuiet("/sbin/mount", timeout: 2)
-        async let listTask = Shell.runQuiet("/usr/sbin/diskutil", ["list"], timeout: 3)
-        let (mount, list) = await (mountTask, listTask)
+
+    static func scan(knownDevices: [NTFSDevice] = []) async throws -> [NTFSDevice] {
+        async let mountTask = Probe.mount.read()
+        async let listTask = Probe.diskList.read()
+        let (mount, list) = try await (mountTask, listTask)
+        try Task.checkCancellation()
         // 探测失败与确实没有设备是两种结果。不能据半份快照清理标记或触发自动挂载。
-        guard !Task.isCancelled, list.ok, list.stdout.contains("/dev/disk"),
-              let mounts = try? MountTable.snapshot(mount) else { return nil }
+        let mounts = try validatedMounts(mount: mount, list: list)
         let mountOut = mount.stdout
         let listOut = list.stdout
         let tags = DiskSafety.parentDiskTags(from: listOut)

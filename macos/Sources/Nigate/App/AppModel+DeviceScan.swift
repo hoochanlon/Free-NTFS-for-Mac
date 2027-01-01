@@ -44,6 +44,7 @@ enum DeviceListAppearance: Equatable {
 final class DeviceScanQueue {
     // 监控回调和操作回读属于后台刷新，首扫后不要用扫描页覆盖稳定的空状态。
     var keepsEmptyState = false
+    fileprivate var startupRecheckPending = false
     fileprivate var rescanRequested = false
     /// 合并插盘事件时，不能被当前扫描的 applyAutoMount: false 吃掉。
     fileprivate var rescanWantsAutoMount = false
@@ -71,7 +72,8 @@ final class DeviceScanQueue {
     // 扫描会逐盘异步读取。期间收到的断开事件优先于这一轮的旧结果，不影响后续同号盘。
     private var removals: [UUID: Set<String>] = [:]
     fileprivate(set) var lastReadFailed = false
-    var scanner: @MainActor ([NTFSDevice]) async -> [NTFSDevice]? = DeviceScanner.scan
+    fileprivate var failedProbe: DeviceScanner.Probe?
+    var scanner: @MainActor ([NTFSDevice]) async throws -> [NTFSDevice]? = DeviceScanner.scan
 
     func noteDisappearance(_ bsdName: String) {
         for id in removals.keys { removals[id]?.insert(bsdName) }
@@ -82,7 +84,14 @@ final class DeviceScanQueue {
     ) async -> [NTFSDevice]? {
         let id = UUID()
         removals[id] = []
-        let result = await (scan ?? scanner)(known)
+        let result: [NTFSDevice]?
+        do {
+            result = try await (scan ?? scanner)(known)
+            failedProbe = nil
+        } catch {
+            result = nil
+            failedProbe = error as? DeviceScanner.Probe
+        }
         let gone = removals.removeValue(forKey: id) ?? []
         lastReadFailed = result == nil || Task.isCancelled
         guard let scanned = result, !Task.isCancelled else { return nil }
@@ -109,6 +118,16 @@ extension AppModel {
 
     func mountedWholeDisks() -> [String] {
         Array(Set(devices.filter { $0.isMounted && !$0.isUnmounted }.map(\.parentDisk))).sorted()
+    }
+
+    func refreshDevicesAtStartup(checkDependencies: @MainActor () async -> Void) async {
+        // 依赖探测结束后本来就要复查，首轮及其间的磁盘通知不单独报告失败。
+        scanQueue.startupRecheckPending = true
+        async let firstScan: Void = refreshDevices(applyAutoMount: false)
+        await checkDependencies()
+        await firstScan
+        scanQueue.startupRecheckPending = false
+        await refreshDevices()
     }
 
     func refreshDevices(applyAutoMount: Bool = true, background: Bool = true) async {
@@ -194,14 +213,16 @@ extension AppModel {
         repeat {
             if DeviceScanCommit.decide(quitPhase) == .drop { return }
             scanQueue.rescanRequested = false
+            // 复查请求可能在本轮读取期间被合并，按本轮开始时的状态判断。
+            let awaitingRecheck = background && scanQueue.startupRecheckPending
             guard let scanned = await scanQueue.read(transitions.knownDevices + devices) else {
-                // 保留最近一次可信快照。首扫失败也应结束转圈，下一次刷新再尝试。
-                if !Task.isCancelled && quitPhase == .idle {
-                    published = true
-                    if !background || !didFinishDeviceScan {
-                        showToast(L10n.t("messages.refreshFailed", ["error": "mount / diskutil list"]), isError: true)
-                    }
+                guard !Task.isCancelled, quitPhase == .idle, !awaitingRecheck else { return }
+                // 留住可信快照；同一批合并扫描中已经发布过空列表也算成功。
+                if !background || (!didFinishDeviceScan && !published) {
+                    let command = scanQueue.failedProbe?.rawValue ?? "mount / diskutil list"
+                    showToast(L10n.t("messages.refreshFailed", ["error": command]), isError: true)
                 }
+                published = true
                 return
             }
             guard DeviceScanCommit.decide(quitPhase) != .drop else { return }

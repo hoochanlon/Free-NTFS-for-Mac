@@ -5,6 +5,9 @@
     <!-- 完整版指南：true 时附加 Help/cyberpunk2027 下的特别篇；false 或整个目录不存在时只保留常规指南。 -->
     <key>IncludeCyberpunk2027</key>
     <true/>
+    <!-- 完整版阅读手册（含特别篇）：true 允许选中文字，false 禁用选中，保留链接、脚注和代码复制按钮。 -->
+    <key>AllowHelpTextSelection</key>
+    <false/>
     <!-- 完整版和 Lite 版「关于」窗口的制作徽标：china-1 / china-2 / taiwan-1 / taiwan-2 / love-1 / love-2 / love-3 / none（不显示）。
          love-1、love-2、love-3 分别对应 madewithlove-1.svg、madewithlove-2.svg、madewithlove-3.svg。仅打包选中的 SVG。 -->
     <key>MadeInBadge</key>

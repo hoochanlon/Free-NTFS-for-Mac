@@ -3,6 +3,21 @@ import XCTest
 @testable import Nigate
 
 final class DeviceScanCommitTests: XCTestCase {
+    func testScanDistinguishesEmptySnapshotFromFailedProbe() throws {
+        let mount = ShellResult(stdout: "/dev/disk3s3s1 on / (apfs, local, read-only)\n", stderr: "", status: 0)
+        let list = ShellResult(stdout: "/dev/disk0 (internal, physical):\n", stderr: "", status: 0)
+        XCTAssertTrue(try DeviceScanner.validatedMounts(mount: mount, list: list).isEmpty)
+        for invalid in [ShellResult(stdout: "", stderr: "", status: 0),
+                        ShellResult(stdout: mount.stdout + list.stdout, stderr: "", status: 1)] {
+            XCTAssertThrowsError(try DeviceScanner.validatedMounts(mount: invalid, list: list)) {
+                XCTAssertEqual($0 as? DeviceScanner.Probe, .mount)
+            }
+            XCTAssertThrowsError(try DeviceScanner.validatedMounts(mount: mount, list: invalid)) {
+                XCTAssertEqual($0 as? DeviceScanner.Probe, .diskList)
+            }
+        }
+    }
+
     func testConfirmStillPublishesDeviceCards() {
         XCTAssertEqual(DeviceScanCommit.decide(.confirming), .publishWithoutSideEffects)
         XCTAssertTrue(DeviceScanCommit.decide(.confirming).allowsScan)
@@ -275,6 +290,63 @@ final class DeviceOperationCoordinationTests: XCTestCase {
         model.alert = nil
         await model.applyAutoMount(explicit: false)
         XCTAssertEqual(readbacks, [[a.parentDisk]], "推出失败不能立即转读写或改挂同盘分区")
+    }
+
+    func testStartupRetriesFailedScanBeforeReportingAnEmptyList() async {
+        let model = makeModel([])
+        var scans = 0
+        model.scanQueue.scanner = { [weak model] _ in
+            scans += 1
+            if scans == 1 { return nil }
+            XCTAssertNil(model?.toast, "首扫失败时还不能报错")
+            XCTAssertEqual(model?.deviceListAppearance, .scanning)
+            XCTAssertTrue(model?.scanQueue.lastReadFailed == true)
+            return []
+        }
+        await model.refreshDevicesAtStartup { }
+        XCTAssertEqual(scans, 2)
+        XCTAssertNil(model.toast)
+        XCTAssertEqual(model.deviceListAppearance, .empty)
+        XCTAssertFalse(model.scanQueue.lastReadFailed)
+    }
+
+    func testStartupReportsPersistentFailureOnlyAfterRecheck() async {
+        let disk = device("disk901s1")
+        let model = makeModel([disk])
+        var scans = 0
+        model.scanQueue.scanner = { [weak model] _ in
+            scans += 1
+            XCTAssertNil(model?.toast)
+            throw scans == 1 ? DeviceScanner.Probe.mount : DeviceScanner.Probe.diskList
+        }
+        await model.refreshDevicesAtStartup { }
+        XCTAssertEqual(scans, 2)
+        XCTAssertEqual(model.toast?.text, L10n.t("messages.refreshFailed", ["error": "diskutil list"]))
+        XCTAssertEqual(model.toast?.isError, true)
+        XCTAssertTrue(model.didFinishDeviceScan)
+        XCTAssertFalse(model.isScanningDevices)
+        XCTAssertTrue(model.scanQueue.lastReadFailed)
+        XCTAssertEqual(model.devices, [disk])
+        XCTAssertNil(model.alert, "失败时不能对旧快照自动挂载")
+    }
+
+    func testStartupCoalescedRefreshDoesNotReportFailureAfterValidSnapshot() async {
+        let model = makeModel([])
+        var scans = 0
+        model.scanQueue.scanner = { [weak model] _ in
+            scans += 1
+            if scans == 1 { return nil }
+            if scans == 2 {
+                await model?.refreshDevices()
+                return []
+            }
+            return nil
+        }
+        await model.refreshDevicesAtStartup { }
+        XCTAssertEqual(scans, 3)
+        XCTAssertNil(model.toast)
+        XCTAssertTrue(model.scanQueue.lastReadFailed)
+        XCTAssertEqual(model.deviceListAppearance, .empty)
     }
 
     func testFailedRefreshKeepsLastSnapshotWithoutAutomaticActions() async {
