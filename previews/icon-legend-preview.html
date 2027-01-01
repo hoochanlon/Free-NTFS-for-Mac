@@ -145,7 +145,7 @@
   </defs>
 </svg>
 <header class="controls">
-  <strong>图标说明预览</strong>
+  <a href="index.html" style="text-decoration:none;color:inherit" aria-label="返回效果预览列表">‹　<strong>图标说明预览</strong></a>
   <div class="segments" id="layouts" role="group" aria-label="图例排版">
     <button data-layout="plain" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h1m3 0h10M3 10h1m3 0h10M3 15h1m3 0h10"/></svg>一 · 无边框</button>
     <button data-layout="grouped" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="3" width="16" height="14" rx="3"/><path d="M6 8h8M6 12h5"/></svg>二 · 圆角分组</button>
@@ -253,7 +253,7 @@ const lists = [...article.querySelectorAll('ul')];
 
 function icon(name) {
   return name === 'cyber-eye'
-    ? '<img src="macos/Sources/Nigate/Resources/Icons/cyber-eye.svg" alt="">'
+    ? '<img src="../macos/Sources/Nigate/Resources/Icons/cyber-eye.svg" alt="">'
     : `<svg viewBox="0 0 24 24"><use href="#${name}"/></svg>`;
 }
 

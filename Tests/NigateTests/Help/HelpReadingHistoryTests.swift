@@ -143,6 +143,65 @@ final class HelpReadingHistoryTests: XCTestCase {
     }
 
     @MainActor
+    func testContentsMotionUsesOneTimelineAndOnlyReflowsNarrowColumns() {
+        let width = HelpContentsMotion.width
+        let wide = HelpMarkdownView.maximumWidth + width
+        XCTAssertEqual(HelpContentsMotion.columnWidth(in: wide, visible: false),
+                       HelpContentsMotion.columnWidth(in: wide, visible: true))
+        XCTAssertEqual(HelpContentsMotion.columnWidth(in: 920, visible: true), 920 - width)
+        XCTAssertEqual(HelpContentsMotion.columnWidth(in: 920, visible: false), HelpMarkdownView.maximumWidth)
+        for (phase, opacity): (CGFloat, Double) in [(0, 0), (0.3, 0), (0.5, 0.5), (0.7, 1), (1, 1)] {
+            let motion = HelpContentsMotion(phase: phase)
+            XCTAssertEqual(motion.snapshotOpacity(wasVisible: true), opacity, accuracy: 0.001)
+            XCTAssertEqual(motion.snapshotOpacity(wasVisible: false), 1 - opacity, accuracy: 0.001)
+            XCTAssertEqual(motion.snapshotOpacity(wasVisible: nil), 0)
+            let opposite = HelpContentsMotion(phase: 1 - phase)
+            XCTAssertEqual(motion.inset + opposite.inset, width, accuracy: 0.001)
+        }
+        XCTAssertEqual(HelpContentsMotion(phase: 0).inset, 0)
+        XCTAssertEqual(HelpContentsMotion(phase: 1).inset, width)
+    }
+
+    @MainActor
+    func testContentsSnapshotCapturesOnlyTheScrolledViewport() async throws {
+        _ = NSApplication.shared
+        let viewport = HelpDocumentViewport()
+        let host = NSHostingView(rootView: ScrollView {
+            VStack(spacing: 0) {
+                Color.red.frame(height: 320)
+                Color.blue.frame(height: 320)
+            }
+            .background { HelpDocumentViewport.Marker(viewport: viewport).frame(width: 0, height: 0) }
+        })
+        host.sizingOptions = []
+        let rect = NSRect(x: 0, y: 0, width: 360, height: 180)
+        let window = NSWindow(contentRect: rect, styleMask: .borderless, backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.alphaValue = 0
+        defer { window.close() }
+        window.contentView = host
+        window.orderFront(nil)
+        host.layoutSubtreeIfNeeded()
+        await Task.yield()
+        let clip = try XCTUnwrap(viewport.marker?.enclosingScrollView?.contentView)
+        clip.scroll(to: NSPoint(x: 0, y: 380))
+        host.layoutSubtreeIfNeeded()
+        await Task.yield()
+        let image = try XCTUnwrap(viewport.snapshot())
+        XCTAssertEqual(image.size, clip.bounds.size)
+        XCTAssertLessThan(image.size.height, clip.documentRect.height)
+        let bitmap = try XCTUnwrap(image.representations.first as? NSBitmapImageRep)
+        let center = try XCTUnwrap(bitmap.colorAt(x: bitmap.pixelsWide / 2, y: bitmap.pixelsHigh / 2)?.usingColorSpace(.sRGB))
+        XCTAssertGreaterThan(center.alphaComponent, 0.9)
+        XCTAssertGreaterThan(center.blueComponent, center.redComponent)
+        let animated = NSImageView(frame: clip.bounds)
+        animated.animates = true
+        clip.addSubview(animated)
+        XCTAssertNil(viewport.snapshot())
+        animated.removeFromSuperview()
+    }
+
+    @MainActor
     func testRestoringBlackwallKeepsDocumentViewportOutsideContents() async throws {
         _ = NSApplication.shared
         let previousLanguage = L10n.language
@@ -188,6 +247,85 @@ final class HelpReadingHistoryTests: XCTestCase {
         }
         XCTAssertGreaterThan(samples, 1)
         XCTAssertEqual(model.guideReading.bookmark(for: .zhCN)?.block, saved.block)
+    }
+
+    @MainActor
+    func testContentsButtonMovesViewportAndCanReverseWithoutLosingSection() async throws {
+        _ = NSApplication.shared
+        let previousLanguage = L10n.language
+        defer { L10n.apply(previousLanguage) }
+        let model = AppModel(settings: AppSettings(language: .zhCN), hasGuide: true, readingDefaults: nil) { _ in }
+        model.setTab(.help, helpAnchor: "#检查更新")
+        let rect = NSRect(x: 0, y: 0, width: 920, height: 540)
+        let window = NSWindow(contentRect: rect, styleMask: .borderless, backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.alphaValue = 0
+        defer { window.close() }
+        let host = NSHostingView(rootView: HelpPane().environmentObject(model))
+        host.sizingOptions = []
+        window.contentView = host
+        window.orderFront(nil)
+
+        func target(in view: NSView) -> NSTextView? {
+            if let text = view as? NSTextView, text.string.contains("任选一种方式检查") { return text }
+            for child in view.subviews {
+                if let found = target(in: child) { return found }
+            }
+            return nil
+        }
+        func toggle() throws {
+            for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+                window.sendEvent(try XCTUnwrap(NSEvent.mouseEvent(
+                    with: type, location: NSPoint(x: 32, y: rect.height - 24), modifierFlags: [],
+                    timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+                    context: nil, eventNumber: 1, clickCount: 1, pressure: 1
+                )))
+            }
+        }
+        for _ in 0..<50 {
+            host.layoutSubtreeIfNeeded()
+            if target(in: host)?.visibleRect.isEmpty == false { break }
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        let original = try XCTUnwrap(target(in: host))
+        let scroll = try XCTUnwrap(original.enclosingScrollView)
+        let initialWidth = original.bounds.width
+        func leftEdge() -> CGFloat {
+            host.layoutSubtreeIfNeeded()
+            let frame = scroll.convert(scroll.bounds, to: host)
+            XCTAssertEqual(frame.maxX, host.bounds.maxX, accuracy: 1)
+            return frame.minX
+        }
+        XCTAssertEqual(leftEdge(), HelpContentsMotion.width, accuracy: 1)
+        try toggle()
+        var widths: [CGFloat] = []
+        var edges: [CGFloat] = []
+        for _ in 0..<50 {
+            try await Task.sleep(for: .milliseconds(16))
+            edges.append(leftEdge())
+            if let text = target(in: host) { widths.append(text.bounds.width) }
+            if edges.last == 0 { break }
+        }
+        XCTAssertEqual(leftEdge(), 0, accuracy: 1)
+        let expandedWidth = try XCTUnwrap(target(in: host)).bounds.width
+        XCTAssertGreaterThan(expandedWidth, initialWidth)
+        XCTAssertTrue(widths.allSatisfy { abs($0 - initialWidth) <= 1 || abs($0 - expandedWidth) <= 1 }, "\(widths)")
+        if !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+            XCTAssertTrue(edges.contains { $0 > 1 && $0 < HelpContentsMotion.width - 1 }, "\(edges)")
+        }
+        try toggle()
+        try await Task.sleep(for: .milliseconds(105))
+        try toggle()
+        try await Task.sleep(for: .milliseconds(550))
+        XCTAssertEqual(leftEdge(), 0, accuracy: 1)
+        XCTAssertEqual(try XCTUnwrap(target(in: host)).bounds.width, expandedWidth, accuracy: 1)
+        try toggle()
+        try await Task.sleep(for: .milliseconds(550))
+        XCTAssertEqual(leftEdge(), HelpContentsMotion.width, accuracy: 1)
+        let restored = try XCTUnwrap(target(in: host))
+        XCTAssertFalse(restored.visibleRect.isEmpty)
+        XCTAssertEqual(restored.bounds.width, initialWidth, accuracy: 1)
+        XCTAssertEqual(model.guideReading.bookmark(for: .zhCN)?.block.section, "#检查更新")
     }
 
     @MainActor

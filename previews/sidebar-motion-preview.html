@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nigate · 侧边栏动效预览</title>
+<link rel="stylesheet" href="sidebar-motion.css">
+<script defer src="sidebar-motion.js"></script>
+</head>
+<body>
+<header>
+  <a href="index.html" aria-label="返回效果预览列表">‹</a>
+  <h1>侧边栏动效</h1>
+  <div class="modes" role="group" aria-label="过渡方案">
+    <button data-mode="resize" aria-pressed="false">一 · 同步伸缩</button>
+    <button data-mode="fade" aria-pressed="true">二 · 柔和过渡</button>
+    <button data-mode="scale" aria-pressed="false">三 · 轻微缩放</button>
+  </div>
+  <select id="speed" aria-label="播放速度">
+    <option value="1">正常速度</option><option value="0.5">0.5× 慢放</option>
+    <option value="0.25">0.25× 慢放</option><option value="0">无动画</option>
+  </select>
+  <button id="play">▶ 演示开合</button>
+</header>
+<section class="options">
+  <span id="hint" aria-live="polite"></span>
+  <label>窗口宽度 <input id="width" type="range" min="740" max="1160" step="10" value="920"><output for="width"></output></label>
+</section>
+<div id="stage">
+  <main id="window">
+    <div class="chrome" aria-hidden="true">
+      <div class="brand"><i></i><i></i><i></i>
+        <svg viewBox="0 0 24 24" width="23" height="23" fill="currentColor"><g transform="rotate(45 12 12)"><rect x="5" y="7" width="14" height="16" rx="5"/><path d="M7 1h10v7H7z"/><path stroke="white" stroke-width="2" d="M10 3v2m4-2v2"/><circle fill="white" cx="12" cy="17" r="2"/></g></svg>
+        <b>Nigate</b> <span>(Free NTFS for Mac)</span>
+        <div class="tools"><svg viewBox="0 0 24 24" fill="#26998b"><path d="M3 6h15v6a7.5 6 0 0 1-15 0zM2 19h19v2H2z"/><path fill="none" stroke="#26998b" stroke-width="2" d="M17 7 Q25 9 17 14"/></svg><span>♙　»</span> ⏻　♥ <img src="../macos/Sources/Nigate/Resources/Icons/cyber-eye.svg" alt=""> ⓘ　◕</div>
+      </div>
+      <div class="tabs"><span>⚿　系统依赖</span><span>▱　NTFS 卷</span><b>ⓘ　指南手册</b><span>⚙　设置</span><small>●　等待连接 NTFS 卷</small></div>
+    </div>
+    <div class="toolbar">
+      <button id="toggle" aria-expanded="true" aria-controls="sidebar" aria-label="收起目录" title="收起目录 (B)">
+        <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M9 4v16M5 8h1M5 11h1M5 14h1"/></svg>
+      </button>
+      <strong>Nigate 指南手册</strong>
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="bookmark"><path d="M6 4q0-2 2-2h8q2 0 2 2v18l-6-5-6 5z"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>
+    </div>
+    <div id="split">
+      <aside id="sidebar" aria-label="示例目录">
+        <button data-section="devices">第 5 章　卷与设备</button>
+        <button data-section="settings">第 6 章　应用设置</button>
+        <button data-section="questions">第 7 章　常见问题</button>
+        <button data-section="special" class="active">特别篇：赛博朋克 2027</button>
+        <div class="nested">
+          <button data-section="intro">序章：欢迎来到逐梦之城</button>
+          <div>选择你的出身</div><div>功绩社会的赛博精神病</div><div>摩登时代与赛博朋克</div>
+          <div>边缘行者大卫与丁纳斯</div><div>结局 1：以我残躯化烈火</div>
+          <div>结局 2：雨中泪水独白</div><div>结局 3：宿命，第一人称的既定事实</div>
+          <div>结局 4：我们都有光明的未来</div><div>结局 5：苏联从日常生活走向国解体</div>
+          <div>尾声：当未来成为日常</div><div>致谢</div>
+        </div>
+      </aside>
+      <div id="reader" tabindex="0" aria-label="手册正文预览">
+        <div class="layer">
+          <article>
+            <h2 data-anchor="devices">第 5 章　卷与设备</h2>
+            <p>卷列表显示每个 NTFS 卷的名称、挂载状态和容量。一个物理设备可以包含多个卷，每个卷都可以单独挂载或卸载。</p>
+            <h3>卡片操作</h3>
+            <div class="grid"><span>↻　刷新</span><span>▱　挂载</span><span>✎　读写</span><span>◎　还原为只读</span><span>⏏　卸载卷</span><span>▱　推出整个设备</span><span>⚒　修复</span><span>⌶　重命名</span><span>▤　格式化整盘</span></div>
+            <h2 data-anchor="settings">第 6 章　应用设置</h2>
+            <p>在「设置」中，你可以调整界面语言、外观以及菜单栏的状态提示。选用跟随系统的外观时，应用会随系统切换浅色和深色模式。</p>
+            <h2 data-anchor="questions">第 7 章　常见问题</h2>
+            <h3>为什么没有显示我的卷？</h3>
+            <p>先确认磁盘已连接，再到「磁盘工具」中检查卷的格式。磁盘上的不同分区可以使用不同的文件系统。</p>
+            <p data-anchor="start">更多故障排查请查看 <u>疑难解答中心</u>。如果需要反馈问题，请提供 macOS 版本、设备信息、执行的操作和完整错误提示，并注意隐去密码和个人资料。</p>
+            <div data-anchor="special" class="wordmark"><img alt="特别篇：赛博朋克 2027" width="660" height="148" src="../macos/Sources/Nigate/Resources/Help/cyberpunk2027/wordmarks/wordmark-2027.svg"></div>
+            <section class="warning">
+              <div class="band"><strong>⚠︎　阅读提示</strong><i></i><b>16+</b></div>
+              <div class="ratings"></div>
+              <p>本篇含有暴力与流血场景、死亡描写、性暗示及粗俗语言，部分内容涉及精神崩溃、自杀暗示与成瘾性物质滥用，可能引起不适。</p>
+              <div class="flash"><b>ϟ 光敏性警告</b><br>部分画面含有快速闪烁效果，请对光刺激敏感的读者谨慎观看。</div>
+              <strong>建议年满 16 岁阅读。</strong>
+            </section>
+            <h2 data-anchor="intro">序章：欢迎来到逐梦之城</h2>
+            <p>夜之城的街头，巨幅广告牌和霓虹灯在雨夜亮起。沿着街道向前，经过高架桥，城市的另一面逐渐显现。</p>
+            <h3>选择你的出身</h3>
+            <p>不同的起点通往同一座城市。在这座城市里，有人想要出人头地，有人只是希望平安度过今天。</p>
+          </article>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<footer>点蓝色侧边栏按钮或按 <kbd>B</kbd> 切换目录　·　可滚动正文对比换行与阅读位置</footer>
+</body>
+</html>

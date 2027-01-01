@@ -21,22 +21,53 @@ struct HelpPane: View {
         results.matches.indices.contains(selectedMatch) ? results.matches[selectedMatch] : nil
     }
 
-    private let contentsWidth: CGFloat = 236
+    @State private var viewport = HelpDocumentViewport()
+    @State private var snapshot: HelpDocumentSnapshot?
+    @State private var contentsRun: UUID?
 
-    private func toggleContents() {
-        setContentsVisible(!isContentsVisible, animated: !reduceMotion)
+    private var motion: HelpContentsMotion {
+        HelpContentsMotion(phase: isContentsVisible ? 1 : 0)
     }
 
-    private func setContentsVisible(_ visible: Bool, animated: Bool = false) {
+    private func setContentsVisible(_ visible: Bool, width: CGFloat, animated: Bool = false) {
         guard visible != isContentsVisible else { return }
-        // 在改变栏宽前锁定阅读位置，不能等新布局回报后再取。
-        navigation.preserveReadingPosition(readingPosition, headingIDs: headingIDs)
-        contentsMotion = animated ? .smooth(duration: visible ? 0.40 : 0.34) : nil
-        isContentsVisible = visible
+        let changesLayout = HelpContentsMotion.columnWidth(in: width, visible: visible)
+            != HelpContentsMotion.columnWidth(in: width, visible: isContentsVisible)
+        guard animated, !reduceMotion else {
+            cancelContentsMotion()
+            if changesLayout { navigation.preserveReadingPosition(readingPosition, headingIDs: headingIDs) }
+            isContentsVisible = visible
+            return
+        }
+
+        // 快速反向时复用原来的两层，不截取已经淡出一半的正文。
+        if changesLayout, snapshot == nil {
+            navigation.preserveReadingPosition(readingPosition, headingIDs: headingIDs)
+            if let image = viewport.snapshot() {
+                snapshot = HelpDocumentSnapshot(image: image, wasVisible: isContentsVisible,
+                                                position: navigation.pendingJump?.position)
+            }
+        }
+        let run = UUID()
+        contentsRun = run
+        withAnimation(.linear(duration: visible ? 0.36 : 0.32), completionCriteria: .removed) {
+            isContentsVisible = visible
+        } completion: {
+            guard contentsRun == run else { return }
+            contentsRun = nil
+            if let snapshot, snapshot.wasVisible == visible {
+                // 反向返回起点：旧图仍完全可见，先把真实正文恢复到原来的宽度和锚点。
+                navigation.preserveReadingPosition(snapshot.position, headingIDs: headingIDs)
+                if navigation.pendingJump != nil { return }
+            }
+            snapshot = nil
+        }
     }
 
-    // 只给横向位移加动画，避免 ScrollView 在重排结束时又应用旧的垂直偏移。
-    @State private var contentsMotion: Animation?
+    private func cancelContentsMotion() {
+        contentsRun = nil
+        snapshot = nil
+    }
 
     private func loadGuide() {
         var content = HelpMarkdownParser.parse(L10n.helpMarkdown())
@@ -82,7 +113,9 @@ struct HelpPane: View {
         GeometryReader { geometry in
             VStack(spacing: 0) {
                 HStack(spacing: 12) {
-                    Button(action: toggleContents) {
+                    Button {
+                        setContentsVisible(!isContentsVisible, width: geometry.size.width, animated: true)
+                    } label: {
                         Image(systemName: "sidebar.left")
                             .font(.system(size: 17, weight: .medium))
                             .foregroundStyle(isContentsVisible ? Color.accentColor : .secondary)
@@ -110,12 +143,19 @@ struct HelpPane: View {
                     .id(guideLanguage)
             }
             .onChange(of: geometry.size.width >= 840, initial: true) { _, wide in
-                setContentsVisible(wide)
+                setContentsVisible(wide, width: geometry.size.width)
             }
+            .onChange(of: geometry.size) { _, _ in cancelContentsMotion() }
         }
         .environment(model.guideAudio)
         .environment(model.guideAudio?.radio)
-        .onChange(of: L10n.language, initial: true) { _, _ in loadGuide() }
+        .onChange(of: L10n.language, initial: true) { _, _ in
+            cancelContentsMotion()
+            loadGuide()
+        }
+        .onChange(of: reduceMotion) { _, reduced in
+            if reduced { cancelContentsMotion() }
+        }
         .onChange(of: model.pendingHelpAnchor) { _, reference in
             guard let reference, model.pendingHelpAnchor == reference else { return }
             model.pendingHelpAnchor = nil
@@ -125,7 +165,10 @@ struct HelpPane: View {
             guard let bookmark, let language = guideLanguage, language == L10n.language else { return }
             model.guideReading.update(bookmark, for: language)
         }
-        .onDisappear { model.guideReading.flush() }
+        .onDisappear {
+            cancelContentsMotion()
+            model.guideReading.flush()
+        }
     }
 
     // 跨章节时直接定位，避免正文和目录同时快速滚过中间内容。
@@ -140,30 +183,15 @@ struct HelpPane: View {
     @State private var isPointerOverContents = false
 
     private func readingArea(width: CGFloat) -> some View {
-        let inset = isContentsVisible ? contentsWidth : 0
-        let available = max(0, width - inset)
-        let columnWidth = min(available, HelpMarkdownView.maximumWidth)
-
-        // 在滚动视图外给目录留位。恢复进度时，即使懒加载的卡片还在校准尺寸，
-        // 正文和背景也只能绘制在分隔线右侧，不能透过半透明的目录。
-        return document(width: columnWidth)
-            .background {
-                Color(nsColor: .textBackgroundColor)
-                    .opacity(model.activeSkinID != nil ? 0.55 : 1)
-            }
-            .clipped()
-            .animation(contentsMotion) { content in
-                content.padding(.leading, inset)
-            }
-            .overlay(alignment: .leading) {
-                contents
-                    .frame(width: contentsWidth)
-                    .offset(x: inset - contentsWidth)
-                    .animation(contentsMotion, value: isContentsVisible)
-                    .allowsHitTesting(isContentsVisible)
-                    .accessibilityHidden(!isContentsVisible)
-            }
-            .clipped()
+        // 两端各保留一种排版；反向播放时也不在中途改变真实正文的宽度。
+        let layoutVisible = snapshot.map { contentsRun == nil ? isContentsVisible : !$0.wasVisible }
+            ?? isContentsVisible
+        let column = HelpContentsMotion.columnWidth(in: width, visible: layoutVisible)
+        return document(width: column)
+            .modifier(HelpReadingSplit(motion: motion, snapshot: snapshot, hasSkin: model.activeSkinID != nil,
+                                       outline: contents
+                                        .allowsHitTesting(isContentsVisible)
+                                        .accessibilityHidden(!isContentsVisible)))
     }
 
     private var contents: some View {
@@ -210,6 +238,14 @@ struct HelpPane: View {
                 // 正文一次按目标宽度排版，目录开合过程中只改变外层视口，不逐帧重排 TextKit 和表格。
                 .frame(width: width)
                 .frame(minWidth: 0, maxWidth: .infinity)
+                .background {
+                    HelpDocumentViewport.Marker(viewport: viewport).frame(width: 0, height: 0)
+                }
+                // 动画只传给淡化层和外框。不能对内层的固定宽度和垂直锚点做插值。
+                .transaction { transaction in
+                    if contentsRun != nil { transaction.animation = nil }
+                }
+                .modifier(HelpDocumentFade(motion: motion, wasVisible: snapshot?.wasVisible))
                 .environment(\.openURL, OpenURLAction { url in
                     let reference = url.absoluteString
                     guard reference.hasPrefix("#") else { return .systemAction }
@@ -229,6 +265,7 @@ struct HelpPane: View {
             }
             .onChange(of: navigation.pendingJump, initial: true) { _, request in
                 guard let request else { return }
+                if !request.isReflow { cancelContentsMotion() }
                 readingPosition = request.position
                 let target = HelpScrollTarget.block(request.position.blockID)
                 let anchor = UnitPoint(x: 0.5, y: request.position.anchorY)
@@ -240,10 +277,12 @@ struct HelpPane: View {
                         scrollImmediately(proxy, to: target, anchor: anchor)
                     }
                     navigation.finishJump(request)
+                    if contentsRun == nil { snapshot = nil }
                 }
             }
             .task(id: activeMatch) { @MainActor in
                 guard let match = activeMatch, !Task.isCancelled else { return }
+                cancelContentsMotion()
                 if match.isHeadingAnchor {
                     navigation.jump(to: match.blockID)
                     return
