@@ -2,11 +2,7 @@
 # *.sh linguist-language=AppleScript;
 
 # Exclude GitHub Pages files from language statistics.
-assets/**/*.js linguist-detectable=false
-assets/**/*.css linguist-detectable=false
-_includes/**/*.html linguist-detectable=false
-_layouts/**/*.html linguist-detectable=false
-/download.html linguist-detectable=false
+web/** linguist-detectable=false
 
 # Exclude the DMG layout tool and the FSKit bridging header.
 macos/Scripts/generate-dmg-layout.m linguist-detectable=false

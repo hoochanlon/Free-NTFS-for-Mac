@@ -1,5 +1,6 @@
 ---
 layout: null
+permalink: /download.html
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -8,13 +9,13 @@ layout: null
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     {% include wallpaper-init.html %}
-    <script src="./assets/js/i18n.js" data-auto-lang defer></script>
-    <script src="./assets/js/theme.js" defer></script>
+    <script src="./web/assets/js/i18n.js" data-auto-lang defer></script>
+    <script src="./web/assets/js/theme.js" defer></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-regular.css" media="print" onload="this.media='all'">
-    <link rel="stylesheet" href="./assets/css/visitors.css">
-    <script src="./assets/js/visitors.js" defer></script>
+    <link rel="stylesheet" href="./web/assets/css/visitors.css">
+    <script src="./web/assets/js/visitors.js" defer></script>
     <title>Nigate for macOS</title>
-    <link rel="icon" type="image/svg+xml" sizes="any" href="./assets/images/icons/favicon.svg">
+    <link rel="icon" type="image/svg+xml" sizes="any" href="./web/assets/images/icons/favicon.svg">
     <script>
       try {
         const theme = localStorage.getItem('nigate-theme');
@@ -34,7 +35,7 @@ layout: null
         inset: 0;
         z-index: -1;
         pointer-events: none;
-        background: var(--wallpaper, url('./assets/wallpapers/macOS 極簡白色桌布.webp')) center / cover no-repeat;
+        background: var(--wallpaper, url('./web/assets/wallpapers/macOS 極簡白色桌布.webp')) center / cover no-repeat;
       }
       html[data-theme='dark'][data-wallpaper='default']::before { filter: brightness(.3) saturate(.82) contrast(1.04); }
       body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: transparent; }
@@ -91,7 +92,7 @@ layout: null
   <body>
     <main id="download-page">
       <div>
-        <img id="brand-icon" src="./assets/images/icons/nigate.svg" alt="" width="96" height="96">
+        <img id="brand-icon" src="./web/assets/images/icons/nigate.svg" alt="" width="96" height="96">
         <h1>Nigate for macOS</h1>
         <p id="message" role="status"></p>
         <a id="file" target="_blank" rel="noopener noreferrer" hidden><svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><span id="file-name"></span></a>
@@ -103,7 +104,7 @@ layout: null
       </div>
     </main>
     <script type="module">
-      import { showDownload } from './assets/js/download.js';
+      import { showDownload } from './web/assets/js/download.js';
       showDownload(document.getElementById('download-page'), await window.NigateI18n);
     </script>
   </body>

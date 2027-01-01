@@ -34,6 +34,17 @@ read_build_flag HighlightNigateTextOnUpdate HIGHLIGHT_NIGATE_TEXT_ON_UPDATE
 read_build_flag ShowMyNameBadge SHOW_MY_NAME_BADGE
 read_build_flag ShowMITLicenseBadge SHOW_MIT_LICENSE_BADGE
 
+UPDATE_MODE="$(plutil -extract UpdateMode raw -expect string -o - "$MACOS_ROOT/BuildConfig.plist")" || exit 2
+UPDATE_PUBLIC_KEY="$(plutil -extract UpdatePublicKey raw -expect string -o - "$MACOS_ROOT/BuildConfig.plist")" || exit 2
+case "$UPDATE_MODE" in
+  browser|download) ;;
+  *) printf 'UpdateMode 只能为 browser 或 download。\n' >&2; exit 2 ;;
+esac
+if [[ -n "$UPDATE_PUBLIC_KEY" && ! "$UPDATE_PUBLIC_KEY" =~ ^[A-Za-z0-9+/]{43}=$ ]]; then
+  printf 'UpdatePublicKey 应为 Base64 编码的 32 字节 Ed25519 公钥。\n' >&2
+  exit 2
+fi
+
 # 优先使用新选项，兼容仍用旧布尔开关的构建环境和本地配置。
 if [[ -z "${MADE_IN_BADGE+x}" ]]; then
   if [[ -n "${SHOW_MADE_IN_TAIWAN_BADGE+x}" ]] || {

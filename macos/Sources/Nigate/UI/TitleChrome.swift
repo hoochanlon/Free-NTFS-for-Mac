@@ -6,7 +6,9 @@ struct TitleChrome: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            NigateTitle()
+            NigateTitle { Task { await model.checkUpdates() } }
+                .updatePopover(model.updates, at: .title)
+            UpdateIndicator(updates: model.updates)
             Spacer()
             // 交互区必须禁止“标题栏拖窗口”，否则状态刷新后系统拖拽热区会吞掉点击。
             HStack(spacing: 14) {
@@ -183,20 +185,16 @@ struct LiteWordmark: View {
 }
 
 /// 图标与可选的「Nigate」文字共用渐变，只有图标响应长按。
-private struct NigateTitle: View {
-    private static let silentHoldDuration: TimeInterval = 2
-    private static let holdFadeDuration: TimeInterval = 1.5
+struct NigateTitle: View {
     // 与 AppIcons/nigate.svg 和 nigate-lite.svg 的图标主色一致。
     private static let fullLogoColor = Color(red: 225 / 255, green: 22 / 255, blue: 22 / 255)
     private static let liteLogoColor = Color(red: 0, green: 154 / 255, blue: 174 / 255)
 
     @EnvironmentObject private var model: AppModel
-    @GestureState private var isFadingOnHold = false
+    @State private var isFadingOnHold = false
     @State private var highlightUntil: ContinuousClock.Instant?
 
-    private func checkUpdates() {
-        Task { await model.checkUpdates() }
-    }
+    let checkUpdates: () -> Void
 
     var body: some View {
         let highlighted = isFadingOnHold || model.isCheckingUpdates || highlightUntil != nil
@@ -219,7 +217,7 @@ private struct NigateTitle: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .animation(isFadingOnHold ? .linear(duration: Self.holdFadeDuration) : .easeOut(duration: 0.2), value: highlighted)
+        .animation(isFadingOnHold ? .linear(duration: LogoHoldTracker.fadeDuration) : .easeOut(duration: 0.2), value: highlighted)
         .onReceive(model.$isCheckingUpdates) { checking in
             // 即使同一帧内收到结果，也让渐变完成，不延迟实际检查结果。
             if checking { highlightUntil = .now + .milliseconds(300) }
@@ -240,18 +238,9 @@ private struct NigateTitle: View {
                 .interpolation(.high)
                 .aspectRatio(contentMode: .fit)
                 .frame(width: 22, height: 22)
-                .background(TitleBarClickThroughFix())
-                .contentShape(Rectangle())
-                .gesture(
-                    LongPressGesture(minimumDuration: Self.silentHoldDuration)
-                        .sequenced(before: LongPressGesture(minimumDuration: Self.holdFadeDuration))
-                        .updating($isFadingOnHold) { phase, fading, _ in
-                            if case .second(true, _) = phase { fading = true }
-                        }
-                        .onEnded { phase in
-                            if case .second(true, true) = phase { checkUpdates() }
-                        }
-                )
+                .overlay {
+                    LogoHoldTracker(onFadeChanged: { isFadingOnHold = $0 }, onLongPress: checkUpdates)
+                }
                 .accessibilityLabel(L10n.t("about.checkUpdates"))
                 .accessibilityAddTraits(.isButton)
                 .accessibilityAction { checkUpdates() }
@@ -611,9 +600,68 @@ struct FleetStatusDot: View {
     static let unmounted = Color(nsColor: .systemGray)
 }
 
+/// 只让图标接收首次按下，不把长按交给标题栏的窗口拖动处理。
+private struct LogoHoldTracker: NSViewRepresentable {
+    static let fadeDuration: TimeInterval = 1.5
+    let onFadeChanged: (Bool) -> Void
+    let onLongPress: () -> Void
+
+    func makeNSView(context: Context) -> TrackingView { TrackingView() }
+
+    func updateNSView(_ view: TrackingView, context: Context) {
+        view.tracker = self
+    }
+
+    final class TrackingView: NSView {
+        var tracker: LogoHoldTracker?
+        private var origin = NSPoint.zero
+        private var hold: Task<Void, Never>?
+
+        override var mouseDownCanMoveWindow: Bool { false }
+        override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+        override func mouseDown(with event: NSEvent) {
+            cancelHold()
+            origin = event.locationInWindow
+            let fadeStart = ContinuousClock.now + .seconds(2)
+            let deadline = fadeStart + .seconds(LogoHoldTracker.fadeDuration)
+            hold = Task { [weak self] in
+                do {
+                    try await Task.sleep(until: fadeStart, clock: .continuous)
+                    self?.tracker?.onFadeChanged(true)
+                    try await Task.sleep(until: deadline, clock: .continuous)
+                } catch { return }
+                guard let self, !Task.isCancelled else { return }
+                hold = nil
+                tracker?.onFadeChanged(false)
+                if window?.isVisible == true { tracker?.onLongPress() }
+            }
+        }
+
+        override func mouseDragged(with event: NSEvent) {
+            let point = event.locationInWindow
+            if hypot(point.x - origin.x, point.y - origin.y) > 10 { cancelHold() }
+        }
+
+        override func mouseUp(with event: NSEvent) { cancelHold() }
+
+        override func viewWillMove(toWindow newWindow: NSWindow?) {
+            if newWindow == nil { cancelHold() }
+            super.viewWillMove(toWindow: newWindow)
+        }
+
+        private func cancelHold() {
+            guard let hold else { return }
+            hold.cancel()
+            self.hold = nil
+            tracker?.onFadeChanged(false)
+        }
+    }
+}
+
 /// hiddenTitleBar 下，AppKit 会把标题区域当成拖拽窗口热区。
 /// 在控件背后放一个 mouseDownCanMoveWindow=false 的 NSView，强制点击落到按钮而不是拖窗口。
-private struct TitleBarClickThroughFix: NSViewRepresentable {
+struct TitleBarClickThroughFix: NSViewRepresentable {
     func makeNSView(context: Context) -> NSView {
         TitleBarNonDraggableView()
     }

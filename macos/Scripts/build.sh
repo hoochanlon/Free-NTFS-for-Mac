@@ -260,6 +260,12 @@ build_app() (
   cp "$MACOS_ROOT/Info.plist" "$APP_PLIST"
   plutil -insert HighlightNigateTextOnUpdate -bool "$HIGHLIGHT_NIGATE_TEXT_ON_UPDATE" "$APP_PLIST"
   validate_plist_value "$APP_PLIST" HighlightNigateTextOnUpdate "$HIGHLIGHT_NIGATE_TEXT_ON_UPDATE"
+  plutil -insert UpdateMode -string "$UPDATE_MODE" "$APP_PLIST"
+  validate_plist_value "$APP_PLIST" UpdateMode "$UPDATE_MODE"
+  if [[ -n "$UPDATE_PUBLIC_KEY" ]]; then
+    plutil -insert UpdatePublicKey -string "$UPDATE_PUBLIC_KEY" "$APP_PLIST"
+    validate_plist_value "$APP_PLIST" UpdatePublicKey "$UPDATE_PUBLIC_KEY"
+  fi
   # macOS 从主应用包读取权限说明，而不是 SwiftPM 的 Nigate_Nigate.bundle。
   cp -R "$MACOS_ROOT/Resources/"*.lproj "$APP/Contents/Resources/"
   plutil -lint "$APP/Contents/Resources/"*.lproj/InfoPlist.strings

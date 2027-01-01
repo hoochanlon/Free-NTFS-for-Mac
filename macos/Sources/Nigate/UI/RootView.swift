@@ -506,7 +506,16 @@ struct RootView: View {
     }
 
     private var topNotice: some View {
-        Self.noticeView(model.settings.dynamicIslandHints ? notices.current : nil, reduceMotion: reduceMotion)
+        var message = notices.current
+        // 应用内检查直接跟随请求，不排队，避免面板展开后仍显示“正在检查”。
+        if NigateBuildConfig.downloadsUpdates, message == nil || message?.isUpdateCheck == true {
+            if model.updates.anchor != nil {
+                message = nil
+            } else if model.isCheckingUpdates {
+                message = .init(text: L10n.t("about.checkingUpdates"), isProgress: false, isUpdateCheck: true)
+            }
+        }
+        return Self.noticeView(model.settings.dynamicIslandHints ? message : nil, reduceMotion: reduceMotion)
     }
 
     static func noticeView(_ message: IslandNoticeQueue.Message?, reduceMotion: Bool) -> some View {

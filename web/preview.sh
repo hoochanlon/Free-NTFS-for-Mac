@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-CDPATH= cd "$(dirname "$0")"
+CDPATH= cd "$(dirname "$0")/.."
 venv=.cache/preview-venv
 python="$venv/bin/python"
 url=http://127.0.0.1:4173/_preview.html
@@ -26,7 +26,7 @@ fi
 
 if [ "$action" = restart ]; then
     if ! command -v lsof >/dev/null 2>&1; then
-        echo '重启需要 lsof。也可以在原终端按 Ctrl+C 后重新运行 ./preview.sh。' >&2
+        echo '重启需要 lsof。也可以在原终端按 Ctrl+C 后重新运行 ./web/preview.sh。' >&2
         exit 1
     fi
     pid=$(lsof -nP -t -iTCP@127.0.0.1:4173 -sTCP:LISTEN || true)
@@ -37,7 +37,7 @@ if [ "$action" = restart ]; then
         esac
         cmd=$(ps -ww -p "$pid" -o command= || true)
         case "$cmd" in
-            *[Pp]ython*" _preview_server.py"|*[Pp]ython*" $(pwd -P)/_preview_server.py") ;;
+            *[Pp]ython*" web/_preview_server.py"|*[Pp]ython*" $(pwd -P)/web/_preview_server.py") ;;
             *) echo '4173 端口由其他程序占用，未终止该进程。' >&2; exit 1 ;;
         esac
         if ! lsof -a -p "$pid" -d cwd -t . >/dev/null 2>&1; then
@@ -61,4 +61,4 @@ elif curl -fsS --max-time 1 "$url" >/dev/null 2>&1; then
     exit 0
 fi
 
-exec "$python" _preview_server.py
+exec "$python" web/_preview_server.py

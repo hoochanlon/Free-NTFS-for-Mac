@@ -165,6 +165,7 @@ final class AppModel: ObservableObject {
             aboutOpen || supportOpen || alert != nil
     }
     @Published var toast: AppToast?
+    let updates = AppUpdates()
     @Published var isCheckingUpdates = false
     // 手动检查的每个阶段都是独立事件，同一轮刷新中收到结果也不能覆盖开始提示。
     let updateCheckNotices = PassthroughSubject<AppToast, Never>()

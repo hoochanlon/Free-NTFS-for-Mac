@@ -333,10 +333,12 @@ final class HelpTextSelection {
     private weak var owner: HelpLinkTextView?
     private var anchor = 0
     private var pieces: [Int: String] = [:]
-    private var spansViews = false
+    fileprivate private(set) var spansViews = false
+    private weak var menuTextView: NigateTextView?
 
     func clear() {
         guard owner != nil || spansViews else { return }
+        menuTextView?.removeFromSuperview()
         owner = nil
         spansViews = false
         pieces.removeAll()
@@ -354,6 +356,37 @@ final class HelpTextSelection {
     func text(for view: HelpLinkTextView) -> String? {
         guard spansViews, owner === view, !pieces.isEmpty else { return nil }
         return pieces.keys.sorted().compactMap { pieces[$0] }.joined(separator: "\n")
+    }
+
+    // NSTextView 的查询、翻译等菜单项在创建时就会读取选文，不能只改拷贝动作。
+    // 将完整选文放在右击位置所属窗口中，保留原生菜单及其操作所需的文本视图。
+    fileprivate func menu(for event: NSEvent, in view: HelpLinkTextView) -> NSMenu? {
+        guard let owner, let text = text(for: owner) else { return nil }
+        menuTextView?.removeFromSuperview()
+        let source = NigateTextView(frame: view.bounds)
+        source.isHidden = true
+        source.isEditable = false
+        source.isRichText = false
+        source.string = text
+        view.addSubview(source)
+        menuTextView = source
+        source.selectAll(nil)
+        guard let menu = source.menu(for: event) else { return nil }
+
+        // 未指定目标的操作默认发给第一响应者，它只显示拖选起点所在的段落。
+        func routeActions(in menu: NSMenu) {
+            for item in menu.items {
+                if let submenu = item.submenu { routeActions(in: submenu) }
+                guard let action = item.action else { continue }
+                if action == #selector(NSTextView.copy(_:)) {
+                    item.target = owner
+                } else if item.target == nil, source.responds(to: action) {
+                    item.target = source
+                }
+            }
+        }
+        routeActions(in: menu)
+        return menu
     }
 
     func extend(to point: NSPoint) {
@@ -452,19 +485,48 @@ final class HelpLinkTextView: NigateTextView {
         selection?.views.add(self)
     }
 
-    // 插入点在字符右半边时已指向下个字符，链接命中必须看实际字形。
-    private func link(at point: NSPoint) -> (url: URL, index: Int)? {
-        guard let layout = layoutManager, let container = textContainer, let storage = textStorage else { return nil }
+    // 插入点在字符右半边时已指向下个字符，链接和选区命中必须看实际字形。
+    private func characterAtPoint(_ point: NSPoint) -> Int? {
+        guard let layout = layoutManager, let container = textContainer else { return nil }
         let origin = textContainerOrigin
         let local = NSPoint(x: point.x - origin.x, y: point.y - origin.y)
         let glyph = layout.glyphIndex(for: local, in: container)
         guard glyph < layout.numberOfGlyphs,
               layout.boundingRect(forGlyphRange: NSRange(location: glyph, length: 1), in: container).contains(local)
         else { return nil }
-        let index = layout.characterIndexForGlyph(at: glyph)
-        guard index < storage.length, let value = storage.attribute(.link, at: index, effectiveRange: nil),
+        return layout.characterIndexForGlyph(at: glyph)
+    }
+
+    private func link(at point: NSPoint) -> (url: URL, index: Int)? {
+        guard let index = characterAtPoint(point), let storage = textStorage,
+              index < storage.length, let value = storage.attribute(.link, at: index, effectiveRange: nil),
               let url = Self.linkURL(value) else { return nil }
         return (url, index)
+    }
+
+    private func hitsSharedSelection(_ event: NSEvent) -> Bool {
+        guard selection?.spansViews == true, isSelectable, selectedRange().length > 0,
+              event.type == .rightMouseDown || (event.type == .leftMouseDown && event.modifierFlags.contains(.control)),
+              let index = characterAtPoint(convert(event.locationInWindow, from: nil)) else { return false }
+        return NSLocationInRange(index, selectedRange())
+    }
+
+    override var acceptsFirstResponder: Bool {
+        // AppKit 在询问菜单前先尝试切换焦点；起点失焦会清空整份跨段选区。
+        if let window, window.firstResponder !== self, let event = window.currentEvent,
+           event.window === window, hitsSharedSelection(event) { return false }
+        return super.acceptsFirstResponder
+    }
+
+    override func menu(for event: NSEvent) -> NSMenu? {
+        if let selection, selection.spansViews {
+            if hitsSharedSelection(event) || event.type == .keyDown {
+                if let menu = selection.menu(for: event, in: self) { return menu }
+            } else {
+                selection.clear()
+            }
+        }
+        return super.menu(for: event)
     }
 
     private static func linkURL(_ value: Any) -> URL? {

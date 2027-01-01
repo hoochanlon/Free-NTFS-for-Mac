@@ -35,6 +35,22 @@ enum NigateBuildConfig {
     // 打包时会移除 BuildConfig.plist；即使误带了它，也不能把 .app 当成源码版。
     static let isSwiftPM = Bundle.main.bundleURL.pathExtension.lowercased() != "app" && swiftPMFlags != nil
 
+    // .app 以打包身份为准，避免完整版临时使用 --lite 时下载成 Lite 安装包。
+    static func usesLitePackage(hasGuide: Bool) -> Bool {
+        if !isSwiftPM, let name = Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String {
+            return name == "Nigate Lite"
+        }
+        return !hasGuide
+    }
+
+    private static func updateSetting(_ key: String) -> String? {
+        if isSwiftPM { return swiftPMFlags?[key] as? String }
+        return Bundle.main.object(forInfoDictionaryKey: key) as? String
+    }
+
+    static let downloadsUpdates = updateSetting("UpdateMode") == "download"
+    static let updatePublicKey = updateSetting("UpdatePublicKey") ?? ""
+
     static let highlightNigateTextOnUpdate: Bool = {
         let key = "HighlightNigateTextOnUpdate"
         return Bundle.main.object(forInfoDictionaryKey: key) as? Bool ?? swiftPMFlags?[key] as? Bool ?? false

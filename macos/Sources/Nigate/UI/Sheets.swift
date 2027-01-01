@@ -102,6 +102,7 @@ struct AboutSheet: View {
     private static let authorAvatar = loadAuthorAvatar("avatar")
     private static let easterEggAvatar = loadAuthorAvatar("hoochanlon")
     private static let githubGlyph = AboutGlyph.loadSVG("github")
+    private static let websiteGlyph = AboutGlyph.loadSVG("web-page")
     private static let blogGlyph = AboutGlyph.loadSVG("blog")
     private static let mailGlyph = AboutGlyph.loadSVG("email")
     private static let technologies = "SwiftUI · DiskArbitration · macFUSE · ntfs-3g"
@@ -146,32 +147,17 @@ struct AboutSheet: View {
                 }
             }
             Text(L10n.t("about.description"))
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(alignment: .top, spacing: 12) {
-                    softwareInfoAndContacts
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    authorProfile
-                }
-                // 项目网址较长，单独使用整行，不受右侧签名宽度影响。
-                aboutContact(
-                    destination: URL(string: githubRepo)!,
-                    tint: Palette.github,
-                    icon: Self.githubGlyph,
-                    fallback: "chevron.left.forwardslash.chevron.right",
-                    label: L10n.t("about.projectLink"),
-                    value: githubRepo
-                )
+            HStack(alignment: .top, spacing: 12) {
+                softwareInfoAndContacts
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                authorProfile
             }
             .font(.body)
             badgeRow
-            HStack(spacing: 12) {
-                Button(L10n.t("about.checkUpdates")) {
-                    Task { await model.checkUpdates() }
-                }
-                Button(L10n.t("about.visitWebsite")) {
-                    if let url = URL(string: nigateWebsite) { NSWorkspace.shared.open(url) }
-                }
+            Button(L10n.t("about.checkUpdates")) {
+                Task { await model.checkUpdates() }
             }
+            .updatePopover(model.updates, at: .about)
             .controlSize(.large)
             .frame(maxWidth: .infinity)
         }
@@ -235,7 +221,7 @@ struct AboutSheet: View {
                 Text("\(L10n.t("about.requirement")) macOS 14+")
                 technologyLine
             }
-            VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 10) {
                 aboutContact(
                     destination: URL(string: authorBlog)!,
                     tint: Palette.blog,
@@ -251,6 +237,22 @@ struct AboutSheet: View {
                     fallback: "envelope.fill",
                     label: L10n.t("about.email"),
                     value: authorEmail
+                )
+                aboutContact(
+                    destination: URL(string: githubRepo)!,
+                    tint: Palette.github,
+                    icon: Self.githubGlyph,
+                    fallback: "chevron.left.forwardslash.chevron.right",
+                    label: L10n.t("about.projectLink"),
+                    value: githubRepo
+                )
+                aboutContact(
+                    destination: URL(string: nigateWebsite)!,
+                    tint: .blue,
+                    icon: Self.websiteGlyph,
+                    fallback: "macwindow",
+                    label: L10n.t("about.website"),
+                    value: nigateWebsite
                 )
             }
         }
@@ -371,15 +373,11 @@ struct AboutSheet: View {
         Button {
             NSWorkspace.shared.open(destination)
         } label: {
-            HStack(alignment: .center, spacing: 8) {
-                AboutGlyph(image: icon, fallback: fallback)
-                    .foregroundStyle(tint)
-                (Text(label).foregroundStyle(.primary) + Text(value).underline().foregroundStyle(tint))
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .contentShape(Rectangle())
-            .linkPointer()
+            AboutGlyph(image: icon, fallback: fallback, size: 24)
+                .foregroundStyle(tint)
+                .frame(width: 32, height: 32)
+                .contentShape(Rectangle())
+                .linkPointer()
         }
         .buttonStyle(.plain)
         .accessibilityLabel("\(label)\(value)")
@@ -390,6 +388,7 @@ struct AboutSheet: View {
 private struct AboutGlyph: View {
     let image: NSImage?
     let fallback: String
+    var size: CGFloat = 16
 
     var body: some View {
         Group {
@@ -401,10 +400,10 @@ private struct AboutGlyph: View {
                     .aspectRatio(contentMode: .fit)
             } else {
                 Image(systemName: fallback)
-                    .font(.system(size: 13))
+                    .font(.system(size: size * 0.8125))
             }
         }
-        .frame(width: 16, height: 16)
+        .frame(width: size, height: size)
         .accessibilityHidden(true)
     }
 

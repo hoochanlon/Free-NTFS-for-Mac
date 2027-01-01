@@ -3,6 +3,12 @@ lang: zh-CN
 url: https://hoochanlon.github.io
 baseurl: /Free-NTFS-for-Mac
 
+# Pages 从仓库根目录读取 README*.md，网站模板和资源集中在 web/。
+layouts_dir: web/_layouts
+includes_dir: web/_includes
+exclude:
+  - web/preview.sh
+
 # 网页音乐：保留播放器开关，未配置曲目时不加载播放器。
 music_enabled: false
 music_playlist: []
@@ -13,7 +19,7 @@ wallpaper_start:
   mode: random
   file: "心欲吶喊.jpg"  # 僅 fixed 使用，須與下方 file 相同，找不到時使用第一張。
 
-# 只使用下列 assets/wallpapers/ 中的圖片。名稱留空時，顯示不含副檔名的檔名。
+# 只使用下列 web/assets/wallpapers/ 中的圖片。名稱留空時，顯示不含副檔名的檔名。
 wallpapers:
   - file: "macOS 極簡白色桌布.webp"
     name: "macOS 極簡白色桌布"
@@ -42,7 +48,7 @@ defaults:
     values:
       layout: nigate
       sitemap: true
-      image: /assets/images/icons/nigate.svg
+      image: /web/assets/images/icons/nigate.svg
   - scope:
       path: README.md
     values:

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./assets/images/icons/nigate.svg" alt="Nigate" width="150" height="150" />
+  <img src="./web/assets/images/icons/nigate.svg" alt="Nigate" width="150" height="150" />
 </p>
 
 <h1 align="center">Nigate (Free-NTFS-for-Mac)</h1>
@@ -8,28 +8,28 @@
 
 <div class="language-switcher" align="center" markdown="1">
 
-**国／言語：** [<img src="./assets/images/flags/cn.svg" alt="" width="18" height="18" align="texttop" />&nbsp;简体中文](README.md) &nbsp;·&nbsp;
-[<img src="./assets/images/flags/tw.svg" alt="" width="18" height="18" align="texttop" />&nbsp;正體中文](README.zh-TW.md) &nbsp;·&nbsp;
-[<img src="./assets/images/flags/us.svg" alt="" width="18" height="18" align="texttop" />&nbsp;English](README.en.md) &nbsp;·&nbsp;
-[<img src="./assets/images/flags/jp.svg" alt="" width="18" height="18" align="texttop" />&nbsp;日本語](README.ja.md)
+**国／言語：** [<img src="./web/assets/images/flags/cn.svg" alt="" width="18" height="18" align="texttop" />&nbsp;简体中文](README.md) &nbsp;·&nbsp;
+[<img src="./web/assets/images/flags/tw.svg" alt="" width="18" height="18" align="texttop" />&nbsp;正體中文](README.zh-TW.md) &nbsp;·&nbsp;
+[<img src="./web/assets/images/flags/us.svg" alt="" width="18" height="18" align="texttop" />&nbsp;English](README.en.md) &nbsp;·&nbsp;
+[<img src="./web/assets/images/flags/jp.svg" alt="" width="18" height="18" align="texttop" />&nbsp;日本語](README.ja.md)
 
 </div>
 
 <p align="center">
   <span class="download-buttons">
-    <a href="https://hoochanlon.github.io/Free-NTFS-for-Mac/download.html?lang=ja"><img src="./assets/images/downloads/download-macos.svg" alt="Nigate Full 通常版をダウンロード（macOS 用 DMG）" width="164" height="56" /></a>
-    <a href="https://hoochanlon.github.io/Free-NTFS-for-Mac/download.html?lang=ja&amp;edition=lite"><img src="./assets/images/downloads/download-macos-lite.svg" alt="Nigate Lite 軽量版をダウンロード（macOS 用 DMG）" width="164" height="56" /></a>
+    <a href="https://hoochanlon.github.io/Free-NTFS-for-Mac/download.html?lang=ja"><img src="./web/assets/images/downloads/download-macos.svg" alt="Nigate Full 通常版をダウンロード（macOS 用 DMG）" width="164" height="56" /></a>
+    <a href="https://hoochanlon.github.io/Free-NTFS-for-Mac/download.html?lang=ja&amp;edition=lite"><img src="./web/assets/images/downloads/download-macos-lite.svg" alt="Nigate Lite 軽量版をダウンロード（macOS 用 DMG）" width="164" height="56" /></a>
   </span><br />
   <span class="download-note">通常版（Full）と軽量版（Lite）はどちらも NTFS の読み書きとスキン変更に対応しています。内蔵ガイドは通常版のみです。</span><br />
   <a href="https://github.com/hoochanlon/Free-NTFS-for-Mac/releases/latest">リリースノート</a> &nbsp;·&nbsp; <a href="https://github.com/hoochanlon/Free-NTFS-for-Mac/releases">過去のバージョン</a>
 </p>
 
 <p class="author-badges" align="center">
-  <a href="./LICENSE"><img src="./assets/images/license/mit-license.svg" alt="MIT ライセンス" width="56" height="56" align="middle" /></a>
+  <a href="./LICENSE"><img src="./web/assets/images/license/mit-license.svg" alt="MIT ライセンス" width="56" height="56" align="middle" /></a>
   &emsp;
-  <a href="mailto:hoochanlon@outlook.com"><img src="./assets/images/badges/hwuchenglung.svg" alt="作者・胡成龍の署名（クリックして作者にメールを送る）" width="88" align="middle" /></a>
+  <a href="mailto:hoochanlon@outlook.com"><img src="./web/assets/images/badges/hwuchenglung.svg" alt="作者・胡成龍の署名（クリックして作者にメールを送る）" width="88" align="middle" /></a>
   &emsp;
-  <img src="./assets/images/badges/madewithlove-2.svg" alt="愛を込めて制作" width="100" align="middle" />
+  <img src="./web/assets/images/badges/madewithlove-2.svg" alt="愛を込めて制作" width="100" align="middle" />
 </p>
 
 ## クイックスタート
@@ -39,7 +39,7 @@
 3. NTFS ドライブを接続し、「NTFS デバイス」で「読み書き」をクリックして認証します。
 
 <p align="center">
-  <img width="720" height="487" alt="demo" src="./assets/images/demo.gif" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async" /><br />
+  <img width="720" height="487" alt="demo" src="./web/assets/images/demo.gif" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async" /><br />
   <em>デモは旧バージョンの画面です。現在のボタン名や配置とは異なる場合があります。</em>
 </p>
 
@@ -153,7 +153,7 @@ CD PROJEKT RED（CDPR）、TRIGGER、『サイバーパンク2077』と『サイ
 
 | Telegram で作者に連絡 | Nigate への寄付 |
 | :---: | :---: |
-| <img src="assets/images/support/telegram.png" alt="作者の Telegram 連絡用 QR コード" width="200" height="199" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async"> | <img src="assets/images/support/Sponsor%20Code.png" alt="Nigate への寄付用 QR コード" width="200" height="200" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async"> |
+| <img src="web/assets/images/support/telegram.png" alt="作者の Telegram 連絡用 QR コード" width="200" height="199" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async"> | <img src="web/assets/images/support/Sponsor%20Code.png" alt="Nigate への寄付用 QR コード" width="200" height="200" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async"> |
 
 </div>
 

@@ -739,6 +739,23 @@
     "toggleLight": "切換到淺色主題",
     "toggleDark": "切換到深色主題"
   },
+  "update": {
+    "download": "下載更新",
+    "later": "稍後",
+    "downloading": "正在下載更新…",
+    "verifying": "正在驗證安裝檔…",
+    "ready": "安裝檔已就緒",
+    "downloadFailed": "下載失敗，請檢查網路和磁碟空間後重試。",
+    "invalid": "檔案遺失或驗證失敗。請重新檢查更新。",
+    "openFailed": "無法打開安裝檔，請檢查「下載項目」檔案夾。",
+    "unavailable": "找不到可驗證的對應版本安裝檔，請查看版本發布頁面。",
+    "digestOnly": "僅比對 GitHub 提供的 SHA-256，未驗證發布者身分。",
+    "signed": "使用內建公鑰驗證發布簽章。",
+    "instructions": "打開 DMG，等磁碟操作完成後結束 Nigate，再將新版拖入「應用程式」。驗證安裝檔不等於 Apple 公證。若提示損毀，請停止安裝。",
+    "safety": "Apple 安全打開 App 說明",
+    "reveal": "在 Finder 中顯示",
+    "open": "打開安裝檔"
+  },
   "about": {
     "title": "關於",
     "description": "Nigate 是免費的 NTFS 讀寫工具，採用 macFUSE 使用者空間檔案系統和 ntfs-3g 驅動程式。",
@@ -749,6 +766,7 @@
     "requirement": "系統需求：",
     "technology": "採用技術：",
     "projectLink": "專案網址：",
+    "website": "軟體官網：",
     "blog": "作者部落格：",
     "email": "聯絡信箱：",
     "bluesky": "Bluesky",

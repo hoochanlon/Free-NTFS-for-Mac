@@ -56,10 +56,10 @@ resolve_dmg_wallpaper() {
   # 优先用 DMG 专用壁纸；未单独放置时复用仓库里同名的原图。
   wallpaper="$ASSET_DIR/$background"
   if [[ ! -f "$wallpaper" ]]; then
-    wallpaper="$PROJECT_ROOT/assets/wallpapers/$background"
+    wallpaper="$PROJECT_ROOT/web/assets/wallpapers/$background"
   fi
   if [[ ! -f "$wallpaper" ]]; then
-    printf '在 dmg-assets 和 assets/wallpapers 中均未找到 %s 的 DMG 背景：%s\n' "$package" "$background" >&2
+    printf '在 dmg-assets 和 web/assets/wallpapers 中均未找到 %s 的 DMG 背景：%s\n' "$package" "$background" >&2
     return 1
   fi
   printf '%s\n' "$wallpaper"
@@ -259,6 +259,12 @@ package_dmg() (
     xcrun stapler validate "$DMG_PATH"
   fi
 
+  # 签名绑定最终镜像（含可选的公证票据），不能沿用上次同名打包留下的签名。
+  rm -f "$DMG_PATH.sig"
+  if [[ -n "$UPDATE_PUBLIC_KEY" ]]; then
+    swift "$MACOS_ROOT/Scripts/sign-update.swift" sign "$DMG_PATH" "$UPDATE_PUBLIC_KEY"
+    echo "Built $DMG_PATH.sig"
+  fi
   echo "Built $DMG_PATH"
 )
 

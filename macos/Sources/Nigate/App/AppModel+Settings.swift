@@ -210,27 +210,30 @@ extension AppModel {
         }
     }
 
-    func checkUpdates() async {
+    func checkUpdates(refresh: Bool = false) async {
         guard !isCheckingUpdates else { return }
+        let inApp = NigateBuildConfig.downloadsUpdates
+        if inApp {
+            if !aboutOpen { revealMainWindow() }
+            if updates.busy || (!refresh && updates.isReady) {
+                updates.anchor = aboutOpen ? .about : .title
+                return
+            }
+            updates.anchor = nil
+        }
         isCheckingUpdates = true
         defer { isCheckingUpdates = false }
-
-        updateCheckNotices.send(.init(text: L10n.t("about.checkingUpdates")))
-        guard let url = URL(string: "https://api.github.com/repos/hoochanlon/Free-NTFS-for-Mac/releases/latest") else { return }
-        do {
-            let (data, _) = try await URLSession.shared.data(from: url)
-            let json = try JSONSerialization.jsonObject(with: data) as? [String: Any]
-            let tag = (json?["tag_name"] as? String)?.trimmingCharacters(in: CharacterSet(charactersIn: "v")) ?? ""
-            if tag.isEmpty {
-                updateCheckNotices.send(.init(text: L10n.t("about.invalidRelease"), isError: true))
-            } else if tag == appVersion {
-                updateCheckNotices.send(.init(text: L10n.t("about.upToDate", ["version": appVersion])))
-            } else {
-                updateCheckNotices.send(.init(text: L10n.t("about.updateAvailable", ["version": tag])))
-                if let page = URL(string: githubReleases) { NSWorkspace.shared.open(page) }
-            }
-        } catch {
-            updateCheckNotices.send(.init(text: L10n.t("about.checkFailed"), isError: true))
+        if !inApp { updateCheckNotices.send(.init(text: L10n.t("about.checkingUpdates"))) }
+        let notice = await updates.check(lite: NigateBuildConfig.usesLitePackage(hasGuide: hasGuide))
+        let hasUpdate = updates.release?.comparison == .orderedAscending
+        // 可操作的结果只显示面板；关闭灵动岛时也要让用户看到检查结果。
+        if inApp && (hasUpdate || notice.isError || !settings.dynamicIslandHints) {
+            updates.anchor = aboutOpen ? .about : .title
+            return
+        }
+        updateCheckNotices.send(notice)
+        if !inApp, hasUpdate, let page = URL(string: githubReleases) {
+            NSWorkspace.shared.open(page)
         }
     }
 }

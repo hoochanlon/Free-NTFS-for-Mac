@@ -739,6 +739,23 @@
     "toggleLight": "ライトモードに切り替え",
     "toggleDark": "ダークモードに切り替え"
   },
+  "update": {
+    "download": "アップデートをダウンロード",
+    "later": "あとで",
+    "downloading": "ダウンロード中…",
+    "verifying": "ディスクイメージを検証中…",
+    "ready": "インストールの準備ができました",
+    "downloadFailed": "ダウンロードに失敗しました。接続とディスクの空き容量を確認し、再試行してください。",
+    "invalid": "ファイルがないか、検証に失敗しました。再度アップデートを確認してください。",
+    "openFailed": "開けません。「ダウンロード」フォルダを確認してください。",
+    "unavailable": "このエディションで検証可能な DMG がありません。リリースページをご覧ください。",
+    "digestOnly": "GitHub の SHA-256 のみ照合します。発行元の本人確認は行いません。",
+    "signed": "内蔵の公開鍵でリリース署名を検証します。",
+    "instructions": "DMG を開き、ディスク操作の終了後に Nigate を終了して、新版を「アプリケーション」にドラッグしてください。検証は Apple の公証とは異なります。破損の警告が出たら中止してください。",
+    "safety": "Apple：アプリを安全に開く",
+    "reveal": "Finder に表示",
+    "open": "DMG を開く"
+  },
   "about": {
     "title": "Nigateについて",
     "description": "Nigate は、macFUSE のユーザ空間ファイルシステムと ntfs-3g ドライバを使った無料の NTFS 読み書きツールです。",
@@ -749,6 +766,7 @@
     "requirement": "システム要件：",
     "technology": "使用技術：",
     "projectLink": "プロジェクト URL：",
+    "website": "公式サイト：",
     "blog": "作者のブログ：",
     "email": "連絡先メールアドレス：",
     "bluesky": "Bluesky",

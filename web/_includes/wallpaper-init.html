@@ -19,7 +19,7 @@
     if (!choices.some(item => item.file === file)) file = defaultFile;
 
     const root = document.documentElement;
-    const url = name => new URL('./assets/wallpapers/' + encodeURIComponent(name), document.baseURI).href;
+    const url = name => new URL('./web/assets/wallpapers/' + encodeURIComponent(name), document.baseURI).href;
     function apply(name) {
       root.dataset.wallpaper = name === defaultFile ? 'default' : name;
       root.dataset.wallpaperTone = name === defaultFile ? 'light' : 'dark';

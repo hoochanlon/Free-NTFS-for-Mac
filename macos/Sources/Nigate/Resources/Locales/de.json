@@ -739,6 +739,23 @@
     "toggleLight": "Zum hellen Erscheinungsbild wechseln",
     "toggleDark": "Zum dunklen Erscheinungsbild wechseln"
   },
+  "update": {
+    "download": "Update laden",
+    "later": "Später",
+    "downloading": "Update wird geladen …",
+    "verifying": "Image wird geprüft …",
+    "ready": "Image ist bereit",
+    "downloadFailed": "Download fehlgeschlagen. Verbindung und Speicherplatz prüfen und erneut versuchen.",
+    "invalid": "Datei fehlt oder Prüfung fehlgeschlagen. Erneut nach Updates suchen.",
+    "openFailed": "Image lässt sich nicht öffnen. Bitte „Downloads“ prüfen.",
+    "unavailable": "Kein prüfbares Image für diese Ausgabe. Siehe Veröffentlichungen.",
+    "digestOnly": "Nur der SHA-256-Wert von GitHub wird geprüft, nicht die Identität des Herausgebers.",
+    "signed": "Die Signatur wird mit dem integrierten öffentlichen Schlüssel geprüft.",
+    "instructions": "DMG öffnen, laufende Laufwerksvorgänge abwarten, Nigate beenden und die neue Version in „Programme“ ziehen. Die Prüfung ersetzt keine Apple-Notarisierung. Bei einer Schadensmeldung abbrechen.",
+    "safety": "Apple: Apps sicher öffnen",
+    "reveal": "Im Finder zeigen",
+    "open": "Image öffnen"
+  },
   "about": {
     "title": "Über",
     "description": "Mit Nigate können Sie NTFS-Volumes kostenlos lesen und beschreiben. Die App nutzt macFUSE für Dateisysteme im Benutzerbereich und den Treiber ntfs-3g.",
@@ -749,6 +766,7 @@
     "requirement": "Systemvoraussetzungen:",
     "technology": "Technologien:",
     "projectLink": "Projektseite: ",
+    "website": "Offizielle Website: ",
     "blog": "Blog des Autors: ",
     "email": "E-Mail: ",
     "bluesky": "Bluesky",

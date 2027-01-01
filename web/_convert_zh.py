@@ -5,12 +5,12 @@
 """使用 OpenCC 批量转换简繁中文。默认预览，确认后加 --apply。
 
     python3 -m pip install opencc-python-reimplemented
-    python3 _convert_zh.py                      # 预览专辑、歌词和壁纸转台湾繁体
-    python3 _convert_zh.py --apply              # 执行，同步更新站点引用
-    python3 _convert_zh.py --to cn/tw --diff    # 预览转简体，显示文本差异
-    python3 _convert_zh.py "我的歌词" --rename   # 指定其他文件或目录，连同名称转换
+    python3 web/_convert_zh.py                      # 预览专辑、歌词和壁纸转台湾繁体
+    python3 web/_convert_zh.py --apply              # 执行，同步更新站点引用
+    python3 web/_convert_zh.py --to cn/tw --diff    # 预览转简体，显示文本差异
+    python3 web/_convert_zh.py "我的歌词" --rename   # 指定其他文件或目录，连同名称转换
 
-也可用 uv run _convert_zh.py 代替 python3 _convert_zh.py。仅处理 UTF-8 文本。
+也可用 uv run web/_convert_zh.py 代替 python3 web/_convert_zh.py。仅处理 UTF-8 文本。
 简繁转换并不完全可逆，专有名词请先核对；执行前请备份未纳入版本控制的文件。
 """
 from __future__ import annotations
@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parent
 CD = ROOT / 'assets/CD'
 WALL = ROOT / 'assets/wallpapers'
 TEXT = {'.lrc', '.txt', '.md', '.srt', '.vtt'}
-WEB = ('_config.yml', 'assets/i18n.json', 'assets/js/cd-player.js',
+WEB = ('../_config.yml', 'assets/i18n.json', 'assets/js/cd-player.js',
        'assets/css/theme.css', 'download.html')
 KANA = re.compile(r'[ぁ-ヿｦ-ﾟ]')
 

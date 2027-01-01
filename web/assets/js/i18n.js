@@ -3,7 +3,7 @@ window.NigateI18n = (async function () {
   'use strict';
 
   const script = document.currentScript;
-  const url = script.src ? new URL('../i18n.json', script.src) : './assets/i18n.json';
+  const url = script.src ? new URL('../i18n.json', script.src) : './web/assets/i18n.json';
   const auto = script.hasAttribute('data-auto-lang');
   const preferenceKey = 'nigate-language';
   const defaultLanguage = 'zh-CN';

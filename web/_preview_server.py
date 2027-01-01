@@ -3,8 +3,12 @@
 
 启动（仓库根目录）：
 
+    ./web/preview.sh
+
+或手动安装依赖后启动：
+
     python3 -m pip install --user markdown PyYAML
-    python3 _preview_server.py
+    python3 web/_preview_server.py
 
 浏览器打开：
 
@@ -29,45 +33,48 @@ import markdown
 import yaml
 from markdown.extensions.toc import slugify_unicode
 
-ROOT = Path(__file__).resolve().parent
+WEB_DIR = Path(__file__).resolve().parent
+ROOT = WEB_DIR.parent
 CONFIG = ROOT / "_config.yml"
-WEB_ROOT = ROOT / "assets"
-CD_ROOT = WEB_ROOT / "CD"
-WALLPAPER_ROOT = WEB_ROOT / "wallpapers"
-POEM_ROOT = WEB_ROOT / "poems"
+ASSETS = WEB_DIR / "assets"
+CD_ROOT = ASSETS / "CD"
+WALLPAPER_ROOT = ASSETS / "wallpapers"
+POEM_ROOT = ASSETS / "poems"
 AUDIO_EXTENSIONS = {".mp3", ".m4a", ".ogg", ".wav"}
 COVER_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
 PORT = 4173
-I18N = WEB_ROOT / "i18n.json"
+I18N = ASSETS / "i18n.json"
 LANGUAGES = {values["readme"]: lang for lang, values in json.loads(I18N.read_text(encoding="utf-8")).items()}
-I18N_SCRIPT = WEB_ROOT / "js" / "i18n.js"
-WALLPAPER_INIT = ROOT / "_includes" / "wallpaper-init.html"
+I18N_SCRIPT = ASSETS / "js" / "i18n.js"
+WALLPAPER_INIT = WEB_DIR / "_includes" / "wallpaper-init.html"
+DOWNLOAD = WEB_DIR / "download.html"
 WATCHED = (
     CONFIG,
     I18N,
     I18N_SCRIPT,
     WALLPAPER_INIT,
+    DOWNLOAD,
     *(ROOT / source for source in LANGUAGES),
-    ROOT / "_preview_server.py",
-    WEB_ROOT / "css" / "github-alerts.css",
-    WEB_ROOT / "css" / "theme.css",
-    WEB_ROOT / "css" / "visitors.css",
-    WEB_ROOT / "js" / "visitors.js",
-    WEB_ROOT / "css" / "loader.css",
-    WEB_ROOT / "js" / "github-alerts.js",
-    WEB_ROOT / "js" / "theme.js",
-    WEB_ROOT / "js" / "lazy-loader.js",
-    WEB_ROOT / "css" / "poem.css",
-    WEB_ROOT / "js" / "poem.js",
+    Path(__file__).resolve(),
+    ASSETS / "css" / "github-alerts.css",
+    ASSETS / "css" / "theme.css",
+    ASSETS / "css" / "visitors.css",
+    ASSETS / "js" / "visitors.js",
+    ASSETS / "css" / "loader.css",
+    ASSETS / "js" / "github-alerts.js",
+    ASSETS / "js" / "theme.js",
+    ASSETS / "js" / "lazy-loader.js",
+    ASSETS / "css" / "poem.css",
+    ASSETS / "js" / "poem.js",
 )
 CD_WATCHED = (
-    WEB_ROOT / "vendor" / "aplayer-1.10.1" / "APlayer.min.css",
-    WEB_ROOT / "css" / "cd-player.css",
-    WEB_ROOT / "vendor" / "aplayer-1.10.1" / "APlayer.min.js",
-    WEB_ROOT / "vendor" / "wave-2.0.5" / "wave.min.js",
-    WEB_ROOT / "js" / "cd-visualizer.js",
-    WEB_ROOT / "js" / "cd-player.js",
-    WEB_ROOT / "js" / "download.js",
+    ASSETS / "vendor" / "aplayer-1.10.1" / "APlayer.min.css",
+    ASSETS / "css" / "cd-player.css",
+    ASSETS / "vendor" / "aplayer-1.10.1" / "APlayer.min.js",
+    ASSETS / "vendor" / "wave-2.0.5" / "wave.min.js",
+    ASSETS / "js" / "cd-visualizer.js",
+    ASSETS / "js" / "cd-player.js",
+    ASSETS / "js" / "download.js",
 )
 
 PAGES = {"/": "README.md", "/index.html": "README.md", "/_preview.html": "README.md", "/download.html": "download.html"}
@@ -175,18 +182,18 @@ ALERT_RE = re.compile(r"^>\s*\[!\w+\]")
 LIST_RE = re.compile(r"^((?:> ?)*)([ \t]*)([*+-]|\d+\.)([ \t].*)$")
 PRE_RE = re.compile(r"<pre>.*?</pre>", re.S)
 
-POEM_HEAD = """<link rel="stylesheet" href="/assets/css/poem.css?__QS__">
-    <script src="/assets/js/poem.js?__QS__" defer data-poems="__POEMS__"></script>"""
+POEM_HEAD = """<link rel="stylesheet" href="/web/assets/css/poem.css?__QS__">
+    <script src="/web/assets/js/poem.js?__QS__" defer data-poems="__POEMS__"></script>"""
 
 CD_HEAD = """<script>
       window.NIGATE_CD_ASSETS = __CD_ASSETS__;
     </script>
-    <link rel="stylesheet" href="/assets/vendor/aplayer-1.10.1/APlayer.min.css?__QS__">
-    <link rel="stylesheet" href="/assets/css/cd-player.css?__QS__">
-    <script src="/assets/vendor/aplayer-1.10.1/APlayer.min.js?__QS__" defer></script>
-    <script src="/assets/vendor/wave-2.0.5/wave.min.js?__QS__" defer></script>
-    <script src="/assets/js/cd-visualizer.js?__QS__" defer></script>
-    <script src="/assets/js/cd-player.js?__QS__" defer></script>"""
+    <link rel="stylesheet" href="/web/assets/vendor/aplayer-1.10.1/APlayer.min.css?__QS__">
+    <link rel="stylesheet" href="/web/assets/css/cd-player.css?__QS__">
+    <script src="/web/assets/vendor/aplayer-1.10.1/APlayer.min.js?__QS__" defer></script>
+    <script src="/web/assets/vendor/wave-2.0.5/wave.min.js?__QS__" defer></script>
+    <script src="/web/assets/js/cd-visualizer.js?__QS__" defer></script>
+    <script src="/web/assets/js/cd-player.js?__QS__" defer></script>"""
 
 TEMPLATE = """<!DOCTYPE html>
 <html lang="__LANG__" data-tooltips="__TOOLTIPS__">
@@ -199,7 +206,7 @@ TEMPLATE = """<!DOCTYPE html>
     __LANGUAGE_LINKS__
     <script>__I18N_SCRIPT__</script>
     {% include wallpaper-init.html %}
-    <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/images/icons/favicon.svg">
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/web/assets/images/icons/favicon.svg">
     <script>
       (function () {
         try {
@@ -210,13 +217,13 @@ TEMPLATE = """<!DOCTYPE html>
       })();
     </script>
     <link rel="stylesheet" href="https://hoochanlon.github.io/Free-NTFS-for-Mac/assets/css/style.css">
-    <link rel="stylesheet" href="/assets/css/github-alerts.css?__QS__">
-    <link rel="stylesheet" href="/assets/css/theme.css?__QS__">
-    <link rel="stylesheet" href="/assets/css/visitors.css?__QS__">
-    <script src="/assets/js/visitors.js?__QS__" defer></script>
+    <link rel="stylesheet" href="/web/assets/css/github-alerts.css?__QS__">
+    <link rel="stylesheet" href="/web/assets/css/theme.css?__QS__">
+    <link rel="stylesheet" href="/web/assets/css/visitors.css?__QS__">
+    <script src="/web/assets/js/visitors.js?__QS__" defer></script>
     __LAZY_HEAD__
-    <script src="/assets/js/github-alerts.js?__QS__" defer></script>
-    <script src="/assets/js/theme.js?__QS__" defer></script>
+    <script src="/web/assets/js/github-alerts.js?__QS__" defer></script>
+    <script src="/web/assets/js/theme.js?__QS__" defer></script>
     __POEM_HEAD__
     __CD_HEAD__
   </head>
@@ -335,7 +342,7 @@ def apply_wallpaper_config(template: str, config: dict) -> str:
 
 
 def render(source: str) -> bytes:
-    raw = (ROOT / source).read_text(encoding="utf-8")
+    raw = (DOWNLOAD if source == "download.html" else ROOT / source).read_text(encoding="utf-8")
     config = site_config()
     if source == "download.html":
         html = re.sub(r"\A---\n.*?\n---\n", "", raw, count=1, flags=re.S)
@@ -361,9 +368,9 @@ def render(source: str) -> bytes:
     lazy_head = ""
     if lazy_loading:
         lazy_head = (
-            '<link rel="stylesheet" href="/assets/css/loader.css?'
+            '<link rel="stylesheet" href="/web/assets/css/loader.css?'
             + stamp.replace("|", "_")
-            + '"><script src="/assets/js/lazy-loader.js?'
+            + '"><script src="/web/assets/js/lazy-loader.js?'
             + stamp.replace("|", "_")
             + '" defer></script>'
         )

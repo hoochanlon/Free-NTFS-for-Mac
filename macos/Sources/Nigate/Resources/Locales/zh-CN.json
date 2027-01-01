@@ -739,6 +739,23 @@
     "toggleLight": "切换到浅色主题",
     "toggleDark": "切换到深色主题"
   },
+  "update": {
+    "download": "下载更新",
+    "later": "稍后",
+    "downloading": "正在下载更新…",
+    "verifying": "正在验证安装包…",
+    "ready": "安装包已就绪",
+    "downloadFailed": "下载失败，请检查网络和磁盘空间后重试。",
+    "invalid": "文件缺失或验证失败。请重新检查更新。",
+    "openFailed": "无法打开安装包，请检查“下载”文件夹。",
+    "unavailable": "未找到可验证的对应版本安装包，请查看发布页。",
+    "digestOnly": "仅核对 GitHub 提供的 SHA-256，未验证发布者身份。",
+    "signed": "使用内置公钥验证发布签名。",
+    "instructions": "打开 DMG，等磁盘操作完成后退出 Nigate，再将新版拖入“应用程序”。安装包验证不等同于 Apple 公证。若提示损坏，请停止安装。",
+    "safety": "Apple 安全打开应用说明",
+    "reveal": "在 Finder 中显示",
+    "open": "打开安装包"
+  },
   "about": {
     "title": "关于",
     "description": "Nigate 是基于 macFUSE 用户态文件系统与 ntfs-3g 驱动的免费 NTFS 读写工具。",
@@ -749,6 +766,7 @@
     "requirement": "系统要求：",
     "technology": "基于技术：",
     "projectLink": "项目地址：",
+    "website": "软件官网：",
     "blog": "作者博客：",
     "email": "联系邮箱：",
     "bluesky": "Bluesky",

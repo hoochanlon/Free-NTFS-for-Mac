@@ -576,6 +576,76 @@ final class HelpTextSelectionTests: XCTestCase {
         XCTAssertTrue(views.allSatisfy { $0.selectedRange().length == 0 })
     }
 
+    func testContextMenuKeepsCrossParagraphSelectionAndTargetsFullText() throws {
+        _ = NSApplication.shared
+        final class MenuWindow: NSWindow {
+            var mouseEvent: NSEvent?
+            override var currentEvent: NSEvent? { mouseEvent ?? super.currentEvent }
+        }
+        let window = MenuWindow(contentRect: NSRect(x: 0, y: 0, width: 400, height: 200),
+                                styleMask: .borderless, backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        defer { window.close() }
+        let selection = HelpTextSelection()
+        func paragraph(_ id: Int, _ string: String) -> HelpLinkTextView {
+            let view = HelpLinkTextView(frame: NSRect(x: 0, y: 150 - 50 * id, width: 380, height: 30))
+            view.isEditable = false
+            view.string = string
+            view.bindSelection(HelpSelectionBlock(selection: selection, id: id))
+            window.contentView?.addSubview(view)
+            return view
+        }
+        let first = paragraph(0, "开头正文")
+        let middle = paragraph(1, "中间一段")
+        let last = paragraph(2, "结尾其余")
+        func point(_ view: HelpLinkTextView, _ index: Int) throws -> NSPoint {
+            let layout = try XCTUnwrap(view.layoutManager)
+            let container = try XCTUnwrap(view.textContainer)
+            layout.ensureLayout(for: container)
+            let glyph = layout.glyphIndexForCharacter(at: index)
+            let rect = layout.boundingRect(forGlyphRange: NSRange(location: glyph, length: 1), in: container)
+            return view.convert(NSPoint(x: view.textContainerOrigin.x + rect.maxX - 1,
+                                        y: view.textContainerOrigin.y + rect.midY), to: nil)
+        }
+        func menuEvent(_ view: HelpLinkTextView, _ index: Int, control: Bool = false) throws -> NSEvent {
+            let event = try XCTUnwrap(NSEvent.mouseEvent(with: control ? .leftMouseDown : .rightMouseDown,
+                location: try point(view, index), modifierFlags: control ? [.control] : [], timestamp: 0,
+                windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1))
+            window.mouseEvent = event
+            return event
+        }
+
+        for owner in [first, last] {
+            XCTAssertTrue(window.makeFirstResponder(owner))
+            selection.begin(in: owner, at: 2)
+            selection.extend(to: try point(owner === first ? last : first, 1))
+            let expected = "正文\n中间一段\n结尾"
+            XCTAssertEqual(selection.text(for: owner), expected)
+            for (view, index) in [(first, 2), (middle, 1), (last, 1)] {
+                let event = try menuEvent(view, index, control: view === middle)
+                // 和 AppKit 一样，在调用 menu(for:) 之前尝试将焦点移到点击的段落。
+                if view.acceptsFirstResponder { window.makeFirstResponder(view) }
+                let menu = try XCTUnwrap(view.menu(for: event))
+                menu.update()
+                let copy = try XCTUnwrap(menu.items.first { $0.action == #selector(NSTextView.copy(_:)) })
+                XCTAssertTrue(copy.isEnabled)
+                XCTAssertTrue(copy.target === owner)
+                XCTAssertTrue(window.firstResponder === owner)
+                XCTAssertEqual(selection.text(for: owner), expected)
+                XCTAssertEqual(first.selectedRange(), NSRange(location: 2, length: 2))
+                XCTAssertEqual(middle.selectedRange(), NSRange(location: 0, length: 4))
+                XCTAssertEqual(last.selectedRange(), NSRange(location: 0, length: 2))
+                let source = try XCTUnwrap(view.subviews.compactMap { $0 as? NSTextView }.first)
+                XCTAssertEqual((source.string as NSString).substring(with: source.selectedRange()), expected)
+            }
+            let outside = try menuEvent(owner, owner === first ? 0 : 3)
+            _ = owner.menu(for: outside)
+            XCTAssertNil(selection.text(for: owner))
+            XCTAssertEqual(middle.selectedRange().length, 0)
+            window.mouseEvent = nil
+        }
+    }
+
     func testReverseSelectionCopiesInReadingOrderAndShrinksBackToOneParagraph() {
         _ = NSApplication.shared
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 400, height: 200),

@@ -739,6 +739,23 @@
     "toggleLight": "Passer en mode clair",
     "toggleDark": "Passer en mode sombre"
   },
+  "update": {
+    "download": "Télécharger la mise à jour",
+    "later": "Plus tard",
+    "downloading": "Téléchargement en cours…",
+    "verifying": "Vérification de l’image disque…",
+    "ready": "Image disque prête",
+    "downloadFailed": "Échec du téléchargement. Vérifiez la connexion et l’espace disponible, puis réessayez.",
+    "invalid": "Fichier absent ou vérification échouée. Recherchez à nouveau les mises à jour.",
+    "openFailed": "Ouverture impossible. Vérifiez le dossier Téléchargements.",
+    "unavailable": "Aucune image vérifiable pour cette édition. Consultez les versions publiées.",
+    "digestOnly": "Seule la somme SHA-256 de GitHub est vérifiée, pas l’identité de l’éditeur.",
+    "signed": "La signature est vérifiée avec la clé publique intégrée.",
+    "instructions": "Ouvrez le DMG. Une fois les opérations disque terminées, quittez Nigate et faites glisser la nouvelle version dans Applications. Ce contrôle ne remplace pas la notarisation Apple. En cas d’alerte de dommage, arrêtez l’installation.",
+    "safety": "Apple : ouvrir des apps en toute sécurité",
+    "reveal": "Afficher dans le Finder",
+    "open": "Ouvrir le DMG"
+  },
   "about": {
     "title": "À propos",
     "description": "Nigate est un outil gratuit de lecture et d’écriture sur les volumes NTFS. Il utilise le système de fichiers en espace utilisateur macFUSE et le pilote ntfs-3g.",
@@ -749,6 +766,7 @@
     "requirement": "Configuration requise :",
     "technology": "Technologies :",
     "projectLink": "Page du projet : ",
+    "website": "Site officiel : ",
     "blog": "Blog de l’auteur : ",
     "email": "Adresse e-mail : ",
     "bluesky": "Bluesky",

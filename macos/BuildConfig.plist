@@ -9,6 +9,12 @@
          love-1、love-2、love-3 分别对应 madewithlove-1.svg、madewithlove-2.svg、madewithlove-3.svg。仅打包选中的 SVG。 -->
     <key>MadeInBadge</key>
     <string>love-3</string>
+    <!-- download：应用内下载并验证，手动打开 DMG；browser：仅跳转发布页。不支持自动安装。 -->
+    <key>UpdateMode</key>
+    <string>download</string>
+    <!-- 可选的 Ed25519 发布公钥（Base64），只放公钥！留空时仅核对 GitHub SHA-256。 -->
+    <key>UpdatePublicKey</key>
+    <string></string>
     <!-- 完整版和 Lite 版标题栏：true 让「Nigate」文字在长按图标和检查更新时同步渐变，false 仅图标渐变。 -->
     <key>HighlightNigateTextOnUpdate</key>
     <true/>

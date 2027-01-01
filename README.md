@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./assets/images/icons/nigate.svg" alt="Nigate" width="150" height="150" />
+  <img src="./web/assets/images/icons/nigate.svg" alt="Nigate" width="150" height="150" />
 </p>
 
 <h1 align="center">Nigate (Free-NTFS-for-Mac)</h1>
@@ -8,28 +8,28 @@
 
 <div class="language-switcher" align="center" markdown="1">
 
-**国家／语言：** [<img src="./assets/images/flags/cn.svg" alt="" width="18" height="18" align="texttop" />&nbsp;简体中文](README.md) &nbsp;·&nbsp;
-[<img src="./assets/images/flags/tw.svg" alt="" width="18" height="18" align="texttop" />&nbsp;正體中文](README.zh-TW.md) &nbsp;·&nbsp;
-[<img src="./assets/images/flags/us.svg" alt="" width="18" height="18" align="texttop" />&nbsp;English](README.en.md) &nbsp;·&nbsp;
-[<img src="./assets/images/flags/jp.svg" alt="" width="18" height="18" align="texttop" />&nbsp;日本語](README.ja.md)
+**国家／语言：** [<img src="./web/assets/images/flags/cn.svg" alt="" width="18" height="18" align="texttop" />&nbsp;简体中文](README.md) &nbsp;·&nbsp;
+[<img src="./web/assets/images/flags/tw.svg" alt="" width="18" height="18" align="texttop" />&nbsp;正體中文](README.zh-TW.md) &nbsp;·&nbsp;
+[<img src="./web/assets/images/flags/us.svg" alt="" width="18" height="18" align="texttop" />&nbsp;English](README.en.md) &nbsp;·&nbsp;
+[<img src="./web/assets/images/flags/jp.svg" alt="" width="18" height="18" align="texttop" />&nbsp;日本語](README.ja.md)
 
 </div>
 
 <p align="center">
   <span class="download-buttons">
-    <a href="https://hoochanlon.github.io/Free-NTFS-for-Mac/download.html?lang=zh-CN"><img src="./assets/images/downloads/download-macos.svg" alt="下载 Nigate Full 完整版（macOS DMG）" width="164" height="56" /></a>
-    <a href="https://hoochanlon.github.io/Free-NTFS-for-Mac/download.html?lang=zh-CN&amp;edition=lite"><img src="./assets/images/downloads/download-macos-lite.svg" alt="下载 Nigate Lite 精简版（macOS DMG）" width="164" height="56" /></a>
+    <a href="https://hoochanlon.github.io/Free-NTFS-for-Mac/download.html?lang=zh-CN"><img src="./web/assets/images/downloads/download-macos.svg" alt="下载 Nigate Full 完整版（macOS DMG）" width="164" height="56" /></a>
+    <a href="https://hoochanlon.github.io/Free-NTFS-for-Mac/download.html?lang=zh-CN&amp;edition=lite"><img src="./web/assets/images/downloads/download-macos-lite.svg" alt="下载 Nigate Lite 精简版（macOS DMG）" width="164" height="56" /></a>
   </span><br />
   <span class="download-note">Full 完整版和 Lite 精简版均支持 NTFS 读写和换肤。仅完整版提供内置指南手册。</span><br />
   <a href="https://github.com/hoochanlon/Free-NTFS-for-Mac/releases/latest">更新说明</a> &nbsp;·&nbsp; <a href="https://github.com/hoochanlon/Free-NTFS-for-Mac/releases">历史版本</a>
 </p>
 
 <p class="author-badges" align="center">
-  <a href="./LICENSE"><img src="./assets/images/license/mit-license.svg" alt="MIT 许可证" width="56" height="56" align="middle" /></a>
+  <a href="./LICENSE"><img src="./web/assets/images/license/mit-license.svg" alt="MIT 许可证" width="56" height="56" align="middle" /></a>
   &emsp;
-  <a href="mailto:hoochanlon@outlook.com"><img src="./assets/images/badges/hwuchenglung.svg" alt="作者胡成龙的签名（点击发送邮件）" width="88" align="middle" /></a>
+  <a href="mailto:hoochanlon@outlook.com"><img src="./web/assets/images/badges/hwuchenglung.svg" alt="作者胡成龙的签名（点击发送邮件）" width="88" align="middle" /></a>
   &emsp;
-  <img src="./assets/images/badges/madewithlove-2.svg" alt="用爱制作" width="100" align="middle" />
+  <img src="./web/assets/images/badges/madewithlove-2.svg" alt="用爱制作" width="100" align="middle" />
 </p>
 
 
@@ -40,9 +40,15 @@
 3. 接入 NTFS 磁盘，在「NTFS 卷」中点「读写」并按提示授权。
 
 <p align="center">
-  <img width="720" height="487" alt="demo" src="./assets/images/demo.gif" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async" /><br />
+  <img width="720" height="487" alt="demo" src="./web/assets/images/demo.gif" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async" /><br />
   <em>演示图使用旧版界面，按钮名称和位置以当前版本为准。</em>
 </p>
+
+### 手动安装更新
+
+在 Nigate 菜单或「关于」中点「检查更新」。若有新版，可查看发布说明、下载对应的 Full 或 Lite 磁盘映像。收起面板后下载会继续，点击标题栏进度即可返回。验证通过的 DMG 保存在「下载」文件夹，不会覆盖已有文件。未提供可验证安装包时请查看[发布页](https://github.com/hoochanlon/Free-NTFS-for-Mac/releases)。
+
+点「打开安装包」只会打开 DMG。请等待磁盘操作完成，退出旧版并保留备份，再手动将新版拖到「应用程序」。安装包验证不等同于 Apple 公证；若系统提示损坏或有害，请停止安装并核实来源。参见 [Apple 安全打开 App 说明](https://support.apple.com/zh-cn/102445)。
 
 ## 软件特性
 
@@ -102,6 +108,12 @@ swift test                       # 运行测试
 - **`--preview-alerts`**：用模拟数据预览主窗口和菜单栏的弹窗，或播放灵动岛提示动画。可切换语言、外观和背景，不会操作真实磁盘或保存设置更改。仅限 SwiftPM 调试构建，不能与 `--lite` 或 `--fresh` 同用。
 - **构建与打包**：两个脚本默认构建完整版，也可传入 `lite` 或 `all`。产物位于 `dist/`。打包默认使用临时签名，不提交公证。
 
+### 发布应用内更新
+
+`macos/BuildConfig.plist` 的 `UpdateMode` 默认是 `download`；`browser` 保留旧版跳转发布页的行为。请用与 `CFBundleShortVersionString` 一致的数字版本发布正式版（如 `v6.2.4`），上传原名的 `Nigate-6.2.4.dmg`、`Nigate-Lite-6.2.4.dmg`。`UpdatePublicKey` 为空时只核对 GitHub 发布资产的 SHA-256 和大小，不验证发布者；缺少摘要时不提供应用内下载。
+
+若要独立验证发布者，**在分发首个支持更新的版本前**，在受信任的发布机运行 `swift macos/Scripts/sign-update.swift init`，把输出的 Base64 **公钥**填入 `UpdatePublicKey`。私钥保存在该 Mac 的登录钥匙串，重复执行会读取同一把密钥。请妥善保管，勿提交私钥。运行 `macos/Scripts/package-dmg.sh all` 后，将两个 DMG 和各自的 `.dmg.sig` 一起上传，不要改名。已内置公钥的客户端拒绝缺签、错签的更新；遗失私钥或更换公钥后，需要用户手动安装带新公钥的版本。
+
 ## `nigate` 命令行工具
 
 若终端找不到 `nigate`，请在 Nigate 的「设置 → 操作与安全 → 命令行工具」中点击「安装」。
@@ -153,7 +165,7 @@ swift test                       # 运行测试
 
 | 通过 Telegram 联系作者 | 自愿赞助 |
 | :---: | :---: |
-| <img src="assets/images/support/telegram.png" alt="作者的 Telegram 二维码" width="200" height="199" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async"> | <img src="assets/images/support/Sponsor%20Code.png" alt="Nigate 赞助二维码" width="200" height="200" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async"> |
+| <img src="web/assets/images/support/telegram.png" alt="作者的 Telegram 二维码" width="200" height="199" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async"> | <img src="web/assets/images/support/Sponsor%20Code.png" alt="Nigate 赞助二维码" width="200" height="200" loading="{% if site.lazy_loading_enabled != false %}lazy{% else %}eager{% endif %}" decoding="async"> |
 
 </div>
 
