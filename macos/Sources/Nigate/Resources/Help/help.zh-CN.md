@@ -233,17 +233,29 @@ Nigate 卡片上的可用空间，指的是**这个卷还能存多少文件**，
 
 **页面导航**
 
-- {sf:puzzlepiece.extension} 系统依赖　·　{sf:externaldrive} NTFS 卷
-- {sf:questionmark.circle} 指南手册　·　{sf:gearshape} 设置
+<!-- icon-grid -->
+- {sf:puzzlepiece.extension} 系统依赖
+- {sf:externaldrive} NTFS 卷
+- {sf:questionmark.circle} 指南手册
+- {sf:gearshape} 设置
 
 **顶部工具栏**
 
-- {sf:cup.and.saucer.fill} 切换防止休眠　·　{sf:lock.shield} 长按或滑动切换状态保护
-- {sf:power} 退出　·　{sf:heart.fill} 支持　·　{icon:cyber-eye} 赛博义眼
-- {sf:info.circle} 关于　·　{sf:sun.max.fill} 浅色外观　·　{sf:moon.fill} 深色外观
+<!-- icon-grid -->
+- {sf:cup.and.saucer.fill} 防止休眠
+- {sf:lock.shield} 状态保护
+- {sf:power} 退出
+- {sf:heart.fill} 支持
+- {icon:cyber-eye} 赛博义眼
+- {sf:info.circle} 关于
+- {sf:sun.max.fill} 浅色外观
+- {sf:moon.fill} 深色外观
 
-**状态圆点**：标题栏标题旁的小圆点。
+点击杯子图标，依次切换防止休眠模式。长按或滑动盾牌图标，开启或关闭状态保护。
 
+**状态圆点**：标题栏中标题旁的小圆点。
+
+<!-- status-legend -->
 - {sf:circle.fill:green} 绿：已挂载的卷都可读写
 - {sf:circle.fill:orange} 橙：已挂载的卷都只读
 - {sf:circle.fill:gray} 灰：没有已挂载的卷（尚未识别到 NTFS 卷，或已全部卸载）
@@ -253,9 +265,16 @@ Nigate 卡片上的可用空间，指的是**这个卷还能存多少文件**，
 
 **卡片操作**
 
-- {sf:arrow.clockwise} 刷新　·　{sf:externaldrive} 挂载　·　{sf:pencil} 读写
-- {sf:eye} 还原为只读　·　{sf:eject} 卸载卷　·　{sf:externaldrive.badge.xmark} 推出整个设备
-- {sf:wrench.and.screwdriver} 修复　·　{sf:character.cursor.ibeam} 重命名　·　{sf:internaldrive} 格式化整盘
+<!-- icon-grid -->
+- {sf:arrow.clockwise} 刷新
+- {sf:externaldrive} 挂载
+- {sf:pencil} 读写
+- {sf:eye} 还原为只读
+- {sf:eject} 卸载卷
+- {sf:externaldrive.badge.xmark} 推出整个设备
+- {sf:wrench.and.screwdriver} 修复
+- {sf:character.cursor.ibeam} 重命名
+- {sf:internaldrive} 格式化整盘
 
 操作图标旁都有文字。卡上的磁盘图标和状态标签：绿色读写、橙色只读、灰色已卸载。
 

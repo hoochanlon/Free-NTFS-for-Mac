@@ -230,19 +230,29 @@ Western Digital (WD) обозначает серии дисков разными
 
 **Навигация**
 
-- {sf:puzzlepiece.extension} Зависимости　·　{sf:externaldrive} Устройства NTFS
-- {sf:questionmark.circle} Справка　·　{sf:gearshape} Настройки
+<!-- icon-grid -->
+- {sf:puzzlepiece.extension} Зависимости
+- {sf:externaldrive} Устройства NTFS
+- {sf:questionmark.circle} Справка
+- {sf:gearshape} Настройки
 
 **Строка заголовка**
 
-- {sf:cup.and.saucer.fill} Режимы предотвращения сна
-- {sf:lock.shield} Защита состояния (долгое нажатие или перетаскивание)
-- {sf:power} Выход　·　{sf:heart.fill} Поддержка
-- {icon:cyber-eye} Киберглаз　·　{sf:info.circle} О приложении
-- {sf:sun.max.fill} Светлая тема　·　{sf:moon.fill} Тёмная тема
+<!-- icon-grid -->
+- {sf:cup.and.saucer.fill} Предотвращение сна
+- {sf:lock.shield} Защита состояния
+- {sf:power} Выход
+- {sf:heart.fill} Поддержка
+- {icon:cyber-eye} Киберглаз
+- {sf:info.circle} О приложении
+- {sf:sun.max.fill} Светлая тема
+- {sf:moon.fill} Тёмная тема
+
+Щёлкайте по значку чашки, чтобы переключать режимы предотвращения сна по кругу. Чтобы включить или выключить защиту состояния, нажмите и удерживайте значок щита или перетащите его.
 
 **Индикатор состояния**: маленькая точка рядом с заголовком.
 
+<!-- status-legend -->
 - {sf:circle.fill:green} Зелёный: все смонтированные тома для чтения и записи
 - {sf:circle.fill:orange} Оранжевый: все смонтированные тома только для чтения
 - {sf:circle.fill:gray} Серый: ничего не смонтировано (тома NTFS не распознаны или все размонтированы)
@@ -252,10 +262,15 @@ Western Digital (WD) обозначает серии дисков разными
 
 **Действия с устройством**
 
-- {sf:arrow.clockwise} Обновить　·　{sf:externaldrive} Смонтировать
-- {sf:pencil} Чтение и запись　·　{sf:eye} Вернуть «Только чтение»
-- {sf:eject} Размонтировать том　·　{sf:externaldrive.badge.xmark} Извлечь всё устройство
-- {sf:wrench.and.screwdriver} Исправить　·　{sf:character.cursor.ibeam} Переименовать
+<!-- icon-grid -->
+- {sf:arrow.clockwise} Обновить
+- {sf:externaldrive} Смонтировать
+- {sf:pencil} Чтение и запись
+- {sf:eye} Вернуть «Только чтение»
+- {sf:eject} Размонтировать том
+- {sf:externaldrive.badge.xmark} Извлечь всё устройство
+- {sf:wrench.and.screwdriver} Исправить
+- {sf:character.cursor.ibeam} Переименовать
 - {sf:internaldrive} Форматировать весь диск
 
 У значков есть текстовые подписи. Значок диска и подпись состояния на карточке: зелёный — чтение и запись, оранжевый — только чтение, серый — том не смонтирован.

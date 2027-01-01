@@ -230,19 +230,29 @@ Haz clic en {icon:cyber-eye} **Ojo cibernético** en la barra de herramientas su
 
 **Navegación**
 
-- {sf:puzzlepiece.extension} Dependencias　·　{sf:externaldrive} Dispositivos NTFS
-- {sf:questionmark.circle} Ayuda　·　{sf:gearshape} Configuración
+<!-- icon-grid -->
+- {sf:puzzlepiece.extension} Dependencias
+- {sf:externaldrive} Dispositivos NTFS
+- {sf:questionmark.circle} Ayuda
+- {sf:gearshape} Configuración
 
 **Barra de título**
 
-- {sf:cup.and.saucer.fill} Modos de reposo
-- {sf:lock.shield} Protección del estado (mantén presionado o desliza)
-- {sf:power} Salir　·　{sf:heart.fill} Apoyo
-- {icon:cyber-eye} Ojo cibernético　·　{sf:info.circle} Acerca de
-- {sf:sun.max.fill} Apariencia clara　·　{sf:moon.fill} Apariencia oscura
+<!-- icon-grid -->
+- {sf:cup.and.saucer.fill} Mac sin reposo
+- {sf:lock.shield} Protección del estado
+- {sf:power} Salir
+- {sf:heart.fill} Apoyo
+- {icon:cyber-eye} Ojo cibernético
+- {sf:info.circle} Acerca de
+- {sf:sun.max.fill} Apariencia clara
+- {sf:moon.fill} Apariencia oscura
+
+Haz clic en la taza para recorrer los modos que evitan que la Mac entre en reposo. Para activar o desactivar la protección del estado, mantén presionado el escudo o deslízalo.
 
 **Indicador de estado**: el punto pequeño junto al título.
 
+<!-- status-legend -->
 - {sf:circle.fill:green} Verde: todos los volúmenes montados en lectura y escritura
 - {sf:circle.fill:orange} Naranja: todos los volúmenes montados en solo lectura
 - {sf:circle.fill:gray} Gris: nada montado (no se reconoció ningún volumen NTFS o todos están desmontados)
@@ -252,10 +262,15 @@ Varios estados aparecen en segmentos de igual ancho de izquierda a derecha: verd
 
 **Acciones del dispositivo**
 
-- {sf:arrow.clockwise} Actualizar　·　{sf:externaldrive} Montar
-- {sf:pencil} Lectura y escritura　·　{sf:eye} Restablecer solo lectura
-- {sf:eject} Desmontar volumen　·　{sf:externaldrive.badge.xmark} Expulsar todo el dispositivo
-- {sf:wrench.and.screwdriver} Reparar　·　{sf:character.cursor.ibeam} Cambiar el nombre
+<!-- icon-grid -->
+- {sf:arrow.clockwise} Actualizar
+- {sf:externaldrive} Montar
+- {sf:pencil} Lectura y escritura
+- {sf:eye} Restablecer solo lectura
+- {sf:eject} Desmontar volumen
+- {sf:externaldrive.badge.xmark} Expulsar todo el dispositivo
+- {sf:wrench.and.screwdriver} Reparar
+- {sf:character.cursor.ibeam} Cambiar el nombre
 - {sf:internaldrive} Formatear todo el disco
 
 Cada ícono de acción tiene una etiqueta de texto. El ícono de la unidad y la etiqueta de estado en cada tarjeta son verdes para lectura y escritura, naranjas para solo lectura y grises si el volumen no está montado.

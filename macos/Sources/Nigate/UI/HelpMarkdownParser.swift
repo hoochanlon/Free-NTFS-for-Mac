@@ -6,6 +6,7 @@ struct HelpBlock: Identifiable {
         case heading(level: Int, text: String)
         case paragraph(String)
         case list([HelpListItem])
+        case iconLegend(HelpIconLegend)
         case code(language: String, source: String)
         case callout(kind: HelpCalloutKind, text: String)
         case blackwall(paragraphs: [String])
@@ -362,7 +363,8 @@ enum HelpMarkdownParser {
                     case .imageRow:
                         blocks.append(HelpBlock(id: blocks.count, content: .imageRow(slides), imageCaption: takeCaption()))
                     case .imageGrid:
-                        blocks.append(HelpBlock(id: blocks.count, content: .imageGrid(slides), imageCaption: takeCaption()))
+                        blocks.append(HelpBlock(id: blocks.count, content: .imageGrid(slides),
+                                                imageCaption: takeCaption(), furtherReading: takeCaption()))
                     }
                 } else if let image = slides.first {
                     appendImage(image)
@@ -370,6 +372,15 @@ enum HelpMarkdownParser {
             } else if let image = parseImage(in: trimmed) {
                 index += 1
                 appendImage(image)
+            } else if let style = HelpIconLegend.Style(rawValue: trimmed) {
+                // 标记只作用于紧邻的列表。条目不完整时保留普通列表，不丢失说明文字。
+                index += 1
+                let items = parseList(at: &index, lines: lines)
+                if let legend = HelpIconLegend(style: style, items: items) {
+                    append(.iconLegend(legend))
+                } else if !items.isEmpty {
+                    append(.list(items))
+                }
             } else if parseListItem(line) != nil {
                 let items = parseList(at: &index, lines: lines)
                 append(.list(items))
@@ -496,6 +507,7 @@ enum HelpMarkdownParser {
             || HelpBlock.ParagraphEffect(marker: trimmed) != nil
             || trimmed == songMarker || trimmed == houseMarker
             || ImageGroupMarker(rawValue: trimmed) != nil
+            || HelpIconLegend.Style(rawValue: trimmed) != nil
             || parseImage(in: trimmed) != nil
             || parseListItem(lines[index]) != nil
             || isTableHeader(at: index, lines: lines)

@@ -230,19 +230,29 @@ Na barra de ferramentas superior, clique em {icon:cyber-eye} **Olho cibernético
 
 **Navegação**
 
-- {sf:puzzlepiece.extension} Dependências　·　{sf:externaldrive} Dispositivos NTFS
-- {sf:questionmark.circle} Ajuda　·　{sf:gearshape} Ajustes
+<!-- icon-grid -->
+- {sf:puzzlepiece.extension} Dependências
+- {sf:externaldrive} Dispositivos NTFS
+- {sf:questionmark.circle} Ajuda
+- {sf:gearshape} Ajustes
 
 **Barra de título**
 
-- {sf:cup.and.saucer.fill} Modos de prevenção de repouso
-- {sf:lock.shield} Proteção de estado (pressione e segure ou deslize)
-- {sf:power} Encerrar　·　{sf:heart.fill} Apoio
-- {icon:cyber-eye} Olho cibernético　·　{sf:info.circle} Sobre
-- {sf:sun.max.fill} Aparência clara　·　{sf:moon.fill} Aparência escura
+<!-- icon-grid -->
+- {sf:cup.and.saucer.fill} Prevenção de repouso
+- {sf:lock.shield} Proteção de estado
+- {sf:power} Encerrar
+- {sf:heart.fill} Apoio
+- {icon:cyber-eye} Olho cibernético
+- {sf:info.circle} Sobre
+- {sf:sun.max.fill} Aparência clara
+- {sf:moon.fill} Aparência escura
+
+Clique na xícara para alternar entre os modos de prevenção de repouso. Para ativar ou desativar a proteção de estado, pressione e segure o escudo ou deslize-o.
 
 **Indicador de estado**: o ponto pequeno ao lado do título.
 
+<!-- status-legend -->
 - {sf:circle.fill:green} Verde: todos os volumes montados em leitura e gravação
 - {sf:circle.fill:orange} Laranja: todos os volumes montados em somente leitura
 - {sf:circle.fill:gray} Cinza: nada montado (nenhum volume NTFS reconhecido ou todos desmontados)
@@ -252,10 +262,15 @@ Vários estados aparecem em segmentos de largura igual, da esquerda para a direi
 
 **Ações do dispositivo**
 
-- {sf:arrow.clockwise} Atualizar　·　{sf:externaldrive} Montar
-- {sf:pencil} Leitura e gravação　·　{sf:eye} Restaurar somente leitura
-- {sf:eject} Desmontar volume　·　{sf:externaldrive.badge.xmark} Ejetar o dispositivo inteiro
-- {sf:wrench.and.screwdriver} Reparar　·　{sf:character.cursor.ibeam} Renomear
+<!-- icon-grid -->
+- {sf:arrow.clockwise} Atualizar
+- {sf:externaldrive} Montar
+- {sf:pencil} Leitura e gravação
+- {sf:eye} Restaurar somente leitura
+- {sf:eject} Desmontar volume
+- {sf:externaldrive.badge.xmark} Ejetar o dispositivo inteiro
+- {sf:wrench.and.screwdriver} Reparar
+- {sf:character.cursor.ibeam} Renomear
 - {sf:internaldrive} Formatar o disco inteiro
 
 Cada ícone de ação tem um rótulo de texto. O ícone do disco e o texto de estado em cada cartão ficam verdes para leitura e gravação, laranja para somente leitura e cinza quando o volume está desmontado.

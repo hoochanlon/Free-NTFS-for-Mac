@@ -34,7 +34,7 @@
 >
 > Hier ist euer alter Kumpel, Stadtstreicher, Schrottsammler in der U-Bahn, Gesetzloser und Edgerunner – Max Mustermann. Starten wir gemeinsam in einen neuen Tag in der Stadt der Träume!“
 <figcaption>Signalquelle: [{icon:bilibili} 小资历频道 · Bilibili ↗](https://www.bilibili.com/video/BV1JkCez9EVN/)<br>Der Radiotext stammt aus dem Originalvideo. Nur die Vorstellung des Moderators wurde angepasst.</figcaption>
-<figcaption>Zum Weiterschauen: [{icon:youtube-1} Wo ist das Ufer? · YouTube ↗](https://www.youtube.com/watch?v=AT5wV8r65mk)</figcaption>
+<figcaption>Zum Weiterschauen: [{icon:youtube-1} 上岸上岸何处是岸 · YouTube ↗](https://www.youtube.com/watch?v=AT5wV8r65mk)</figcaption>
 
 #### SAMURAI: Die Hannya-Maske und die Wut der Straße <!-- toc: SAMURAI -->
 
@@ -283,7 +283,7 @@ Der Kreis schließt sich, indem das System die Menschen dazu bringt, sich selbst
 
 <!-- shatter: Wir präsentieren | Träume | zerbrechen | Die Stadt | der Illusionen -->
 Wir präsentieren: Die Stadt der Illusionen, in der Träume zerbrechen
-<figcaption>Die Worte, die im Trailer kurz aufblitzen, bekommen hier Gewicht: „zerbrechen“ stürzt auf das Wort „Träume“ und zerschlägt es.<br>{sf:film} Inspiration: [{icon:bilibili} Cyberpunk 2077 – Update 2.5 | Launch-Trailer · Bilibili ↗](https://www.bilibili.com/video/BV19Rn26CEYa)</figcaption>
+<figcaption>Die Worte, die im Trailer kurz aufblitzen, bekommen hier Gewicht: „zerbrechen“ stürzt auf das Wort „Träume“ und zerschlägt es.<br>{sf:film} Inspiration: [{icon:bilibili} 《赛博朋克 2077》版本更新 2.5｜发布预告片 · Bilibili ↗](https://www.bilibili.com/video/BV19Rn26CEYa)</figcaption>
 
 ### Moderne Zeiten und Cyberpunk
 
@@ -323,6 +323,7 @@ In Night City gibt es keine lebenden Legenden. Am Ende steht der Name jeder Lege
 ![](cyberpunk2027/figures/david/life-08.jpg)
 <img src="cyberpunk2027/figures/david/life-09.jpg" alt="" data-preview-note="Dass sie so einen Werbespot machen können, zeigt schon, wie ernst die Lage ist. An die Not und das Leid der Menschen haben sie gar nicht gedacht. Das Problem ist, dass sie die Menschen längst nicht mehr sehen …" />
 <figcaption>Quellen[^david-grid]</figcaption>
+<figcaption>{sf:film} Zum Weiterschauen:<br>[{icon:bilibili} 它不是游戏的附庸，而是自己的答案。万字解说《赛博朋克：边缘行者》第一季 ↗](https://www.bilibili.com/video/BV1Pgk4zzE6x)</figcaption>
 
 [^david-grid]: Alle Anime-Standbilder stammen aus „Cyberpunk: Edgerunners“.
 
@@ -465,7 +466,7 @@ Vor dem kleinen Laden an der Ecke bückt sich der grauhaarige Herr Zhao und drü
 Kaum graut der Morgen, da hocken am Eingang des Arbeitsmarkts schon dicht an dicht die Tagelöhner und warten auf Arbeit, für die es noch am selben Abend Geld gibt. Niemand hält wirklich inne, um zu klagen. Die Ampel springt von Rot auf Grün. Wieder zieht sich die unsichtbare Feder auf, die den Strom der Autos und die grauen Köpfe in Bewegung setzt. Durch die Ritzen der Stadt eilt jeder seinem nächsten Morgen entgegen. Algorithmen und Rechnungen haben den Preis dafür längst festgesetzt.
 
 <img src="cyberpunk2027/figures/endings/bright-future.jpg" alt="Wir alle haben eine strahlende Zukunft vor uns" />
-<figcaption>In den Geschichtsbüchern steht, wie ganze Branchen aufsteigen und niedergehen. Für gewöhnliche Menschen[^hengdian] geht es darum, ob es morgen noch Arbeit gibt.<br>Dieses Bild wurde von Gemini auf Grundlage des Inhalts dieses Endes erstellt.<br>{sf:film} Zum Weiterschauen: [{icon:bilibili} Wortspiele um Japans Altersvorsorge, lückenlose Überwachung per Dienstausweis und mehr · Bilibili ↗](https://www.bilibili.com/video/BV1Rd2FzoEik)</figcaption>
+<figcaption>In den Geschichtsbüchern steht, wie ganze Branchen aufsteigen und niedergehen. Für gewöhnliche Menschen[^hengdian] geht es darum, ob es morgen noch Arbeit gibt.<br>Dieses Bild wurde von Gemini auf Grundlage des Inhalts dieses Endes erstellt.<br>{sf:film} Zum Weiterschauen: [{icon:bilibili} 【125期】日本养老文字游戏，训练惨剧瞒报，二手消费走热，工牌全程监控 · Bilibili ↗](https://www.bilibili.com/video/BV1Rd2FzoEik)</figcaption>
 
 <!-- commentary -->
 Wenn sich neu definieren lässt, wann man „alt“ ist, und der letzte Beitrag zur Rentenversicherung in immer weitere Ferne rückt, wird der Tag der ersten Rentenzahlung für viele zu einem Versprechen, das auf sich warten lässt. Unterdessen lassen smarte Dienstausweise im Namen der „Sicherheit der Beschäftigten“ ständige Überwachung wie liebevolle Fürsorge aussehen.
@@ -482,7 +483,22 @@ Von den elektronischen Fesseln um den Hals<br>bis zur verschluckten Industriesch
 
     Am Set und außerhalb leben mehr als 100.000 Menschen von den Dreharbeiten, darunter Statisten, Handwerker, Dorfbewohner und Inhaber kleiner Läden. Der Markt für Kurzserien wandelt sich, und KI verändert den Bedarf an Drehs mit echten Menschen. Davon hängt ab, wie oft sie Arbeit finden und was sie verdienen. Wieder einmal müssen Hengdian und seine Bewohner neue Wege finden.
 
-    [{icon:bilibili} Dreißig Jahre Hengdian: 100.000 Statisten, die halbe Film- und Fernsehbranche und das Auf und Ab einer Kleinstadt ↗](https://www.bilibili.com/video/BV1STUfzpEX4)
+    [{icon:bilibili} 横店三十年：十万路人甲、半个影视圈，与一座小镇的浮沉【浪潮】 ↗](https://www.bilibili.com/video/BV1STUfzpEX4)
+
+> [!POEM]
+> 我咽下一枚铁做的月亮
+> 他们把它叫做螺丝
+> 我咽下这工业的废水，失业的订单
+> 那些低于机台的青春早早夭亡
+> 我咽下奔波，咽下流离失所
+> 咽下人行天桥，咽下长满水锈的生活
+> 我再咽不下了
+> 所有我曾经咽下的
+> 现在都从喉咙汹涌而出
+> 在祖国的领土上铺成一首耻辱的诗
+>
+> —— 许立志 《我咽下一枚铁做的月亮》
+> 写于2013年12月19日
 
 > [!POEM]
 > Ich schluckte einen Mond aus Eisen
@@ -496,12 +512,12 @@ Von den elektronischen Fesseln um den Hals<br>bis zur verschluckten Industriesch
 > bricht mir jetzt in einem Schwall aus der Kehle
 > und legt sich als Gedicht der Schande über mein Land
 >
-> —— Xu Lizhi (许立志), „Ich schluckte einen Mond aus Eisen“
+> —— Xu Lizhi, „Ich schluckte einen Mond aus Eisen“
 > Geschrieben am 19. Dezember 2013
 
 ### Ende 5: Die Sowjetunion – vom Zerfall des Alltags bis zum Ende eines Imperiums
 
-In diesem Ende habe ich festgehalten, was mich nach dem Video [{icon:youtube-1} „Sieben Vorzeichen des Zerfalls der Sowjetunion“ ↗](https://www.youtube.com/watch?v=vt-DQsFtYeY) noch beschäftigt hat. Eine weitere Anregung gab mir die Reportage von BBC News Chinese [{icon:bbc-news} „‚An Land kommen‘: Millionen chinesischer Hochschulabsolventen auf Jobsuche“ ↗](https://www.youtube.com/watch?v=4QO1Io4IrOE).
+In diesem Ende habe ich festgehalten, was mich nach dem Video [{icon:youtube-1} 《苏联解体前的七大信号》 ↗](https://www.youtube.com/watch?v=vt-DQsFtYeY) noch beschäftigt hat. Eine weitere Anregung gab mir die Reportage von BBC News Chinese [{icon:bbc-news} 《「上岸」：千萬中國畢業生求職記 揭開國企招聘騙局》 ↗](https://www.youtube.com/watch?v=4QO1Io4IrOE).
 
 Als ich den Titel des vorigen Endes noch einmal las, „Wir alle haben eine strahlende Zukunft vor uns“, blieb ich am Wort „wir“ hängen. Wer für Brot ansteht oder auf eine Antwort auf seine Bewerbung wartet – fühlt sich so jemand von diesem Versprechen mitgemeint?
 

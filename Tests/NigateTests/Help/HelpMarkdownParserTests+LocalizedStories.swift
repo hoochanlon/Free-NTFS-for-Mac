@@ -164,7 +164,7 @@ extension HelpMarkdownParserTests {
             let related = NSMutableAttributedString(attributedString: HelpInlineText.parse(viewing))
             HelpInlineText.embedSymbols(in: related, font: .preferredFont(forTextStyle: .callout), color: .secondaryLabelColor)
             let youtube = "https://www.youtube.com/watch?v=AT5wV8r65mk"
-            let title = language == .zhCN || language == .system ? "上岸上岸何处是岸" : "YouTube"
+            let title = language == .zhTW ? "上岸上岸何處是岸" : "上岸上岸何处是岸"
             for label in ["\u{FFFC}", title] {
                 let match = try XCTUnwrap(related.string.range(of: label), language.rawValue)
                 let position = NSRange(match, in: related.string).location
@@ -217,40 +217,52 @@ extension HelpMarkdownParserTests {
         let previousLanguage = L10n.language
         defer { L10n.apply(previousLanguage) }
 
+        let original = ("我咽下一枚铁做的月亮", "许立志")
         for language in AppLanguage.allCases {
-            let (title, author): (String, String) = switch language {
-            case .system, .zhCN: ("我咽下一枚铁做的月亮", "许立志")
+            let localized: (String, String) = switch language {
+            case .system, .zhCN: original
             case .zhTW: ("我嚥下一枚鐵做的月亮", "許立志")
             case .ja: ("僕は鉄でできた月をひとつ呑み込んだ", "許立志")
-            case .ko: ("나는 쇠로 만든 달 하나를 삼켰다", "쉬리즈(許立志)")
-            case .en: ("I Swallowed a Moon Made of Iron", "Xu Lizhi (许立志)")
-            case .de: ("Ich schluckte einen Mond aus Eisen", "Xu Lizhi (许立志)")
-            case .fr: ("J’ai avalé une lune de fer", "Xu Lizhi (许立志)")
-            case .esMX: ("Me tragué una luna de hierro", "Xu Lizhi (许立志)")
-            case .ptBR: ("Engoli uma lua de ferro", "Xu Lizhi (许立志)")
-            case .ru: ("Я проглотил железную луну", "Сюй Личжи (许立志)")
-            case .uk: ("Я проковтнув залізний місяць", "Сюй Лічжи (许立志)")
+            case .ko: ("나는 쇠로 만든 달 하나를 삼켰다", "쉬리즈")
+            case .en: ("I Swallowed a Moon Made of Iron", "Xu Lizhi")
+            case .de: ("Ich schluckte einen Mond aus Eisen", "Xu Lizhi")
+            case .fr: ("J’ai avalé une lune de fer", "Xu Lizhi")
+            case .esMX: ("Me tragué una luna de hierro", "Xu Lizhi")
+            case .ptBR: ("Engoli uma lua de ferro", "Xu Lizhi")
+            case .ru: ("Я проглотил железную луну", "Сюй Личжи")
+            case .uk: ("Я проковтнув залізний місяць", "Сюй Лічжи")
             }
+            let isChineseGuide = language == .system || language == .zhCN || language == .zhTW
+            let expected = isChineseGuide ? [localized] : [original, localized]
             let poems = HelpMarkdownParser.parse(try loadGuide(language, includeSpecial: true)).filter {
                 if case .poem = $0.content { return true }
                 return false
             }
-            XCTAssertEqual(poems.count, 2, language.rawValue)
-            let moon = try XCTUnwrap(poems.last, language.rawValue)
-            guard case let .poem(text, attribution) = moon.content else { continue }
-            let lines = text.components(separatedBy: "\n")
-            XCTAssertEqual(lines.count, 10, language.rawValue)
-            XCTAssertFalse(lines.contains(""), language.rawValue)
-            XCTAssertEqual(lines.first?.lowercased(), title.lowercased(), language.rawValue)
-            let credit = attribution.components(separatedBy: "\n")
-            XCTAssertEqual(credit.count, 2, language.rawValue)
-            XCTAssertTrue(credit.first?.hasPrefix("—— \(author)") == true, language.rawValue)
-            XCTAssertTrue(credit.first?.contains(title) == true, language.rawValue)
-            XCTAssertTrue(credit.last?.contains("2013") == true, language.rawValue)
-            let index = HelpSearchIndex(blocks: [moon])
-            XCTAssertEqual(index.search(title).matches.map(\.part), [.body, .item(0)], language.rawValue)
-            XCTAssertEqual(index.search(author).matches.map(\.part), [.item(0)], language.rawValue)
-            XCTAssertEqual(index.search("2013").matches.map(\.part), [.item(0)], language.rawValue)
+            // 第一首是结局 1 的《西里西亚的纺织工人》。
+            let versions = Array(poems.dropFirst())
+            XCTAssertEqual(versions.count, expected.count, language.rawValue)
+            let index = HelpSearchIndex(blocks: versions)
+            for (moon, (title, author)) in zip(versions, expected) {
+                guard case let .poem(text, attribution) = moon.content else { continue }
+                let lines = text.components(separatedBy: "\n")
+                XCTAssertEqual(lines.count, 10, language.rawValue)
+                XCTAssertFalse(lines.contains(""), language.rawValue)
+                XCTAssertEqual(lines.first?.lowercased(), title.lowercased(), language.rawValue)
+                let credit = attribution.components(separatedBy: "\n")
+                XCTAssertEqual(credit.count, 2, language.rawValue)
+                XCTAssertTrue(credit.first?.hasPrefix("—— \(author)") == true, language.rawValue)
+                XCTAssertTrue(credit.first?.contains(title) == true, language.rawValue)
+                XCTAssertTrue(credit.last?.contains("2013") == true, language.rawValue)
+                let titleHits = index.search(title).matches
+                XCTAssertEqual(titleHits.map(\.blockID), [moon.id, moon.id], language.rawValue)
+                XCTAssertEqual(titleHits.map(\.part), [.body, .item(0)], language.rawValue)
+                let authorHits = index.search(author).matches
+                XCTAssertEqual(authorHits.map(\.blockID), [moon.id], language.rawValue)
+                XCTAssertEqual(authorHits.map(\.part), [.item(0)], language.rawValue)
+            }
+            let dates = index.search("2013").matches
+            XCTAssertEqual(dates.map(\.blockID), versions.map(\.id), language.rawValue)
+            XCTAssertTrue(dates.allSatisfy { $0.part == .item(0) }, language.rawValue)
         }
     }
 
@@ -339,7 +351,9 @@ extension HelpMarkdownParserTests {
             if language == .zhCN || language == .system {
                 XCTAssertEqual(lines.first, "一场雨的错觉，抵不过无法交换的感知边界。", language.rawValue)
             }
-            let afterImage = endingFourBody.dropFirst(5).dropLast()
+            let isChineseGuide = language == .system || language == .zhCN || language == .zhTW
+            let poems = endingFourBody.suffix(isChineseGuide ? 1 : 2)
+            let afterImage = endingFourBody.dropFirst(5).dropLast(poems.count)
             for (paragraphs, count) in [
                 (endingTwoBody.dropLast(), 3), (endingThreeBody.dropLast(), 6), (endingFourBody.prefix(4), 4)
             ] {
@@ -356,7 +370,8 @@ extension HelpMarkdownParserTests {
                   case let .newsprint(paragraphs) = clipping.content,
                   let transition = afterImage.last, transition.paragraphEffect == .poemIntro,
                   case let .paragraph(line) = transition.content,
-                  case let .poem(text, attribution)? = endingFourBody.last?.content else {
+                  case let .poem(text, attribution)? = poems.first?.content,
+                  case .poem? = poems.last?.content else {
                 XCTFail("Expected the illustration, commentary and centered lead-in before the poem in ending 4: \(language.rawValue)")
                 continue
             }
@@ -369,6 +384,8 @@ extension HelpMarkdownParserTests {
             XCTAssertEqual(HelpInlineText.parse(line).string, line, language.rawValue)
             if language == .zhCN || language == .system {
                 XCTAssertEqual(line, "从挂在脖子上的电子镣铐，\n到咽进身体里的工业螺丝。", language.rawValue)
+            }
+            if language != .zhTW {
                 XCTAssertEqual(text, """
                 我咽下一枚铁做的月亮
                 他们把它叫做螺丝
@@ -394,11 +411,19 @@ extension HelpMarkdownParserTests {
             let viewingIcon = try XCTUnwrap(viewing.string.range(of: "{icon:bilibili}"), language.rawValue)
             let viewingURL = viewing.attribute(.link, at: NSRange(viewingIcon, in: viewing.string).location, effectiveRange: nil) as? URL
             XCTAssertEqual(viewingURL?.absoluteString, "https://www.bilibili.com/video/BV1Rd2FzoEik", language.rawValue)
+            let viewingTitle = language == .zhTW
+                ? "【125期】日本養老文字遊戲，訓練慘劇瞞報，二手消費走熱，員工識別證全程監控"
+                : "【125期】日本养老文字游戏，训练惨剧瞒报，二手消费走热，工牌全程监控"
+            XCTAssertTrue(viewing.string.contains(viewingTitle), language.rawValue)
             XCTAssertEqual(illustration.footnoteGroups.count, 4, language.rawValue)
             let source = HelpInlineText.parse(try XCTUnwrap(illustration.footnoteGroups.last, language.rawValue))
             let icon = try XCTUnwrap(source.string.range(of: "{icon:bilibili}"), language.rawValue)
             let url = source.attribute(.link, at: NSRange(icon, in: source.string).location, effectiveRange: nil) as? URL
             XCTAssertEqual(url?.absoluteString, "https://www.bilibili.com/video/BV1STUfzpEX4", language.rawValue)
+            let sourceTitle = language == .zhTW
+                ? "橫店三十年：十萬路人甲、半個影視圈，與一座小鎮的浮沉【浪潮】"
+                : "横店三十年：十万路人甲、半个影视圈，与一座小镇的浮沉【浪潮】"
+            XCTAssertTrue(source.string.contains(sourceTitle), language.rawValue)
             if language == .zhCN || language == .system {
                 XCTAssertTrue(figureCaption.contains("落到普通人身上\(HelpInlineText.footnoteIcon)，是明天还有没有活干。"))
                 let index = HelpSearchIndex(blocks: [illustration])
@@ -429,7 +454,15 @@ extension HelpMarkdownParserTests {
         text.enumerateAttribute(.attachment, in: NSRange(location: 0, length: text.length)) { value, range, _ in
             if value is NSTextAttachment { icons.append(range.location) }
         }
-        let videos = ["https://www.youtube.com/watch?v=vt-DQsFtYeY", "https://www.youtube.com/watch?v=4QO1Io4IrOE"]
+        // BBC 中文原题为繁体，仅简体版和默认回退版转换为简体。
+        let sovietTitle = language == .zhTW ? "《蘇聯解體前的七大信號》" : "《苏联解体前的七大信号》"
+        let bbcTitle = language == .zhCN || language == .system
+            ? "《“上岸”：千万中国毕业生求职记 揭开国企招聘骗局》"
+            : "《「上岸」：千萬中國畢業生求職記 揭開國企招聘騙局》"
+        let videos = [
+            (title: sovietTitle, url: "https://www.youtube.com/watch?v=vt-DQsFtYeY"),
+            (title: bbcTitle, url: "https://www.youtube.com/watch?v=4QO1Io4IrOE")
+        ]
         XCTAssertEqual(icons.count, videos.count, language.rawValue)
         for (index, offset) in icons.enumerated() where index < videos.count {
             let attachment = try XCTUnwrap(text.attribute(.attachment, at: offset, effectiveRange: nil) as? NSTextAttachment)
@@ -437,8 +470,12 @@ extension HelpMarkdownParserTests {
             XCTAssertFalse(image.isTemplate, language.rawValue)
             let expectedAspect: CGFloat = index == 0 ? 256.0 / 180 : 400.0 / 300
             XCTAssertEqual(image.size.width / image.size.height, expectedAspect, accuracy: 0.05, language.rawValue)
-            let link = text.attribute(.link, at: offset, effectiveRange: nil) as? URL
-            XCTAssertEqual(link?.absoluteString, videos[index], language.rawValue)
+            let video = videos[index]
+            let titleRange = try XCTUnwrap(text.string.range(of: video.title), language.rawValue)
+            for position in [offset, NSRange(titleRange, in: text.string).location] {
+                let link = text.attribute(.link, at: position, effectiveRange: nil) as? URL
+                XCTAssertEqual(link?.absoluteString, video.url, language.rawValue)
+            }
         }
     }
 }

@@ -230,19 +230,29 @@ Dans la barre d’outils en haut de la fenêtre, cliquez sur {icon:cyber-eye} **
 
 **Navigation**
 
-- {sf:puzzlepiece.extension} Dépendances　·　{sf:externaldrive} Périphériques NTFS
-- {sf:questionmark.circle} Aide　·　{sf:gearshape} Réglages
+<!-- icon-grid -->
+- {sf:puzzlepiece.extension} Dépendances
+- {sf:externaldrive} Périphériques NTFS
+- {sf:questionmark.circle} Aide
+- {sf:gearshape} Réglages
 
 **Barre de titre**
 
-- {sf:cup.and.saucer.fill} Modes de gestion de la veille
-- {sf:lock.shield} Protection de l’état (appui long ou glissement)
-- {sf:power} Quitter　·　{sf:heart.fill} Soutien
-- {icon:cyber-eye} Œil cybernétique　·　{sf:info.circle} À propos
-- {sf:sun.max.fill} Apparence claire　·　{sf:moon.fill} Apparence sombre
+<!-- icon-grid -->
+- {sf:cup.and.saucer.fill} Blocage de la veille
+- {sf:lock.shield} Protection de l’état
+- {sf:power} Quitter
+- {sf:heart.fill} Soutien
+- {icon:cyber-eye} Œil cybernétique
+- {sf:info.circle} À propos
+- {sf:sun.max.fill} Apparence claire
+- {sf:moon.fill} Apparence sombre
+
+Cliquez sur la tasse pour faire défiler les modes de blocage de la veille. Pour activer ou désactiver la protection de l’état, faites un appui long sur le bouclier ou faites-le glisser.
 
 **Pastille d’état** : le petit indicateur à côté du titre.
 
+<!-- status-legend -->
 - {sf:circle.fill:green} Vert : tous les volumes montés en lecture et écriture
 - {sf:circle.fill:orange} Orange : tous les volumes montés en lecture seule
 - {sf:circle.fill:gray} Gris : rien n’est monté (aucun volume NTFS reconnu ou tous démontés)
@@ -252,10 +262,15 @@ Plusieurs états apparaissent en segments de largeur égale de gauche à droite 
 
 **Actions sur les périphériques**
 
-- {sf:arrow.clockwise} Actualiser　·　{sf:externaldrive} Monter
-- {sf:pencil} Lecture et écriture　·　{sf:eye} Rétablir la lecture seule
-- {sf:eject} Démonter le volume　·　{sf:externaldrive.badge.xmark} Éjecter tout le périphérique
-- {sf:wrench.and.screwdriver} Réparer　·　{sf:character.cursor.ibeam} Renommer
+<!-- icon-grid -->
+- {sf:arrow.clockwise} Actualiser
+- {sf:externaldrive} Monter
+- {sf:pencil} Lecture et écriture
+- {sf:eye} Rétablir la lecture seule
+- {sf:eject} Démonter le volume
+- {sf:externaldrive.badge.xmark} Éjecter tout le périphérique
+- {sf:wrench.and.screwdriver} Réparer
+- {sf:character.cursor.ibeam} Renommer
 - {sf:internaldrive} Formater tout le disque
 
 Chaque icône d’action a un libellé. L’icône du disque et le libellé d’état sur chaque fiche sont verts en lecture et écriture, orange en lecture seule et gris si le volume n’est pas monté.

@@ -233,17 +233,29 @@ Nigate 卷宗卡片上的可用空間，指的是**這個卷宗還能存放多�
 
 **頁面導覽**
 
-- {sf:puzzlepiece.extension} 相依項目　·　{sf:externaldrive} NTFS 裝置
-- {sf:questionmark.circle} 說明手冊　·　{sf:gearshape} 設定
+<!-- icon-grid -->
+- {sf:puzzlepiece.extension} 相依項目
+- {sf:externaldrive} NTFS 裝置
+- {sf:questionmark.circle} 說明手冊
+- {sf:gearshape} 設定
 
 **標題列**
 
-- {sf:cup.and.saucer.fill} 切換防止休眠　·　{sf:lock.shield} 長按或滑動切換狀態保護
-- {sf:power} 結束　·　{sf:heart.fill} 支持　·　{icon:cyber-eye} 賽博義眼
-- {sf:info.circle} 關於　·　{sf:sun.max.fill} 淺色外觀　·　{sf:moon.fill} 深色外觀
+<!-- icon-grid -->
+- {sf:cup.and.saucer.fill} 防止休眠
+- {sf:lock.shield} 狀態保護
+- {sf:power} 結束
+- {sf:heart.fill} 支持
+- {icon:cyber-eye} 賽博義眼
+- {sf:info.circle} 關於
+- {sf:sun.max.fill} 淺色外觀
+- {sf:moon.fill} 深色外觀
 
-**狀態圓點**：標題列標題旁的小圓點。
+按一下杯子圖示，依序切換防止休眠模式。長按或滑動盾牌圖示，開啟或關閉狀態保護。
 
+**狀態圓點**：標題列中標題旁的小圓點。
+
+<!-- status-legend -->
 - {sf:circle.fill:green} 綠：已掛載卷宗都是讀寫
 - {sf:circle.fill:orange} 橙：已掛載卷宗都是唯讀
 - {sf:circle.fill:gray} 灰：沒有已掛載卷宗（尚未辨識到 NTFS 卷宗，或已全部卸載）
@@ -253,9 +265,16 @@ Nigate 卷宗卡片上的可用空間，指的是**這個卷宗還能存放多�
 
 **卡片操作**
 
-- {sf:arrow.clockwise} 重新整理　·　{sf:externaldrive} 掛載　·　{sf:pencil} 讀寫
-- {sf:eye} 還原為唯讀　·　{sf:eject} 卸載卷宗　·　{sf:externaldrive.badge.xmark} 推出整個裝置
-- {sf:wrench.and.screwdriver} 修復　·　{sf:character.cursor.ibeam} 重新命名　·　{sf:internaldrive} 格式化整顆磁碟
+<!-- icon-grid -->
+- {sf:arrow.clockwise} 重新整理
+- {sf:externaldrive} 掛載
+- {sf:pencil} 讀寫
+- {sf:eye} 還原為唯讀
+- {sf:eject} 卸載卷宗
+- {sf:externaldrive.badge.xmark} 推出整個裝置
+- {sf:wrench.and.screwdriver} 修復
+- {sf:character.cursor.ibeam} 重新命名
+- {sf:internaldrive} 格式化整顆磁碟
 
 操作圖示旁都有文字。卡上的磁碟圖示和狀態標籤：綠色讀寫、橙色唯讀、灰色已卸載。
 

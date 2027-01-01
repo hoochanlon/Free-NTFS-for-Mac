@@ -233,18 +233,29 @@ Western Digital（WD）は製品シリーズを色で区別しています。Nig
 
 **画面切り替え**
 
-- {sf:puzzlepiece.extension} 依存関係　·　{sf:externaldrive} NTFS デバイス
-- {sf:questionmark.circle} ヘルプ　·　{sf:gearshape} 設定
+<!-- icon-grid -->
+- {sf:puzzlepiece.extension} 依存関係
+- {sf:externaldrive} NTFS デバイス
+- {sf:questionmark.circle} ヘルプ
+- {sf:gearshape} 設定
 
 **タイトルバー**
 
-- {sf:cup.and.saucer.fill} スリープ防止の切り替え　·　{sf:lock.shield} 長押しまたはスライドで状態保護を切り替え
-- {sf:power} 終了　·　{sf:heart.fill} サポート
-- {icon:cyber-eye} サイバー義眼　·　{sf:info.circle} このアプリについて
-- {sf:sun.max.fill} ライト外観　·　{sf:moon.fill} ダーク外観
+<!-- icon-grid -->
+- {sf:cup.and.saucer.fill} スリープ防止
+- {sf:lock.shield} 状態保護
+- {sf:power} 終了
+- {sf:heart.fill} サポート
+- {icon:cyber-eye} サイバー義眼
+- {sf:info.circle} このアプリについて
+- {sf:sun.max.fill} ライト外観
+- {sf:moon.fill} ダーク外観
+
+「スリープ防止」をクリックするたびにモードが順に切り替わります。「状態保護」を長押しまたはスライドすると、保護のオンとオフが切り替わります。
 
 **状態ランプ**：タイトル横の小さな丸です。
 
+<!-- status-legend -->
 - {sf:circle.fill:green} 緑：マウント済みがすべて読み書き
 - {sf:circle.fill:orange} オレンジ：マウント済みがすべて読み取り専用
 - {sf:circle.fill:gray} グレー：マウント済みがない（未認識、またはすべてアンマウント済み）
@@ -254,10 +265,16 @@ Western Digital（WD）は製品シリーズを色で区別しています。Nig
 
 **デバイス操作**
 
-- {sf:arrow.clockwise} 更新　·　{sf:externaldrive} マウント
-- {sf:pencil} 読み書き　·　{sf:eye} 読み取り専用へ戻す
-- {sf:eject} ボリュームをアンマウント　·　{sf:externaldrive.badge.xmark} デバイス全体を取り出す
-- {sf:wrench.and.screwdriver} 修復　·　{sf:character.cursor.ibeam} 名前変更　·　{sf:internaldrive} ディスク全体をフォーマット
+<!-- icon-grid -->
+- {sf:arrow.clockwise} 更新
+- {sf:externaldrive} マウント
+- {sf:pencil} 読み書き
+- {sf:eye} 読み取り専用へ戻す
+- {sf:eject} ボリュームをアンマウント
+- {sf:externaldrive.badge.xmark} デバイス全体を取り出す
+- {sf:wrench.and.screwdriver} 修復
+- {sf:character.cursor.ibeam} 名前変更
+- {sf:internaldrive} ディスク全体をフォーマット
 
 各アイコンの横に操作名があります。カードのドライブアイコンと状態ラベルは、緑が読み書き、オレンジが読み取り専用、グレーがアンマウント済みです。
 

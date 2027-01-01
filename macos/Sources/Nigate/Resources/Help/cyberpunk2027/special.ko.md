@@ -34,7 +34,7 @@
 >
 > 난 너희들의 절친, 도시의 떠돌이이자 지하철에서 고물을 줍는 무법자, 그리고 한 명의 엣지러너, 홍길동이야. 자, 꿈을 좇는 이 도시에서 나와 함께 새로운 하루를 시작해 보자고!”
 <figcaption>신호 출처: [{icon:bilibili} 小资历频道 · Bilibili ↗](https://www.bilibili.com/video/BV1JkCez9EVN/)<br>방송 대본은 원본 영상에서 인용했으며 진행자의 자기소개만 수정했습니다.</figcaption>
-<figcaption>관련 영상: [{icon:youtube-1} 뭍은 어디에 있는가 · YouTube ↗](https://www.youtube.com/watch?v=AT5wV8r65mk)</figcaption>
+<figcaption>관련 영상: [{icon:youtube-1} 上岸上岸何处是岸 · YouTube ↗](https://www.youtube.com/watch?v=AT5wV8r65mk)</figcaption>
 
 #### 사무라이: 한냐 가면과 거리의 분노 <!-- toc: 사무라이 -->
 
@@ -283,7 +283,7 @@
 
 <!-- shatter: 선보입니다 | 꿈 | 산산이 부서지는 | 신기루의 | 도시 -->
 꿈이 산산이 부서지는 신기루의 도시를 선보입니다
-<figcaption>예고편에서 스쳐 지나간 말들이 여기서는 무게를 얻는다. ‘산산이 부서지는’이라는 말이 ‘꿈’을 내리쳐 산산조각 낸다.<br>{sf:film} 영감을 준 영상: [{icon:bilibili} 〈사이버펑크 2077〉 업데이트 2.5 | 출시 트레일러 · Bilibili ↗](https://www.bilibili.com/video/BV19Rn26CEYa)</figcaption>
+<figcaption>예고편에서 스쳐 지나간 말들이 여기서는 무게를 얻는다. ‘산산이 부서지는’이라는 말이 ‘꿈’을 내리쳐 산산조각 낸다.<br>{sf:film} 영감을 준 영상: [{icon:bilibili} 《赛博朋克 2077》版本更新 2.5｜发布预告片 · Bilibili ↗](https://www.bilibili.com/video/BV19Rn26CEYa)</figcaption>
 
 ### 모던 타임즈와 사이버펑크
 
@@ -323,6 +323,7 @@ K는 가상 연인 조이를 막 잃었다. 거대한 홀로그램 광고 속 �
 ![](cyberpunk2027/figures/david/life-08.jpg)
 <img src="cyberpunk2027/figures/david/life-09.jpg" alt="" data-preview-note="이런 홍보 광고를 만들 수 있다는 사실만으로도 문제가 얼마나 심각한지 알 수 있다. 그들은 국민이 겪는 어려움과 고통을 전혀 생각하지 않았다. 정작 문제는 그들의 눈에 이미 국민이 보이지 않는다는 것이다…" />
 <figcaption>글과 이미지의 출처[^david-grid]</figcaption>
+<figcaption>{sf:film} 관련 영상: [{icon:bilibili} 它不是游戏的附庸，而是自己的答案。万字解说《赛博朋克：边缘行者》第一季 ↗](https://www.bilibili.com/video/BV1Pgk4zzE6x)</figcaption>
 
 [^david-grid]: 애니메이션 장면은 모두 〈사이버펑크: 엣지러너〉에서 캡처했습니다.
 
@@ -465,7 +466,7 @@ AI는 현실과 동떨어진 곳에 둥둥 떠 있는 존재가 아니다. 한 �
 날이 채 밝기도 전에 인력시장 어귀는 그날 일하고 그날 품삯을 받을 일거리를 기다리며 쪼그려 앉은 사람들로 발 디딜 틈이 없다. 정작 걸음을 멈추고 푸념을 늘어놓는 이는 없다. 빨간불이 파란불로 바뀐다. 자동차의 물결과 희끗희끗한 머리들에 보이지 않는 태엽이 다시 팽팽히 감긴다. 저마다 도시의 틈새를 누비며 또 하나의 내일을 향해 내달린다. 알고리즘과 청구서가 이미 값을 매겨 놓은 내일을 향해.
 
 <img src="cyberpunk2027/figures/endings/bright-future.jpg" alt="우리 모두에게는 밝은 미래가 있다" />
-<figcaption>시대의 부침은 역사책에 산업의 흥망으로 기록되지만, 평범한 사람들에게는[^hengdian] 내일도 일거리가 있느냐 없느냐의 문제다.<br>이 이미지는 해당 엔딩의 내용을 바탕으로 Gemini가 생성했습니다.<br>{sf:film} 관련 영상: [{icon:bilibili} 일본의 노후를 둘러싼 말장난, 사원증을 통한 상시 감시 등 · Bilibili ↗](https://www.bilibili.com/video/BV1Rd2FzoEik)</figcaption>
+<figcaption>시대의 부침은 역사책에 산업의 흥망으로 기록되지만, 평범한 사람들에게는[^hengdian] 내일도 일거리가 있느냐 없느냐의 문제다.<br>이 이미지는 해당 엔딩의 내용을 바탕으로 Gemini가 생성했습니다.<br>{sf:film} 관련 영상: [{icon:bilibili} 【125期】日本养老文字游戏，训练惨剧瞒报，二手消费走热，工牌全程监控 · Bilibili ↗](https://www.bilibili.com/video/BV1Rd2FzoEik)</figcaption>
 
 <!-- commentary -->
 ‘노년’의 정의는 얼마든지 바뀔 수 있고 연금 보험료를 다 내는 날도 자꾸만 뒤로 밀린다. 많은 이에게 연금을 받는 날은 좀처럼 지켜지지 않는 약속처럼 느껴진다. 한편 스마트 사원증은 ‘직원의 안전을 지킨다’는 명목으로 끊임없는 감시를 빈틈없는 배려로 포장하고 있다.
@@ -482,7 +483,22 @@ AI는 현실과 동떨어진 곳에 둥둥 떠 있는 존재가 아니다. 한 �
 
     이 마을의 촬영장 안팎에서는 엑스트라와 장인, 마을 주민, 작은 가게 주인 등 십수만 명이 촬영팀에 생계를 의지한다. 숏폼 드라마 시장이 변하고 AI의 여파가 실사 촬영에까지 미치면서 일하러 나오라는 연락도, 손에 쥐는 돈도 들쑥날쑥해졌다. 헝뎬과 이곳 사람들은 다시 한번 새로운 살길을 찾아야 하는 기로에 섰다.
 
-    [{icon:bilibili} 헝뎬의 30년: 엑스트라 10만 명, 영화·방송계의 절반, 그리고 작은 마을의 부침 ↗](https://www.bilibili.com/video/BV1STUfzpEX4)
+    [{icon:bilibili} 横店三十年：十万路人甲、半个影视圈，与一座小镇的浮沉【浪潮】 ↗](https://www.bilibili.com/video/BV1STUfzpEX4)
+
+> [!POEM]
+> 我咽下一枚铁做的月亮
+> 他们把它叫做螺丝
+> 我咽下这工业的废水，失业的订单
+> 那些低于机台的青春早早夭亡
+> 我咽下奔波，咽下流离失所
+> 咽下人行天桥，咽下长满水锈的生活
+> 我再咽不下了
+> 所有我曾经咽下的
+> 现在都从喉咙汹涌而出
+> 在祖国的领土上铺成一首耻辱的诗
+>
+> —— 许立志 《我咽下一枚铁做的月亮》
+> 写于2013年12月19日
 
 > [!POEM]
 > 나는 쇠로 만든 달 하나를 삼켰다
@@ -496,12 +512,12 @@ AI는 현실과 동떨어진 곳에 둥둥 떠 있는 존재가 아니다. 한 �
 > 이제 목구멍에서 거세게 쏟아져 나와
 > 조국의 땅 위에 펼쳐져 치욕의 시 한 편이 된다
 >
-> —— 쉬리즈(許立志) 〈나는 쇠로 만든 달 하나를 삼켰다〉
+> —— 쉬리즈 〈나는 쇠로 만든 달 하나를 삼켰다〉
 > 2013년 12월 19일 작
 
 ### 엔딩 5: 소련, 일상의 균열에서 제국의 해체까지
 
-이 결말에는 [{icon:youtube-1} 〈소련 해체 전의 일곱 가지 징후〉 ↗](https://www.youtube.com/watch?v=vt-DQsFtYeY)를 보고 느낀 점을 담았다. 글을 쓰면서 BBC 뉴스 중문판의 보도 [{icon:bbc-news} 〈‘상안(上岸)’: 중국 대졸자 천만 명의 구직기〉 ↗](https://www.youtube.com/watch?v=4QO1Io4IrOE)에서도 영감을 얻었다.
+이 결말에는 [{icon:youtube-1} 《苏联解体前的七大信号》 ↗](https://www.youtube.com/watch?v=vt-DQsFtYeY)를 보고 느낀 점을 담았다. 글을 쓰면서 BBC 뉴스 중문판의 보도 [{icon:bbc-news} 《「上岸」：千萬中國畢業生求職記 揭開國企招聘騙局》 ↗](https://www.youtube.com/watch?v=4QO1Io4IrOE)에서도 영감을 얻었다.
 
 앞선 결말의 제목인 “우리 모두에게는 밝은 미래가 있다”를 다시 읽다가 ‘우리’라는 말에서 잠시 멈췄다. 빵을 사려고 줄을 선 사람도, 이력서를 내고 연락을 기다리는 사람도 이 말을 들으면 자기 이야기라고 느낄까?
 

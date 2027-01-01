@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light" data-layout="grouped">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nigate · 图标说明排版预览</title>
+<style>
+  :root {
+    color-scheme: light;
+    --desk: #e8ecf2; --paper: #fff; --bar: #ededee; --side: #f6f6f7;
+    --ink: #242426; --sub: #606269; --line: #0000001c; --group: #00000008;
+    --accent: #006bda; --selected: #007aff1a; --track: #202a3c12; --thumb: white;
+    --green: #34c759; --orange: #ff9500; --gray: #8e8e93; --red: #ff3b30;
+  }
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --desk: #13161c; --paper: #1e1e1e; --bar: #303032; --side: #262628;
+    --ink: #f2f2f4; --sub: #b4b5bd; --line: #ffffff20; --group: #ffffff0d;
+    --accent: #6ab4ff; --selected: #0a84ff33; --track: #ffffff12; --thumb: #45474d;
+    --green: #30d158; --orange: #ff9f0a; --gray: #98989d; --red: #ff453a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; height: 100vh; height: 100dvh; padding: 0 20px 22px;
+    background: var(--desk); color: var(--ink); accent-color: #087ef8;
+    font: 14px/1.55 -apple-system, BlinkMacSystemFont, 'PingFang SC', system-ui, sans-serif;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  button, select, input { color: inherit; font: inherit; margin: 0; cursor: pointer; }
+  button { border: 0; padding: 0; background: none; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8;
+    stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .solid { fill: currentColor; stroke: none; }
+  .controls, .window { width: min(100%, 1024px); }
+  .controls, .segments, .segments button, .bar, .sizing, .right {
+    display: flex; align-items: center; gap: 8px;
+  }
+  .controls { padding: 17px 0; justify-content: space-between; font-size: 13px; }
+  .controls strong { font-size: 16px; font-weight: 600; }
+  .segments { gap: 2px; padding: 3px; border-radius: 10px; background: var(--track); }
+  .segments button, select { height: 30px; border-radius: 7px; }
+  .segments button { color: var(--sub); padding: 0 11px; justify-content: center; white-space: nowrap; }
+  .segments button:hover { color: var(--ink); }
+  .segments button[aria-pressed="true"] {
+    color: var(--accent); background: var(--thumb); font-weight: 600;
+    box-shadow: 0 1px 3px #0002, 0 0 0 .5px #0001;
+  }
+  .segments svg { width: 16px; height: 16px; }
+  #theme button { width: 35px; padding: 0; }
+  select { padding: 0 5px; border: 1px solid var(--line); background: var(--thumb); }
+  .window {
+    display: flex; flex-direction: column; min-height: 0; flex: 1; overflow: hidden;
+    background: var(--paper); border-radius: 14px; border: 1px solid var(--line);
+    box-shadow: 0 16px 42px -16px #1824393b, 0 2px 5px #18243912;
+  }
+  .bar { height: 49px; flex: none; padding: 0 18px; background: var(--bar); border-bottom: 1px solid var(--line); }
+  .lights { width: 12px; height: 12px; border-radius: 50%; margin-right: 51px; flex: none;
+    background: #ff5f57; box-shadow: 20px 0 #febc2e, 40px 0 #28c840; }
+  #sidebar { width: 28px; height: 28px; color: var(--sub); }
+  #sidebar svg { width: 21px; height: 21px; vertical-align: middle; }
+  #sidebar[aria-expanded="true"] { color: var(--accent); }
+  .bar strong { font-weight: 600; font-size: 17px; }
+  .sizing { margin-left: auto; font-size: 12px; color: var(--sub); white-space: nowrap; }
+  input { width: clamp(76px, 13vw, 140px); }
+  output { min-width: 45px; font-variant-numeric: tabular-nums; }
+  .viewport { display: flex; min-height: 0; flex: 1; }
+  nav { width: 236px; flex: none; padding: 15px 8px; background: var(--side);
+    overflow: auto; border-right: 1px solid var(--line); font-size: 13px; }
+  nav strong { display: block; margin: 4px 10px 10px; font-weight: 600; }
+  nav button { display: flex; gap: 8px; align-items: center; text-align: left; width: 100%;
+    min-height: 32px; padding: 6px 10px 6px 28px; border-radius: 7px; }
+  nav button:first-of-type { padding-left: 10px; }
+  nav button:hover { background: var(--track); }
+  nav button[aria-current="location"] { background: var(--selected); color: var(--accent); font-weight: 600; }
+  main { min-width: 0; flex: 1; overflow-y: auto; overflow-wrap: anywhere; }
+  #page { margin: 24px 34px 36px; }
+  article { width: 100%; max-width: 740px; margin: auto; }
+  h1, h2, ul, p, dl, dd { margin: 0; }
+  h1 { font-size: 18px; line-height: 1.4; }
+  h2 { font-size: inherit; margin-bottom: 9px; }
+  section { margin-top: 21px; }
+  section:first-of-type { margin-top: 16px; }
+  p { margin-top: 9px; color: var(--sub); }
+  ul { display: grid; grid-template-columns: repeat(var(--columns, 1), minmax(0, 1fr));
+    gap: 13px 18px; list-style: none; padding: 3px 0; }
+  li { display: flex; gap: 8px; align-items: center; line-height: 21px; }
+  li span { min-width: 0; }
+  .icon { display: grid; place-items: center; width: 20px; height: 20px; flex: none; }
+  .icon img { width: 18px; height: 18px; }
+  [data-theme="dark"] .icon img { filter: invert(1); }
+  [data-layout="grouped"] ul { background: var(--group); border-radius: 10px; padding: 14px 16px; }
+  [data-layout="stacked"] ul { row-gap: 22px; padding: 8px 0; }
+  [data-layout="stacked"] li { flex-direction: column; text-align: center; gap: 6px; }
+  [data-layout="stacked"] .icon { width: 28px; height: 28px; }
+  [data-layout="stacked"] .icon > * { width: 25px; height: 25px; }
+  #status h2 span { font-weight: 400; color: var(--sub); margin-left: 10px; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 9px 16px; padding: 3px 0; }
+  dt { display: flex; gap: 8px; align-items: baseline; font-weight: 500; }
+  dt::before { content: ''; width: 12px; height: 12px; border-radius: 50%;
+    margin: 0 4px; align-self: flex-start; margin-top: 5px; background: var(--dot); }
+  #measure { position: fixed; visibility: hidden; white-space: nowrap; width: max-content; }
+  @media (max-width: 920px) { .controls strong { display: none; } }
+  @media (max-width: 680px) {
+    body { padding: 0 8px 8px; }
+    .controls { padding: 10px 0; flex-wrap: wrap; justify-content: center; }
+    .segments button { padding: 0 8px; gap: 4px; }
+    .lights, #sidebar, #layouts svg { display: none; }
+    .bar { padding: 0 12px; }
+    .bar strong { font-size: 14px; }
+    #page { margin: 18px 16px 28px; }
+    dl { column-gap: 10px; }
+    #status h2 span { display: block; margin: 4px 0; }
+  }
+  @media (max-width: 410px) {
+    .sizing > span { display: none; }
+    .sizing input { width: 65px; }
+    .bar { flex-wrap: wrap; height: auto; padding-block: 10px; }
+  }
+</style>
+</head>
+<body>
+<!-- 浏览器中的矢量示意；原生手册使用 SF Symbols 和 cyber-eye.svg。 -->
+<svg aria-hidden="true" style="position:absolute;width:0;height:0">
+  <defs>
+    <g id="puzzle"><path d="M4 3h12q2 0 2 2v4a3.5 3.5 0 1 1 0 6v4q0 2-2 2H4q-2 0-2-2v-4a3.5 3.5 0 1 0 0-6V5q0-2 2-2Z"/></g>
+    <g id="drive"><path d="M2 14 5.6 6Q6 5 8 5h8q2 0 2.4 1L22 14"/><rect x="1.5" y="12" width="21" height="7" rx="3"/><circle class="solid" cx="18.5" cy="15.5" r="1.1"/></g>
+    <g id="help"><circle cx="12" cy="12" r="9.4"/><path d="M9.4 9.3c0-3.5 5.5-3.6 5.5-.4 0 2.4-2.9 2.4-2.9 4.4"/><circle class="solid" cx="12" cy="16.6" r="1.1"/></g>
+    <g id="gear"><path d="M10 2h4l.6 2.4 1.6.7 2.2-1.2 2.5 2.7-1.1 2.1.7 1.7 2 .6v3l-2.2.6-.8 1.6 1.1 2-2.5 2.6-2-1.2-1.7.7L14 22h-4l-.6-2-1.8-.7-2 1.1-2.5-2.6 1.1-2.1-.7-1.6-2.1-.6v-3.4l2.2-.6.8-1.7-1-2 2.5-2.4 2 1.1 1.6-.6Z" stroke-width="1.6"/><circle cx="12" cy="12" r="3.4"/></g>
+    <g id="cup"><ellipse cx="10.5" cy="6.8" rx="7.5" ry="2.8"/><path class="solid" d="M2 7c0 6 1.9 10 8.5 10S19 13 19 7l-3 2-5.5 1-5-1Z"/><path d="M18 8c6-2 6 5-.5 5M2 16q7 6 19 0" stroke-width="2.4"/></g>
+    <g id="shield"><path d="M12 2 4 5v7q0 6 8 10 8-4 8-10V5Z"/><rect class="solid" x="8.5" y="10" width="7" height="6" rx="1"/><path d="M10 10V9a2 2 0 0 1 4 0v1"/></g>
+    <g id="power"><path d="M12 2v10M6 5.5a9 9 0 1 0 12 0"/></g>
+    <g id="heart"><path class="solid" d="M12 21S1 14 1 8.1C1 2 8 .4 12 5.7 16 .4 23 2 23 8.1 23 14 12 21 12 21Z"/></g>
+    <g id="info"><circle cx="12" cy="12" r="9.4"/><path d="M10.5 11H12v6m-1.5 0h3"/><circle class="solid" cx="12" cy="7.4" r="1.15"/></g>
+    <g id="sun"><circle class="solid" cx="12" cy="12" r="5.4"/><path d="M12 1.5V4m0 16v2.5M1.5 12H4m16 0h2.5M4.5 4.5l1.8 1.8m11.4 11.4 1.8 1.8m-15 0 1.8-1.8M17.7 6.3l1.8-1.8"/></g>
+    <g id="moon"><path class="solid" d="M9 2A10.2 10.2 0 1 0 22 15 10.4 10.4 0 0 1 9 2Z"/></g>
+    <g id="refresh"><path d="M16 6a8 8 0 1 0 4 8M12 2l4 4-4 4"/></g>
+    <g id="pencil"><path class="solid" d="M3 21l1.1-4.4L17 3.7 20.3 7 7.4 19.9Zm15-18 1-1q.8-.8 1.7.1l1.2 1.2q.9.9.1 1.7l-1 1Z"/></g>
+    <g id="eye"><path d="M1 12Q12-4 23 12 12 28 1 12Z"/><circle cx="12" cy="12" r="4.2"/><circle class="solid" cx="12" cy="12" r="2"/></g>
+    <g id="eject"><path d="M3 13 12 3 21 13ZM3 17h18v4H3z"/></g>
+    <g id="remove"><use href="#drive" transform="translate(2,-1) scale(.92)"/><circle class="solid" cx="6" cy="17" r="5.8"/><path d="m4 15 4 4m0-4-4 4" style="stroke:var(--paper)"/></g>
+    <g id="repair" stroke-width="1.6"><path d="m9 12-6.4 6.4a2 2 0 0 0 3 3L12 15m3-3 1.5-1.5a5.3 5.3 0 0 0 5.2-7L18 7l-2-2 3.3-3a5.3 5.3 0 0 0-6.6 5.6L12 9M3 2l4 2 1 3 7 7 1.8-.6 4.7 4.7a2.5 2.5 0 0 1-3.5 3.5l-4.7-4.7.6-1.8L6.8 8 4 7 2 3Z"/></g>
+    <g id="rename"><path d="M14 3q3-1 4 1 1-2 4-1M14 21q3 1 4-1 1 2 4 1M18 4v16M7 5v1M2 10V7h11v3M5 11h6l-3 3v4H6m-4-4h12" stroke-width="1.6"/></g>
+    <g id="format"><path d="m1.5 15 4-8q.6-1.5 2-1.5h9q1.4 0 2 1.5l4 8M2 16a3 3 0 0 1 3-3h14a3 3 0 0 1 0 6H5a3 3 0 0 1-3-3ZM9 16h.2m3 0h.2m3 0h.2m3 0h.2"/></g>
+  </defs>
+</svg>
+<header class="controls">
+  <strong>图标说明预览</strong>
+  <div class="segments" id="layouts" role="group" aria-label="图例排版">
+    <button data-layout="plain" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h1m3 0h10M3 10h1m3 0h10M3 15h1m3 0h10"/></svg>一 · 无边框</button>
+    <button data-layout="grouped" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="3" width="16" height="14" rx="3"/><path d="M6 8h8M6 12h5"/></svg>二 · 圆角分组</button>
+    <button data-layout="stacked" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="2" width="10" height="10" rx="2"/><path d="M3 16h14"/></svg>三 · 上图下文</button>
+  </div>
+  <div class="right">
+    <select aria-label="手册语言" id="language">
+      <option value="zh-CN">简体中文</option><option value="en">English</option><option value="ru">Русский</option>
+    </select>
+    <div class="segments" id="theme" role="group" aria-label="外观">
+      <button data-theme="light" aria-label="浅色外观" title="浅色外观" aria-pressed="true"><svg viewBox="0 0 24 24"><use href="#sun"/></svg></button>
+      <button data-theme="dark" aria-label="深色外观" title="深色外观" aria-pressed="false"><svg viewBox="0 0 24 24"><use href="#moon"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="window">
+  <div class="bar">
+    <span class="lights" aria-hidden="true"></span>
+    <button id="sidebar" aria-controls="toc" aria-expanded="true" aria-label="切换目录" title="切换目录">
+      <svg viewBox="0 0 24 24"><rect x="1" y="3" width="22" height="18" rx="3"/><path d="M9 3v18M4.5 8H6m-1.5 4H6"/></svg>
+    </button>
+    <strong>Nigate 指南手册</strong>
+    <label class="sizing"><span>正文宽度</span><input id="width" type="range" aria-label="正文宽度" min="240" max="740" value="740"><output for="width"></output></label>
+  </div>
+  <div class="viewport">
+    <nav id="toc" aria-label="本节目录"></nav>
+    <main tabindex="0">
+      <div id="page"><article>
+        <h1></h1>
+        <section id="navigation"><h2></h2><ul></ul></section>
+        <section id="toolbar"><h2></h2><ul></ul><p></p></section>
+        <section id="status"><h2></h2><dl></dl><p></p></section>
+        <section id="actions"><h2></h2><ul></ul><p></p></section>
+      </article></div>
+    </main>
+  </div>
+</div>
+<script>
+const guides = {
+  'zh-CN': {
+    chapter: '第 4 章　界面与状态',
+    titles: ['图标说明', '页面导航', '顶部工具栏', '状态圆点', '卡片操作'],
+    navigation: ['系统依赖', 'NTFS 卷', '指南手册', '设置'],
+    toolbar: ['防止休眠', '状态保护', '退出', '支持', '赛博义眼', '关于', '浅色外观', '深色外观'],
+    gesture: '长按或滑动即可切换状态保护。',
+    indicator: '标题栏标题旁的小圆点。',
+    dots: [
+      ['绿色', '已挂载的卷都可读写'],
+      ['橙色', '已挂载的卷都只读'],
+      ['灰色', '没有已挂载的卷（尚未识别到 NTFS 卷，或已全部卸载）'],
+      ['红色', '缺少核心依赖（仅标题栏；菜单栏图标不会因此变红）']
+    ],
+    segments: '多种状态同时在场时，圆点从左到右等宽分色：绿、橙、灰，不按卷数量切分。菜单栏图标的着色见下一节。',
+    actions: ['刷新', '挂载', '读写', '还原为只读', '卸载卷', '推出整个设备', '修复', '重命名', '格式化整盘'],
+    note: '操作图标旁都有文字。卡上的磁盘图标和状态标签：绿色读写、橙色只读、灰色已卸载。'
+  },
+  en: {
+    chapter: 'Chapter 4 · Interface and status',
+    titles: ['Icon guide', 'Navigation', 'Title bar', 'Status dot', 'Device actions'],
+    navigation: ['Dependencies', 'NTFS Devices', 'Help', 'Settings'],
+    toolbar: ['Sleep prevention', 'Status protection', 'Quit', 'Support', 'Cyber Eye', 'About', 'Light appearance', 'Dark appearance'],
+    gesture: 'Press and hold or slide to toggle status protection.',
+    indicator: 'The small indicator next to the title.',
+    dots: [
+      ['Green', 'All mounted volumes are read-write'],
+      ['Orange', 'All mounted volumes are read-only'],
+      ['Gray', 'Nothing is mounted (no NTFS volumes recognized or all unmounted)'],
+      ['Red', 'A core dependency is missing (title bar only; the menu-bar icon does not turn red for this)']
+    ],
+    segments: 'Multiple states appear in equal-width segments from left to right: green, orange, then gray, regardless of volume count. Menu-bar coloring is described in the next section.',
+    actions: ['Refresh', 'Mount', 'Read-write', 'Restore read-only', 'Unmount volume', 'Eject entire device', 'Repair', 'Rename', 'Format entire disk'],
+    note: 'Each action icon has a text label. The drive icon and status label on each card are green for read-write, orange for read-only, and gray for unmounted.'
+  },
+  ru: {
+    chapter: 'Глава 4 · Интерфейс и состояние',
+    titles: ['Обозначения значков', 'Навигация', 'Строка заголовка', 'Индикатор состояния', 'Действия с устройством'],
+    navigation: ['Зависимости', 'Устройства NTFS', 'Справка', 'Настройки'],
+    toolbar: ['Предотвращение сна', 'Защита состояния', 'Выход', 'Поддержка', 'Киберглаз', 'О приложении', 'Светлая тема', 'Тёмная тема'],
+    gesture: 'Нажмите и удерживайте или перетащите переключатель, чтобы включить или отключить защиту состояния.',
+    indicator: 'Маленькая точка рядом с заголовком.',
+    dots: [
+      ['Зелёный', 'Все смонтированные тома для чтения и записи'],
+      ['Оранжевый', 'Все смонтированные тома только для чтения'],
+      ['Серый', 'Ничего не смонтировано (тома NTFS не распознаны или все размонтированы)'],
+      ['Красный', 'Нет основной зависимости (только строка заголовка; значок в строке меню из‑за этого красным не становится)']
+    ],
+    segments: 'Несколько состояний идут равными сегментами слева направо: зелёный, оранжевый, серый, независимо от числа томов. Окраска значка в строке меню описана в следующем разделе.',
+    actions: ['Обновить', 'Смонтировать', 'Чтение и запись', 'Вернуть «Только чтение»', 'Размонтировать том', 'Извлечь всё устройство', 'Исправить', 'Переименовать', 'Форматировать весь диск'],
+    note: 'У значков есть текстовые подписи. Значок диска и подпись состояния на карточке: зелёный — чтение и запись, оранжевый — только чтение, серый — том не смонтирован.'
+  }
+};
+
+const icons = {
+  navigation: ['puzzle', 'drive', 'help', 'gear'],
+  toolbar: ['cup', 'shield', 'power', 'heart', 'cyber-eye', 'info', 'sun', 'moon'],
+  actions: ['refresh', 'drive', 'pencil', 'eye', 'eject', 'remove', 'repair', 'rename', 'format']
+};
+const $ = selector => document.querySelector(selector);
+const root = document.documentElement;
+const article = $('article');
+const toc = $('#toc');
+const width = $('#width');
+const headings = [...article.querySelectorAll('h1, h2')];
+const lists = [...article.querySelectorAll('ul')];
+
+function icon(name) {
+  return name === 'cyber-eye'
+    ? '<img src="macos/Sources/Nigate/Resources/Icons/cyber-eye.svg" alt="">'
+    : `<svg viewBox="0 0 24 24"><use href="#${name}"/></svg>`;
+}
+
+function renderGuide() {
+  const lang = $('#language').value;
+  const text = guides[lang];
+  article.lang = toc.lang = lang;
+  toc.innerHTML = `<strong>${text.chapter}</strong>`;
+  headings.forEach((heading, i) => {
+    heading.textContent = text.titles[i];
+    const button = document.createElement('button');
+    button.textContent = text.titles[i];
+    button.onclick = () => {
+      heading.scrollIntoView({block: 'start'});
+      selectSection(i);
+    };
+    toc.append(button);
+  });
+  selectSection(0);
+  $('main').scrollTop = 0;
+  for (const list of lists) {
+    const group = list.parentElement.id;
+    list.innerHTML = text[group].map((label, i) =>
+      `<li><span class="icon" aria-hidden="true">${icon(icons[group][i])}</span><span>${label}</span></li>`
+    ).join('');
+  }
+  const colors = ['green', 'orange', 'gray', 'red'];
+  $('dl').innerHTML = text.dots.map(([name, meaning], i) =>
+    `<dt style="--dot:var(--${colors[i]})">${name}</dt><dd>${meaning}</dd>`
+  ).join('');
+  $('#status h2').insertAdjacentHTML('beforeend', `<span>${text.indicator}</span>`);
+  $('#toolbar p').textContent = text.gesture;
+  $('#status p').textContent = text.segments;
+  $('#actions p').textContent = text.note;
+  measureLabels();
+  fitColumns();
+}
+
+function selectSection(index) {
+  toc.querySelectorAll('button').forEach((button, i) => {
+    if (i === index) button.setAttribute('aria-current', 'location');
+    else button.removeAttribute('aria-current');
+  });
+}
+
+// 用当前系统字体测量每组最长的标签，只在语言或字体改变时重新测量。
+function measureLabels() {
+  const measure = document.createElement('div');
+  measure.id = 'measure';
+  article.append(measure);
+  for (const list of lists) {
+    measure.innerHTML = guides[article.lang][list.parentElement.id].join('<br>');
+    list.dataset.labelWidth = Math.ceil(measure.getBoundingClientRect().width);
+  }
+  measure.remove();
+}
+
+function fitColumns() {
+  const stacked = root.dataset.layout === 'stacked';
+  for (const list of lists) {
+    const options = list.parentElement.id === 'actions' ? [3, 2, 1] : [4, 2, 1];
+    const style = getComputedStyle(list);
+    const space = list.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const gap = parseFloat(style.columnGap);
+    const label = Number(list.dataset.labelWidth);
+    const cell = stacked ? Math.max(82, label) : 20 + 8 + label;
+    const count = options.find(n => n * cell + (n - 1) * gap <= space) ?? 1;
+    list.style.setProperty('--columns', count);
+  }
+}
+
+// 滑块以正文宽度为准；收起目录或放大窗口后，可继续拉到手册上限。
+let requestedWidth = 740;
+function fitPage() {
+  const max = Math.min(740, $('#page').clientWidth);
+  width.min = Math.min(240, max);
+  width.max = max;
+  width.value = Math.min(requestedWidth, max);
+  article.style.maxWidth = `${width.value}px`;
+  $('output').value = `${width.value} pt`;
+  fitColumns();
+}
+width.oninput = () => {
+  requestedWidth = Number(width.value) === Number(width.max) ? 740 : Number(width.value);
+  fitPage();
+};
+
+function showContents(visible) {
+  toc.hidden = !visible;
+  $('#sidebar').setAttribute('aria-expanded', String(visible));
+}
+$('#sidebar').onclick = () => showContents(toc.hidden);
+const wide = matchMedia('(min-width: 880px)'); // 840 + 两侧预览留白
+wide.onchange = () => showContents(wide.matches);
+matchMedia('(max-width: 680px)').onchange = event => {
+  if (event.matches) showContents(false);
+};
+showContents(wide.matches);
+
+for (const key of ['layout', 'theme']) {
+  const buttons = document.querySelectorAll(`button[data-${key}]`);
+  for (const button of buttons) {
+    button.onclick = () => {
+      root.dataset[key] = button.dataset[key];
+      buttons.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+      fitColumns();
+    };
+  }
+}
+$('#language').onchange = renderGuide;
+renderGuide();
+new ResizeObserver(fitPage).observe($('#page'));
+document.fonts.ready.then(() => { measureLabels(); fitPage(); });
+</script>
+</body>
+</html>

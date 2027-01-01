@@ -238,9 +238,18 @@ struct HelpSearchIndex {
                 let imageFragments = slides.enumerated().map { index, slide in
                     Fragment(blockID: block.id, part: .item(index), text: slide.alt as NSString)
                 }
-                return imageFragments + figureCaption(at: slides.count)
+                var fragments = imageFragments + figureCaption(at: slides.count)
+                if let viewing = block.furtherReading { fragments.append(inline(viewing, part: .item(slides.count + 1))) }
+                return fragments
             case let .list(items):
                 return items.map { inline($0.text, part: .item($0.id)) }
+            case let .iconLegend(legend):
+                // 图标独立绘制，不占标签的查找范围。说明和名称各有自己的滚动目标。
+                return legend.entries.flatMap { entry -> [Fragment] in
+                    var parts = [inline(entry.label, part: .item(entry.id))]
+                    if let detail = entry.detail { parts.append(inline(detail, part: .cell(entry.id, 1))) }
+                    return parts
+                }
             case let .chat(messages):
                 return messages.map { message in
                     let part = HelpTextPart.item(message.id)

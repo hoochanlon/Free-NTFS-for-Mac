@@ -34,7 +34,7 @@
 >
 > Les habla su compa de siempre, vagabundo de la ciudad, pepenador del Metro, forajido y edgerunner: Juan Pérez. ¡Arranquemos juntos un nuevo día en la Ciudad de los Sueños!”
 <figcaption>Origen de la señal: [{icon:bilibili} 小资历频道 · Bilibili ↗](https://www.bilibili.com/video/BV1JkCez9EVN/)<br>El guion de radio proviene del video original. Solo se modificó la presentación del locutor.</figcaption>
-<figcaption>Video relacionado: [{icon:youtube-1} ¿Dónde está la orilla? · YouTube ↗](https://www.youtube.com/watch?v=AT5wV8r65mk)</figcaption>
+<figcaption>Video relacionado: [{icon:youtube-1} 上岸上岸何处是岸 · YouTube ↗](https://www.youtube.com/watch?v=AT5wV8r65mk)</figcaption>
 
 #### SAMURAI: la máscara de Hannya y la rabia de la calle <!-- toc: SAMURAI -->
 
@@ -283,7 +283,7 @@ El sistema cierra el círculo al hacer que cada quien se explote a sí mismo, ad
 
 <!-- shatter: Presentamos | los sueños | se hacen añicos | la ciudad | de los espejismos -->
 Presentamos la ciudad de los espejismos, donde los sueños se hacen añicos
-<figcaption>Las palabras que pasan fugazmente en el tráiler aquí cobran peso: la frase «se hacen añicos» cae sobre «los sueños» y los destroza.<br>{sf:film} Fuente de inspiración: [{icon:bilibili} Cyberpunk 2077 – Actualización 2.5 | Tráiler de lanzamiento · Bilibili ↗](https://www.bilibili.com/video/BV19Rn26CEYa)</figcaption>
+<figcaption>Las palabras que pasan fugazmente en el tráiler aquí cobran peso: la frase «se hacen añicos» cae sobre «los sueños» y los destroza.<br>{sf:film} Fuente de inspiración: [{icon:bilibili} 《赛博朋克 2077》版本更新 2.5｜发布预告片 · Bilibili ↗](https://www.bilibili.com/video/BV19Rn26CEYa)</figcaption>
 
 ### Tiempos modernos y ciberpunk
 
@@ -323,6 +323,7 @@ En Night City no hay leyendas vivas. Al final, el nombre de cada leyenda se vuel
 ![](cyberpunk2027/figures/david/life-08.jpg)
 <img src="cyberpunk2027/figures/david/life-09.jpg" alt="" data-preview-note="Que hayan podido hacer un anuncio así ya dice lo grave que es la situación. No pensaron ni un momento en las dificultades y el dolor del pueblo. El problema es que, a sus ojos, el pueblo ya no existe…" />
 <figcaption>Fuentes[^david-grid]</figcaption>
+<figcaption>{sf:film} Video relacionado:<br>[{icon:bilibili} 它不是游戏的附庸，而是自己的答案。万字解说《赛博朋克：边缘行者》第一季 ↗](https://www.bilibili.com/video/BV1Pgk4zzE6x)</figcaption>
 
 [^david-grid]: Todas las capturas del anime son de *Cyberpunk: Edgerunners*.
 
@@ -465,7 +466,7 @@ Afuera de la tienda de conveniencia de la esquina, don Zhao, ya entrecano, se ag
 Apenas empieza a clarear y a la entrada del mercado de trabajo ya se amontonan, en cuclillas, los jornaleros que esperan una chamba que les paguen ese mismo día. En realidad, nadie se detiene a quejarse. El semáforo cambia de rojo a verde. Una vez más se tensa al máximo el resorte invisible que pone en movimiento el río de autos y las cabezas canosas. Por las rendijas de la ciudad, cada quien se apresura hacia otro mañana al que los algoritmos y las cuentas ya le pusieron precio.
 
 <img src="cyberpunk2027/figures/endings/bright-future.jpg" alt="Todos tenemos un futuro brillante" />
-<figcaption>En los libros de historia, los vaivenes de una época se cuentan como el auge y la caída de industrias enteras. Para la gente común[^hengdian], la pregunta es si mañana habrá trabajo.<br>Esta imagen fue generada por Gemini a partir del contenido de este final.<br>{sf:film} Video relacionado: [{icon:bilibili} Juegos de palabras sobre la vejez en Japón, vigilancia constante mediante gafetes y más · Bilibili ↗](https://www.bilibili.com/video/BV1Rd2FzoEik)</figcaption>
+<figcaption>En los libros de historia, los vaivenes de una época se cuentan como el auge y la caída de industrias enteras. Para la gente común[^hengdian], la pregunta es si mañana habrá trabajo.<br>Esta imagen fue generada por Gemini a partir del contenido de este final.<br>{sf:film} Video relacionado: [{icon:bilibili} 【125期】日本养老文字游戏，训练惨剧瞒报，二手消费走热，工牌全程监控 · Bilibili ↗](https://www.bilibili.com/video/BV1Rd2FzoEik)</figcaption>
 
 <!-- commentary -->
 Cuando se puede redefinir la «vejez» y cada vez queda más lejos la última cotización, el día en que llegue el primer pago de la pensión se parece, para muchos, a una promesa que nunca acaba de cumplirse. Mientras tanto, en nombre de la «seguridad del personal», los gafetes inteligentes disfrazan la vigilancia constante de una atención que no descuida ni el más mínimo detalle.
@@ -482,7 +483,22 @@ De los grilletes electrónicos que nos cuelgan del cuello<br>al tornillo industr
 
     Dentro y fuera de los sets, más de 100 mil personas viven de los rodajes: extras, artesanos, gente de las aldeas cercanas y dueños de pequeños comercios. Los cambios en el mercado de las microseries y el impacto de la IA en las filmaciones con actores de carne y hueso afectan la frecuencia con que los llaman a trabajar y cuánto ganan. Una vez más, Hengdian y su gente tienen que buscar otra salida.
 
-    [{icon:bilibili} Treinta años en Hengdian: 100 mil extras, la mitad de la industria del cine y la televisión y los altibajos de un pueblo ↗](https://www.bilibili.com/video/BV1STUfzpEX4)
+    [{icon:bilibili} 横店三十年：十万路人甲、半个影视圈，与一座小镇的浮沉【浪潮】 ↗](https://www.bilibili.com/video/BV1STUfzpEX4)
+
+> [!POEM]
+> 我咽下一枚铁做的月亮
+> 他们把它叫做螺丝
+> 我咽下这工业的废水，失业的订单
+> 那些低于机台的青春早早夭亡
+> 我咽下奔波，咽下流离失所
+> 咽下人行天桥，咽下长满水锈的生活
+> 我再咽不下了
+> 所有我曾经咽下的
+> 现在都从喉咙汹涌而出
+> 在祖国的领土上铺成一首耻辱的诗
+>
+> —— 许立志 《我咽下一枚铁做的月亮》
+> 写于2013年12月19日
 
 > [!POEM]
 > Me tragué una luna de hierro
@@ -496,12 +512,12 @@ De los grilletes electrónicos que nos cuelgan del cuello<br>al tornillo industr
 > ahora me brota a borbotones de la garganta
 > y se extiende sobre el suelo de mi patria, hecho un poema de vergüenza
 >
-> —— Xu Lizhi (许立志), «Me tragué una luna de hierro»
+> —— Xu Lizhi, «Me tragué una luna de hierro»
 > Escrito el 19 de diciembre de 2013
 
 ### Final 5: La Unión Soviética, del desorden cotidiano a la disolución de un imperio
 
-En este final puse por escrito lo que me dejó el video [{icon:youtube-1} «Siete señales que anunciaron la desintegración de la Unión Soviética» ↗](https://www.youtube.com/watch?v=vt-DQsFtYeY). También me inspiró el reportaje de la BBC en chino [{icon:bbc-news} «“Llegar a tierra firme”: millones de jóvenes chinos recién graduados buscan trabajo» ↗](https://www.youtube.com/watch?v=4QO1Io4IrOE).
+En este final puse por escrito lo que me dejó el video [{icon:youtube-1} 《苏联解体前的七大信号》 ↗](https://www.youtube.com/watch?v=vt-DQsFtYeY). También me inspiró el reportaje de la BBC en chino [{icon:bbc-news} 《「上岸」：千萬中國畢業生求職記 揭開國企招聘騙局》 ↗](https://www.youtube.com/watch?v=4QO1Io4IrOE).
 
 Al releer el título del final anterior, «Todos tenemos un futuro brillante», me detuve en la palabra «todos». Quien hace fila para comprar pan o espera una respuesta después de enviar su currículum, ¿sentirá que esa promesa también es para él?
 

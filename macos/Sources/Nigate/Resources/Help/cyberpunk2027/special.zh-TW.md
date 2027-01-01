@@ -323,6 +323,7 @@ K 剛失去虛擬伴侶 Joi。巨幅全息廣告裡的 Joi 俯下身，喚他「
 ![](cyberpunk2027/figures/david/life-08.jpg)
 <img src="cyberpunk2027/figures/david/life-09.jpg" alt="" data-preview-note="他們能做出這樣的宣傳廣告，就已經說明問題有多嚴重了。他們完全沒有考慮人民的艱難與痛苦，&#10;可問題是，在他們眼中早就沒有人民了……" />
 <figcaption>圖文來源[^david-grid]</figcaption>
+<figcaption>{sf:film} 延伸觀看：[{icon:bilibili} 它不是遊戲的附庸，而是自己的答案。萬字解說《電馭叛客：邊緣行者》第一季 ↗](https://www.bilibili.com/video/BV1Pgk4zzE6x)</figcaption>
 
 [^david-grid]: 動畫截圖均出自《電馭叛客：邊緣行者》
 
@@ -464,7 +465,7 @@ K 剛失去虛擬伴侶 Joi。巨幅全息廣告裡的 Joi 俯下身，喚他「
 天才剛亮，招工市場門口就已蹲滿了等著打零工、當天領錢的人。沒有人真的停下來抱怨。紅燈轉綠，車流與白髮又一次上緊了無形的發條，在城市的縫隙裡，各自奔向下一個早已被演算法和帳單標好價碼的明天。
 
 <img src="cyberpunk2027/figures/endings/bright-future.jpg" alt="我們都有光明的未來" />
-<figcaption>時代的起伏，寫進史書裡是產業的興衰，落到普通人身上[^hengdian]，是明天還有沒有活幹。<br>本圖由 Gemini 根據本結局內容生成。<br>{sf:film} 延伸觀看：[{icon:bilibili} 日本養老文字遊戲、員工識別證全程監控等 · Bilibili ↗](https://www.bilibili.com/video/BV1Rd2FzoEik)</figcaption>
+<figcaption>時代的起伏，寫進史書裡是產業的興衰，落到普通人身上[^hengdian]，是明天還有沒有活幹。<br>本圖由 Gemini 根據本結局內容生成。<br>{sf:film} 延伸觀看：[{icon:bilibili} 【125期】日本養老文字遊戲，訓練慘劇瞞報，二手消費走熱，員工識別證全程監控 · Bilibili ↗](https://www.bilibili.com/video/BV1Rd2FzoEik)</figcaption>
 
 <!-- commentary -->
 當「老年」可以被重新定義，繳費的終點也不斷往後移，領取年金的那一天，對許多人來說，便像一個遲遲無法兌現的承諾。與此同時，以「保障員工安全」為名的智慧識別證，正將持續監視包裝成一種無微不至的關懷。
@@ -481,7 +482,7 @@ K 剛失去虛擬伴侶 Joi。巨幅全息廣告裡的 Joi 俯下身，喚他「
 
     在這座小鎮的片場內外，十幾萬名臨時演員、手藝人、當地村民和小店老闆靠著劇組過日子。隨著短劇市場的變化與 AI 浪潮對真人拍攝的衝擊，他們的通告、工錢和生計也跟著起落。如今，橫店和這群人又一次走到了得另謀出路的關口。
 
-    [{icon:bilibili} 橫店三十年：十萬路人甲、半個影視圈，與一座小鎮的浮沉 ↗](https://www.bilibili.com/video/BV1STUfzpEX4)
+    [{icon:bilibili} 橫店三十年：十萬路人甲、半個影視圈，與一座小鎮的浮沉【浪潮】 ↗](https://www.bilibili.com/video/BV1STUfzpEX4)
 
 > [!POEM]
 > 我嚥下一枚鐵做的月亮
@@ -500,7 +501,7 @@ K 剛失去虛擬伴侶 Joi。巨幅全息廣告裡的 Joi 俯下身，喚他「
 
 ### 結局5：蘇聯從日常失序到帝國解體
 
-這個結局是我看完 [{icon:youtube-1} 《蘇聯解體前的七大信號》↗](https://www.youtube.com/watch?v=vt-DQsFtYeY) 後的一點感想。寫作時，BBC 中文的報導 [{icon:bbc-news} 《「上岸」：千萬中國畢業生求職記》↗](https://www.youtube.com/watch?v=4QO1Io4IrOE) 也給了我啟發。
+這個結局是我看完 [{icon:youtube-1} 《蘇聯解體前的七大信號》↗](https://www.youtube.com/watch?v=vt-DQsFtYeY) 後的一點感想。寫作時，BBC 中文的報導 [{icon:bbc-news} 《「上岸」：千萬中國畢業生求職記 揭開國企招聘騙局》↗](https://www.youtube.com/watch?v=4QO1Io4IrOE) 也給了我啟發。
 
 重讀上一節的標題「我們都有光明的未來」，我在「我們」這兩個字上停了下來。排隊買麵包的人、投了履歷等回音的人，聽見這句話，會覺得說的也是自己嗎？
 

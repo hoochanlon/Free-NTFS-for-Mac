@@ -147,6 +147,13 @@ struct HelpMarkdownView: View {
     @State private var preview = HelpImagePreview.Presenter()
     @State private var introImages = HelpIntroImages()
 
+    // 图例小标题仍是可搜索的普通段落，组间距为 13 + 8 pt。
+    private func legendTitleSpacing(for block: HelpBlock) -> CGFloat {
+        guard case .paragraph = block.content, blocks.indices.contains(block.id + 1),
+              case .iconLegend = blocks[block.id + 1].content else { return 0 }
+        return 8
+    }
+
     var body: some View {
         LazyVStack(alignment: .leading, spacing: 13) {
             // 每个块固定对应一行，避免 LazyVStack 为确定行数而构建沿途所有分支。
@@ -156,6 +163,7 @@ struct HelpMarkdownView: View {
                     HelpBlockView(block: block, previousEffect: previous, results: results, activeMatch: activeMatch,
                                   anchor: anchors[block.id], preview: preview)
                         .environment(\.helpSelectionBlock, HelpSelectionBlock(selection: selection, id: block.id))
+                        .padding(.top, legendTitleSpacing(for: block))
                 }
                 .background {
                     GeometryReader { geo in
@@ -325,6 +333,8 @@ private struct HelpBlockView: View {
                     }
                 }
             }
+        case let .iconLegend(legend):
+            HelpIconLegendView(legend: legend, blockID: block.id, font: bodyFont, highlights: highlights)
         case let .list(items):
             VStack(alignment: .leading, spacing: 10) {
                 ForEach(items) { item in
@@ -787,6 +797,11 @@ private struct HelpBlockView: View {
                 }
             }
             figureCaption(at: slides.count)
+            if let viewing = block.furtherReading {
+                let part = HelpTextPart.item(slides.count + 1)
+                imageCaption(viewing, part: part, isLiteral: false)
+                    .id(HelpScrollTarget.fragment(block.id, part))
+            }
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 4)

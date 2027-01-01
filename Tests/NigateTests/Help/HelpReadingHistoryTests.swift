@@ -143,6 +143,54 @@ final class HelpReadingHistoryTests: XCTestCase {
     }
 
     @MainActor
+    func testRestoringBlackwallKeepsDocumentViewportOutsideContents() async throws {
+        _ = NSApplication.shared
+        let previousLanguage = L10n.language
+        defer { L10n.apply(previousLanguage) }
+        let model = AppModel(settings: AppSettings(language: .zhCN), hasGuide: true, readingDefaults: nil) { _ in }
+        let blocks = HelpMarkdownParser.parse(L10n.helpMarkdown())
+        guard let card = blocks.first(where: { if case .blackwall = $0.content { return true }; return false }) else {
+            throw XCTSkip("当前构建未包含特别篇")
+        }
+        let index = HelpReadingIndex(blocks: blocks)
+        var navigation = HelpOutlineNavigation(outline: HelpMarkdownIndex.outline(in: blocks))
+        navigation.follow(try XCTUnwrap(index.headingIDs[card.id]))
+        let saved = try XCTUnwrap(index.bookmark(at: .init(blockID: card.id, anchorY: 0.25), navigation: navigation))
+        model.guideReading.update(saved, for: .zhCN)
+        model.setTab(.devices)
+        model.setTab(.help)
+
+        let rect = NSRect(x: 0, y: 0, width: 900, height: 540)
+        let window = NSWindow(contentRect: rect, styleMask: .borderless, backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.alphaValue = 0
+        defer { window.close() }
+        let host = NSHostingView(rootView: HelpPane().environmentObject(model))
+        host.sizingOptions = []
+        window.contentView = host
+        window.orderFront(nil)
+
+        func viewports(in view: NSView) -> [CGRect] {
+            if let scroll = view as? NSScrollView { return [scroll.convert(scroll.bounds, to: host)] }
+            return view.subviews.flatMap { viewports(in: $0) }
+        }
+        // 不能只看排版稳定后的文字位置。第一次布局和懒加载二次校准时，正文视口都不能伸到目录下方。
+        var samples = 0
+        for _ in 0..<8 {
+            host.layoutSubtreeIfNeeded()
+            let frames = viewports(in: host).filter { $0.width > 0 }.sorted { $0.width < $1.width }
+            if frames.count == 2 {
+                XCTAssertEqual(frames[0].maxX, frames[1].minX, accuracy: 1)
+                XCTAssertEqual(frames[1].maxX, host.bounds.maxX, accuracy: 1)
+                samples += 1
+            }
+            try await Task.sleep(for: .milliseconds(16))
+        }
+        XCTAssertGreaterThan(samples, 1)
+        XCTAssertEqual(model.guideReading.bookmark(for: .zhCN)?.block, saved.block)
+    }
+
+    @MainActor
     func testToolbarToggleAndReopeningGuideInSameSession() async throws {
         _ = NSApplication.shared
         let previousLanguage = L10n.language

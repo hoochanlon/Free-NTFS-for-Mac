@@ -233,19 +233,29 @@ Nigate 볼륨 카드에 표시되는 사용 가능한 공간은 Mac에 남은 �
 
 **탐색**
 
-- {sf:puzzlepiece.extension} 시스템 종속 항목　·　{sf:externaldrive} NTFS 기기
-- {sf:questionmark.circle} 사용 설명서　·　{sf:gearshape} 설정
+<!-- icon-grid -->
+- {sf:puzzlepiece.extension} 시스템 종속 항목
+- {sf:externaldrive} NTFS 기기
+- {sf:questionmark.circle} 사용 설명서
+- {sf:gearshape} 설정
 
 **제목 막대**
 
-- {sf:cup.and.saucer.fill} 잠자기 방지 모드 순서대로 전환
-- {sf:lock.shield} 상태 잠금 또는 잠금 해제(길게 누르기 또는 밀기)
-- {sf:power} 종료　·　{sf:heart.fill} 지원
-- {icon:cyber-eye} 사이버 의안　·　{sf:info.circle} 정보
-- {sf:sun.max.fill} 라이트 모드　·　{sf:moon.fill} 다크 모드
+<!-- icon-grid -->
+- {sf:cup.and.saucer.fill} 잠자기 방지
+- {sf:lock.shield} 상태 잠금
+- {sf:power} 종료
+- {sf:heart.fill} 지원
+- {icon:cyber-eye} 사이버 의안
+- {sf:info.circle} 정보
+- {sf:sun.max.fill} 라이트 모드
+- {sf:moon.fill} 다크 모드
+
+‘잠자기 방지’를 클릭할 때마다 모드가 순서대로 바뀝니다. ‘상태 잠금’을 길게 누르거나 밀면 잠금을 켜거나 끌 수 있습니다.
 
 **상태 표시점**: 제목 옆에 있는 작은 점입니다.
 
+<!-- status-legend -->
 - {sf:circle.fill:green} 녹색: 마운트된 모든 볼륨이 읽기 및 쓰기 모드입니다.
 - {sf:circle.fill:orange} 주황색: 마운트된 모든 볼륨이 읽기 전용입니다.
 - {sf:circle.fill:gray} 회색: 마운트된 볼륨이 없습니다(NTFS 볼륨이 인식되지 않았거나 모두 마운트 해제됨).
@@ -255,10 +265,16 @@ Nigate 볼륨 카드에 표시되는 사용 가능한 공간은 Mac에 남은 �
 
 **기기 작업**
 
-- {sf:arrow.clockwise} 새로 고침　·　{sf:externaldrive} 마운트
-- {sf:pencil} 읽기 및 쓰기　·　{sf:eye} 읽기 전용으로 되돌리기
-- {sf:eject} 볼륨 마운트 해제　·　{sf:externaldrive.badge.xmark} 기기 전체 추출
-- {sf:wrench.and.screwdriver} 복구　·　{sf:character.cursor.ibeam} 이름 변경　·　{sf:internaldrive} 디스크 전체 포맷
+<!-- icon-grid -->
+- {sf:arrow.clockwise} 새로 고침
+- {sf:externaldrive} 마운트
+- {sf:pencil} 읽기 및 쓰기
+- {sf:eye} 읽기 전용으로 되돌리기
+- {sf:eject} 볼륨 마운트 해제
+- {sf:externaldrive.badge.xmark} 기기 전체 추출
+- {sf:wrench.and.screwdriver} 복구
+- {sf:character.cursor.ibeam} 이름 변경
+- {sf:internaldrive} 디스크 전체 포맷
 
 각 작업 아이콘에는 작업 이름이 함께 표시됩니다. 각 카드의 드라이브 아이콘과 상태 레이블은 읽기 및 쓰기 모드일 때 녹색, 읽기 전용일 때 주황색, 마운트 해제 상태일 때 회색으로 표시됩니다.
 

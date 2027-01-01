@@ -34,7 +34,7 @@
 >
 > お相手はあんたらのダチ、街の風来坊、地下鉄のガラクタ拾い、無法者にして一人のエッジランナー、山田太郎だ。さあ、夢を追うこの街の新しい一日、俺と一緒に始めようぜ！」
 <figcaption>電波の発信元：[{icon:bilibili} 小资历频道 · Bilibili ↗](https://www.bilibili.com/video/BV1JkCez9EVN/)<br>放送原稿は元の動画から引用し、パーソナリティの自己紹介のみ変更しました。</figcaption>
-<figcaption>関連動画：[{icon:youtube-1} 岸はどこにあるのか · YouTube ↗](https://www.youtube.com/watch?v=AT5wV8r65mk)</figcaption>
+<figcaption>関連動画：[{icon:youtube-1} 上岸上岸何处是岸 · YouTube ↗](https://www.youtube.com/watch?v=AT5wV8r65mk)</figcaption>
 
 #### SAMURAI（般若の面、街の片隅からの怒り） <!-- toc: SAMURAI -->
 
@@ -283,7 +283,7 @@
 
 <!-- shatter: ここに | 夢 | 砕ける | 泡沫 | の街 -->
 夢が砕ける泡沫の街を、ここに
-<figcaption>予告編で一瞬よぎる言葉が、ここでは重みを持つ。「砕ける」の三文字が「夢」を打ち砕く。<br>{sf:film} 着想のもと：[{icon:bilibili} 『サイバーパンク2077』アップデート2.5｜ローンチトレーラー · Bilibili ↗](https://www.bilibili.com/video/BV19Rn26CEYa)</figcaption>
+<figcaption>予告編で一瞬よぎる言葉が、ここでは重みを持つ。「砕ける」の三文字が「夢」を打ち砕く。<br>{sf:film} 着想のもと：[{icon:bilibili} 《赛博朋克 2077》版本更新 2.5｜发布预告片 · Bilibili ↗](https://www.bilibili.com/video/BV19Rn26CEYa)</figcaption>
 
 ### モダン・タイムスとサイバーパンク
 
@@ -323,6 +323,7 @@ Kはバーチャルな恋人ジョイを失ったばかりだ。巨大なホロ�
 ![](cyberpunk2027/figures/david/life-08.jpg)
 <img src="cyberpunk2027/figures/david/life-09.jpg" alt="" data-preview-note="こんな宣伝を作れること自体、事態がいかに深刻かを物語っている。人々の苦労や痛みなど、まるで考えていない。いや、そもそも彼らの目には、もう人々の姿など映っていないのだ……" />
 <figcaption>画像・文章の出典[^david-grid]</figcaption>
+<figcaption>{sf:film} 関連動画：[{icon:bilibili} 它不是游戏的附庸，而是自己的答案。万字解说《赛博朋克：边缘行者》第一季 ↗](https://www.bilibili.com/video/BV1Pgk4zzE6x)</figcaption>
 
 [^david-grid]: アニメの場面写真はすべて『サイバーパンク エッジランナーズ』より
 
@@ -465,7 +466,7 @@ AIは現実から切り離され、宙に浮いているわけではない。動
 空が白み始めたばかりだというのに、寄せ場の入口には、その日のうちに賃金がもらえる仕事を待つ人たちがぎっしりとしゃがみ込んでいる。わざわざ足を止めて愚痴をこぼす者などいない。信号が赤から青に変わる。車の流れにも白い頭にも、また見えないぜんまいがきりきりと巻かれる。街の隙間を縫って、それぞれがまたひとつ先の明日へと急ぐ。アルゴリズムと請求書がとうに値をつけた明日へと。
 
 <img src="cyberpunk2027/figures/endings/bright-future.jpg" alt="私たちみんなに明るい未来が待っている" />
-<figcaption>時代の波は、歴史書には産業の盛衰として記される。だが、名もない人々にとって[^hengdian]、それは明日も仕事があるかどうかということだ。<br>この画像は、このエンディングの内容をもとにGeminiが生成したものです。<br>{sf:film} 関連動画：[{icon:bilibili} 日本の老後をめぐる言葉遊び、社員証による常時監視など · Bilibili ↗](https://www.bilibili.com/video/BV1Rd2FzoEik)</figcaption>
+<figcaption>時代の波は、歴史書には産業の盛衰として記される。だが、名もない人々にとって[^hengdian]、それは明日も仕事があるかどうかということだ。<br>この画像は、このエンディングの内容をもとにGeminiが生成したものです。<br>{sf:film} 関連動画：[{icon:bilibili} 【125期】日本养老文字游戏，训练惨剧瞒报，二手消费走热，工牌全程监控 · Bilibili ↗](https://www.bilibili.com/video/BV1Rd2FzoEik)</figcaption>
 
 <!-- commentary -->
 「老年」の定義は書き換えられ、保険料を納め終える日も先へ先へと延びていく。多くの人にとって、年金を手にする日は、いつまでたっても果たされない約束のように思えてくる。その一方で、スマート社員証は「従業員の安全を守る」という名目で、絶え間ない監視を、至れり尽くせりの心遣いに見せかけている。
@@ -482,7 +483,22 @@ AIは現実から切り離され、宙に浮いているわけではない。動
 
     撮影所の内外で、エキストラや職人、地元の村人、小さな店の店主など十数万人が撮影隊を相手に生計を立てている。ショートドラマ市場が変化し、AIの波が実写撮影にも及ぶなか、仕事の声がかかる回数も稼ぎも変わり、暮らしが揺らぐ。横店とそこに暮らす人々は、再び新たな道を探す岐路に立っている。
 
-    [{icon:bilibili} 横店の30年――10万人のエキストラ、映像業界の半分、そして小さな町の浮き沈み ↗](https://www.bilibili.com/video/BV1STUfzpEX4)
+    [{icon:bilibili} 横店三十年：十万路人甲、半个影视圈，与一座小镇的浮沉【浪潮】 ↗](https://www.bilibili.com/video/BV1STUfzpEX4)
+
+> [!POEM]
+> 我咽下一枚铁做的月亮
+> 他们把它叫做螺丝
+> 我咽下这工业的废水，失业的订单
+> 那些低于机台的青春早早夭亡
+> 我咽下奔波，咽下流离失所
+> 咽下人行天桥，咽下长满水锈的生活
+> 我再咽不下了
+> 所有我曾经咽下的
+> 现在都从喉咙汹涌而出
+> 在祖国的领土上铺成一首耻辱的诗
+>
+> —— 许立志 《我咽下一枚铁做的月亮》
+> 写于2013年12月19日
 
 > [!POEM]
 > 僕は鉄でできた月をひとつ呑み込んだ
@@ -501,7 +517,7 @@ AIは現実から切り離され、宙に浮いているわけではない。動
 
 ### エンディング5：ソ連、日常のほころびから帝国の崩壊へ
 
-この結末には、[{icon:youtube-1} 「ソ連崩壊前の七つの兆し」↗](https://www.youtube.com/watch?v=vt-DQsFtYeY) を見て感じたことを綴った。書くにあたっては、BBCニュース中国語版の報道 [{icon:bbc-news} 「『上岸』──中国の大卒者一千万人の就職活動」↗](https://www.youtube.com/watch?v=4QO1Io4IrOE) からも着想を得た。
+この結末には、[{icon:youtube-1} 《苏联解体前的七大信号》↗](https://www.youtube.com/watch?v=vt-DQsFtYeY) を見て感じたことを綴った。書くにあたっては、BBCニュース中国語版の報道 [{icon:bbc-news} 《「上岸」：千萬中國畢業生求職記 揭開國企招聘騙局》↗](https://www.youtube.com/watch?v=4QO1Io4IrOE) からも着想を得た。
 
 前の結末の題を読み返してみた。「私たちみんなに明るい未来が待っている」。私は「私たち」という言葉で立ち止まった。パンを買うために列に並んでいる人や、履歴書を送って返事を待っている人は、この言葉を聞いて、自分もその中に入っていると思えるだろうか。
 

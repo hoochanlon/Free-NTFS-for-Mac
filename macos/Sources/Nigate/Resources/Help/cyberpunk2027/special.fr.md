@@ -34,7 +34,7 @@
 >
 > Au micro, votre vieux pote, vagabond des rues, chiffonnier du métro, hors-la-loi et edgerunner : Jean Dupont. Allez, c’est parti pour une nouvelle journée ensemble dans la ville des rêves ! »
 <figcaption>Source du signal : [{icon:bilibili} 小资历频道 · Bilibili ↗](https://www.bilibili.com/video/BV1JkCez9EVN/)<br>Le texte de l’émission est tiré de la vidéo originale. Seul le passage où l’animateur se présente a été modifié.</figcaption>
-<figcaption>À voir aussi : [{icon:youtube-1} Où est le rivage ? · YouTube ↗](https://www.youtube.com/watch?v=AT5wV8r65mk)</figcaption>
+<figcaption>À voir aussi : [{icon:youtube-1} 上岸上岸何处是岸 · YouTube ↗](https://www.youtube.com/watch?v=AT5wV8r65mk)</figcaption>
 
 #### SAMURAI : le masque de Hannya et la rage de la rue <!-- toc: SAMURAI -->
 
@@ -283,7 +283,7 @@ Le système boucle la boucle en poussant chacun à s’exploiter lui-même, en a
 
 <!-- shatter: Voici | les rêves | volent en éclats | la cité | des mirages -->
 Voici la cité des mirages où les rêves volent en éclats
-<figcaption>Les mots qui défilent dans la bande-annonce prennent ici tout leur poids : l’expression « volent en éclats » s’abat sur « les rêves » et les brise.<br>{sf:film} Source d’inspiration : [{icon:bilibili} Cyberpunk 2077 – Mise à jour 2.5 | Bande-annonce de lancement · Bilibili ↗](https://www.bilibili.com/video/BV19Rn26CEYa)</figcaption>
+<figcaption>Les mots qui défilent dans la bande-annonce prennent ici tout leur poids : l’expression « volent en éclats » s’abat sur « les rêves » et les brise.<br>{sf:film} Source d’inspiration : [{icon:bilibili} 《赛博朋克 2077》版本更新 2.5｜发布预告片 · Bilibili ↗](https://www.bilibili.com/video/BV19Rn26CEYa)</figcaption>
 
 ### Les Temps modernes et le cyberpunk
 
@@ -323,6 +323,7 @@ Mais ce n’est qu’à la toute fin, quand Adam Smasher l’a broyé sur le toi
 ![](cyberpunk2027/figures/david/life-08.jpg)
 <img src="cyberpunk2027/figures/david/life-09.jpg" alt="" data-preview-note="Qu’ils aient pu faire une telle publicité montre à quel point la situation est grave. Ils n’ont pas pensé un instant aux difficultés et aux souffrances du peuple. Le problème, c’est qu’à leurs yeux, le peuple n’existe plus…" />
 <figcaption>Sources[^david-grid]</figcaption>
+<figcaption>{sf:film} À voir aussi :<br>[{icon:bilibili} 它不是游戏的附庸，而是自己的答案。万字解说《赛博朋克：边缘行者》第一季 ↗](https://www.bilibili.com/video/BV1Pgk4zzE6x)</figcaption>
 
 [^david-grid]: Toutes les captures de l’anime sont tirées de *Cyberpunk: Edgerunners*.
 
@@ -465,7 +466,7 @@ Devant la supérette du coin, le vieux Zhao, les cheveux grisonnants, se penche 
 Le jour pointe à peine qu’à l’entrée du marché du travail, les journaliers se pressent déjà, accroupis, dans l’attente d’une embauche pour la journée, avec la paie le soir même. Personne ne s’arrête vraiment pour se plaindre. Le feu passe du rouge au vert. On remonte à fond, une fois de plus, le ressort invisible qui met en branle le flot des voitures et les têtes grises. Par les interstices de la ville, chacun se hâte vers un nouveau lendemain dont les algorithmes et les factures ont déjà fixé le prix.
 
 <img src="cyberpunk2027/figures/endings/bright-future.jpg" alt="Nous avons tous un avenir radieux" />
-<figcaption>Dans les livres d’histoire, les soubresauts d’une époque se racontent à travers l’essor et le déclin des industries. Pour les gens ordinaires[^hengdian], la question est de savoir s’il y aura encore du travail demain.<br>Cette image a été générée par Gemini à partir du contenu de cette fin.<br>{sf:film} À voir aussi : [{icon:bilibili} Jeux de mots sur la vieillesse au Japon, surveillance en continu par badge et autres sujets · Bilibili ↗](https://www.bilibili.com/video/BV1Rd2FzoEik)</figcaption>
+<figcaption>Dans les livres d’histoire, les soubresauts d’une époque se racontent à travers l’essor et le déclin des industries. Pour les gens ordinaires[^hengdian], la question est de savoir s’il y aura encore du travail demain.<br>Cette image a été générée par Gemini à partir du contenu de cette fin.<br>{sf:film} À voir aussi : [{icon:bilibili} 【125期】日本养老文字游戏，训练惨剧瞒报，二手消费走热，工牌全程监控 · Bilibili ↗](https://www.bilibili.com/video/BV1Rd2FzoEik)</figcaption>
 
 <!-- commentary -->
 Quand on peut redéfinir la « vieillesse » et que la fin des cotisations ne cesse de reculer, le jour où l’on touchera sa première pension finit par ressembler, pour beaucoup, à une promesse qui tarde à se concrétiser. Pendant ce temps, au nom de la « sécurité du personnel », les badges intelligents donnent à une surveillance de tous les instants les dehors d’une sollicitude sans bornes.
@@ -482,7 +483,22 @@ Des chaînes électroniques qu’on porte au cou<br>à la vis industrielle qu’
 
     Sur les plateaux et autour, plus de 100 000 personnes vivent des tournages : figurants, artisans, villageois et petits commerçants. Le marché des microséries évolue et l’IA bouscule les tournages en prises de vues réelles. Le nombre de jours de travail et les revenus fluctuent en conséquence. Une fois de plus, Hengdian et ses habitants doivent trouver une autre voie.
 
-    [{icon:bilibili} Trente ans à Hengdian : 100 000 figurants, la moitié du monde du cinéma et de la télévision et les hauts et les bas d’une petite ville ↗](https://www.bilibili.com/video/BV1STUfzpEX4)
+    [{icon:bilibili} 横店三十年：十万路人甲、半个影视圈，与一座小镇的浮沉【浪潮】 ↗](https://www.bilibili.com/video/BV1STUfzpEX4)
+
+> [!POEM]
+> 我咽下一枚铁做的月亮
+> 他们把它叫做螺丝
+> 我咽下这工业的废水，失业的订单
+> 那些低于机台的青春早早夭亡
+> 我咽下奔波，咽下流离失所
+> 咽下人行天桥，咽下长满水锈的生活
+> 我再咽不下了
+> 所有我曾经咽下的
+> 现在都从喉咙汹涌而出
+> 在祖国的领土上铺成一首耻辱的诗
+>
+> —— 许立志 《我咽下一枚铁做的月亮》
+> 写于2013年12月19日
 
 > [!POEM]
 > J’ai avalé une lune de fer
@@ -496,12 +512,12 @@ Des chaînes électroniques qu’on porte au cou<br>à la vis industrielle qu’
 > jaillit maintenant à flots de ma gorge
 > et s’étale sur le sol de ma patrie en un poème de honte
 >
-> —— Xu Lizhi (许立志), « J’ai avalé une lune de fer »
+> —— Xu Lizhi, « J’ai avalé une lune de fer »
 > Écrit le 19 décembre 2013
 
 ### Fin 5 : L’Union soviétique, du dérèglement du quotidien à la chute d’un empire
 
-Dans cette fin, j’ai voulu mettre par écrit les réflexions que m’a inspirées la vidéo [{icon:youtube-1} « Les sept signes avant-coureurs de la dislocation de l’Union soviétique » ↗](https://www.youtube.com/watch?v=vt-DQsFtYeY). Le reportage de la BBC en chinois [{icon:bbc-news} « “Toucher terre” : des millions de jeunes diplômés chinois en quête d’un emploi » ↗](https://www.youtube.com/watch?v=4QO1Io4IrOE) a aussi nourri ma réflexion.
+Dans cette fin, j’ai voulu mettre par écrit les réflexions que m’a inspirées la vidéo [{icon:youtube-1} 《苏联解体前的七大信号》 ↗](https://www.youtube.com/watch?v=vt-DQsFtYeY). Le reportage de la BBC en chinois [{icon:bbc-news} 《「上岸」：千萬中國畢業生求職記 揭開國企招聘騙局》 ↗](https://www.youtube.com/watch?v=4QO1Io4IrOE) a aussi nourri ma réflexion.
 
 En relisant le titre de la fin précédente, « Nous avons tous un avenir radieux », j’ai marqué une pause sur le mot « nous ». Quand on fait la queue pour acheter du pain ou qu’on attend une réponse après avoir envoyé son CV, est-ce qu’on se reconnaît dans ce « nous » ?
 

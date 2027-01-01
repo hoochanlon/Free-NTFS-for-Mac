@@ -289,6 +289,28 @@ extension HelpMarkdownParserTests {
             let visibleCredit = HelpInlineText.parse(credit).string
             XCTAssertEqual(index.search(visibleCredit).matches.map(\.part), [.footnote(0)], language.rawValue)
 
+            // 动画出处用当地译名，视频链接保留作者的中文标题（简繁版分别排印）。
+            let viewing = HelpInlineText.parse(try XCTUnwrap(grid.furtherReading, language.rawValue))
+            let videoTitle = language == .zhTW
+                ? "它不是遊戲的附庸，而是自己的答案。萬字解說《電馭叛客：邊緣行者》第一季"
+                : "它不是游戏的附庸，而是自己的答案。万字解说《赛博朋克：边缘行者》第一季"
+            let lines = viewing.string.components(separatedBy: "\n")
+            switch language {
+            case .en, .de, .fr, .esMX, .ptBR, .ru, .uk:
+                XCTAssertEqual(lines.count, 2, language.rawValue)
+                XCTAssertEqual(lines.last, "{icon:bilibili} \(videoTitle) ↗", language.rawValue)
+            case .system, .zhCN, .zhTW, .ja, .ko:
+                XCTAssertEqual(lines.count, 1, language.rawValue)
+            }
+            let rendered = NSMutableAttributedString(attributedString: viewing)
+            HelpInlineText.embedSymbols(in: rendered, font: .preferredFont(forTextStyle: .callout), color: .secondaryLabelColor)
+            let titleRange = try XCTUnwrap(rendered.string.range(of: videoTitle), language.rawValue)
+            let range = NSRange(titleRange, in: rendered.string)
+            let link = rendered.attribute(.link, at: range.location, effectiveRange: nil) as? URL
+            XCTAssertEqual(link?.absoluteString, "https://www.bilibili.com/video/BV1Pgk4zzE6x", language.rawValue)
+            let hit = HelpSearchMatch(blockID: grid.id, part: .item(Self.davidLifeGrid.count + 1), range: range)
+            XCTAssertEqual(index.search(videoTitle).matches, [hit], language.rawValue)
+
             if language == .system || language == .zhCN {
                 XCTAssertEqual(index.search("图中诗作").matches.map(\.part), [.footnote(1)])
                 XCTAssertEqual(index.search("部分配图").matches.map(\.part), [.footnote(2), .footnote(3)])
@@ -583,6 +605,10 @@ extension HelpMarkdownParserTests {
 
         for language in AppLanguage.allCases {
             let markdown = try loadGuide(language, includeSpecial: true)
+            let icons = Set(markdown.matches(of: #/\{icon:[^}\n]+\}/#).map { String($0.output) })
+            for icon in icons {
+                XCTAssertEqual(HelpInlineText.searchableString(icon) as String, "\u{FFFC}", "\(language.rawValue): \(icon)")
+            }
             let blocks = HelpMarkdownParser.parse(markdown)
             let outline = HelpMarkdownIndex.outline(in: blocks)
             XCTAssertEqual(outline.count, 8, language.rawValue)
@@ -844,7 +870,10 @@ extension HelpMarkdownParserTests {
             let shatterLines = shatterCaption.components(separatedBy: "\n")
             XCTAssertEqual(shatterLines.count, 2, language.rawValue)
             XCTAssertEqual(titleIndex.search(shatterLines[0]).matches.map(\.part), [.item(0)], language.rawValue)
-            XCTAssertEqual(titleIndex.search("2.5").matches.map(\.part), [.item(0)], language.rawValue)
+            let trailer = language == .zhTW
+                ? "《電馭叛客 2077》2.5 版更新｜發布預告片"
+                : "《赛博朋克 2077》版本更新 2.5｜发布预告片"
+            XCTAssertEqual(titleIndex.search(trailer).matches.map(\.part), [.item(0)], language.rawValue)
             let shatterCredit = HelpInlineText.parse(try XCTUnwrap(shatterLines.last, language.rawValue))
             XCTAssertTrue(shatterCredit.string.hasPrefix("{sf:film} "), language.rawValue)
             XCTAssertNil(shatterCredit.attribute(.link, at: 0, effectiveRange: nil), language.rawValue)
@@ -1001,6 +1030,43 @@ extension HelpMarkdownParserTests {
             XCTAssertEqual(storyImages.map(\.name), Self.storyImageGrid, language.rawValue)
             XCTAssertEqual(messages.map(\.role), [.left, .right, .system], language.rawValue)
             XCTAssertTrue(messages.allSatisfy { !$0.text.isEmpty && !$0.text.contains("[!CHAT-") }, language.rawValue)
+        }
+    }
+
+    @MainActor
+    func testLocalizedGuidesRenderWikipediaFootnoteLinks() throws {
+        let previousLanguage = L10n.language
+        defer { L10n.apply(previousLanguage) }
+
+        for language in AppLanguage.allCases where language != .system && language != .zhCN && language != .zhTW {
+            let blocks = HelpMarkdownParser.parse(try loadGuide(language, includeSpecial: true))
+            let block = try XCTUnwrap(blocks.first { block in
+                block.footnoteGroups.contains { $0.contains(".wikipedia.org/wiki/") }
+            }, language.rawValue)
+            let index = HelpSearchIndex(blocks: [block])
+            var iconCount = 0
+            for (group, source) in block.footnoteGroups.enumerated() where source.contains(".wikipedia.org/wiki/") {
+                let text = NSMutableAttributedString(attributedString: HelpInlineText.parse(source))
+                HelpInlineText.embedSymbols(in: text, font: .preferredFont(forTextStyle: .callout), color: .labelColor)
+                XCTAssertEqual(text.string, HelpInlineText.searchableString(source) as String, language.rawValue)
+                text.enumerateAttribute(.link, in: NSRange(location: 0, length: text.length)) { value, range, _ in
+                    guard let url = value as? URL, url.host?.hasSuffix(".wikipedia.org") == true else { return }
+                    guard let icon = text.attribute(.attachment, at: range.location, effectiveRange: nil) as? NSTextAttachment,
+                          let image = icon.image else {
+                        return XCTFail("Missing linked Wikipedia icon: \(language.rawValue) \(url)")
+                    }
+                    iconCount += 1
+                    XCTAssertFalse(image.isTemplate, language.rawValue)
+                    XCTAssertGreaterThan(image.size.height, 0, language.rawValue)
+                    XCTAssertEqual(image.size.width, image.size.height, accuracy: 0.01, language.rawValue)
+                    let string = text.string as NSString
+                    let label = string.substring(with: range).dropFirst().trimmingCharacters(in: .whitespaces)
+                    let labelRange = string.range(of: label, options: [], range: range)
+                    let hit = HelpSearchMatch(blockID: block.id, part: .footnote(group), range: labelRange)
+                    XCTAssertEqual(index.search(label).matches, [hit], language.rawValue)
+                }
+            }
+            XCTAssertEqual(iconCount, 4, language.rawValue)
         }
     }
 

@@ -143,14 +143,17 @@ struct HelpPane: View {
         let inset = isContentsVisible ? contentsWidth : 0
         let available = max(0, width - inset)
         let columnWidth = min(available, HelpMarkdownView.maximumWidth)
-        let columnX = inset + (available - columnWidth) / 2
 
-        return document(width: columnWidth, x: columnX)
+        // 在滚动视图外给目录留位。恢复进度时，即使懒加载的卡片还在校准尺寸，
+        // 正文和背景也只能绘制在分隔线右侧，不能透过半透明的目录。
+        return document(width: columnWidth)
             .background {
                 Color(nsColor: .textBackgroundColor)
                     .opacity(model.activeSkinID != nil ? 0.55 : 1)
-                    .offset(x: inset)
-                    .animation(contentsMotion, value: isContentsVisible)
+            }
+            .clipped()
+            .animation(contentsMotion) { content in
+                content.padding(.leading, inset)
             }
             .overlay(alignment: .leading) {
                 contents
@@ -197,19 +200,16 @@ struct HelpPane: View {
         }
     }
 
-    private func document(width: CGFloat, x: CGFloat) -> some View {
+    private func document(width: CGFloat) -> some View {
         ScrollViewReader { proxy in
             ScrollView {
                 HelpMarkdownView(
                     blocks: blocks, headingIDs: headingIDs, activeHeadingID: navigation.activeHeadingID,
                     results: results, activeMatch: activeMatch, anchors: anchors
                 )
-                // 直接按目标宽度排版，只平移正文，避免 TextKit 和表格逐帧测量。
+                // 正文一次按目标宽度排版，目录开合过程中只改变外层视口，不逐帧重排 TextKit 和表格。
                 .frame(width: width)
-                .animation(contentsMotion) { content in
-                    content.offset(x: x)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(minWidth: 0, maxWidth: .infinity)
                 .environment(\.openURL, OpenURLAction { url in
                     let reference = url.absoluteString
                     guard reference.hasPrefix("#") else { return .systemAction }

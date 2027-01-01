@@ -323,6 +323,7 @@ K 刚失去虚拟伴侣 Joi。巨幅全息广告里的 Joi 俯身唤他“乔”
 ![](cyberpunk2027/figures/david/life-08.jpg)
 <img src="cyberpunk2027/figures/david/life-09.jpg" alt="" data-preview-note="他们能做出这样的宣传广告就已经说明问题已经很严重了，他们完全没有考虑人民的艰难与痛苦，&#10;可问题是在他们眼中已经就没有人民了..." />
 <figcaption>图文来源[^david-grid]</figcaption>
+<figcaption>{sf:film} 延伸观看：[{icon:bilibili} 它不是游戏的附庸，而是自己的答案。万字解说《赛博朋克：边缘行者》第一季 ↗](https://www.bilibili.com/video/BV1Pgk4zzE6x)</figcaption>
 
 [^david-grid]: 动画截图均出自《赛博朋克：边缘行者》
 
@@ -464,7 +465,7 @@ K 刚失去虚拟伴侣 Joi。巨幅全息广告里的 Joi 俯身唤他“乔”
 天刚蒙蒙亮，招工市场门口已挤满了蹲着的日结零工。没有谁真的停下来抱怨。红灯转绿，车流与白发再次被无形的发条拧紧，在城市的缝隙里，各自奔向下一个被算法和账单标好价格的明天。
 
 <img src="cyberpunk2027/figures/endings/bright-future.jpg" alt="我们都有光明的未来" />
-<figcaption>时代的起伏，写进史书里是产业的兴衰，落到普通人身上[^hengdian]，是明天还有没有活干。<br>本图由 Gemini 根据本结局内容生成。<br>{sf:film} 延伸观看：[{icon:bilibili} 日本养老文字游戏、工牌全程监控等 · Bilibili ↗](https://www.bilibili.com/video/BV1Rd2FzoEik)</figcaption>
+<figcaption>时代的起伏，写进史书里是产业的兴衰，落到普通人身上[^hengdian]，是明天还有没有活干。<br>本图由 Gemini 根据本结局内容生成。<br>{sf:film} 延伸观看：[{icon:bilibili} 【125期】日本养老文字游戏，训练惨剧瞒报，二手消费走热，工牌全程监控 · Bilibili ↗](https://www.bilibili.com/video/BV1Rd2FzoEik)</figcaption>
 
 <!-- commentary -->
 当“老年”可以被重新定义，缴费的终点也不断后移，领取养老金的那一天，对许多人便像一笔迟迟无法兑现的承诺。与此同时，以“保障员工安全”为名的智能工牌，正在将持续监视包装成一种无微不至的关怀。
@@ -481,7 +482,7 @@ K 刚失去虚拟伴侣 Joi。巨幅全息广告里的 Joi 俯身唤他“乔”
 
     而在这座小镇的片场内外，十几万群演、手艺人、本地村民和小店家靠着剧组过日子。随着短剧市场的变化与 AI 浪潮对真人拍摄的冲击，他们的通告、工钱和生计也跟着起落。如今，横店和这群人又一次走到了重寻出路的关口。
 
-    [{icon:bilibili} 横店三十年：十万路人甲、半个影视圈，与一座小镇的浮沉↗](https://www.bilibili.com/video/BV1STUfzpEX4)
+    [{icon:bilibili} 横店三十年：十万路人甲、半个影视圈，与一座小镇的浮沉【浪潮】 ↗](https://www.bilibili.com/video/BV1STUfzpEX4)
 
 > [!POEM]
 > 我咽下一枚铁做的月亮
@@ -500,7 +501,7 @@ K 刚失去虚拟伴侣 Joi。巨幅全息广告里的 Joi 俯身唤他“乔”
 
 ### 结局5：苏联从日常失序到帝国解体
 
-这个结局是我看完 [{icon:youtube-1} 《苏联解体前的七大信号》↗](https://www.youtube.com/watch?v=vt-DQsFtYeY) 后的一点感想。写作时，BBC 中文的报道 [{icon:bbc-news} 《“上岸”：千万中国毕业生求职记》↗](https://www.youtube.com/watch?v=4QO1Io4IrOE) 也给了我启发。
+这个结局是我看完 [{icon:youtube-1} 《苏联解体前的七大信号》↗](https://www.youtube.com/watch?v=vt-DQsFtYeY) 后的一点感想。写作时，BBC 中文的报道 [{icon:bbc-news} 《“上岸”：千万中国毕业生求职记 揭开国企招聘骗局》↗](https://www.youtube.com/watch?v=4QO1Io4IrOE) 也给了我启发。
 
 再读上一节的标题“我们都有光明的未来”，我在“我们”这两个字上停了下来。排队买面包的人，投了简历等回音的人，听到这句话，会觉得说的也是自己吗？
 

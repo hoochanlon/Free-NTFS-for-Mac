@@ -67,7 +67,7 @@ final class AppVersionTests: XCTestCase {
             "About/blog.svg", "About/email.svg", "About/github.svg",
             "Icons/bilibili.svg", "Icons/cyber-eye.svg", "Icons/lab.svg", "Icons/list-check.svg",
             "Icons/lite.svg", "Icons/paperclip.svg", "Icons/pin.svg", "Icons/sync.svg",
-            "Icons/youtube-1.svg", "Icons/bbc-news.svg", "Icons/zhihu.svg",
+            "Icons/youtube-1.svg", "Icons/bbc-news.svg", "Icons/zhihu.svg", "Icons/wikipedia.svg",
             "Badges/hwuchenglung.svg", "Badges/madeinchina-1.svg", "Badges/madeinchina-2.svg",
             "Badges/madeintaiwan-1.svg", "Badges/madeintaiwan-2.svg",
             "Badges/madewithlove-1.svg", "Badges/madewithlove-2.svg", "Badges/madewithlove-3.svg",

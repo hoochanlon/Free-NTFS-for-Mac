@@ -233,19 +233,29 @@ Click {icon:cyber-eye} **Cyber Eye** in the top toolbar to open **Background Set
 
 **Navigation**
 
-- {sf:puzzlepiece.extension} Dependencies　·　{sf:externaldrive} NTFS Devices
-- {sf:questionmark.circle} Help　·　{sf:gearshape} Settings
+<!-- icon-grid -->
+- {sf:puzzlepiece.extension} Dependencies
+- {sf:externaldrive} NTFS Devices
+- {sf:questionmark.circle} Help
+- {sf:gearshape} Settings
 
 **Title bar**
 
-- {sf:cup.and.saucer.fill} Cycle sleep-prevention modes
-- {sf:lock.shield} Toggle status protection (press and hold or slide)
-- {sf:power} Quit　·　{sf:heart.fill} Support
-- {icon:cyber-eye} Cyber Eye　·　{sf:info.circle} About
-- {sf:sun.max.fill} Light appearance　·　{sf:moon.fill} Dark appearance
+<!-- icon-grid -->
+- {sf:cup.and.saucer.fill} Prevent sleep
+- {sf:lock.shield} Status protection
+- {sf:power} Quit
+- {sf:heart.fill} Support
+- {icon:cyber-eye} Cyber Eye
+- {sf:info.circle} About
+- {sf:sun.max.fill} Light appearance
+- {sf:moon.fill} Dark appearance
+
+Click the cup to cycle through sleep-prevention modes. Press and hold the shield or drag it to turn status protection on or off.
 
 **Status dot**: the small indicator next to the title.
 
+<!-- status-legend -->
 - {sf:circle.fill:green} Green: all mounted volumes are read-write
 - {sf:circle.fill:orange} Orange: all mounted volumes are read-only
 - {sf:circle.fill:gray} Gray: nothing is mounted (no NTFS volumes recognized or all unmounted)
@@ -255,10 +265,16 @@ Multiple states appear in equal-width segments from left to right: green, orange
 
 **Device actions**
 
-- {sf:arrow.clockwise} Refresh　·　{sf:externaldrive} Mount
-- {sf:pencil} Read-write　·　{sf:eye} Restore read-only
-- {sf:eject} Unmount volume　·　{sf:externaldrive.badge.xmark} Eject entire device
-- {sf:wrench.and.screwdriver} Repair　·　{sf:character.cursor.ibeam} Rename　·　{sf:internaldrive} Format entire disk
+<!-- icon-grid -->
+- {sf:arrow.clockwise} Refresh
+- {sf:externaldrive} Mount
+- {sf:pencil} Read-write
+- {sf:eye} Restore read-only
+- {sf:eject} Unmount volume
+- {sf:externaldrive.badge.xmark} Eject entire device
+- {sf:wrench.and.screwdriver} Repair
+- {sf:character.cursor.ibeam} Rename
+- {sf:internaldrive} Format entire disk
 
 Each action icon has a text label. The drive icon and status label on each card are green for read-write, orange for read-only, and gray for unmounted.
 

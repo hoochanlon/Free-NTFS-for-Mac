@@ -8,7 +8,7 @@ enum HelpInlineText {
     static let footnoteIcon = "\u{00A0}[{sf:info.circle:link}](#footnote)"
 
     static let symbolToken = try! NSRegularExpression(
-        pattern: #"\{(?:sf:([A-Za-z0-9.]+)(?::([a-z]+))?|icon:(cyber-eye|bilibili|youtube-1|bbc-news|zhihu|spotify))\}"#
+        pattern: #"\{(?:sf:([A-Za-z0-9.]+)(?::([a-z]+))?|icon:(cyber-eye|bilibili|youtube-1|bbc-news|zhihu|wikipedia|spotify))\}"#
     )
 
     static func parse(_ source: String) -> NSAttributedString {
@@ -49,17 +49,38 @@ enum HelpInlineText {
         return painted(icon, maxHeight: font.pointSize, tint: tint)
     }
 
+    /// 普通行内附件和独立图例都从同一个标记读取符号、颜色和资源名。
+    struct Symbol {
+        let name: String?
+        let tintName: String?
+        let asset: String?
+
+        init(_ match: NSTextCheckingResult, in text: NSString) {
+            func field(_ index: Int) -> String? {
+                let range = match.range(at: index)
+                return range.location == NSNotFound ? nil : text.substring(with: range)
+            }
+            name = field(1)
+            tintName = field(2)
+            asset = field(3)
+        }
+
+        var tint: NSColor? { symbolTint(tintName) }
+
+        func image(font: NSFont) -> NSImage? {
+            inlineIcon(symbol: name, asset: asset, font: font, tint: tint)
+        }
+    }
+
     static func embedSymbols(in text: NSMutableAttributedString, font: NSFont, color: NSColor) {
         let ns = text.string as NSString
         let matches = symbolToken.matches(
             in: text.string, options: [], range: NSRange(location: 0, length: ns.length)
         )
         for match in matches.reversed() {
-            let name = match.range(at: 1).location == NSNotFound ? nil : ns.substring(with: match.range(at: 1))
-            let tintName = match.range(at: 2).location == NSNotFound ? nil : ns.substring(with: match.range(at: 2))
-            let asset = match.range(at: 3).location == NSNotFound ? nil : ns.substring(with: match.range(at: 3))
-            let tint = symbolTint(tintName)
-            guard let image = inlineIcon(symbol: name, asset: asset, font: font, tint: tint) else { continue }
+            let symbol = Symbol(match, in: ns)
+            let tint = symbol.tint
+            guard let image = symbol.image(font: font) else { continue }
             let attachment = NSTextAttachment()
             attachment.image = image
             // 附件原点相对文字基线，让图标中心对齐正文大写字母的中线。

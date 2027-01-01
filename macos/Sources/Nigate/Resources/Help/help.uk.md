@@ -230,19 +230,29 @@ Western Digital (WD) позначає серії дисків різними к�
 
 **Навігація**
 
-- {sf:puzzlepiece.extension} Залежності　·　{sf:externaldrive} Пристрої NTFS
-- {sf:questionmark.circle} Довідка　·　{sf:gearshape} Параметри
+<!-- icon-grid -->
+- {sf:puzzlepiece.extension} Залежності
+- {sf:externaldrive} Пристрої NTFS
+- {sf:questionmark.circle} Довідка
+- {sf:gearshape} Параметри
 
 **Смуга заголовка**
 
-- {sf:cup.and.saucer.fill} Режими запобігання сну
-- {sf:lock.shield} Захист стану (тривале натискання або перетягування)
-- {sf:power} Вихід　·　{sf:heart.fill} Підтримка
-- {icon:cyber-eye} Кібероко　·　{sf:info.circle} Про програму
-- {sf:sun.max.fill} Світла тема　·　{sf:moon.fill} Темна тема
+<!-- icon-grid -->
+- {sf:cup.and.saucer.fill} Запобігання сну
+- {sf:lock.shield} Захист стану
+- {sf:power} Вихід
+- {sf:heart.fill} Підтримка
+- {icon:cyber-eye} Кібероко
+- {sf:info.circle} Про програму
+- {sf:sun.max.fill} Світла тема
+- {sf:moon.fill} Темна тема
+
+Клацайте іконку чашки, щоб перемикати режими запобігання сну по колу. Щоб увімкнути чи вимкнути захист стану, натисніть і утримуйте іконку щита або перетягніть її.
 
 **Індикатор стану**: маленька точка біля заголовка.
 
+<!-- status-legend -->
 - {sf:circle.fill:green} Зелений: усі змонтовані томи для читання й запису
 - {sf:circle.fill:orange} Помаранчевий: усі змонтовані томи лише для читання
 - {sf:circle.fill:gray} Сірий: нічого не змонтовано (томи NTFS не розпізнано або всі демонтовано)
@@ -252,10 +262,15 @@ Western Digital (WD) позначає серії дисків різними к�
 
 **Дії з пристроєм**
 
-- {sf:arrow.clockwise} Оновити　·　{sf:externaldrive} Змонтувати
-- {sf:pencil} Читання й запис　·　{sf:eye} Повернути «Лише читання»
-- {sf:eject} Демонтувати том　·　{sf:externaldrive.badge.xmark} Витягти весь пристрій
-- {sf:wrench.and.screwdriver} Виправити　·　{sf:character.cursor.ibeam} Перейменувати
+<!-- icon-grid -->
+- {sf:arrow.clockwise} Оновити
+- {sf:externaldrive} Змонтувати
+- {sf:pencil} Читання й запис
+- {sf:eye} Повернути «Лише читання»
+- {sf:eject} Демонтувати том
+- {sf:externaldrive.badge.xmark} Витягти весь пристрій
+- {sf:wrench.and.screwdriver} Виправити
+- {sf:character.cursor.ibeam} Перейменувати
 - {sf:internaldrive} Форматувати весь диск
 
 Іконки мають текстові підписи. Іконка диска й напис зі станом на картці: зелений — читання й запис, помаранчевий — лише читання, сірий — том не змонтовано.

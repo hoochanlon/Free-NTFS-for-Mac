@@ -230,19 +230,29 @@ Klicken Sie in der oberen Symbolleiste auf {icon:cyber-eye} **Cyberauge**, um di
 
 **Navigation**
 
-- {sf:puzzlepiece.extension} Abhängigkeiten　·　{sf:externaldrive} NTFS-Geräte
-- {sf:questionmark.circle} Hilfe　·　{sf:gearshape} Einstellungen
+<!-- icon-grid -->
+- {sf:puzzlepiece.extension} Abhängigkeiten
+- {sf:externaldrive} NTFS-Geräte
+- {sf:questionmark.circle} Hilfe
+- {sf:gearshape} Einstellungen
 
 **Titelleiste**
 
-- {sf:cup.and.saucer.fill} Ruhezustandsschutz wechseln
-- {sf:lock.shield} Statusschutz umschalten (gedrückt halten oder ziehen)
-- {sf:power} Beenden　·　{sf:heart.fill} Unterstützung
-- {icon:cyber-eye} Cyberauge　·　{sf:info.circle} Über die App
-- {sf:sun.max.fill} Helles Erscheinungsbild　·　{sf:moon.fill} Dunkles Erscheinungsbild
+<!-- icon-grid -->
+- {sf:cup.and.saucer.fill} Ruhezustandsschutz
+- {sf:lock.shield} Statusschutz
+- {sf:power} Beenden
+- {sf:heart.fill} Unterstützung
+- {icon:cyber-eye} Cyberauge
+- {sf:info.circle} Über die App
+- {sf:sun.max.fill} Helles Erscheinungsbild
+- {sf:moon.fill} Dunkles Erscheinungsbild
+
+Mit jedem Klick auf die Tasse wechseln Sie zum nächsten Modus des Ruhezustandsschutzes. Halten Sie das Schildsymbol gedrückt oder ziehen Sie es, um den Statusschutz ein- oder auszuschalten.
 
 **Statuspunkt**: der kleine Punkt neben dem Titel.
 
+<!-- status-legend -->
 - {sf:circle.fill:green} Grün: alle eingehängten Volumes mit Lese-/Schreibzugriff
 - {sf:circle.fill:orange} Orange: alle eingehängten Volumes schreibgeschützt
 - {sf:circle.fill:gray} Grau: nichts eingehängt (kein NTFS-Volume erkannt oder alle ausgehängt)
@@ -252,10 +262,15 @@ Mehrere Zustände erscheinen in gleich breiten Segmenten von links nach rechts: 
 
 **Geräteaktionen**
 
-- {sf:arrow.clockwise} Aktualisieren　·　{sf:externaldrive} Einhängen
-- {sf:pencil} Lese-/Schreibzugriff　·　{sf:eye} Schreibschutz wiederherstellen
-- {sf:eject} Volume aushängen　·　{sf:externaldrive.badge.xmark} gesamtes Gerät auswerfen
-- {sf:wrench.and.screwdriver} Reparieren　·　{sf:character.cursor.ibeam} Umbenennen
+<!-- icon-grid -->
+- {sf:arrow.clockwise} Aktualisieren
+- {sf:externaldrive} Einhängen
+- {sf:pencil} Lese-/Schreibzugriff
+- {sf:eye} Schreibschutz wiederherstellen
+- {sf:eject} Volume aushängen
+- {sf:externaldrive.badge.xmark} gesamtes Gerät auswerfen
+- {sf:wrench.and.screwdriver} Reparieren
+- {sf:character.cursor.ibeam} Umbenennen
 - {sf:internaldrive} gesamtes Laufwerk formatieren
 
 Jedes Aktionssymbol hat eine Textbezeichnung. Laufwerkssymbol und Status auf der Karte sind grün bei Lese-/Schreibzugriff, orange bei Schreibschutz und grau bei ausgehängt.
