@@ -323,6 +323,8 @@
   "help": {
     "radioPlay": "Reproducir",
     "radioPause": "Pausar",
+    "radioResume": "Reanudar reproducción",
+    "radioStop": "Detener música",
     "radioPrevious": "Pista anterior",
     "radioNext": "Pista siguiente",
     "radioVolume": "Volumen de la música",
@@ -336,6 +338,7 @@
     "unknownError": "Error desconocido",
     "toc": "Contenido",
     "toggleToc": "Mostrar u ocultar el contenido",
+    "rememberReadingPosition": "Recordar la posición de lectura",
     "jumpToHeading": "Ir a este título",
     "previousImage": "Imagen anterior",
     "nextImage": "Imagen siguiente",

@@ -323,6 +323,8 @@
   "help": {
     "radioPlay": "Play",
     "radioPause": "Pause",
+    "radioResume": "Resume playback",
+    "radioStop": "Stop music",
     "radioPrevious": "Previous track",
     "radioNext": "Next track",
     "radioVolume": "Music volume",
@@ -336,6 +338,7 @@
     "unknownError": "Unknown error",
     "toc": "Contents",
     "toggleToc": "Show or hide contents",
+    "rememberReadingPosition": "Remember reading position",
     "jumpToHeading": "Jump to this heading",
     "previousImage": "Previous image",
     "nextImage": "Next image",

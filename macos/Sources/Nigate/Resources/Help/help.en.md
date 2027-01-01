@@ -33,6 +33,22 @@ With **Password Authorization (Default)**, Nigate receives your administrator pa
 > [!IMPORTANT]
 > The screenshots and animation in this chapter show older versions. They are not installation instructions. Do not copy the commands or security settings shown.
 
+### Check for Updates
+
+You can check for a new version of Nigate in any of these ways:
+
+- **Menu bar:** Choose **Nigate → Check for Updates** at the top of the screen.
+- **About:** Click {sf:info.circle} in the upper-right corner of the main window, then click **Check for Updates**.
+- **Title bar:** Press and hold the **Nigate icon** in the upper-left corner of the main window for about 3.5 seconds. When the icon starts changing color, keep holding until the check starts. Holding down the app name won’t work.
+
+Nigate lets you know if you’re up to date. If an update is available, review the release notes in the update panel, then follow these steps:
+
+1. Choose GitHub for a direct download or GH-Proxy to use a third-party proxy, then click **Download Update**. Switching sources restarts the download. You can dismiss the panel without interrupting the download. Click the progress indicator in the title bar to reopen it.
+2. Nigate verifies the DMG for your edition and saves it in Downloads. Clicking **Open Disk Image** opens the DMG without quitting or replacing Nigate.
+3. Wait for all file transfers and disk operations to finish, then press `⌘Q` to quit Nigate. Back up the old version and drag the new one from the disk image into Applications.
+
+Matching the SHA-256 checksum from GitHub doesn’t establish the publisher’s identity. Verifying a release signature isn’t the same as Apple notarization. See [Apple’s guide to opening apps safely](https://support.apple.com/102445).
+
 ### If Nigate won’t open
 
 Check where you downloaded Nigate. If you don’t trust the source or macOS says the app is damaged, stop and download a fresh copy from the official releases page. Verify the download. If the warning persists, don’t force the app to open.

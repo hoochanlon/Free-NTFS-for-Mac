@@ -79,6 +79,9 @@ final class AppModel: ObservableObject {
     @Published var dependencies = DependencyStatus()
     @Published private(set) var isCheckingDependencies = false
     let hasGuide: Bool
+    // 与主窗口和托盘共用生命周期；Lite 不创建手册播放器。
+    let guideAudio: HelpGuideAudio?
+    let guideReading: HelpReadingHistory
     // Lite 只隐藏换肤入口，不改变两版共用的背景选择。
     var hasSkins: Bool { hasGuide || settings.liteSkinsUnlocked }
     var canUnlockLiteSkins: Bool {
@@ -280,9 +283,12 @@ final class AppModel: ObservableObject {
             guideResourceAvailable: L10n.resource("Help/help.md") != nil
          ),
          passwordStore: AdminPassword = AdminPassword(),
+         readingDefaults: UserDefaults? = .standard,
          saveSettings: @escaping (AppSettings) -> Void = { SettingsStore.save($0) }) {
         self.passwordStore = passwordStore
         self.hasGuide = hasGuide
+        guideAudio = hasGuide ? HelpGuideAudio() : nil
+        guideReading = HelpReadingHistory(defaults: hasGuide && !NigateProfile.current.isFresh ? readingDefaults : nil)
         self.saveSettings = saveSettings
         settings = loaded
         lastPersistedSettings = loaded
@@ -351,6 +357,8 @@ final class AppModel: ObservableObject {
 
     func shutdown() {
         if quitPhase != .exiting { quitPhase = .exiting }
+        guideReading.flush()
+        guideAudio?.stop()
         activityMonitor.stop()
         monitor.stop()
         dependencyWatch.stop()

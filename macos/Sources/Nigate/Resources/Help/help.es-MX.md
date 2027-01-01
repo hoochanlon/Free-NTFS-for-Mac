@@ -33,6 +33,22 @@ Si eliges **Con contraseña (predeterminada)**, Nigate recibe tu contraseña de 
 > [!IMPORTANT]
 > Las capturas y la animación de este capítulo ilustran versiones anteriores. No son instrucciones de instalación. No copies los comandos ni los ajustes de seguridad que aparecen en ellas.
 
+### Buscar actualizaciones
+
+Puedes comprobar si hay una nueva versión de Nigate de tres formas:
+
+- **Barra de menús:** en la parte superior de la pantalla, selecciona Nigate → Buscar actualizaciones.
+- **Acerca de:** haz clic en {sf:info.circle} en la esquina superior derecha de la ventana principal y luego en “Buscar actualizaciones”.
+- **Barra de título:** mantén presionado el **ícono de Nigate** en la esquina superior izquierda de la ventana principal durante unos 3.5 segundos. Cuando empiece a cambiar de color, sigue presionando hasta que comience la búsqueda. Presionar el nombre de la app no inicia la búsqueda.
+
+Nigate te avisa si ya tienes la última versión. Si hay una actualización, consulta las notas de la versión en el panel de actualización y sigue estos pasos:
+
+1. Elige GitHub para descargar directamente o GH-Proxy para usar un proxy de terceros y haz clic en “Descargar actualización”. Si cambias de fuente, la descarga vuelve a empezar. Puedes cerrar el panel sin interrumpir la descarga. Haz clic en el indicador de progreso de la barra de título para volver a abrirlo.
+2. Nigate verifica el archivo DMG de tu edición y lo guarda en la carpeta Descargas. “Abrir DMG” solo abre la imagen de disco, sin cerrar ni reemplazar Nigate.
+3. Espera a que terminen las transferencias de archivos y las operaciones de disco. Presiona `⌘Q` para salir de Nigate, respalda la versión anterior y arrastra la nueva desde la imagen de disco hasta la carpeta Aplicaciones.
+
+Comparar la suma de verificación SHA-256 con la que publica GitHub no basta para confirmar la identidad del editor. Verificar la firma de la versión no equivale a la certificación de Apple. Consulta la [guía de Apple para abrir apps de forma segura](https://support.apple.com/es-mx/102445).
+
 ### Verifica la descarga
 
 Si no confías en el origen de la app o macOS indica que está dañada, no la abras. Vuelve a descargarla de la página oficial de versiones y verifica la descarga. Si el aviso persiste, no fuerces la apertura.

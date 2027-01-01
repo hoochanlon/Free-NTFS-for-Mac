@@ -33,6 +33,22 @@ Com a opção **Por senha (padrão)**, o Nigate recebe sua senha de administrado
 > [!IMPORTANT]
 > As capturas de tela e a animação deste capítulo ilustram versões antigas. Não são instruções de instalação. Não copie os comandos nem os ajustes de segurança das imagens.
 
+### Buscar atualizações
+
+Há três maneiras de verificar se há uma nova versão do Nigate:
+
+- **Barra de menus:** na parte superior da tela, escolha Nigate → Buscar atualizações.
+- **Sobre:** clique em {sf:info.circle} no canto superior direito da janela principal e depois em “Buscar atualizações”.
+- **Barra de título:** mantenha o **ícone do Nigate** pressionado no canto superior esquerdo da janela principal por cerca de 3,5 segundos. Quando o ícone começar a mudar de cor, continue pressionando até que a busca comece. Pressionar o nome do app ao lado não inicia a busca.
+
+O Nigate avisa se você já estiver usando a versão mais recente. Se houver uma atualização, leia as notas da versão no painel de atualização e siga estas etapas:
+
+1. Escolha GitHub para baixar diretamente ou GH-Proxy para usar um proxy de terceiros e clique em “Baixar atualização”. Se você trocar de fonte, o download recomeçará do zero. Você pode fechar o painel sem interromper o download. Clique no indicador de progresso na barra de título para reabri-lo.
+2. O Nigate verifica o arquivo DMG da sua edição e o salva na pasta Downloads. A opção “Abrir DMG” apenas abre a imagem de disco, sem encerrar nem substituir o Nigate.
+3. Aguarde o fim das transferências de arquivos e das operações de disco. Pressione `⌘Q` para encerrar o Nigate, faça uma cópia de segurança da versão anterior e arraste a nova versão da imagem de disco para a pasta Aplicativos.
+
+Comparar a soma de verificação SHA-256 com a fornecida pelo GitHub não basta para confirmar a identidade de quem publicou o app. A verificação da assinatura da versão não equivale à autenticação da Apple. Consulte as [orientações da Apple para abrir apps com segurança](https://support.apple.com/pt-br/102445).
+
 ### Verificar a origem do download
 
 Se a fonte não for confiável ou o macOS informar que o app está danificado, não o abra. Baixe outra cópia na página oficial de versões e verifique o arquivo. Se o aviso persistir, não force a abertura.

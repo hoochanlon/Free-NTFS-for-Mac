@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 
 struct HelpBlock: Identifiable {
@@ -27,6 +28,8 @@ struct HelpBlock: Identifiable {
 
     let id: Int
     var content: Content
+    // 用于跨版本识别同一内容块；不能持久化按解析顺序分配的 id。
+    var readingFingerprint = Data()
     var outlineTitle: String? = nil
     var headingEffect: HelpHeadingEffect? = nil
     var imageCaption: String? = nil
@@ -271,6 +274,8 @@ enum HelpMarkdownParser {
         }
 
         while index < lines.count {
+            let start = index
+            let nextID = blocks.count
             let line = lines[index]
             let trimmed = line.trimmingCharacters(in: .whitespaces)
 
@@ -390,6 +395,11 @@ enum HelpMarkdownParser {
                                             paragraphEffect: effect,
                                             shatterIntro: HelpShatterIntro(title: paragraph, marker: marker)))
                 }
+            }
+            if blocks.count > nextID {
+                // 只取新块自身的源文；合并的连续旁白以首段作为整张卡片的锚点。
+                let source = lines[start..<index].joined(separator: "\n")
+                blocks[nextID].readingFingerprint = Data(SHA256.hash(data: Data(source.utf8)).prefix(16))
             }
         }
 

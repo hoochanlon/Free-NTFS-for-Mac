@@ -60,20 +60,23 @@ struct HelpRadioTrack: Sendable {
 }
 
 /// 各卡片独立保留播放位置，但和手册里的电影共用一个发声位置。
-@MainActor
+@MainActor @Observable
 final class HelpPlaybackFocus {
+    // 暂停仍保留当前曲目；只有停止、播完或播放失败才释放。
     weak var audio: HelpRadioPlayer?
-    weak var movie: AVPlayer?
+    @ObservationIgnored weak var movie: AVPlayer?
 }
 
 @MainActor @Observable
 final class HelpGuideAudio {
+    private let focus = HelpPlaybackFocus()
+    var activePlayer: HelpRadioPlayer? { focus.audio }
+
     let radio: HelpRadioPlayer
     let song: HelpRadioPlayer
     let stayAtYourHouse: HelpRadioPlayer
 
     init() {
-        let focus = HelpPlaybackFocus()
         radio = HelpRadioPlayer(focus: focus)
         let track = HelpRadioTrack(title: HelpLyrics.title, artist: "DOUDOU", album: "Cyberpunk: Edgerunners 2")
         song = HelpRadioPlayer(playlist: [track].compactMap { $0 }, focus: focus)
@@ -82,18 +85,12 @@ final class HelpGuideAudio {
         stayAtYourHouse = HelpRadioPlayer(playlist: [house].compactMap { $0 }, focus: focus, holdsLastFrame: true)
     }
 
-    private var players: [HelpRadioPlayer] { [radio, song, stayAtYourHouse] }
-
-    var playingOffscreen: HelpRadioPlayer? {
-        players.first { $0.isPlaying && !$0.controlsVisible }
-    }
-
     func stop() {
-        for player in players { player.stop() }
+        for player in [radio, song, stayAtYourHouse] { player.stop() }
     }
 }
 
-/// 播放器属于手册而非 LazyVStack 的卡片；只有可见的波形和进度条轮询播放时钟。
+/// 播放独立于手册和窗口；只有可见的波形和进度条轮询播放时钟。
 @MainActor @Observable
 final class HelpRadioPlayer: NSObject, AVAudioPlayerDelegate {
     static let tracks = [
@@ -140,13 +137,19 @@ final class HelpRadioPlayer: NSObject, AVAudioPlayerDelegate {
         let count = playlist.count
         guard count > 1 else { return }
         let resume = isPlaying
+        // 暂停时切歌仍能用胶囊继续播放；未播放过的卡片切歌不抢焦点。
+        let wasActive = focus.audio === self
         audio?.delegate = nil
         stop()
         audio = nil
         duration = 0
         trackIndex = (trackIndex + offset + count) % count
         loadAudio()
-        if resume { toggle() }
+        if resume {
+            toggle()
+        } else if wasActive, !failed {
+            focus.audio = self
+        }
     }
 
     func loadAudio() {
@@ -183,9 +186,13 @@ final class HelpRadioPlayer: NSObject, AVAudioPlayerDelegate {
             if finished { seek(to: 0) }
             focus.movie?.pause()
             focus.audio?.pause()
-            focus.audio = self
             isPlaying = audio.play()
             failed = !isPlaying
+            if isPlaying {
+                focus.audio = self
+            } else if focus.audio === self {
+                focus.audio = nil
+            }
         }
     }
 
@@ -211,6 +218,7 @@ final class HelpRadioPlayer: NSObject, AVAudioPlayerDelegate {
         audio?.currentTime = 0
         pausedTime = 0
         isPlaying = false
+        if focus.audio === self { focus.audio = nil }
     }
 
     private func finish() {
@@ -227,7 +235,8 @@ final class HelpRadioPlayer: NSObject, AVAudioPlayerDelegate {
     nonisolated func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
         let source = ObjectIdentifier(player)
         Task { @MainActor [weak self] in
-            guard let self, let audio = self.audio, ObjectIdentifier(audio) == source, !audio.isPlaying else { return }
+            guard let self, let audio = self.audio, ObjectIdentifier(audio) == source,
+                  self.isPlaying, !audio.isPlaying else { return }
             if flag { self.finish() } else { self.stop() }
             self.failed = !flag
         }

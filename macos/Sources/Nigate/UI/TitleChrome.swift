@@ -11,7 +11,7 @@ struct TitleChrome: View {
             UpdateIndicator(updates: model.updates)
             Spacer()
             // 交互区必须禁止“标题栏拖窗口”，否则状态刷新后系统拖拽热区会吞掉点击。
-            HStack(spacing: 14) {
+            ChromeButtonRow {
                 iconButton(
                     "cup.and.saucer.fill",
                     SleepChrome.title(model.settings.sleepMode),
@@ -377,6 +377,64 @@ struct ChromeIconButton: View {
     }
 }
 
+/// 两个窗口只观察当前曲目，不跟踪播放进度，也不为未播放的音乐留空位。
+private struct ChromeButtonRow<Controls: View>: View {
+    @EnvironmentObject private var model: AppModel
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ViewBuilder let controls: Controls
+
+    var body: some View {
+        let player = model.guideAudio?.activePlayer
+        HStack(spacing: 14) {
+            if let player, let track = player.currentTrack {
+                ChromeMusicCapsule(player: player, track: track)
+                    .transition(.opacity)
+            }
+            controls
+        }
+        .animation(reduceMotion ? nil : PopupMotion.animation, value: player != nil)
+    }
+}
+
+private struct ChromeMusicCapsule: View {
+    let player: HelpRadioPlayer
+    let track: HelpRadioTrack
+    @State private var overClose = false
+
+    private static let pause = Image.nigateIcon("music-pause", fallback: "pause.fill")
+    private static let play = Image.nigateIcon("music-play", fallback: "play.fill")
+
+    var body: some View {
+        let playing = player.isPlaying
+        let action = L10n.t(playing ? "help.radioPause" : "help.radioResume")
+        let close = L10n.t("help.radioStop")
+        HStack(spacing: 2) {
+            Button(action: player.toggle) {
+                (playing ? Self.pause : Self.play)
+                    .resizable().scaledToFit()
+                    .frame(width: 18, height: 18)
+                    .foregroundStyle(playing ? Color.indigo : .secondary)
+                    .frame(width: 22, height: 22)
+                    .contentShape(Rectangle())
+            }
+            .accessibilityLabel(Text(verbatim: action + " · " + track.title + " · " + track.artist))
+
+            Button(action: player.stop) {
+                Image(systemName: "xmark")
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(overClose ? Palette.error : .secondary)
+                    .frame(width: 20, height: 22)
+                    .contentShape(Rectangle())
+            }
+            .accessibilityLabel(Text(verbatim: close))
+            .onHover { overClose = $0 }
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, 3)
+        .background(playing ? Color.indigo.opacity(0.13) : Color.primary.opacity(0.07), in: Capsule())
+    }
+}
+
 /// 托盘仍将状态放在功能图标下方。
 struct ChromeControls<Controls: View>: View {
     @EnvironmentObject private var model: AppModel
@@ -384,7 +442,7 @@ struct ChromeControls<Controls: View>: View {
 
     var body: some View {
         VStack(spacing: 4) {
-            HStack(spacing: 14) { controls }
+            ChromeButtonRow { controls }
             Group {
                 if let notice = model.trayDisconnects.current {
                     HStack(spacing: 6) {

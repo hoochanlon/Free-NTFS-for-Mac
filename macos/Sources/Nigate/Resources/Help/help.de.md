@@ -33,6 +33,22 @@ Bei **Per Passwort (Standard)** nimmt Nigate Ihr Administratorpasswort entgegen 
 > [!IMPORTANT]
 > Die Bildschirmfotos und die Animation zeigen ältere Versionen und sind keine Installationsanleitung. Übernehmen Sie weder die Befehle noch die Sicherheitseinstellungen aus den Bildern.
 
+### Nach Updates suchen
+
+Sie können auf drei Wegen nach einer neuen Version von Nigate suchen:
+
+- **Menüleiste:** Wählen Sie am oberen Bildschirmrand „Nigate → Nach Updates suchen“.
+- **Über:** Klicken Sie oben rechts im Hauptfenster auf {sf:info.circle} und dann auf „Nach Updates suchen“.
+- **Titelleiste:** Halten Sie das **Nigate-Symbol** oben links im Hauptfenster etwa 3,5 Sekunden lang gedrückt. Wenn sich die Farbe ändert, halten Sie die Maustaste weiter gedrückt, bis die Suche beginnt. Der App-Name daneben reagiert nicht auf langes Drücken.
+
+Nigate meldet, wenn Ihre Version aktuell ist. Ist ein Update verfügbar, lesen Sie die Versionshinweise im Update-Fenster und gehen Sie wie folgt vor:
+
+1. Wählen Sie GitHub für den direkten Download oder GH-Proxy für den Download über einen Drittanbieter und klicken Sie auf „Update laden“. Wenn Sie die Quelle wechseln, beginnt der Download von vorn. Sie können das Fenster schließen, ohne den Download zu unterbrechen. Klicken Sie auf die Fortschrittsanzeige in der Titelleiste, um es wieder zu öffnen.
+2. Nigate prüft die DMG-Datei für Ihre Ausgabe und speichert sie im Ordner „Downloads“. Mit „Image öffnen“ öffnen Sie nur das Image. Nigate wird weder beendet noch ersetzt.
+3. Warten Sie, bis alle Dateiübertragungen und Datenträgervorgänge abgeschlossen sind. Beenden Sie Nigate mit `⌘Q`, sichern Sie die alte Version und ziehen Sie die neue aus dem Image in den Ordner „Programme“.
+
+Der Abgleich mit der SHA-256-Prüfsumme von GitHub allein bestätigt nicht die Identität des Herausgebers. Die Prüfung der Release-Signatur ersetzt keine Beglaubigung durch Apple. Siehe [Apples Hinweise zum sicheren Öffnen von Apps](https://support.apple.com/de-de/102445).
+
 ### Nigate lässt sich nicht öffnen
 
 Prüfen Sie die Quelle. Ist sie nicht vertrauenswürdig oder meldet macOS, die App sei beschädigt, brechen Sie ab. Laden Sie Nigate von der offiziellen Veröffentlichungsseite erneut herunter und prüfen Sie den Download. Erzwingen Sie das Öffnen nicht, wenn die Meldung bestehen bleibt.

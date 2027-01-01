@@ -20,7 +20,9 @@ extension AppModel {
 
         // 标题和底部提示是翻译结果，不是 key。换表后必须重算。
         if previous.language != settings.language {
+            let previousLanguage = L10n.language
             L10n.apply(settings.language)
+            if previousLanguage != L10n.language { guideReading.languageChanged() }
             updateStatus()
             publishBottomProgress()
             languageStamp += 1

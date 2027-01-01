@@ -323,6 +323,8 @@
   "help": {
     "radioPlay": "播放",
     "radioPause": "暂停",
+    "radioResume": "继续播放",
+    "radioStop": "关闭音乐",
     "radioPrevious": "上一首",
     "radioNext": "下一首",
     "radioVolume": "音乐音量",
@@ -336,6 +338,7 @@
     "unknownError": "未知错误",
     "toc": "目录",
     "toggleToc": "显示或隐藏目录",
+    "rememberReadingPosition": "记住阅读位置",
     "jumpToHeading": "跳转到此标题",
     "previousImage": "上一张图片",
     "nextImage": "下一张图片",

@@ -323,6 +323,8 @@
   "help": {
     "radioPlay": "Відтворити",
     "radioPause": "Призупинити",
+    "radioResume": "Відновити відтворення",
+    "radioStop": "Зупинити музику",
     "radioPrevious": "Попередня композиція",
     "radioNext": "Наступна композиція",
     "radioVolume": "Гучність музики",
@@ -336,6 +338,7 @@
     "unknownError": "Невідома помилка",
     "toc": "Зміст",
     "toggleToc": "Показати або сховати зміст",
+    "rememberReadingPosition": "Запам’ятовувати місце читання",
     "jumpToHeading": "Перейти до цього заголовка",
     "previousImage": "Попереднє зображення",
     "nextImage": "Наступне зображення",

@@ -323,6 +323,8 @@
   "help": {
     "radioPlay": "再生",
     "radioPause": "一時停止",
+    "radioResume": "再生を再開",
+    "radioStop": "音楽を停止",
     "radioPrevious": "前の曲",
     "radioNext": "次の曲",
     "radioVolume": "音楽の音量",
@@ -336,6 +338,7 @@
     "unknownError": "不明なエラー",
     "toc": "目次",
     "toggleToc": "目次を表示または非表示",
+    "rememberReadingPosition": "読んでいた位置を記憶する",
     "jumpToHeading": "この見出しに移動",
     "previousImage": "前の画像",
     "nextImage": "次の画像",

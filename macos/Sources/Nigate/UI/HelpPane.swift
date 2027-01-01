@@ -6,15 +6,16 @@ struct HelpPane: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var title = ""
     @State private var blocks: [HelpBlock] = []
-    @State private var headingIDs: [Int: Int] = [:]
+    @State private var readingIndex = HelpReadingIndex()
+    private var headingIDs: [Int: Int] { readingIndex.headingIDs }
+    private var anchors: HelpHeadingAnchors { readingIndex.anchors }
     @State private var navigation = HelpOutlineNavigation()
-    @State private var anchors = HelpHeadingAnchors()
+    @State private var guideLanguage: AppLanguage?
     @State private var isContentsVisible = true
     @State private var readingPosition: HelpReadingPosition?
     @State private var searchIndex: HelpSearchIndex?
     @State private var results = HelpSearchResults()
     @State private var selectedMatch = 0
-    @State private var audio = HelpGuideAudio()
 
     private var activeMatch: HelpSearchMatch? {
         results.matches.indices.contains(selectedMatch) ? results.matches[selectedMatch] : nil
@@ -45,34 +46,22 @@ struct HelpPane: View {
         } else {
             title = L10n.t("help.title")
         }
+        let language = L10n.language
+        let index = HelpReadingIndex(blocks: content)
         blocks = content
-        readingPosition = nil
-        headingIDs = Self.headingIDs(in: content)
-        navigation = HelpOutlineNavigation(outline: HelpMarkdownIndex.outline(in: content))
-        anchors = HelpHeadingAnchors(blocks: content)
-        if let reference = model.pendingHelpAnchor {
-            model.pendingHelpAnchor = nil
-            if let target = anchors.resolve(reference) {
-                navigation.jump(to: target.blockID)
-            }
-        }
+        guideLanguage = language
+        readingIndex = index
+        navigation = index.restore(model.guideReading.bookmark(for: language),
+                                   reference: model.pendingHelpAnchor, outline: HelpMarkdownIndex.outline(in: content))
+        model.pendingHelpAnchor = nil
+        readingPosition = navigation.pendingJump?.position
         searchIndex = nil
         results = HelpSearchResults()
         selectedMatch = 0
     }
 
-    private static func headingIDs(in blocks: [HelpBlock]) -> [Int: Int] {
-        var current: Int?
-        var result: [Int: Int] = [:]
-        for block in blocks {
-            if case let .heading(level, _) = block.content, level >= 2 {
-                current = block.id
-            }
-            if let current {
-                result[block.id] = current
-            }
-        }
-        return result
+    private var currentBookmark: HelpReadingBookmark? {
+        readingIndex.bookmark(at: readingPosition, navigation: navigation)
     }
 
     private func find(_ text: String) {
@@ -108,18 +97,7 @@ struct HelpPane: View {
                         .lineLimit(1)
                         .accessibilityAddTraits(.isHeader)
                     Spacer(minLength: 0)
-                    if let player = audio.playingOffscreen, let track = player.currentTrack {
-                        Button(action: player.pause) {
-                            HStack(spacing: 5) {
-                                Image(systemName: "music.note")
-                                Image(systemName: "pause.fill")
-                            }
-                            .frame(width: 40, height: 28)
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(L10n.t("help.radioPause") + " · " + track.title)
-                    }
+                    HelpReadingToggle(history: model.guideReading)
                     HelpFindBar(count: results.matches.count, selection: $selectedMatch, find: find)
                         .id(L10n.language)
                         .layoutPriority(1)
@@ -128,20 +106,26 @@ struct HelpPane: View {
                 .frame(height: 48)
                 Divider()
                 readingArea(width: geometry.size.width)
+                    // 换语言重新建立滚动视图，不能把上个译本的绝对偏移带到新文档。
+                    .id(guideLanguage)
             }
             .onChange(of: geometry.size.width >= 840, initial: true) { _, wide in
                 setContentsVisible(wide)
             }
         }
-        .environment(audio)
-        .environment(audio.radio)
+        .environment(model.guideAudio)
+        .environment(model.guideAudio?.radio)
         .onChange(of: L10n.language, initial: true) { _, _ in loadGuide() }
-        .onDisappear { audio.stop() }
-        .onReceive(NotificationCenter.default.publisher(for: NSWindow.willCloseNotification)) { note in
-            guard let window = note.object as? NSWindow,
-                  window.identifier?.rawValue == "main" || window.title == "Nigate" else { return }
-            audio.stop()
+        .onChange(of: model.pendingHelpAnchor) { _, reference in
+            guard let reference, model.pendingHelpAnchor == reference else { return }
+            model.pendingHelpAnchor = nil
+            if let target = anchors.resolve(reference) { navigation.jump(to: target.blockID) }
         }
+        .onChange(of: currentBookmark) { _, bookmark in
+            guard let bookmark, let language = guideLanguage, language == L10n.language else { return }
+            model.guideReading.update(bookmark, for: language)
+        }
+        .onDisappear { model.guideReading.flush() }
     }
 
     // 跨章节时直接定位，避免正文和目录同时快速滚过中间内容。
@@ -235,15 +219,17 @@ struct HelpPane: View {
                 })
             }
             .onPreferenceChange(HelpReadingPositionKey.self) { position in
-                // 即使跳转保护尚未解除，也记住新布局的坐标；连续开合由 pendingJump 锁定目标。
-                if let position { readingPosition = position }
+                // 恢复、跳转时首帧仍可能是文档顶部，不能用它覆盖目标位置。
+                guard navigation.pendingJump == nil, let position else { return }
+                readingPosition = position
             }
             .onPreferenceChange(HelpVisibleBlockKey.self) { candidate in
                 guard let candidate, navigation.pendingJump == nil else { return }
                 navigation.follow(candidate.headingID, preview: candidate.preview)
             }
-            .onChange(of: navigation.pendingJump) { _, request in
+            .onChange(of: navigation.pendingJump, initial: true) { _, request in
                 guard let request else { return }
+                readingPosition = request.position
                 let target = HelpScrollTarget.block(request.position.blockID)
                 let anchor = UnitPoint(x: 0.5, y: request.position.anchorY)
                 scrollImmediately(proxy, to: target, anchor: anchor)
@@ -273,6 +259,36 @@ struct HelpPane: View {
     }
 }
 
+private struct HelpToolbarHover: ViewModifier {
+    var enabled = true
+    @State private var hovering = false
+
+    func body(content: Content) -> some View {
+        content
+            .background(Color.primary.opacity(enabled && hovering ? 0.07 : 0), in: RoundedRectangle(cornerRadius: 7))
+            .onHover { hovering = $0 }
+    }
+}
+
+private struct HelpReadingToggle: View {
+    let history: HelpReadingHistory
+
+    var body: some View {
+        let enabled = history.isEnabled
+        Toggle(isOn: Binding(get: { history.isEnabled }, set: { history.setEnabled($0, for: L10n.language) })) {
+            Image(systemName: enabled ? "bookmark.fill" : "bookmark")
+                .font(.system(size: 16, weight: .medium))
+                .foregroundStyle(enabled ? Color.accentColor : .secondary)
+                .frame(width: 30, height: 30)
+                .contentShape(Rectangle())
+        }
+        .toggleStyle(.button)
+        .buttonStyle(.plain)
+        .modifier(HelpToolbarHover())
+        .accessibilityLabel(L10n.t("help.rememberReadingPosition"))
+    }
+}
+
 private struct HelpFindBar: View {
     private let barHeight: CGFloat = 30
     private var field = WindowFieldAppearance()
@@ -297,6 +313,7 @@ private struct HelpFindBar: View {
                     .frame(width: barHeight, height: barHeight)
                     .contentShape(Rectangle())
             }
+            .modifier(HelpToolbarHover(enabled: !expanded))
             .keyboardShortcut("f", modifiers: .command)
             .accessibilityLabel(L10n.t("help.searchPlaceholder"))
 
@@ -401,8 +418,15 @@ struct HelpOutlineNavigation {
     }
 
     private(set) var pendingJump: Jump?
-    private var manual: Set<Int> = []
-    private var automatic: Set<Int> = []
+    private(set) var manual: Set<Int> = []
+    private(set) var automatic: Set<Int> = []
+
+    mutating func restore(_ position: HelpReadingPosition, selection: Int, manual: Set<Int>, automatic: Set<Int>) {
+        activeHeadingID = selection
+        self.manual = manual
+        self.automatic = automatic
+        pendingJump = Jump(position: position, isReflow: true)
+    }
 
     init(outline: [HelpOutlineNode] = []) {
         self.outline = outline

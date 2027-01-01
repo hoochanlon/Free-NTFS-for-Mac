@@ -369,23 +369,85 @@ final class TrayChromeLayoutTests: XCTestCase {
     }
 
     @MainActor
+    private func hostChrome(_ view: NSView, width: CGFloat) -> NSWindow {
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: width, height: view.fittingSize.height),
+                              styleMask: .borderless, backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.contentView = view
+        window.alphaValue = 0
+        window.orderFront(nil)
+        return window
+    }
+
+    @MainActor
+    private func mouse(in window: NSWindow, x: CGFloat, y: CGFloat, drag dx: CGFloat = 0) throws {
+        window.contentView?.layoutSubtreeIfNeeded()
+        var events: [(NSEvent.EventType, CGFloat)] = [(.leftMouseDown, x)]
+        if dx != 0 {
+            events.append((.leftMouseDragged, x + dx / 2))
+            events.append((.leftMouseDragged, x + dx))
+        }
+        events.append((.leftMouseUp, x + dx))
+        for (type, x) in events {
+            window.sendEvent(try XCTUnwrap(NSEvent.mouseEvent(
+                with: type, location: NSPoint(x: x, y: y), modifierFlags: [],
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+                context: nil, eventNumber: 1, clickCount: 1, pressure: 1
+            )))
+        }
+    }
+
+    @MainActor
+    func testMusicCapsuleControlsSameTrackInMainAndTray() async throws {
+        try requireHelpSpecialPack()
+        let model = AppModel(settings: AppSettings(language: L10n.language), hasGuide: true) { _ in }
+        let guide = try XCTUnwrap(model.guideAudio)
+        defer { guide.stop() }
+        let title = NSHostingView(rootView: TitleChrome().environmentObject(model))
+        let tray = NSHostingView(rootView: TrayPopoverRoot(model: model, metrics: TrayMetrics()) { _ in })
+        let mainWindow = hostChrome(title, width: WindowLayout.width)
+        let trayWindow = hostChrome(tray, width: TrayLayout.width)
+        defer { mainWindow.close(); trayWindow.close() }
+        let originalTitle = title.fittingSize
+        let originalTray = tray.fittingSize
+        let radio = guide.radio
+        radio.volume = 0
+        radio.loadAudio()
+        radio.seek(to: 12)
+        radio.toggle()
+        try XCTSkipUnless(radio.isPlaying, "Audio output unavailable")
+        try await Task.sleep(for: .milliseconds(300))
+        XCTAssertEqual(title.fittingSize.height, originalTitle.height, accuracy: 0.5)
+        XCTAssertEqual(tray.fittingSize, originalTray)
+
+        // 主窗口七个常规图标靠右，托盘六个居中；胶囊在最左侧。
+        let capsule: CGFloat = 50, step: CGFloat = 22 + 14
+        let mainX = title.bounds.width - 18 - 7 * step - ProtectSlide.travel - capsule
+        let trayX = (tray.bounds.width - 6 * step - ProtectSlide.travel - capsule) / 2
+        let trayY = tray.bounds.height - 10 - 11
+        try mouse(in: mainWindow, x: mainX + 14, y: title.bounds.height - 12 - 11)
+        XCTAssertFalse(radio.isPlaying)
+        XCTAssertTrue(guide.activePlayer === radio)
+        try mouse(in: trayWindow, x: trayX + 14, y: trayY)
+        XCTAssertTrue(radio.isPlaying)
+        mainWindow.close()
+        XCTAssertTrue(radio.isPlaying)
+        try mouse(in: trayWindow, x: trayX + 37, y: trayY)
+        XCTAssertNil(guide.activePlayer)
+        XCTAssertEqual(radio.currentTime, 0)
+        try await Task.sleep(for: .milliseconds(300))
+        XCTAssertEqual(tray.fittingSize, originalTray)
+    }
+
+    @MainActor
     func testProtectSlideLocksInTitleAndUnlocksInTray() async throws {
         let previous = L10n.language
         defer { L10n.apply(previous) }
         let model = AppModel(settings: AppSettings(), hasGuide: true) { _ in }
         let title = NSHostingView(rootView: TitleChrome().environmentObject(model))
         let tray = NSHostingView(rootView: TrayPopoverRoot(model: model, metrics: TrayMetrics()) { _ in })
-        func host(_ view: NSView, width: CGFloat) -> NSWindow {
-            let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: width, height: view.fittingSize.height),
-                                  styleMask: .borderless, backing: .buffered, defer: false)
-            window.isReleasedWhenClosed = false
-            window.contentView = view
-            window.alphaValue = 0
-            window.orderFront(nil)
-            return window
-        }
-        let mainWindow = host(title, width: WindowLayout.width)
-        let trayWindow = host(tray, width: TrayLayout.width)
+        let mainWindow = hostChrome(title, width: WindowLayout.width)
+        let trayWindow = hostChrome(tray, width: TrayLayout.width)
         defer { mainWindow.close(); trayWindow.close() }
 
         // 标题栏图标靠右，托盘图标居中。两处的盾牌均在第二位。
@@ -395,22 +457,6 @@ final class TrayChromeLayoutTests: XCTestCase {
         let titleStart = title.bounds.width - 18 - 5 * step - icon / 2 - travel
         let trayRowWidth = 6 * step - spacing + travel
         let trayStart = (tray.bounds.width - trayRowWidth) / 2 + step + icon / 2 + travel
-        func mouse(in window: NSWindow, x: CGFloat, y: CGFloat, drag dx: CGFloat = 0) throws {
-            window.contentView?.layoutSubtreeIfNeeded()
-            var events: [(NSEvent.EventType, CGFloat)] = [(.leftMouseDown, x)]
-            if dx != 0 {
-                events.append((.leftMouseDragged, x + dx / 2))
-                events.append((.leftMouseDragged, x + dx))
-            }
-            events.append((.leftMouseUp, x + dx))
-            for (type, x) in events {
-                window.sendEvent(try XCTUnwrap(NSEvent.mouseEvent(
-                    with: type, location: NSPoint(x: x, y: y), modifierFlags: [],
-                    timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
-                    context: nil, eventNumber: 1, clickCount: 1, pressure: 1
-                )))
-            }
-        }
 
         XCTAssertEqual(model.settings.protectInteractionMode, .swipe)
         try await Task.sleep(for: .milliseconds(150))

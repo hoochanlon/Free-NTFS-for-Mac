@@ -312,18 +312,73 @@ final class HelpRadioPlayerTests: XCTestCase {
         for player in players {
             player.toggle()
             try XCTSkipUnless(player.isPlaying, "Audio output unavailable")
-            XCTAssertTrue(guide.playingOffscreen === player)
+            XCTAssertTrue(guide.activePlayer === player)
         }
         XCTAssertFalse(guide.radio.isPlaying)
         XCTAssertFalse(guide.song.isPlaying)
         guide.stayAtYourHouse.controlsVisible = true
-        XCTAssertNil(guide.playingOffscreen)
+        XCTAssertTrue(guide.activePlayer === guide.stayAtYourHouse)
         guide.radio.movieStarted(AVPlayer())
         XCTAssertFalse(guide.stayAtYourHouse.isPlaying)
+        XCTAssertTrue(guide.activePlayer === guide.stayAtYourHouse)
         guide.stayAtYourHouse.seek(to: guide.stayAtYourHouse.duration)
+        XCTAssertNil(guide.activePlayer)
+        XCTAssertTrue(guide.stayAtYourHouse.finished)
         guide.stayAtYourHouse.toggle()
+        XCTAssertTrue(guide.activePlayer === guide.stayAtYourHouse)
         XCTAssertTrue(guide.stayAtYourHouse.isPlaying)
         XCTAssertLessThan(guide.stayAtYourHouse.currentTime, 1)
+    }
+
+    @MainActor
+    func testGuideMusicSurvivesTabChangesAndStopsOnlyCurrentTrack() throws {
+        try requireHelpSpecialPack()
+        let settings = AppSettings(language: L10n.language)
+        let model = AppModel(settings: settings, hasGuide: true) { _ in }
+        let guide = try XCTUnwrap(model.guideAudio)
+        defer { guide.stop() }
+        model.setTab(.help)
+        let radio = guide.radio
+        radio.volume = 0
+        radio.loadAudio()
+        XCTAssertGreaterThan(radio.duration, 0)
+        radio.seek(to: 12)
+        XCTAssertNil(guide.activePlayer)
+        radio.toggle()
+        try XCTSkipUnless(radio.isPlaying, "Audio output unavailable")
+
+        model.setTab(.devices)
+        XCTAssertTrue(model.guideAudio?.activePlayer === radio)
+        XCTAssertTrue(radio.isPlaying)
+        guide.activePlayer?.toggle()
+        XCTAssertFalse(radio.isPlaying)
+        XCTAssertGreaterThanOrEqual(radio.currentTime, 11.9)
+        model.setTab(.help)
+        XCTAssertTrue(guide.activePlayer === radio)
+        guide.activePlayer?.toggle()
+        XCTAssertTrue(radio.isPlaying)
+        XCTAssertGreaterThanOrEqual(radio.currentTime, 11.9)
+        radio.pause()
+        radio.nextTrack()
+        XCTAssertTrue(guide.activePlayer === radio)
+        XCTAssertFalse(radio.isPlaying)
+        XCTAssertEqual(guide.activePlayer?.currentTrack?.title, "Gate K9")
+
+        guide.song.loadAudio()
+        guide.song.seek(to: 10)
+        radio.seek(to: 8)
+        guide.activePlayer?.stop()
+        XCTAssertNil(guide.activePlayer)
+        XCTAssertEqual(radio.currentTime, 0)
+        XCTAssertEqual(guide.song.currentTime, 10)
+        radio.previousTrack()
+        XCTAssertNil(guide.activePlayer)
+    }
+
+    @MainActor
+    func testLiteHasNoGuideAudio() {
+        let lite = AppModel(settings: AppSettings(language: L10n.language), hasGuide: false) { _ in }
+        XCTAssertNil(lite.guideAudio)
     }
 
     @MainActor

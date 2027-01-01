@@ -323,6 +323,8 @@
   "help": {
     "radioPlay": "播放",
     "radioPause": "暫停",
+    "radioResume": "繼續播放",
+    "radioStop": "關閉音樂",
     "radioPrevious": "上一首",
     "radioNext": "下一首",
     "radioVolume": "音樂音量",
@@ -336,6 +338,7 @@
     "unknownError": "未知錯誤",
     "toc": "目錄",
     "toggleToc": "顯示或隱藏目錄",
+    "rememberReadingPosition": "記住閱讀位置",
     "jumpToHeading": "跳至此標題",
     "previousImage": "上一張圖片",
     "nextImage": "下一張圖片",

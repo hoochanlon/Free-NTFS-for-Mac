@@ -33,6 +33,22 @@ Avec le mode **Par mot de passe (par défaut)**, Nigate reçoit votre mot de pas
 > [!IMPORTANT]
 > Les captures d’écran et l’animation de ce chapitre illustrent d’anciennes versions. Ce ne sont pas des instructions d’installation. Ne reproduisez ni les commandes ni les réglages de sécurité illustrés.
 
+### Rechercher les mises à jour
+
+Vous pouvez vérifier si une nouvelle version de Nigate est disponible de trois façons :
+
+- **Barre des menus :** en haut de l’écran, choisissez « Nigate → Rechercher les mises à jour ».
+- **À propos :** cliquez sur {sf:info.circle} en haut à droite de la fenêtre principale, puis sur « Rechercher les mises à jour ».
+- **Barre de titre :** cliquez sur l’**icône de Nigate** en haut à gauche de la fenêtre principale et maintenez le bouton enfoncé environ 3,5 secondes. Lorsque l’icône commence à changer de couleur, attendez que la recherche démarre avant de relâcher le bouton. Un clic prolongé sur le nom de l’app n’a aucun effet.
+
+Nigate vous indique si votre version est à jour. Si une mise à jour est disponible, consultez les notes de version dans le panneau de mise à jour, puis procédez ainsi :
+
+1. Choisissez GitHub pour un téléchargement direct ou GH-Proxy pour passer par un proxy tiers, puis cliquez sur « Télécharger la mise à jour ». Si vous changez de source, le téléchargement reprend depuis le début. Vous pouvez fermer le panneau sans interrompre le téléchargement. Cliquez sur l’indicateur de progression dans la barre de titre pour le rouvrir.
+2. Nigate vérifie le fichier DMG correspondant à votre édition et l’enregistre dans le dossier Téléchargements. « Ouvrir le DMG » ouvre l’image disque sans quitter ni remplacer Nigate.
+3. Attendez la fin des transferts de fichiers et des opérations sur les disques, puis quittez Nigate avec `⌘Q`. Sauvegardez l’ancienne version et faites glisser la nouvelle depuis l’image disque vers le dossier Applications.
+
+La comparaison avec la somme de contrôle SHA-256 fournie par GitHub ne suffit pas à confirmer l’identité de l’éditeur. La vérification de la signature de la version ne vaut pas notarisation par Apple. Consultez les [conseils d’Apple pour ouvrir des apps en toute sécurité](https://support.apple.com/fr-fr/102445).
+
 ### Nigate ne s’ouvre pas
 
 Vérifiez la provenance de l’app. Si la source n’est pas fiable ou si macOS signale que l’app est endommagée, arrêtez-vous. Téléchargez à nouveau Nigate depuis la page officielle des versions et vérifiez le téléchargement. Si l’alerte persiste, ne forcez pas l’ouverture.
