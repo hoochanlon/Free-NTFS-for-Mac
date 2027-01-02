@@ -133,31 +133,48 @@ swift test                       # 运行测试
 - `-i` 和 `-u` **不要加 `sudo`**。执行 `-u` 前请先推出所有 FUSE 卷。
 - 用 `--uninstall` 卸载最后一份 Nigate 时，会清除设置、自定义背景、缓存和登录项。询问是否卸载依赖时，按回车保留。
 
-## 特别篇致谢与版权声明
+## 追加内容（DLC）｜赛博朋克 2027
 
-感谢 CD PROJEKT RED（CDPR）、TRIGGER 以及参与《赛博朋克 2077》和《赛博朋克：边缘行者》创作的音乐人和幕后工作者，也感谢在网上用影像与文字记录日常生活的创作者。
+《赛博朋克 2027》是 Nigate 指南手册的可选下载内容（DLC）。Full 完整版用户可在手册末尾按需下载，安装后可离线阅读、独立更新或移除。Lite 精简版不提供此内容。
 
-指南手册特别篇《赛博朋克 2027》是非官方二次创作，借用两部作品的部分画面、音乐与世界观设定，将夜之城的故事延伸至现实生活。从“赛博朋克”到“外卖朋克”，从夜之城的传奇到街头巷尾的“传奇单王”，特别篇试图描绘那些在算法、效率与生存压力之间奔波的普通人——现实中的“边缘行者”。
+### 创作缘起
 
-特别篇还引用了以下三部电影的剧照、截图和视频片段，在此向各片的主创团队致谢：
+从“赛博朋克”到“外卖朋克”，从夜之城的传奇到街头巷尾的“传奇单王”。
 
-- 《摩登时代》（1936，查理·卓别林执导）：夏尔洛被卷入机器齿轮的剧照。
-- 《银翼杀手》（1982，雷德利·斯科特执导）：罗伊·巴蒂在生命尽头的“雨中泪水”独白片段。
-- 《银翼杀手2049》（2017，丹尼斯·维伦纽瓦执导）：K 在全息广告中认出 Joi 的画面，以及片中的雨景截图。
+特别篇以《赛博朋克 2077》和《赛博朋克：边缘行者》为引，将夜之城的故事延伸至现实生活，描绘那些在算法、效率与生存压力之间奔波的普通人——现实中的“边缘行者”。
 
-特别篇还引用了诗人许立志的《我咽下一枚铁做的月亮》，谨向他致敬。
+### 致谢与版权声明
 
-文中观点仅代表作者个人，不代表原作团队或相关权利人。
+感谢 CD PROJEKT RED、TRIGGER 及参与创作的音乐人和幕后工作者，感谢《摩登时代》《银翼杀手》《银翼杀手2049》的主创团队，向诗人许立志致敬。也感谢那些用影像与文字记录日常生活的创作者。
 
-部分图片和动图来自互联网，已尽可能标注来源，仍有部分出处未明。第三方作品的著作权和商标权归各自权利人所有，不在本项目的 [MIT 许可证](./LICENSE) 授权范围内。欢迎原作者、权利人或知晓出处的读者[来信](mailto:hoochanlon@outlook.com)，我会及时核实，补充署名、更正来源或移除相关内容。
+《赛博朋克 2027》为非官方同人创作，未经 CD PROJEKT RED 批准或背书。文中观点仅代表作者个人。
 
-《赛博朋克 2027》的各语言版本正文及专用图片、视频、音乐、歌词等资源都在以下目录：
+Nigate 的源代码采用 [MIT 许可证](./LICENSE) 发布。特别篇所引用的游戏、动画、电影、音乐、歌词、诗歌、摄影及其他第三方作品，其著作权及相关权利归各自权利人所有，不属于本项目 MIT 许可证的授权范围。
 
-`macos/Sources/Nigate/Resources/Help/cyberpunk2027/`
+部分素材因多次转载，原作者及最初出处尚待确认。如需补充署名、更正来源或移除相关内容，欢迎[来信联系](mailto:hoochanlon@outlook.com)。
 
-**删除该目录即可从重新打包的应用中彻底移除特别篇**，无需修改其他源文件或构建配置，不影响应用的编译、打包和指南前七章的正常使用。
+相关说明：[CDPR 同人创作准则](https://www.cdprojektred.com/en/fan-content) · [用户协议](https://www.cyberpunk.net/user-agreement/) · [特别篇致谢](./macos/Sources/Nigate/Resources/Help/cyberpunk2027/special.zh-CN.md#致谢)
 
-如需保留源文件，仅在发布时排除特别篇，可将 [`macos/BuildConfig.plist`](./macos/BuildConfig.plist#L5-L7) 中的 `IncludeCyberpunk2027` 从默认的 `<true/>` 改为 `<false/>`，然后重新打包完整版。
+<details markdown="1">
+<summary><strong>DLC 构建与发布</strong></summary>
+
+特别篇正文及专用资源位于 `macos/Sources/Nigate/Resources/Help/cyberpunk2027/`。
+
+通过 [`macos/BuildConfig.plist`](./macos/BuildConfig.plist#L5-L11) 配置：
+
+| 配置项 | 说明 |
+| --- | --- |
+| `Cyberpunk2027Mode` | `download`（默认，按需下载）、`bundled`（内置）、`disabled`（禁用） |
+| `Cyberpunk2027Version` | 独立版本号，格式为 `X.Y.Z` |
+
+Lite 始终禁用特别篇。单次打包可通过 `CYBERPUNK_2027_MODE` 和 `CYBERPUNK_2027_VERSION` 覆盖配置。
+
+- **构建**：完整版默认另生成 `dist/Nigate-Cyberpunk2027-<版本>.zip`。
+- **发布**：仅发布有分发授权的资源。将 ZIP 及对应的 `.zip.sig`（配置 `UpdatePublicKey` 时必需）上传至标签为 `cyberpunk2027` 的非草稿 GitHub Release，不要标记为应用最新版本。
+- **验证**：客户端选择版本号最高的 ZIP，核对 GitHub 提供的 SHA-256，并在配置公钥时验证签名。
+- **安装**：内容包保存在 `~/Library/Application Support/Nigate/ContentPacks/cyberpunk2027/`，不会修改应用包。
+
+</details>
 
 ## 反馈与支持
 

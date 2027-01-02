@@ -610,7 +610,7 @@ Night City is fictional, but the people hurrying through our city streets are re
 
 My heartfelt thanks to CD PROJEKT RED (CDPR), animation studio TRIGGER, and all the musicians and people who worked behind the scenes on *Cyberpunk 2077* and *Cyberpunk: Edgerunners*. Thank you for taking us into Night City and making sure we remember the ordinary people who live under its neon lights.
 
-Cyberpunk 2027 is an unofficial fan work based on the game and the series. In this special feature, I’ve borrowed some of their imagery, music, and lore, using the stories of Night City as a starting point to describe the world as I see it.
+Cyberpunk 2027 is an unofficial fan work based on the game and the series. It has not been approved or endorsed by CD PROJEKT RED. In this special feature, I’ve borrowed some of their imagery, music, and lore, using the stories of Night City as a starting point to describe the world as I see it.
 
 My thanks to Charlie Chaplin and everyone who made *Modern Times*. In 1936, the gears of a machine swallowed up the Tramp. More than ninety years later, the gears have all but vanished from sight. On a phone screen, they take the form of a countdown, an order acceptance rate, a performance rating. At the intersection, a red light stops the rider. The delivery clock doesn’t stop for a second.
 
@@ -624,6 +624,8 @@ And finally, thank you for coming this far with me, of all places, in a guide to
 
 <img src="cyberpunk2027/figures/thanks/Talia and Roman.jpg" alt="Roman and Talia saying goodbye to each other" />
 
-I found some of the still and animated images in this feature online. Some have been reposted so often, or have so little information about their original publication, that I haven’t yet been able to verify who created them or where they first appeared. I’ve credited known sources wherever possible. Thank you to everyone who created these works. The views expressed in this feature are mine alone and do not represent those of the original creators or rights holders.
+The views expressed in this feature are mine alone and do not represent those of the original creators or rights holders.
 
-The copyrights and trademarks associated with third-party works belong to their respective owners. None are covered by this project’s MIT license. If you created one of these works, hold the rights to it, or know where it first appeared, please contact me by [email](mailto:hoochanlon@outlook.com). I’ll promptly verify the information and add a credit, correct the source, or remove the material as appropriate.
+Copyright and related rights in the games, animation, films, music, lyrics, poetry, photographs, and other third-party works used in this feature remain with their respective rights holders. Nigate’s MIT license does not cover these works.
+
+Some still and animated images have been reposted so often that I haven’t yet been able to verify who created them or where they first appeared. If you created one of these works, hold the rights to it, or know where it first appeared, please contact me by [email](mailto:hoochanlon@outlook.com). I’ll promptly verify the information and add a credit, correct the source, or remove the material as appropriate.

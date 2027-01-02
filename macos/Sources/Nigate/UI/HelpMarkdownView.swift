@@ -144,6 +144,7 @@ struct HelpMarkdownView: View {
     let results: HelpSearchResults
     let activeMatch: HelpSearchMatch?
     var anchors = HelpHeadingAnchors()
+    var downloadCard: HelpContentPack?
     @State private var selection = HelpTextSelection()
     @State private var preview = HelpImagePreview.Presenter()
     @State private var introImages = HelpIntroImages()
@@ -168,6 +169,7 @@ struct HelpMarkdownView: View {
                                                        activeMatch: activeMatch, anchor: anchors[block.id], preview: preview))
                     .id(block.scrollTarget)
             }
+            if let downloadCard { HelpContentPackCard(pack: downloadCard) }
         }
         .onGeometryChange(for: HelpDocumentWindow.Geometry.self) {
             .init(viewport: $0.bounds(of: .scrollView), height: $0.size.height)

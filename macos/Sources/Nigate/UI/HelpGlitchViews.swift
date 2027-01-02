@@ -255,42 +255,51 @@ struct HelpCyberpunkHeading: View {
     private let image: NSImage
 
     private static let latinSuffix = "Cyberpunk 2027"
-    private static let simplifiedArtwork = loadArtwork("wordmark-2027.svg")
-    private static let traditionalArtwork = loadArtwork("wordmark-2027-zh-TW.svg")
-    private static let japaneseArtwork = loadArtwork("wordmark-2027-ja.svg")
-    private static let englishArtwork = loadArtwork("wordmark-2027-en.svg")
+    private static let wordmarkDirectory = "cyberpunk2027/wordmarks"
+
+    // 只匹配已知特别篇。下载卡和正文章节共用同一份字标映射。
+    private static func wordmark(for title: String) -> (file: String, textWidthUnits: CGFloat)? {
+        switch title {
+        case "特别篇：赛博朋克 2027": ("wordmark-2027.svg", 8.8)
+        case "特別篇：電馭叛客 2027": ("wordmark-2027-zh-TW.svg", 8.8)
+        case "特別編：サイバーパンク 2027": ("wordmark-2027-ja.svg", 13.8)
+        case "Special Feature: Cyberpunk 2027", "특별편: Cyberpunk 2027",
+             "Spezial: Cyberpunk 2027", "Édition spéciale : Cyberpunk 2027",
+             "Especial: Cyberpunk 2027", "Спецвыпуск: Cyberpunk 2027", "Спецвипуск: Cyberpunk 2027":
+            ("wordmark-2027-en.svg", 11.3)
+        default: nil
+        }
+    }
 
     // 查找或选中时显示原文，按字标为单行标题预留宽度（以字号为单位）。
     private let textWidthUnits: CGFloat
 
-    private static func loadArtwork(_ name: String) -> NSImage? {
-        guard let url = HelpImageLayout.url(for: "cyberpunk2027/wordmarks/\(name)"),
-              let image = NSImage(contentsOf: url), image.isValid else { return nil }
+    // 多个译本共用字标。只缓存成功的加载，替换或移除资源包时主动失效。
+    private static var artworkCache: [URL: NSImage] = [:]
+
+    static func resetArtwork() { artworkCache.removeAll() }
+
+    // 仅下载卡使用随应用分发的字标，不改变未安装时正文的资源可见性。
+    static func cardArtwork(for title: String) -> NSImage? {
+        guard let mark = wordmark(for: title) else { return nil }
+        let url = Bundle.module.url(forResource: mark.file, withExtension: nil,
+                                    subdirectory: "Help/\(wordmarkDirectory)")
+        return loadArtwork(url)
+    }
+
+    private static func loadArtwork(_ url: URL?) -> NSImage? {
+        guard let url else { return nil }
+        if let cached = artworkCache[url] { return cached }
+        guard let image = NSImage(contentsOf: url), image.isValid else { return nil }
+        artworkCache[url] = image
         return image
     }
 
     init?(source: String, highlights: HelpTextHighlights) {
-        // 只替换指南中已知的特别篇，不能仅按年份或后缀把普通章节也画成特别篇。
-        let artwork: NSImage?
-        switch source {
-        case "特别篇：赛博朋克 2027":
-            artwork = Self.simplifiedArtwork
-            textWidthUnits = 8.8
-        case "特別篇：電馭叛客 2027":
-            artwork = Self.traditionalArtwork
-            textWidthUnits = 8.8
-        case "特別編：サイバーパンク 2027":
-            artwork = Self.japaneseArtwork
-            textWidthUnits = 13.8
-        case "Special Feature: Cyberpunk 2027", "특별편: Cyberpunk 2027",
-             "Spezial: Cyberpunk 2027", "Édition spéciale : Cyberpunk 2027",
-             "Especial: Cyberpunk 2027", "Спецвыпуск: Cyberpunk 2027", "Спецвипуск: Cyberpunk 2027":
-            artwork = Self.englishArtwork
-            textWidthUnits = 11.3
-        default:
-            return nil
-        }
-        guard let image = artwork else { return nil }
+        guard let mark = Self.wordmark(for: source),
+              let image = Self.loadArtwork(HelpImageLayout.url(for: "\(Self.wordmarkDirectory)/\(mark.file)"))
+        else { return nil }
+        textWidthUnits = mark.textWidthUnits
         self.source = source
         self.highlights = highlights
         self.image = image

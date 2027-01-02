@@ -18,6 +18,7 @@ struct NigateProfile: Sendable {
 
     var settingsURL: URL { directory.appending(component: "settings.json") }
     var backgroundsDirectory: URL { directory.appending(component: "Backgrounds", directoryHint: .isDirectory) }
+    var contentPacksDirectory: URL { directory.appending(component: "ContentPacks", directoryHint: .isDirectory) }
 
     func discardIfTemporary() {
         guard isFresh else { return }

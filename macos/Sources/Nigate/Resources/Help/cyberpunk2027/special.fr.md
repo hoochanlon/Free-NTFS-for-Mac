@@ -612,7 +612,7 @@ Night City est une ville fictive, mais les gens qui se pressent dans les rues de
 
 J’adresse mes plus sincères remerciements à CD PROJEKT RED (CDPR), au studio d’animation TRIGGER, aux musiciennes et musiciens et à toutes les personnes qui ont œuvré dans l’ombre à la création de *Cyberpunk 2077* et de *Cyberpunk: Edgerunners*. Merci de nous avoir emmenés à Night City. Grâce à vous, nous gardons en mémoire les gens ordinaires qui vivent à la lueur de ses néons.
 
-Cyberpunk 2027 est une création de fan non officielle inspirée du jeu et de la série. Pour cette édition spéciale, j’ai emprunté aux deux œuvres des images, de la musique et des éléments de leur univers. Les histoires de Night City me servent de point de départ pour raconter la réalité telle que je la vois.
+Cyberpunk 2027 est une création de fan non officielle inspirée du jeu et de la série. CD PROJEKT RED ne l’a ni approuvée ni cautionnée. Pour cette édition spéciale, j’ai emprunté aux deux œuvres des images, de la musique et des éléments de leur univers. Les histoires de Night City me servent de point de départ pour raconter la réalité telle que je la vois.
 
 Merci à Charlie Chaplin et à toute l’équipe des *Temps modernes*. En 1936, les engrenages d’une machine happaient Charlot. Plus de quatre-vingt-dix ans après, les rouages sont devenus presque invisibles. Sur l’écran d’un téléphone, ils ont pris la forme d’un compte à rebours, d’un taux d’acceptation des commandes, d’une note de performance. Au carrefour, le feu rouge arrête le livreur. Le compte à rebours de la livraison, lui, ne s’arrête pas une seconde.
 
@@ -626,6 +626,8 @@ Et enfin, merci à vous d’avoir fait tout ce chemin avec moi au fil d’un gui
 
 <img src="cyberpunk2027/figures/thanks/Talia and Roman.jpg" alt="Roman et Talia se disent au revoir" />
 
-J’ai trouvé sur Internet certaines des images fixes et animées de cette édition spéciale. À force de partages successifs ou faute d’informations sur la première publication, je n’ai pas encore pu établir qui a créé certaines de ces images ni où elles ont été publiées pour la première fois. J’ai indiqué les sources connues dans la mesure du possible. Je remercie ici l’ensemble des créatrices et des créateurs. Les opinions exprimées dans cette édition spéciale n’engagent que moi. Elles ne représentent pas le point de vue des créateurs des œuvres originales ni celui des ayants droit.
+Les opinions exprimées dans cette édition spéciale n’engagent que moi. Elles ne représentent pas le point de vue des créateurs des œuvres originales ni celui des ayants droit.
 
-Les droits d’auteur et les droits de marque relatifs aux œuvres de tiers appartiennent à leurs titulaires respectifs. Aucun de ces droits n’est couvert par la licence MIT de ce projet. Si vous avez créé l’une de ces œuvres, si vous en détenez les droits ou si vous en connaissez la source d’origine, n’hésitez pas à me contacter par [e-mail](mailto:hoochanlon@outlook.com). Je vérifierai rapidement ces informations et, selon le cas, j’ajouterai le crédit manquant, corrigerai la source ou retirerai le contenu concerné.
+Les droits d’auteur et les droits voisins sur les jeux vidéo, les œuvres d’animation, les films, la musique, les paroles de chansons, les poèmes, les photographies et les autres œuvres de tiers utilisés dans cette édition spéciale appartiennent à leurs titulaires respectifs. La licence MIT de Nigate ne couvre pas ces œuvres.
+
+Certaines images fixes ou animées ont été si souvent partagées que je n’ai pas encore pu établir qui les a créées ni où elles ont été publiées pour la première fois. Si vous avez créé l’une de ces œuvres, si vous en détenez les droits ou si vous en connaissez la source d’origine, n’hésitez pas à me contacter par [e-mail](mailto:hoochanlon@outlook.com). Je vérifierai rapidement ces informations et, selon le cas, j’ajouterai le crédit manquant, corrigerai la source ou retirerai le contenu concerné.

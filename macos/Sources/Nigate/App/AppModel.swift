@@ -80,7 +80,8 @@ final class AppModel: ObservableObject {
     @Published private(set) var isCheckingDependencies = false
     let hasGuide: Bool
     // 与主窗口和托盘共用生命周期；Lite 不创建手册播放器。
-    let guideAudio: HelpGuideAudio?
+    let guidePack: HelpContentPack?
+    @Published private(set) var guideAudio: HelpGuideAudio?
     let guideReading: HelpReadingHistory
     // Lite 只隐藏换肤入口，不改变两版共用的背景选择。
     var hasSkins: Bool { hasGuide || settings.liteSkinsUnlocked }
@@ -278,6 +279,7 @@ final class AppModel: ObservableObject {
     let saveSettings: (AppSettings) -> Void
 
     init(settings loaded: AppSettings = SettingsStore.load(),
+         guideMode: GuidePackMode = .bundled,
          hasGuide: Bool = NigateLaunchOptions.includesGuide(
             arguments: CommandLine.arguments,
             guideResourceAvailable: L10n.resource("Help/help.md") != nil
@@ -287,6 +289,13 @@ final class AppModel: ObservableObject {
          saveSettings: @escaping (AppSettings) -> Void = { SettingsStore.save($0) }) {
         self.passwordStore = passwordStore
         self.hasGuide = hasGuide
+        switch guideMode {
+        case .download where hasGuide:
+            guidePack = HelpContentPack()
+        default:
+            guidePack = nil
+            L10n.guideSource.set(guideMode == .bundled ? .bundled : .none)
+        }
         guideAudio = hasGuide ? HelpGuideAudio() : nil
         guideReading = HelpReadingHistory(defaults: hasGuide && !NigateProfile.current.isFresh ? readingDefaults : nil)
         self.saveSettings = saveSettings
@@ -296,6 +305,12 @@ final class AppModel: ObservableObject {
         tab = startupTab
         L10n.apply(loaded.language)
         statusText = L10n.t("status.checking")
+        guidePack?.didChange = { [weak self] in
+            guard let self else { return }
+            guideAudio?.stop()
+            HelpCyberpunkHeading.resetArtwork()
+            guideAudio = HelpGuideAudio()
+        }
         // 挂载服务也可能在后台清除密码，界面只需重新查询有无缓存。
         passwordPresenceObservation = NotificationCenter.default.publisher(for: AdminPassword.presenceDidChange)
             .receive(on: DispatchQueue.main)

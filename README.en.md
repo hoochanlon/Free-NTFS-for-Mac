@@ -43,6 +43,12 @@
   <em>The demo shows an earlier version. Button labels and locations may differ.</em>
 </p>
 
+### Installing updates manually
+
+Choose **Check for Updates** from the Nigate menu or **About**. If an update is available, you can read the release notes and download the disk image for your edition (Full or Lite). The download continues when you collapse the panel. Click the progress indicator in the title bar to reopen it. Nigate saves the verified DMG to **Downloads** without overwriting existing files. If no verifiable package is available, see the [releases page](https://github.com/hoochanlon/Free-NTFS-for-Mac/releases).
+
+**Open Disk Image** only opens the DMG. Wait for disk operations to finish, quit the old version, and keep a backup before dragging the new version to **Applications**. Package verification is not Apple notarization. If macOS warns that the app is damaged or harmful, stop and verify its source. See [Apple’s guide to safely opening apps](https://support.apple.com/en-us/102445).
+
 ## Features
 
 - **NTFS in Finder**: Create, edit, and delete files on NTFS drives without reformatting them.
@@ -101,6 +107,12 @@ swift test                       # Run tests
 - **`--preview-alerts`**: Preview main window and menu bar alerts or play Dynamic Island animations using sample data. Try different languages, themes, and backgrounds without affecting real disks or saving changes. Available only in SwiftPM debug builds. Use this flag without `--lite` or `--fresh`.
 - **Building and packaging**: Both scripts build Full by default, accept `lite` or `all`, and write to `dist/`. Packaging uses ad hoc signing and skips notarization by default.
 
+### Publishing in-app updates
+
+In `macos/BuildConfig.plist`, `UpdateMode` defaults to `download`. Set it to `browser` to open the releases page instead. For a stable release, use a numeric version matching `CFBundleShortVersionString` (for example, tag `v6.2.4`) and upload `Nigate-6.2.4.dmg` and `Nigate-Lite-6.2.4.dmg` without renaming them. If `UpdatePublicKey` is empty, Nigate checks only the size and SHA-256 digest reported by GitHub, not the publisher’s identity. Without a digest, in-app downloads are unavailable.
+
+To verify the publisher independently, **before distributing the first version that supports updates**, run `swift macos/Scripts/sign-update.swift init` on a trusted release Mac and paste the Base64 **public key** into `UpdatePublicKey`. The private key stays in that Mac’s login keychain. Running the command again reuses the same key. Keep it safe and never commit it. After running `macos/Scripts/package-dmg.sh all`, upload both DMGs and their `.dmg.sig` files without renaming them. Clients with an embedded public key reject updates with missing or invalid signatures. If you lose the private key or change the public key, users must manually install a version with the new public key.
+
 ## The `nigate` command-line tool
 
 If Terminal can’t find `nigate`, open **Settings** → **Operations & Safety** → **Command Line Tool** in Nigate and click **Install**.
@@ -120,31 +132,48 @@ If Terminal can’t find `nigate`, open **Settings** → **Operations & Safety**
 - **Don’t use `sudo`** with `-i` or `-u`. Eject all FUSE volumes before running `-u`.
 - Removing the last copy with `--uninstall` also clears your Nigate settings, custom backgrounds, caches, and login items. Press Return when prompted to keep dependencies.
 
-## Special feature: acknowledgments and copyright notice
+## Downloadable content (DLC) — Cyberpunk 2027
 
-Thank you to CD PROJEKT RED (CDPR), TRIGGER, the musicians and everyone who worked behind the scenes on *Cyberpunk 2077* and *Cyberpunk: Edgerunners*. My thanks also go to the creators who document everyday life online through images and words.
+*Cyberpunk 2027* is an optional download for Nigate’s user guide. In Full, you can download it at the end of the guide, read it offline, and update or remove it independently of the app. It’s not available in Lite.
 
-*Cyberpunk 2027*, a special feature in Nigate’s user guide, is an unofficial fan work. It draws on imagery, music, and the setting of both works to bring Night City’s stories into our everyday lives. “Cyberpunk” becomes “deliverypunk,” and the legends of Night City give way to a rider on our streets who dreams of becoming the “King of Deliveries.” I wanted to portray the ordinary people racing to make ends meet as algorithms push them to work ever faster—our real-life “edgerunners.”
+### Behind the story
 
-My thanks to the filmmakers and crews behind the three films whose stills and footage appear in the feature:
+From “cyberpunk” to “deliverypunk.” From the legends of Night City to the “King of Deliveries” racing down our streets.
 
-- *Modern Times* (1936, directed by Charlie Chaplin): a still of the Tramp being pulled into the gears of a machine.
-- *Blade Runner* (1982, directed by Ridley Scott): a clip of Roy Batty’s final monologue, “Tears in Rain.”
-- *Blade Runner 2049* (2017, directed by Denis Villeneuve): stills of K recognizing Joi’s face in a holographic ad and of a scene in the rain.
+Drawing on *Cyberpunk 2077* and *Cyberpunk: Edgerunners*, I wanted to bring Night City’s stories into everyday life and portray the ordinary people racing to make ends meet as algorithms push them to work ever faster—our real-life “edgerunners.”
 
-I also pay tribute to the poet Xu Lizhi, whose poem “I Swallowed a Moon Made of Iron” is quoted in the feature.
+### Acknowledgments and copyright
 
-The views expressed are mine alone and do not represent the original creators or rights holders.
+My thanks to CD PROJEKT RED, TRIGGER, the musicians and everyone behind the scenes, and the teams behind *Modern Times*, *Blade Runner*, and *Blade Runner 2049*. I also pay tribute to the poet Xu Lizhi and thank the creators who document everyday life in images and words.
 
-I’ve credited online images and GIFs wherever possible, but some sources remain unknown. Copyrights and trademarks in third-party works belong to their respective owners and are not covered by this project’s [MIT License](./LICENSE). If you’re a creator or rights holder, or know the original source, please [email me](mailto:hoochanlon@outlook.com). I’ll promptly review the details and add credit, correct the source, or remove the material as appropriate.
+*Cyberpunk 2027* is an unofficial fan work. CD PROJEKT RED has not approved or endorsed it. The views expressed are mine alone.
 
-All translations of *Cyberpunk 2027* and the images, videos, music, lyrics, and other assets used only in this feature are in the following directory:
+Nigate’s source code is released under the [MIT License](./LICENSE). Copyright and related rights in the games, animation, films, music, lyrics, poetry, photographs, and other third-party works used in this feature remain with their respective rights holders. Nigate’s MIT license does not cover these works.
 
-`macos/Sources/Nigate/Resources/Help/cyberpunk2027/`
+Some material has been reposted so often that I haven’t yet been able to verify who created it or where it first appeared. Please [email me](mailto:hoochanlon@outlook.com) to add a credit, correct a source, or request removal.
 
-**Delete this directory to remove the entire feature from the next app package.** No other source files or build settings need to change. The app still builds and packages normally, and the first seven chapters of the guide remain intact.
+See also: [CDPR Fan Content Guidelines](https://www.cdprojektred.com/en/fan-content) · [User Agreement](https://www.cyberpunk.net/user-agreement/) · [Cyberpunk 2027 acknowledgments](./macos/Sources/Nigate/Resources/Help/cyberpunk2027/special.en.md#acknowledgments)
 
-To keep the source files but omit the feature from a release, change `IncludeCyberpunk2027` in [`macos/BuildConfig.plist`](./macos/BuildConfig.plist#L5-L7) from the default `<true/>` to `<false/>`, then repackage the Full edition.
+<details markdown="1">
+<summary><strong>Building and publishing the DLC</strong></summary>
+
+The text and assets are in `macos/Sources/Nigate/Resources/Help/cyberpunk2027/`.
+
+Configure the DLC in [`macos/BuildConfig.plist`](./macos/BuildConfig.plist#L5-L11):
+
+| Key | Description |
+| --- | --- |
+| `Cyberpunk2027Mode` | `download` (default, on demand), `bundled` (included in the app), or `disabled` (no content or download option) |
+| `Cyberpunk2027Version` | Version in `X.Y.Z` format, independent of the app version |
+
+Lite always disables the DLC. To override these settings for a single build, set `CYBERPUNK_2027_MODE` and `CYBERPUNK_2027_VERSION`.
+
+- **Build**: By default, packaging Full also creates `dist/Nigate-Cyberpunk2027-<version>.zip`.
+- **Publish**: Only publish assets you have permission to distribute. Upload the ZIP and its `.zip.sig` file (required if `UpdatePublicKey` is set) to a non-draft GitHub Release tagged `cyberpunk2027`. Don’t mark it as the latest release.
+- **Verify**: Nigate selects the ZIP with the highest version number, checks its SHA-256 against GitHub’s digest, and verifies the signature if a public key is set.
+- **Install**: Nigate saves the content pack in `~/Library/Application Support/Nigate/ContentPacks/cyberpunk2027/` without modifying the app bundle.
+
+</details>
 
 ## Feedback and support
 

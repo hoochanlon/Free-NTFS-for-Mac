@@ -138,6 +138,82 @@ extension HelpMarkdownParserTests {
     }
 
     @MainActor
+    func testCyberpunkWordmarkAndSourceOptionsFitCardBeforeDownload() throws {
+        try requireHelpSpecialPack()
+        _ = NSApplication.shared
+        let previousLanguage = L10n.language
+        let previousSource = L10n.guideSource.value
+        defer {
+            L10n.apply(previousLanguage)
+            L10n.guideSource.set(previousSource)
+        }
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let pack = HelpContentPack(store: GuidePackStore(root: root))
+        for language in AppLanguage.allCases where language != .system {
+            L10n.apply(language)
+            let title = L10n.t("dlc.title")
+            let image = try XCTUnwrap(HelpCyberpunkHeading.cardArtwork(for: title), language.rawValue)
+            XCTAssertEqual(image.size.width / image.size.height, 660.0 / 148, accuracy: 0.01)
+            XCTAssertNil(HelpCyberpunkHeading(source: title, highlights: .init()), language.rawValue)
+            for width in [320, 620] {
+                pack.source = width == 320 ? .ghProxy : .github
+                let renderer = ImageRenderer(content: HelpContentPackCard(pack: pack))
+                renderer.proposedSize = ProposedViewSize(width: CGFloat(width), height: nil)
+                XCTAssertEqual(try XCTUnwrap(renderer.cgImage).width, width, language.rawValue)
+            }
+        }
+    }
+
+    @MainActor
+    func testCyberpunkSourcesStayOnOneLineAtCardWidth() throws {
+        _ = NSApplication.shared
+        let previousLanguage = L10n.language
+        let previousSource = L10n.guideSource.value
+        defer {
+            L10n.apply(previousLanguage)
+            L10n.guideSource.set(previousSource)
+        }
+        L10n.apply(.zhCN)
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let pack = HelpContentPack(store: GuidePackStore(root: root))
+        for source in [UpdateDownloadSource.github, .ghProxy] {
+            pack.source = source
+            let renderer = ImageRenderer(content: HelpContentPackSources(pack: pack))
+            renderer.proposedSize = ProposedViewSize(width: 440, height: nil)
+            let image = try XCTUnwrap(renderer.cgImage)
+            XCTAssertEqual(image.width, 440)
+            XCTAssertLessThanOrEqual(image.height, 32, "下载源和两个选项应排在一行")
+        }
+    }
+
+    @MainActor
+    func testCyberpunkPackStatusFitsLocalizedCardWidths() throws {
+        _ = NSApplication.shared
+        let previousLanguage = L10n.language
+        defer { L10n.apply(previousLanguage) }
+        let phases: [HelpContentPack.Phase] = [
+            .preparing, .downloading(0, 210_000_000, 0), .downloading(127_000_000, 210_000_000, 3_456_789),
+            .verifying, .installing, .failed("dlc.storageError"), .ready
+        ]
+        for language in AppLanguage.allCases where language != .system {
+            L10n.apply(language)
+            for phase in phases {
+                // 对应 320 pt 窄卡扣除内边距后的宽度，以及宽卡的操作区上限。
+                for width in [272, 440] {
+                    let status = HelpContentPackStatus(phase: phase, source: width == 272 ? .ghProxy : .github)
+                        .multilineTextAlignment(.center).foregroundStyle(.white)
+                    let renderer = ImageRenderer(content: status)
+                    renderer.proposedSize = ProposedViewSize(width: CGFloat(width), height: nil)
+                    let context = "\(language.rawValue) \(phase) @ \(width)"
+                    let image = try XCTUnwrap(renderer.cgImage, context)
+                    XCTAssertLessThanOrEqual(image.width, width, context)
+                    XCTAssertGreaterThan(image.height, 0, context)
+                }
+            }
+        }
+    }
+
+    @MainActor
     func testCyberpunkWordmarkKeepsHeadingTextAndFitsGuideWidths() throws {
         _ = NSApplication.shared
         let previousLanguage = L10n.language

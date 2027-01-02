@@ -5,7 +5,7 @@ struct HelpLyrics: Sendable {
     static let title = "A Rusty Dream"
     static let spotifyURL = URL(string: "https://open.spotify.com/track/5YydpmBjuoy7I83WhopF9i")!
     static let portrait = "cyberpunk2027/figures/edgerunners 2/Talia Yang.jpg"
-    static let song = HelpLyrics.load(title, fallback: title + " (from Cyberpunk_ Edgerunners 2)")
+    static var song: HelpLyrics { HelpLyrics.load(title, fallback: title + " (from Cyberpunk_ Edgerunners 2)") }
 
     static func load(_ name: String, fallback: String? = nil) -> HelpLyrics {
         let url = L10n.resource("Help/cyberpunk2027/lyrics/\(name).lrc")

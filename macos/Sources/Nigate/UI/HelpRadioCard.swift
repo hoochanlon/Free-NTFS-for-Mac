@@ -84,7 +84,7 @@ struct HelpRadioCard: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage("help.radioVideoEnabled") private var videoEnabled = true
 
-    private static let videoURL = L10n.resource("Help/cyberpunk2027/videos/Night City.mp4")
+    private static var videoURL: URL? { L10n.resource("Help/cyberpunk2027/videos/Night City.mp4") }
     private let cyan = Color(red: 0.22, green: 0.93, blue: 0.98)
     private let panel = HelpCutCornerPanel(cut: 16)
 

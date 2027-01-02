@@ -19,6 +19,9 @@ let package = Package(
         .library(name: "NigateFSKitCore", targets: ["NigateFSKitCore"]),
         .library(name: "NigateNTFSEngine", targets: ["NigateNTFSEngine"])
     ],
+    dependencies: [
+        .package(url: "https://github.com/weichsel/ZIPFoundation.git", from: "0.9.21")
+    ],
     targets: [
         .target(
             name: "NigateFSKitCore",
@@ -66,7 +69,7 @@ let package = Package(
         ),
         .executableTarget(
             name: "Nigate",
-            dependencies: ["NigateFSKitCore", "NigateMountIPC"],
+            dependencies: ["NigateFSKitCore", "NigateMountIPC", "ZIPFoundation"],
             path: "macos/Sources/Nigate",
             exclude: [
                 "Nigate.entitlements"
@@ -111,7 +114,7 @@ let package = Package(
         ),
         .testTarget(
             name: "NigateTests",
-            dependencies: ["Nigate", "NigateFSKitCore", "NigateMountIPC"],
+            dependencies: ["Nigate", "NigateFSKitCore", "NigateMountIPC", "ZIPFoundation"],
             path: "Tests/NigateTests"
         )
     ]

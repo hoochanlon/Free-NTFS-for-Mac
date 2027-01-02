@@ -75,7 +75,15 @@ struct HelpPane: View {
     }
 
     private func loadGuide() {
-        var content = HelpMarkdownParser.parse(L10n.helpMarkdown())
+        // 使用真实的二级标题，让下载入口也参与目录、搜索及阅读位置定位。
+        let markdown: String
+        if model.guidePack?.showsCard == true {
+            markdown = L10n.helpMarkdown(locale: L10n.language.rawValue, includeSpecial: false)
+                + "\n\n## " + L10n.t("dlc.title")
+        } else {
+            markdown = L10n.helpMarkdown()
+        }
+        var content = HelpMarkdownParser.parse(markdown)
         if let first = content.first, case let .heading(1, text) = first.content {
             title = HelpInlineText.parse(text).string
             content.removeFirst()
@@ -162,6 +170,13 @@ struct HelpPane: View {
             cancelContentsMotion()
             loadGuide()
         }
+        .onAppear { model.guidePack?.read() }
+        .onChange(of: model.guidePack?.revision) { _, _ in
+            cancelContentsMotion()
+            let wasCard = model.guidePack?.installed == nil || navigation.outline.last?.children.isEmpty == true
+            loadGuide()
+            if wasCard, let chapter = navigation.outline.last { navigation.jump(to: chapter.id) }
+        }
         .onChange(of: reduceMotion) { _, reduced in
             if reduced { cancelContentsMotion() }
         }
@@ -223,7 +238,8 @@ struct HelpPane: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 2) {
                         ForEach(navigation.outline) { node in
-                            HelpOutlineRow(node: node, navigation: navigation)
+                            HelpOutlineRow(node: node, navigation: navigation,
+                                           pack: node.id == navigation.outline.last?.id ? model.guidePack : nil)
                         }
                     }
                     .padding(.vertical, 12)
@@ -256,8 +272,10 @@ struct HelpPane: View {
             ScrollView {
                 HelpMarkdownView(
                     blocks: blocks, headingIDs: headingIDs, navigation: navigation,
-                    results: results, activeMatch: activeMatch, anchors: anchors
+                    results: results, activeMatch: activeMatch, anchors: anchors,
+                    downloadCard: model.guidePack?.showsCard == true ? model.guidePack : nil
                 )
+                .id(model.guidePack?.revision)
                 .environment(\.allowsContentTextSelection, NigateBuildConfig.allowHelpTextSelection)
                 // 正文一次按目标宽度排版，目录开合过程中只改变外层视口，不逐帧重排 TextKit 和表格。
                 .frame(width: width)
@@ -563,6 +581,7 @@ struct HelpOutlineRow: View {
     let node: HelpOutlineNode
     var depth: Int = 0
     let navigation: HelpOutlineNavigation
+    var pack: HelpContentPack? = nil
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -638,6 +657,28 @@ struct HelpOutlineRow: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(isActive ? .isSelected : [])
+
+                if let pack {
+                    if !pack.showsCard {
+                        HelpContentPackMenu(pack: pack)
+                    } else {
+                        Button { navigation.jump(to: node.id) } label: {
+                            Group {
+                                switch pack.phase {
+                                case .downloading(let bytes, let total, _):
+                                    Text(verbatim: "\(bytes * 100 / total)%").font(.caption.monospacedDigit())
+                                case .preparing, .verifying, .installing:
+                                    ProgressView().controlSize(.mini)
+                                case .ready: Image(systemName: "checkmark.circle")
+                                case .failed: Image(systemName: "exclamationmark.triangle")
+                                default: Image(systemName: "icloud.and.arrow.down")
+                                }
+                            }.frame(minWidth: 22, minHeight: 24).contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(L10n.t(pack.phase == .ready ? "dlc.read" : "dlc.download"))
+                    }
+                }
             }
             .padding(.leading, CGFloat(depth) * 12 + 5)
             .padding(.trailing, 4)

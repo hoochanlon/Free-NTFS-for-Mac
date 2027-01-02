@@ -195,6 +195,12 @@ copy_resources() {
   filters+=(--include='/Info.plist' --exclude="$prefix/*")
   rsync -a "${filters[@]}" "$source/" "$target/"
 
+  # ZIPFoundation 静态链接到主程序；随两版成品保留许可证和 SwiftPM 隐私清单。
+  cp "$PROJECT_ROOT/.build/checkouts/ZIPFoundation/LICENSE" "$APP/Contents/Resources/ZIPFoundation-LICENSE.txt"
+  if [[ -d "$BIN_DIR/ZIPFoundation_ZIPFoundation.bundle" ]]; then
+    ditto "$BIN_DIR/ZIPFoundation_ZIPFoundation.bundle" "$APP/Contents/Resources/ZIPFoundation_ZIPFoundation.bundle"
+  fi
+
   local badges="$resources/Badges"
   validate_badge_resource "$badges/madeinchina-1.svg" MadeInBadge "$MADE_IN_BADGE" china-1
   validate_badge_resource "$badges/madeinchina-2.svg" MadeInBadge "$MADE_IN_BADGE" china-2
@@ -230,7 +236,11 @@ copy_resources() {
     echo "Missing Full resources in $target" >&2
     exit 1
   else
-    swift "$MACOS_ROOT/Scripts/package-guide.swift" "$help_source" "$resources/Help" "$INCLUDE_CYBERPUNK_2027"
+    local guide_args=("$help_source" "$resources/Help" "$CYBERPUNK_2027_MODE")
+    if [[ "$CYBERPUNK_2027_MODE" == download ]]; then
+      guide_args+=("$STAGING_ROOT" "$CYBERPUNK_2027_VERSION")
+    fi
+    swift "$MACOS_ROOT/Scripts/package-guide.swift" "${guide_args[@]}"
   fi
 
   # 资源变化后不能沿用 SwiftPM 的原签名。
@@ -258,6 +268,10 @@ build_app() (
   chmod +x "$APP/Contents/MacOS/Nigate"
   /usr/bin/install -m 755 "$MACOS_ROOT/Scripts/nigate.sh" "$APP/Contents/Resources/bin/nigate"
   cp "$MACOS_ROOT/Info.plist" "$APP_PLIST"
+  # build_app 在子 shell 内运行，all 构建中 Lite 也不能沿用完整版模式。
+  if [[ "$PACKAGE_NAME" == Nigate-Lite ]]; then CYBERPUNK_2027_MODE=disabled; fi
+  plutil -insert Cyberpunk2027Mode -string "$CYBERPUNK_2027_MODE" "$APP_PLIST"
+  validate_plist_value "$APP_PLIST" Cyberpunk2027Mode "$CYBERPUNK_2027_MODE"
   plutil -insert HighlightNigateTextOnUpdate -bool "$HIGHLIGHT_NIGATE_TEXT_ON_UPDATE" "$APP_PLIST"
   validate_plist_value "$APP_PLIST" HighlightNigateTextOnUpdate "$HIGHLIGHT_NIGATE_TEXT_ON_UPDATE"
   plutil -insert UpdateMode -string "$UPDATE_MODE" "$APP_PLIST"
@@ -286,6 +300,21 @@ build_app() (
     cp "$SOURCE_ICON" "$APP/Contents/Resources/AppIcon.icns"
   fi
   copy_resources
+
+  # 只读取本次暂存区的 ZIP。源码没有特别篇时仍保留 download，不把旧包信息写入应用。
+  local pack_name="Nigate-Cyberpunk2027-$CYBERPUNK_2027_VERSION.zip"
+  local pack_zip="$STAGING_ROOT/$pack_name"
+  if [[ "$CYBERPUNK_2027_MODE" == download && -f "$pack_zip" ]]; then
+    local pack_size
+    pack_size="$(stat -f '%z' "$pack_zip")"
+    plutil -insert Cyberpunk2027Version -string "$CYBERPUNK_2027_VERSION" "$APP_PLIST"
+    plutil -insert Cyberpunk2027Size -integer "$pack_size" "$APP_PLIST"
+    validate_plist_value "$APP_PLIST" Cyberpunk2027Version "$CYBERPUNK_2027_VERSION"
+    validate_plist_value "$APP_PLIST" Cyberpunk2027Size "$pack_size"
+    if [[ -n "$UPDATE_PUBLIC_KEY" ]]; then
+      swift "$MACOS_ROOT/Scripts/sign-update.swift" sign "$pack_zip" "$UPDATE_PUBLIC_KEY"
+    fi
+  fi
 
   # macOS 会列出包内的文件系统扩展，即使它没有可用的模块授权。
   EXTENSION="$APP/Contents/Extensions/NigateFSKitExtension.appex"
@@ -419,7 +448,16 @@ PY
     codesign --verify --deep --strict --verbose=2 "$APP"
   fi
 
-  # 签名和可选公证均成功后，再用完整的应用替换上一次的产物。
+  # 签名和可选公证均成功后，再替换上一次的产物。不能沿用旧 ZIP 的同名签名。
+  if [[ -f "$pack_zip" ]]; then
+    rm -f "$DIST_DIR/$pack_name.sig"
+    mv -f "$pack_zip" "$DIST_DIR/$pack_name"
+    printf 'Built %s\n' "$DIST_DIR/$pack_name"
+    if [[ -f "$pack_zip.sig" ]]; then
+      mv -f "$pack_zip.sig" "$DIST_DIR/$pack_name.sig"
+      printf 'Built %s\n' "$DIST_DIR/$pack_name.sig"
+    fi
+  fi
   local OUTPUT_APP="$DIST_DIR/$PACKAGE_NAME.app"
   rm -rf "$OUTPUT_APP"
   mv "$APP" "$OUTPUT_APP"

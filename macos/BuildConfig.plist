@@ -2,9 +2,13 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <!-- 完整版指南：true 时附加 Help/cyberpunk2027 下的特别篇；false 或整个目录不存在时只保留常规指南。 -->
-    <key>IncludeCyberpunk2027</key>
-    <true/>
+    <!-- 完整版特别篇：download 独立打包供下载，bundled 随应用内置，disabled 禁用。Lite 始终禁用。
+         可用 CYBERPUNK_2027_MODE 覆盖。 -->
+    <key>Cyberpunk2027Mode</key>
+    <string>download</string>
+    <!-- 特别篇独立版本号（X.Y.Z），与主程序版本无关。可用 CYBERPUNK_2027_VERSION 覆盖。 -->
+    <key>Cyberpunk2027Version</key>
+    <string>1.0.0</string>
     <!-- 完整版阅读手册（含特别篇）：true 允许选中文字，false 禁用选中，保留链接、脚注和代码复制按钮。 -->
     <key>AllowHelpTextSelection</key>
     <false/>

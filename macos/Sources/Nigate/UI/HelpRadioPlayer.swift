@@ -119,12 +119,12 @@ final class HelpGuideAudio {
 /// 播放独立于手册和窗口；只有可见的波形和进度条轮询播放时钟。
 @MainActor @Observable
 final class HelpRadioPlayer: NSObject, AVAudioPlayerDelegate {
-    static let tracks = [
+    static var tracks: [HelpRadioTrack] { [
         HelpRadioTrack(title: "The Rebel Path", artist: "Marcin Przybyłowicz",
                        album: "Cyberpunk 2077 Soundtrack"),
         HelpRadioTrack(title: "Gate K9", artist: "P.T. Adamczyk",
                        album: "Cyberpunk 2077: Phantom Liberty (Original Score)")
-    ].compactMap { $0 }
+    ].compactMap { $0 } }
 
     private let playlist: [HelpRadioTrack]
     private let focus: HelpPlaybackFocus

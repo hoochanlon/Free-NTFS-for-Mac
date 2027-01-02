@@ -1,5 +1,5 @@
 // swift macos/Scripts/sign-update.swift init   # 只输出公钥；私钥保存在发布机登录钥匙串
-// swift macos/Scripts/sign-update.swift sign <DMG> <Base64 公钥>
+// swift macos/Scripts/sign-update.swift sign <DMG 或 Nigate-Cyberpunk2027-X.Y.Z.zip> <Base64 公钥>
 import CryptoKit
 import Foundation
 import Security
@@ -32,30 +32,36 @@ func signingKey(create: Bool) throws -> Curve25519.Signing.PrivateKey {
     return key
 }
 
-func sign(_ dmg: URL, expected: String) throws {
+func sign(_ package: URL, expected: String) throws {
+    let name = package.lastPathComponent
+    let packPattern = #"\ANigate-Cyberpunk2027-(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*)){2}\.zip\z"#
+    guard name.hasSuffix(".dmg") || name.range(of: packPattern, options: .regularExpression) != nil else {
+        fail("仅支持 .dmg 或 Nigate-Cyberpunk2027-X.Y.Z.zip。")
+    }
     let key = try signingKey(create: false)
     guard key.publicKey.rawRepresentation.base64EncodedString() == expected else {
         fail("发布密钥与 UpdatePublicKey 不匹配，已停止签名。")
     }
-    let input = try FileHandle(forReadingFrom: dmg)
+    let input = try FileHandle(forReadingFrom: package)
     defer { try? input.close() }
     var hash = SHA256()
     while let data = try input.read(upToCount: 1024 * 1024), !data.isEmpty { hash.update(data: data) }
     let digest = hash.finalize().map { String(format: "%02x", $0) }.joined()
-    let message = Data("\(dmg.lastPathComponent)\n\(digest)".utf8)
+    // 与 UpdatePackage.verify 一致：最终文件名、换行、小写十六进制摘要。
+    let message = Data("\(name)\n\(digest)".utf8)
     let signature = try key.signature(for: message)
     guard key.publicKey.isValidSignature(signature, for: message) else { fail("发布签名自检失败。") }
-    try signature.write(to: dmg.appendingPathExtension("sig"), options: .atomic)
+    try signature.write(to: package.appendingPathExtension("sig"), options: .atomic)
 }
 
 do {
     let args = CommandLine.arguments
     if args.count == 2, args[1] == "init" {
         print(try signingKey(create: true).publicKey.rawRepresentation.base64EncodedString())
-    } else if args.count == 4, args[1] == "sign", args[2].hasSuffix(".dmg") {
+    } else if args.count == 4, args[1] == "sign" {
         try sign(URL(fileURLWithPath: args[2]), expected: args[3])
     } else {
-        fail("Usage: swift macos/Scripts/sign-update.swift init | sign <DMG> <public key>")
+        fail("Usage: swift macos/Scripts/sign-update.swift init | sign <DMG | Nigate-Cyberpunk2027-X.Y.Z.zip> <public key>")
     }
 } catch {
     fail("更新签名失败：\(error.localizedDescription)")

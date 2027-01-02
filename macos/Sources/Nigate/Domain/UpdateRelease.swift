@@ -8,7 +8,7 @@ struct UpdateRelease: Sendable {
     let comparison: ComparisonResult
     let package: UpdatePackage?
 
-    private struct Release: Decodable {
+    struct Release: Decodable {
         let tag_name: String
         let body: String?
         let draft: Bool

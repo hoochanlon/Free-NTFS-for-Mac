@@ -9,7 +9,7 @@ enum HelpStayAtYourHouse {
     static let caption = "{sf:music.note} \(title) · Cyberpunk: Edgerunners"
         + "\n[{icon:spotify} Spotify ↗](\(spotifyURL.absoluteString))"
         + "　[{icon:bilibili} Bilibili ↗](https://www.bilibili.com/video/BV1LB4y1E7iD/)"
-    static let lyrics = HelpLyrics.load(title)
+    static var lyrics: HelpLyrics { HelpLyrics.load(title) }
 
     struct Scene: Sendable {
         let start: TimeInterval
@@ -115,16 +115,18 @@ private struct HouseSubtitle: View {
     let fontSize: CGFloat
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    @State private var lyrics: HelpLyrics?
+
     var body: some View {
-        let index = finished ? nil : House.lyrics.index(at: time)
+        let index = finished ? nil : lyrics?.index(at: time)
         ZStack {
             if finished, !epilogue.isEmpty {
                 Text(verbatim: epilogue)
                     .font(.system(size: fontSize * 0.88, weight: .medium, design: .serif))
                     .tracking(1.5)
                     .transition(.opacity)
-            } else if let index {
-                Text(verbatim: House.lyrics.lines[index].text)
+            } else if let index, let lyrics {
+                Text(verbatim: lyrics.lines[index].text)
                     .font(.system(size: fontSize, weight: .semibold))
                     .lineLimit(2)
                     .id(index)
@@ -138,6 +140,7 @@ private struct HouseSubtitle: View {
         .shadow(color: .black.opacity(0.8), radius: 8)
         .padding(.horizontal, 18)
         .frame(maxWidth: .infinity)
+        .onAppear { lyrics = House.lyrics }
         .animation(reduceMotion || scrubbing ? nil : .easeInOut(duration: 0.28), value: index)
         .animation(reduceMotion || scrubbing ? nil : .easeInOut(duration: 1.4).delay(finished ? 1 : 0), value: finished)
         .allowsHitTesting(false)

@@ -612,7 +612,7 @@ A Cidade da Noite é fictícia, mas as pessoas que vão e vêm na correria das r
 
 Meus sinceros agradecimentos à CD PROJEKT RED (CDPR), ao estúdio de animação TRIGGER, aos músicos e a todos que trabalharam nos bastidores de *Cyberpunk 2077* e *Cyberpunk: Mercenários*. Obrigado por nos levarem à Cidade da Noite e por fazerem com que a gente se lembre das pessoas comuns que vivem sob suas luzes de neon.
 
-Cyberpunk 2027 é uma criação não oficial de fã baseada no jogo e na série. Para este especial, tomei emprestadas algumas imagens e músicas das duas obras, além de elementos do universo que elas compartilham. Parti das histórias da Cidade da Noite para contar como vejo a realidade ao meu redor.
+Cyberpunk 2027 é uma criação não oficial de fã baseada no jogo e na série. Não conta com a aprovação nem o respaldo da CD PROJEKT RED. Para este especial, tomei emprestadas algumas imagens e músicas das duas obras, além de elementos do universo que elas compartilham. Parti das histórias da Cidade da Noite para contar como vejo a realidade ao meu redor.
 
 Agradeço a Charlie Chaplin e a toda a equipe de *Tempos modernos*. Em 1936, as engrenagens de uma máquina engoliram Carlitos. Mais de noventa anos depois, essas engrenagens quase sumiram de vista. Na tela do celular, viraram uma contagem regressiva, uma taxa de aceitação de pedidos, uma avaliação de desempenho. No cruzamento, o sinal vermelho faz o entregador parar. A contagem regressiva para a entrega não para nem por um segundo.
 
@@ -626,6 +626,8 @@ E, por fim, obrigado a você por ter vindo até aqui comigo, logo num guia sobre
 
 <img src="cyberpunk2027/figures/thanks/Talia and Roman.jpg" alt="Roman e Talia se despedem" />
 
-Encontrei na internet algumas das imagens estáticas e animadas deste especial. Como muitas foram compartilhadas inúmeras vezes ou já não trazem informações sobre a publicação original, em alguns casos ainda não consegui confirmar a autoria nem a fonte original. Indiquei as fontes conhecidas sempre que possível. Agradeço a todos os criadores. As opiniões que expresso neste especial são exclusivamente minhas. Não representam a posição dos criadores das obras originais nem a dos titulares dos direitos.
+As opiniões que expresso neste especial são exclusivamente minhas. Não representam a posição dos criadores das obras originais nem a dos titulares dos direitos.
 
-Os direitos autorais e de marca relativos às obras de terceiros pertencem aos respectivos titulares. Nenhum desses direitos é abrangido pela licença MIT deste projeto. Se você criou alguma dessas obras, detém os direitos sobre ela ou conhece a fonte original, entre em contato comigo por [e-mail](mailto:hoochanlon@outlook.com). Vou verificar as informações o quanto antes e, conforme o caso, acrescentar os créditos, corrigir a fonte ou remover o conteúdo.
+Os direitos autorais e conexos sobre os jogos, as animações, os filmes, as músicas, as letras de músicas, os poemas, as fotografias e as demais obras de terceiros utilizadas neste especial pertencem aos respectivos titulares. A licença MIT do Nigate não abrange essas obras.
+
+Algumas imagens estáticas e animadas foram compartilhadas tantas vezes que ainda não consegui confirmar a autoria nem a fonte original. Se você criou alguma dessas obras, detém os direitos sobre ela ou conhece a fonte original, entre em contato comigo por [e-mail](mailto:hoochanlon@outlook.com). Vou verificar as informações o quanto antes e, conforme o caso, acrescentar os créditos, corrigir a fonte ou remover o conteúdo.

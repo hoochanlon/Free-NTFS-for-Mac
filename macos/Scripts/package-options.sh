@@ -29,7 +29,42 @@ read_build_flag() {
   esac
 }
 
-read_build_flag IncludeCyberpunk2027 INCLUDE_CYBERPUNK_2027
+# 单次覆盖优先于配置；同一来源同时提供新旧选项时以新选项为准。
+if [[ -z "${CYBERPUNK_2027_MODE+x}" ]]; then
+  if [[ -n "${INCLUDE_CYBERPUNK_2027+x}" ]] || {
+    ! plutil -type Cyberpunk2027Mode "$MACOS_ROOT/BuildConfig.plist" >/dev/null 2>&1 &&
+    plutil -type IncludeCyberpunk2027 "$MACOS_ROOT/BuildConfig.plist" >/dev/null 2>&1
+  }; then
+    read_build_flag IncludeCyberpunk2027 INCLUDE_CYBERPUNK_2027
+    if [[ "$INCLUDE_CYBERPUNK_2027" == true ]]; then
+      CYBERPUNK_2027_MODE=bundled
+    else
+      CYBERPUNK_2027_MODE=disabled
+    fi
+  elif plutil -type Cyberpunk2027Mode "$MACOS_ROOT/BuildConfig.plist" >/dev/null 2>&1; then
+    CYBERPUNK_2027_MODE="$(plutil -extract Cyberpunk2027Mode raw -expect string -o - "$MACOS_ROOT/BuildConfig.plist")" || exit 2
+  else
+    CYBERPUNK_2027_MODE=download
+  fi
+fi
+case "$CYBERPUNK_2027_MODE" in
+  bundled|download|disabled) ;;
+  *) printf 'Cyberpunk2027Mode / CYBERPUNK_2027_MODE 只能为 bundled、download 或 disabled。\n' >&2; exit 2 ;;
+esac
+if [[ "${1-}" == lite ]]; then CYBERPUNK_2027_MODE=disabled; fi
+
+if [[ -z "${CYBERPUNK_2027_VERSION+x}" ]]; then
+  if plutil -type Cyberpunk2027Version "$MACOS_ROOT/BuildConfig.plist" >/dev/null 2>&1; then
+    CYBERPUNK_2027_VERSION="$(plutil -extract Cyberpunk2027Version raw -expect string -o - "$MACOS_ROOT/BuildConfig.plist")" || exit 2
+  else
+    # 兼容尚未配置独立版本号的旧版 BuildConfig.plist。
+    CYBERPUNK_2027_VERSION=1.0.0
+  fi
+fi
+if [[ ! "$CYBERPUNK_2027_VERSION" =~ ^(0|[1-9][0-9]*)([.](0|[1-9][0-9]*)){2}$ ]]; then
+  printf 'Cyberpunk2027Version / CYBERPUNK_2027_VERSION 必须是三段非负整数，不允许前导零（例如 1.0.0）。\n' >&2
+  exit 2
+fi
 # 旧配置缺少此键时保留手册原有的选中行为。
 if [[ -z "${ALLOW_HELP_TEXT_SELECTION+x}" ]] && ! plutil -type AllowHelpTextSelection "$MACOS_ROOT/BuildConfig.plist" >/dev/null 2>&1; then
   ALLOW_HELP_TEXT_SELECTION=true

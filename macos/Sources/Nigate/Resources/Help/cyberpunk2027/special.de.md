@@ -612,7 +612,7 @@ Night City ist erfunden. Doch die Menschen, die durch die Straßen unserer Städ
 
 Mein herzlicher Dank gilt CD PROJEKT RED (CDPR), dem Animationsstudio TRIGGER, allen Musikerinnen und Musikern und allen, die hinter den Kulissen an „Cyberpunk 2077“ und „Cyberpunk: Edgerunners“ mitgewirkt haben. Danke, dass ihr uns mit nach Night City genommen und dafür gesorgt habt, dass uns die ganz normalen Menschen in Erinnerung bleiben, die dort im Neonlicht leben.
 
-Cyberpunk 2027 ist ein inoffizielles Fanprojekt, das auf dem Spiel und der Serie basiert. Für dieses Spezial habe ich mir aus beiden Werken Bilder, Musik und einzelne Elemente ihrer gemeinsamen Welt geliehen. Die Geschichten aus Night City sind mein Ausgangspunkt, um von der Wirklichkeit zu erzählen, wie ich sie sehe.
+Cyberpunk 2027 ist ein inoffizielles Fanprojekt, das auf dem Spiel und der Serie basiert. CD PROJEKT RED hat das Projekt weder genehmigt noch unterstützt. Für dieses Spezial habe ich mir aus beiden Werken Bilder, Musik und einzelne Elemente ihrer gemeinsamen Welt geliehen. Die Geschichten aus Night City sind mein Ausgangspunkt, um von der Wirklichkeit zu erzählen, wie ich sie sehe.
 
 Mein Dank gilt Charlie Chaplin und dem ganzen Team von „Moderne Zeiten“. 1936 geriet der Tramp zwischen die Zahnräder einer Maschine. Gut neunzig Jahre später sind die Zahnräder kaum noch zu sehen. Auf dem Handydisplay erscheinen sie als Countdown, als Annahmequote für Aufträge, als Leistungsbewertung. An der Kreuzung hält die rote Ampel den Fahrradkurier auf. Der Countdown für die Lieferung hält keine Sekunde inne.
 
@@ -626,6 +626,8 @@ Und zum Schluss danke ich dir, dass du mich so weit begleitet hast – ausgerech
 
 <img src="cyberpunk2027/figures/thanks/Talia and Roman.jpg" alt="Roman und Talia verabschieden sich voneinander" />
 
-Einige der Bilder und animierten Grafiken in diesem Spezial stammen aus dem Internet. Weil sie vielfach weiterverbreitet wurden oder Angaben zur Erstveröffentlichung fehlen, konnte ich bei manchen noch nicht klären, wer sie geschaffen hat und wo sie zuerst erschienen sind. Bekannte Quellen habe ich nach Möglichkeit angegeben. Ich danke allen, die diese Werke geschaffen haben. Die in diesem Spezial geäußerten Ansichten sind meine eigenen. Ich spreche weder für die Schöpfer der Originalwerke noch für die jeweiligen Rechteinhaber.
+Die in diesem Spezial geäußerten Ansichten sind meine eigenen. Ich spreche weder für die Schöpfer der Originalwerke noch für die jeweiligen Rechteinhaber.
 
-Die Urheber- und Markenrechte an Werken Dritter liegen bei den jeweiligen Rechteinhabern und sind von der MIT-Lizenz dieses Projekts nicht erfasst. Wenn Sie eines dieser Werke geschaffen haben, die Rechte daran besitzen oder die ursprüngliche Quelle kennen, schreiben Sie mir bitte eine [E-Mail](mailto:hoochanlon@outlook.com). Ich werde Ihre Angaben umgehend prüfen und den Urhebervermerk ergänzen, die Quelle berichtigen oder das betreffende Material entfernen.
+Die Urheberrechte und verwandten Schutzrechte an den hier verwendeten Spielen, Animationen, Filmen, Musikstücken, Liedtexten, Gedichten, Fotos und anderen Werken Dritter liegen bei den jeweiligen Rechteinhabern. Die MIT-Lizenz von Nigate gilt nicht für diese Werke.
+
+Einige Bilder und animierte Grafiken wurden so oft weiterverbreitet, dass ich noch nicht klären konnte, wer sie geschaffen hat und wo sie zuerst erschienen sind. Wenn Sie eines dieser Werke geschaffen haben, die Rechte daran besitzen oder die ursprüngliche Quelle kennen, schreiben Sie mir bitte eine [E-Mail](mailto:hoochanlon@outlook.com). Ich werde Ihre Angaben umgehend prüfen und den Urhebervermerk ergänzen, die Quelle berichtigen oder das betreffende Material entfernen.

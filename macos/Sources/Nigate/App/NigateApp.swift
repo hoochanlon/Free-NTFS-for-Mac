@@ -48,6 +48,13 @@ enum NigateBuildConfig {
         return Bundle.main.object(forInfoDictionaryKey: key) as? String
     }
 
+    static var guideMode: GuidePackMode {
+        if isSwiftPM {
+            return GuidePackMode.resolve(swiftPMFlags ?? [:])
+        }
+        return GuidePackMode.resolve(Bundle.main.infoDictionary ?? [:])
+    }
+
     static let downloadsUpdates = updateSetting("UpdateMode") == "download"
     static let updatePublicKey = updateSetting("UpdatePublicKey") ?? ""
 
@@ -192,7 +199,7 @@ struct NigateApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     @Environment(\.openWindow) private var openWindow
     // 模型由窗口内容观察。场景只持有引用，否则每次切换标签、扫描设备都会重算菜单。
-    private let model = AppModel()
+    private let model = AppModel(guideMode: NigateBuildConfig.guideMode)
     private let commandLineTool = CommandLineToolUI()
     @State private var commandTitles = CommandTitles()
 

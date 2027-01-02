@@ -123,11 +123,13 @@ enum L10n {
         }
     }
 
+    // SwiftPM 始终复制源码资源。只有内置模式允许回退到 Bundle，避免绕过下载或禁用状态。
+    enum GuideSource { case bundled, none, installed(InstalledGuidePack) }
+    static let guideSource = LockedValue<GuideSource>(.bundled)
+
     @MainActor
     static func helpMarkdown() -> String {
-        // 发布包按实际内容加载；直接 swift run 时还需遵循源码里的构建开关。
-        let includeSpecial = NigateBuildConfig.swiftPMFlags?["IncludeCyberpunk2027"] as? Bool ?? true
-        return helpMarkdown(locale: resolved.value.rawValue, includeSpecial: includeSpecial)
+        helpMarkdown(locale: resolved.value.rawValue, includeSpecial: true)
     }
 
     static func helpMarkdown(locale: String?, includeSpecial: Bool) -> String {
@@ -148,6 +150,14 @@ enum L10n {
     }
 
     static func resource(_ relative: String) -> URL? {
+        let prefix = "Help/cyberpunk2027/"
+        if relative.hasPrefix(prefix) {
+            switch guideSource.value {
+            case .bundled: break
+            case .none: return nil
+            case .installed(let pack): return pack.resource(String(relative.dropFirst(prefix.count)))
+            }
+        }
         if let url = Bundle.module.url(forResource: relative, withExtension: nil) {
             return url
         }

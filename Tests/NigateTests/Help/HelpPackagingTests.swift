@@ -16,13 +16,14 @@ final class HelpPackagingTests: XCTestCase {
     }
 
     // 使用发布时的同一脚本；测试只读源码，所有变动都在临时副本中进行。
-    private func stage(_ source: URL, enabled: Bool, missing: String? = nil) throws -> URL {
+    private func stage(_ source: URL, mode: String, missing: String? = nil) throws -> URL {
         let target = temporary.appendingPathComponent(UUID().uuidString)
         let script = try TestPaths.macOS.appendingPathComponent("Scripts/package-guide.swift")
         let process = Process()
         let errors = Pipe()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/xcrun")
-        process.arguments = ["swift", script.path, source.path, target.path, String(enabled)]
+        process.arguments = ["swift", script.path, source.path, target.path, mode]
+            + (mode == "download" ? [temporary.path, "1.0.0"] : [])
         process.standardError = errors
         try process.run()
         let output = String(decoding: errors.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
@@ -38,10 +39,10 @@ final class HelpPackagingTests: XCTestCase {
 
     func testDisabledAndRemovedPackGiveIdenticalRegularGuides() throws {
         let source = try TestPaths.macOS.appendingPathComponent("Sources/Nigate/Resources/Help")
-        let disabled = try stage(source, enabled: false)
+        let disabled = try stage(source, mode: "disabled")
         XCTAssertFalse(fm.fileExists(atPath: disabled.appendingPathComponent(pack).path))
         // 上一步产物就是一份没有特别篇目录的源手册。
-        let absent = try stage(disabled, enabled: true)
+        let absent = try stage(disabled, mode: "bundled")
         XCTAssertTrue(fm.contentsEqual(atPath: disabled.path, andPath: absent.path))
         for name in try fm.contentsOfDirectory(atPath: source.path) where name.hasPrefix("help.") || name == "images" {
             XCTAssertTrue(fm.contentsEqual(atPath: source.appendingPathComponent(name).path,
@@ -51,7 +52,7 @@ final class HelpPackagingTests: XCTestCase {
 
     func testEnabledPackKeepsAllTranslationsAndMedia() throws {
         let source = try TestPaths.macOS.appendingPathComponent("Sources/Nigate/Resources/Help")
-        let included = try stage(source, enabled: true)
+        let included = try stage(source, mode: "true")
         let directory = source.appendingPathComponent(pack)
         let output = included.appendingPathComponent(pack)
         let present = fm.fileExists(atPath: directory.path)
@@ -73,12 +74,53 @@ final class HelpPackagingTests: XCTestCase {
         try fm.createDirectory(at: directory, withIntermediateDirectories: true)
         try fm.createDirectory(at: source.appendingPathComponent("images"), withIntermediateDirectories: false)
         try Data("## Guide\n".utf8).write(to: source.appendingPathComponent("help.md"))
-        _ = try stage(source, enabled: true, missing: "special.md")
+        _ = try stage(source, mode: "true", missing: "special.md")
         try Data("## Feature\n".utf8).write(to: directory.appendingPathComponent("special.md"))
         try Data("figures/missing file.jpg\n".utf8).write(to: directory.appendingPathComponent("media.txt"))
-        _ = try stage(source, enabled: true, missing: "figures/missing file.jpg")
-        let disabled = try stage(source, enabled: false)
+        _ = try stage(source, mode: "true", missing: "figures/missing file.jpg")
+        let disabled = try stage(source, mode: "false")
         XCTAssertFalse(fm.fileExists(atPath: disabled.appendingPathComponent(pack).path))
+    }
+
+    func testDownloadPackRoundTripsThroughInstaller() throws {
+        let source = try TestPaths.macOS.appendingPathComponent("Sources/Nigate/Resources/Help")
+        let staged = try stage(source, mode: "download")
+        let disabled = try stage(source, mode: "disabled")
+        let zip = temporary.appendingPathComponent("Nigate-Cyberpunk2027-1.0.0.zip")
+        let directory = source.appendingPathComponent(pack)
+        guard fm.fileExists(atPath: directory.path) else {
+            XCTAssertTrue(fm.contentsEqual(atPath: staged.path, andPath: disabled.path))
+            XCTAssertFalse(fm.fileExists(atPath: zip.path))
+            return
+        }
+        // 下载版比禁用版只多四张卡片字标，正文和其他素材必须留在独立包里。
+        let preview = staged.appendingPathComponent(pack)
+        let wordmarks = ["", "-zh-TW", "-ja", "-en"].map { "wordmarks/wordmark-2027\($0).svg" }
+        XCTAssertEqual(Set(try fm.subpathsOfDirectory(atPath: preview.path)), Set(["wordmarks"] + wordmarks))
+        for name in wordmarks {
+            XCTAssertTrue(fm.contentsEqual(atPath: directory.appendingPathComponent(name).path,
+                                           andPath: preview.appendingPathComponent(name).path), name)
+        }
+        try fm.removeItem(at: preview)
+        XCTAssertTrue(fm.contentsEqual(atPath: staged.path, andPath: disabled.path))
+        let store = GuidePackStore(root: temporary.appendingPathComponent("ContentPacks"))
+        let result = try store.install(zip: zip, version: "1.0.0")
+        XCTAssertEqual(store.installed()?.version, result.version)
+        for name in result.files {
+            let url = try XCTUnwrap(result.resource(name))
+            XCTAssertTrue(fm.contentsEqual(atPath: directory.appendingPathComponent(name).path, andPath: url.path), name)
+        }
+        XCTAssertNil(result.resource("../help.md"))
+        XCTAssertNil(result.resource("manifest.json"))
+        let previous = L10n.guideSource.value
+        defer { L10n.guideSource.set(previous) }
+        L10n.guideSource.set(.installed(result))
+        for language in AppLanguage.allCases where language != .system {
+            let markdown = L10n.helpMarkdown(locale: language.rawValue, includeSpecial: true)
+            XCTAssertEqual(HelpMarkdownIndex.outline(in: HelpMarkdownParser.parse(markdown)).count, 8)
+        }
+        try store.remove()
+        XCTAssertNil(store.installed())
     }
 
     func testGuideFallbackAndOptionalChapter() throws {
