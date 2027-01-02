@@ -20,6 +20,14 @@ struct GuidePackRelease: Sendable {
     static let tag = "cyberpunk2027"
     static let maximumSize: Int64 = 128 * 1024 * 1024
 
+    private static let prefix = "Nigate-Cyberpunk2027-"
+
+    static func version(of filename: String) -> String? {
+        guard filename.hasPrefix(prefix), filename.hasSuffix(".zip") else { return nil }
+        let version = String(filename.dropFirst(prefix.count).dropLast(4))
+        return validVersion(version) ? version : nil
+    }
+
     static func validVersion(_ value: String) -> Bool {
         let parts = value.split(separator: ".", omittingEmptySubsequences: false)
         return parts.count == 3 && parts.allSatisfy { part in
@@ -46,17 +54,12 @@ struct GuidePackRelease: Sendable {
         guard let release = try? JSONDecoder().decode(UpdateRelease.Release.self, from: data),
               release.tag_name == Self.tag, !release.draft else { throw UpdateError.invalidRelease }
         let assets = release.assets.filter { $0.state == "uploaded" }
-        let prefix = "Nigate-Cyberpunk2027-"
-        let versions = assets.compactMap { asset -> String? in
-            guard asset.name.hasPrefix(prefix), asset.name.hasSuffix(".zip") else { return nil }
-            let number = String(asset.name.dropFirst(prefix.count).dropLast(4))
-            return Self.validVersion(number) ? number : nil
-        }
+        let versions = assets.compactMap { Self.version(of: $0.name) }
         guard let latest = versions.max(by: { $0.compare($1, options: .numeric) == .orderedAscending }) else {
             throw UpdateError.invalidRelease
         }
         version = latest
-        let name = prefix + latest + ".zip"
+        let name = Self.prefix + latest + ".zip"
         let matches = assets.filter { $0.name == name }
         guard matches.count == 1, let asset = matches.first, (1...Self.maximumSize).contains(asset.size),
               let url = URL(string: "\(githubReleases)/download/\(Self.tag)/\(name)"),

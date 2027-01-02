@@ -104,7 +104,8 @@ final class HelpPackagingTests: XCTestCase {
         try fm.removeItem(at: preview)
         XCTAssertTrue(fm.contentsEqual(atPath: staged.path, andPath: disabled.path))
         let store = GuidePackStore(root: temporary.appendingPathComponent("ContentPacks"))
-        let result = try store.install(zip: zip, version: "1.0.0")
+        let index = zip.appendingPathExtension("hashes.json")
+        let result = try store.install(zip: zip, version: "1.0.0", reference: .hashes(index))
         XCTAssertEqual(store.installed()?.version, result.version)
         for name in result.files {
             let url = try XCTUnwrap(result.resource(name))

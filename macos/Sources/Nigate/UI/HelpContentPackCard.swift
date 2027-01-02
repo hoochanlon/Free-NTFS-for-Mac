@@ -1,4 +1,13 @@
 import SwiftUI
+import UniformTypeIdentifiers
+
+private extension View {
+    func packImporter(_ pack: HelpContentPack, presented: Binding<Bool>) -> some View {
+        fileImporter(isPresented: presented, allowedContentTypes: [.zip]) { result in
+            if case .success(let url) = result { pack.installLocal(url) }
+        }
+    }
+}
 
 private func packSize(_ bytes: Int64) -> String {
     ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)
@@ -152,6 +161,8 @@ private struct PackActionStyle: ButtonStyle {
 
 struct HelpContentPackCard: View {
     let pack: HelpContentPack
+    @State private var picking = false
+    @State private var targeted = false
 
     var body: some View {
         VStack(spacing: 16) {
@@ -200,7 +211,19 @@ struct HelpContentPackCard: View {
             }
         }
         .clipShape(PackPanel())
-        .overlay { PackPanel().stroke(cyan.opacity(0.55), lineWidth: 1).allowsHitTesting(false) }
+        .overlay {
+            PackPanel().stroke(targeted ? yellow : cyan.opacity(0.55), lineWidth: targeted ? 3 : 1)
+                .allowsHitTesting(false)
+        }
+        .packImporter(pack, presented: $picking)
+        .dropDestination(for: URL.self) { urls, _ in
+            guard !pack.busy, pack.phase != .ready, urls.count == 1, let url = urls.first,
+                  url.isFileURL, url.pathExtension.lowercased() == "zip" else { return false }
+            pack.installLocal(url)
+            return true
+        } isTargeted: { hovering in
+            targeted = hovering && !pack.busy && pack.phase != .ready
+        }
         .environment(\.colorScheme, .dark)
     }
 
@@ -224,11 +247,13 @@ struct HelpContentPackCard: View {
             EmptyView()
         case .idle, .current, .update, .failed:
             HelpContentPackSources(pack: pack)
-            if case .failed = pack.phase {
+            if case .failed = pack.phase, !pack.lastAttemptWasLocal {
                 action("dlc.retry", symbol: "arrow.clockwise") { pack.start() }
             } else {
                 action("dlc.download", symbol: "arrow.down.to.line") { pack.start() }
             }
+            action("dlc.local", symbol: "folder", secondary: true) { picking = true }
+            Text(L10n.t("dlc.drop")).packType(13).foregroundStyle(targeted ? yellow : .white.opacity(0.85))
             Text(L10n.t("dlc.offline")).packType(14, tracking: 1)
                 .padding(.horizontal, 8).foregroundStyle(cyan)
         }
@@ -377,6 +402,7 @@ private struct PackPanel: Shape {
 struct HelpContentPackMenu: View {
     let pack: HelpContentPack
     @State private var confirming = false
+    @State private var picking = false
 
     var body: some View {
         Menu {
@@ -399,6 +425,7 @@ struct HelpContentPackMenu: View {
             } else {
                 Button(L10n.t("dlc.check")) { pack.start(checkOnly: true) }
                 Button(L10n.t("dlc.reinstall")) { pack.start() }
+                Button(L10n.t("dlc.local")) { picking = true }
                 PackSourcePicker(pack: pack).pickerStyle(.menu)
                 Divider()
                 Button(L10n.t("dlc.remove"), role: .destructive) { confirming = true }
@@ -408,6 +435,7 @@ struct HelpContentPackMenu: View {
         }
         .accessibilityLabel(L10n.t("dlc.manage"))
         .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+        .packImporter(pack, presented: $picking)
         .confirmationDialog(L10n.t("dlc.confirm"), isPresented: $confirming, titleVisibility: .visible) {
             Button(L10n.t("dlc.remove"), role: .destructive, action: pack.remove)
             Button(L10n.t("dlc.cancel"), role: .cancel) {}

@@ -77,7 +77,7 @@ struct GuidePackStore: Sendable {
             let url = try check(path, limit: 2 * 1024 * 1024)
             guard try String(contentsOf: url, encoding: .utf8).hasPrefix("## ") else { throw invalid }
         }
-        return InstalledGuidePack(directory: directory, version: manifest.version, size: size,
+        return InstalledGuidePack(directory: folder, version: manifest.version, size: size,
                                   files: media.union(Self.chapters))
     }
 
@@ -86,7 +86,7 @@ struct GuidePackStore: Sendable {
     }
 
     // 不使用整包解压：只写普通数据，忽略归档权限并同时限制实际解压字节数。
-    func install(zip: URL, version: String) throws -> InstalledGuidePack {
+    func install(zip: URL, version: String, reference: GuidePackReference? = nil) throws -> InstalledGuidePack {
         let fm = FileManager.default
         try fm.createDirectory(at: root, withIntermediateDirectories: true)
         let staging = root.appendingPathComponent(UUID().uuidString, isDirectory: true)
@@ -116,6 +116,7 @@ struct GuidePackStore: Sendable {
         }
         guard let pack = try? inspect(staging), pack.version == version,
               pack.files.union(Self.metadata) == files else { throw invalid }
+        try reference?.verify(pack, files: files)
         try Task.checkCancellation()
         // 同一卷内交换目录，失败保留旧版，成功后 defer 删除旧内容。
         if fm.fileExists(atPath: directory.path) {
@@ -125,6 +126,7 @@ struct GuidePackStore: Sendable {
         } else {
             try fm.moveItem(at: staging, to: directory)
         }
-        return pack
+        // staging 成功后已经移走或变成了旧版目录，阅读器必须使用最终路径。
+        return InstalledGuidePack(directory: directory, version: pack.version, size: pack.size, files: pack.files)
     }
 }

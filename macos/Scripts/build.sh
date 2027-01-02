@@ -313,6 +313,8 @@ build_app() (
     validate_plist_value "$APP_PLIST" Cyberpunk2027Size "$pack_size"
     if [[ -n "$UPDATE_PUBLIC_KEY" ]]; then
       swift "$MACOS_ROOT/Scripts/sign-update.swift" sign "$pack_zip" "$UPDATE_PUBLIC_KEY"
+    else
+      mv "$pack_zip.hashes.json" "$APP/Contents/Resources/Cyberpunk2027Hashes.json"
     fi
   fi
 

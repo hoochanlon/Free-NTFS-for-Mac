@@ -16,6 +16,8 @@ final class HelpContentPack {
     private let store: GuidePackStore
     private let configuration: URLSessionConfiguration
     private let publicKey: String
+    private let localReference: GuidePackReference?
+    private(set) var lastAttemptWasLocal = false
     @ObservationIgnored private var transfer: Task<Void, Never>?
     @ObservationIgnored var didChange: (() -> Void)?
     private(set) var version = Bundle.main.object(forInfoDictionaryKey: "Cyberpunk2027Version") as? String
@@ -30,10 +32,11 @@ final class HelpContentPack {
     }
 
     init(store: GuidePackStore = .standard, configuration: URLSessionConfiguration = .ephemeral,
-         publicKey: String = NigateBuildConfig.updatePublicKey) {
+         publicKey: String = NigateBuildConfig.updatePublicKey, localReference: GuidePackReference? = .standard) {
         self.store = store
         self.configuration = configuration
         self.publicKey = publicKey
+        self.localReference = localReference
         installed = store.installed()
         L10n.guideSource.set(installed.map(L10n.GuideSource.installed) ?? .none)
     }
@@ -66,8 +69,45 @@ final class HelpContentPack {
         transfer?.cancel()
     }
 
+    func installLocal(_ file: URL) {
+        guard transfer == nil, phase != .ready else { return }
+        lastAttemptWasLocal = true
+        guard file.isFileURL, let candidate = GuidePackRelease.version(of: file.lastPathComponent) else {
+            phase = .failed("dlc.localName")
+            return
+        }
+        guard installed?.version.compare(candidate, options: .numeric) != .orderedDescending else {
+            phase = .failed("dlc.older")
+            return
+        }
+        phase = .verifying
+        transfer = Task {
+            defer { transfer = nil }
+            do {
+                try Task.checkCancellation()
+                let (pack, bytes) = try await store.installLocal(file, version: candidate, publicKey: publicKey,
+                                                                 reference: localReference) {
+                    try Task.checkCancellation()
+                    self.phase = .installing
+                }
+                version = pack.version
+                size = bytes
+                activate(pack)
+            } catch {
+                if Task.isCancelled { phase = .idle; return }
+                switch error {
+                case LocalGuidePackError.signature: phase = .failed("dlc.signature")
+                case LocalGuidePackError.untrusted: phase = .failed("dlc.untrusted")
+                case is CocoaError, is POSIXError: phase = .failed("dlc.storageError")
+                default: phase = .failed("dlc.invalid")
+                }
+            }
+        }
+    }
+
     func start(checkOnly: Bool = false) {
         guard transfer == nil else { return }
+        lastAttemptWasLocal = false
         phase = .preparing
         transfer = Task { [source] in
             defer { transfer = nil }

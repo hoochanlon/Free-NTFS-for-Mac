@@ -745,6 +745,12 @@
     "toggleDark": "Passer en mode sombre"
   },
   "dlc": {
+    "local": "Installer depuis un ZIP",
+    "drop": "Ou déposez ici le ZIP de l’édition spéciale",
+    "localName": "Sélectionnez le ZIP de l’édition spéciale avec son nom d’origine.",
+    "older": "Une version plus récente est installée. Impossible de revenir à une version antérieure.",
+    "signature": "Signature absente ou non valide. Placez le fichier .zip.sig correspondant à côté du ZIP.",
+    "untrusted": "Impossible de vérifier ce pack hors ligne. Téléchargez-le depuis l’application.",
     "title": "Édition spéciale : Cyberpunk 2027",
     "teaser": "Écoutez les radios de Night City et lisez des histoires de gens ordinaires.",
     "warning": "16+ · Scènes de violence et effets lumineux à clignotement rapide",

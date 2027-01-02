@@ -76,13 +76,24 @@ func archive(_ files: [String], output: URL, version: String) throws {
     python.executableURL = URL(fileURLWithPath: "/usr/bin/env")
     python.currentDirectoryURL = directory
     python.arguments = ["python3", "-I", "-c", """
-        import json, sys, zipfile
+        import hashlib, json, sys, zipfile
         output, version, *files = sys.argv[1:]
         manifest = {"id": "cyberpunk2027", "version": version, "formatVersion": 1}
         with zipfile.ZipFile(output, 'x', compression=zipfile.ZIP_DEFLATED) as archive:
             for name in files:
                 archive.write(name, name)
             archive.writestr('manifest.json', json.dumps(manifest, separators=(',', ':')))
+        # 仅随应用分发的离线校验表，不依赖 ZIP 时间戳或压缩参数。
+        hashes = {}
+        with zipfile.ZipFile(output) as archive:
+            for name in archive.namelist():
+                digest = hashlib.sha256()
+                with archive.open(name) as entry:
+                    for chunk in iter(lambda: entry.read(1024 * 1024), b''):
+                        digest.update(chunk)
+                hashes[name] = digest.hexdigest()
+        with open(output + '.hashes.json', 'x') as index:
+            json.dump(hashes, index, sort_keys=True)
         """, zip.path, version, "media.txt"] + files
     try python.run()
     python.waitUntilExit()

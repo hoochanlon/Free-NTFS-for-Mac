@@ -13,7 +13,7 @@ private enum PackFixture {
     static let publicKey = key.publicKey.rawRepresentation.base64EncodedString()
 
     static func makeZip(version: String = "1.10.0", extra: String? = nil, omit: String? = nil,
-                        link: Bool = false) throws -> Data {
+                        link: Bool = false, mediaContent: String = "test") throws -> Data {
         let archive = try Archive(data: Data(), accessMode: .create)
         func add(_ path: String, _ content: String, type: Entry.EntryType = .file) throws {
             guard path != omit else { return }
@@ -24,7 +24,7 @@ private enum PackFixture {
         }
         try add("manifest.json", #"{"id":"cyberpunk2027","version":"\#(version)","formatVersion":1}"#)
         try add("media.txt", file)
-        try add(file, "test", type: link ? .symlink : .file)
+        try add(file, mediaContent, type: link ? .symlink : .file)
         for language in AppLanguage.allCases {
             let name = language == .system ? "special.md" : "special.\(language.rawValue).md"
             try add(name, "## Chapter \(language.rawValue) \(version)")
@@ -130,6 +130,103 @@ final class GuidePackTests: XCTestCase {
     }
 
     @MainActor
+    private func waitForTransfer(_ pack: HelpContentPack) async throws {
+        for _ in 0..<500 where pack.busy { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertFalse(pack.busy)
+    }
+
+    @MainActor
+    func testLocalSignedPackRequiresSignatureAndNeverDowngrades() async throws {
+        let previous = L10n.guideSource.value
+        defer { L10n.guideSource.set(previous) }
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        let store = GuidePackStore(root: root.appendingPathComponent("ContentPacks"))
+        let zip = root.appendingPathComponent(PackFixture.name)
+        let sig = zip.appendingPathExtension("sig")
+        try PackFixture.zip.write(to: zip)
+        let pack = HelpContentPack(store: store, publicKey: PackFixture.publicKey, localReference: nil)
+        pack.installLocal(root.appendingPathComponent("other.zip"))
+        XCTAssertEqual(pack.phase, .failed("dlc.localName"))
+        pack.installLocal(zip)
+        try await waitForTransfer(pack)
+        XCTAssertEqual(pack.phase, .failed("dlc.signature"))
+        XCTAssertNil(store.installed())
+
+        let message = Data("\(PackFixture.name)\n\(PackFixture.digest)".utf8)
+        try PackFixture.key.signature(for: message).write(to: sig)
+        pack.installLocal(zip)
+        pack.cancel()
+        try await waitForTransfer(pack)
+        XCTAssertEqual(pack.phase, .idle)
+        XCTAssertNil(store.installed())
+        pack.installLocal(zip)
+        pack.start() // 本地安装期间不启动第二个任务。
+        try await waitForTransfer(pack)
+        XCTAssertEqual(pack.phase, .ready)
+        XCTAssertEqual(pack.version, "1.10.0")
+        XCTAssertEqual(pack.size, Int64(PackFixture.zip.count))
+        let chapter = try XCTUnwrap(pack.installed?.resource("special.md"))
+        XCTAssertEqual(chapter, store.installed()?.resource("special.md"))
+        pack.read()
+        XCTAssertFalse(pack.showsCard)
+        pack.installLocal(root.appendingPathComponent("Nigate-Cyberpunk2027-1.9.0.zip"))
+        XCTAssertEqual(pack.phase, .failed("dlc.older"))
+        try Data(repeating: 0, count: 64).write(to: sig)
+        pack.installLocal(zip)
+        try await waitForTransfer(pack)
+        XCTAssertEqual(pack.phase, .failed("dlc.signature"))
+        XCTAssertTrue(try String(contentsOf: chapter, encoding: .utf8).hasSuffix("1.10.0"))
+        XCTAssertEqual(try Data(contentsOf: zip), PackFixture.zip)
+    }
+
+    @MainActor
+    func testUnsignedImportRequiresTrustedReferenceAndPreservesOldVersion() async throws {
+        let previous = L10n.guideSource.value
+        defer { L10n.guideSource.set(previous) }
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        let store = GuidePackStore(root: root.appendingPathComponent("ContentPacks"))
+        let zip = root.appendingPathComponent(PackFixture.name)
+        try PackFixture.zip.write(to: zip)
+        let noReference = HelpContentPack(store: store, publicKey: "", localReference: nil)
+        noReference.installLocal(zip)
+        try await waitForTransfer(noReference)
+        XCTAssertEqual(noReference.phase, .failed("dlc.untrusted"))
+        XCTAssertNil(store.installed())
+
+        let trusted = GuidePackStore(root: root.appendingPathComponent("Build"))
+        let original = try trusted.install(zip: zip, version: "1.10.0")
+        let names = original.files.union(["media.txt", "manifest.json"])
+        let hashes = try Dictionary(uniqueKeysWithValues: names.map { name in
+            let bytes = try Data(contentsOf: original.directory.appendingPathComponent(name))
+            return (name, SHA256.hash(data: bytes).map { String(format: "%02x", $0) }.joined())
+        })
+        let index = root.appendingPathComponent("trusted.json")
+        try JSONEncoder().encode(hashes).write(to: index)
+        let old = root.appendingPathComponent("old.zip")
+        try PackFixture.makeZip(version: "1.9.0").write(to: old)
+        _ = try store.install(zip: old, version: "1.9.0")
+        let pack = HelpContentPack(store: store, publicKey: "", localReference: .hashes(index))
+        try PackFixture.makeZip(mediaContent: "edit").write(to: zip)
+        pack.installLocal(zip)
+        try await waitForTransfer(pack)
+        XCTAssertEqual(pack.phase, .failed("dlc.invalid"))
+        XCTAssertEqual(store.installed()?.version, "1.9.0")
+        XCTAssertEqual(pack.revision, 0)
+        try PackFixture.zip.write(to: zip)
+        pack.installLocal(zip)
+        try await waitForTransfer(pack)
+        XCTAssertEqual(pack.phase, .idle)
+        XCTAssertEqual(store.installed()?.version, "1.10.0")
+        XCTAssertEqual(pack.revision, 1)
+        XCTAssertFalse(pack.showsCard)
+        let source = HelpContentPack(store: store, publicKey: "", localReference: .source(original.directory, version: original.version))
+        source.installLocal(zip)
+        try await waitForTransfer(source)
+        XCTAssertEqual(source.phase, .idle)
+        XCTAssertEqual(source.revision, 1)
+    }
+
+    @MainActor
     func testCancelRetrySignedDownloadReadOfflineAndRemove() async throws {
         let previous = L10n.guideSource.value
         defer { L10n.guideSource.set(previous) }
@@ -137,22 +234,18 @@ final class GuidePackTests: XCTestCase {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [PackProtocol.self]
         let pack = HelpContentPack(store: store, configuration: configuration, publicKey: PackFixture.publicKey)
-        func waitForTransfer() async throws {
-            for _ in 0..<500 where pack.busy { try await Task.sleep(for: .milliseconds(10)) }
-            XCTAssertFalse(pack.busy)
-        }
         XCTAssertTrue(pack.showsCard)
         pack.start()
         pack.cancel()
-        try await waitForTransfer()
+        try await waitForTransfer(pack)
         XCTAssertEqual(pack.phase, .idle)
         XCTAssertNil(store.installed())
         pack.start()
-        try await waitForTransfer()
+        try await waitForTransfer(pack)
         guard case .failed = pack.phase else { return XCTFail("Expected mock GitHub asset failure") }
         pack.source = .ghProxy
         pack.start()
-        try await waitForTransfer()
+        try await waitForTransfer(pack)
         XCTAssertEqual(pack.phase, .ready)
         XCTAssertTrue(pack.showsCard)
         pack.read()
@@ -160,7 +253,7 @@ final class GuidePackTests: XCTestCase {
         XCTAssertEqual(pack.revision, 1)
         XCTAssertTrue(L10n.helpMarkdown(locale: "ja", includeSpecial: true).hasSuffix("## Chapter ja 1.10.0"))
         pack.start(checkOnly: true)
-        try await waitForTransfer()
+        try await waitForTransfer(pack)
         XCTAssertEqual(pack.phase, .current)
         let reopened = HelpContentPack(store: store)
         XCTAssertFalse(reopened.showsCard)
