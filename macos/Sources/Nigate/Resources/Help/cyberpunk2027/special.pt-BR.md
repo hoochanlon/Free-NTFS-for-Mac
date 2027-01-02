@@ -149,7 +149,7 @@ O Estado também faz as próprias contas. O orçamento local vai dar conta? A es
 
 É difícil dizer o quanto o Estado mudou nesses anos todos só por aquelas duas vezes em que você levantou a cabeça. Você, por sua vez, saiu da frente da TV e foi parar no meio daquele povo que esperava pela estrada. Hoje já se constroem pontes até no mar. Faz tempo que você sabe como se levantam os pilares de uma ponte. Agora, enquanto espera chamarem sua senha, você quer perguntar outra coisa. **No dia em que cortaram a fita, quem construiu a estrada já tinha recebido o salário?**
 
-A régua que você tem na mão também mudou. Na infância, você só queria saber se os mocinhos ganhavam no fim da história. Hoje quer saber mais. Se muda a pessoa, a regra continua valendo? Quem não pode se dar ao luxo de faltar nem meio dia ao trabalho consegue receber o salário atrasado? E quando alguém no poder faz algo errado, quem vai responsabilizá-lo?
+A régua que você tem na mão também mudou. Na infância, você só queria saber se os mocinhos ganhavam no fim da história. Hoje quer saber mais. Quem não pode se dar ao luxo de faltar nem meio dia ao trabalho consegue receber o salário atrasado? E quando alguém no poder faz algo errado, quem vai responsabilizá-lo? Aos poucos, você entende que não basta ficar de olho no cachorro que morde. É preciso seguir a guia com os olhos até a mão que a segura. **Você se lembra muito bem: agora há pouco, quando a outra pessoa passou, a guia não era tão comprida assim.**
 
 De tanto perguntar, uma hora bate a sensação de impotência. É fácil se refugiar num “não adianta mesmo”. Mas, se tudo o que você aprendeu ao crescer foi aceitar a injustiça, rir dos ideais e chamar isso de maturidade, em que momento a educação que você recebeu na infância deu errado?
 

@@ -149,7 +149,7 @@ The state keeps its own set of books, too. Can the local government balance its 
 
 It’s hard to tell from those two moments of looking up how much the state has changed over the years. You, though, have left your seat in front of the TV and joined the villagers waiting for their road. These days, bridges stretch out across the sea. You figured out long ago how they get those pillars up. As you wait for your number to be called, you have a different question. **By the day they cut the ribbon, had the people who built that road been paid?**
 
-Your yardstick has changed, too. As a kid, all you asked was whether the good guys won in the end. Now you have other questions. Does the same rule hold no matter who it’s applied to? Can someone who can’t afford to take even half a day off get their wages back? And when someone in power does wrong, who holds them to account?
+Your yardstick has changed, too. As a kid, all you asked was whether the good guys won in the end. Now you have other questions. Can someone who can’t afford to take even half a day off get their wages back? And when someone in power does wrong, who holds them to account? Little by little, you learn to look beyond the dog that bites, to follow the leash up to the hand that holds it. **You remember it quite clearly: when the last person walked by, that leash wasn’t nearly this long.**
 
 Ask long enough and you start to feel helpless. It’s easy to fall back on “What’s the point?” But if all you learn as you grow up is to put up with injustice, laugh at ideals and call it maturity, where exactly did those childhood lessons go wrong?
 
