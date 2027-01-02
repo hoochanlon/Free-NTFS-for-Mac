@@ -170,6 +170,7 @@ Nigate 的源代码采用 [MIT 许可证](./LICENSE) 发布。特别篇所引用
 Lite 始终禁用特别篇。单次打包可通过 `CYBERPUNK_2027_MODE` 和 `CYBERPUNK_2027_VERSION` 覆盖配置。
 
 - **构建**：完整版默认另生成 `dist/Nigate-Cyberpunk2027-<版本>.zip`。
+- **删除**：可直接删除源码中的 `cyberpunk2027/` 文件夹。构建脚本会自动跳过特别篇，不影响 Nigate 主程序的编译与打包。
 - **发布**：仅发布有分发授权的资源。将 ZIP 及对应的 `.zip.sig`（配置 `UpdatePublicKey` 时必需）上传至标签为 `cyberpunk2027` 的非草稿 GitHub Release，不要标记为应用最新版本。
 - **验证**：客户端选择版本号最高的 ZIP，核对 GitHub 提供的 SHA-256，并在配置公钥时验证签名。
 - **安装**：内容包保存在 `~/Library/Application Support/Nigate/ContentPacks/cyberpunk2027/`，不会修改应用包。

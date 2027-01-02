@@ -169,6 +169,7 @@ Configure the DLC in [`macos/BuildConfig.plist`](./macos/BuildConfig.plist#L5-L1
 Lite always disables the DLC. To override these settings for a single build, set `CYBERPUNK_2027_MODE` and `CYBERPUNK_2027_VERSION`.
 
 - **Build**: By default, packaging Full also creates `dist/Nigate-Cyberpunk2027-<version>.zip`.
+- **Delete**: You can delete the `cyberpunk2027/` folder from the source tree. The build script automatically skips the DLC, and Nigate still compiles and packages normally.
 - **Publish**: Only publish assets you have permission to distribute. Upload the ZIP and its `.zip.sig` file (required if `UpdatePublicKey` is set) to a non-draft GitHub Release tagged `cyberpunk2027`. Don’t mark it as the latest release.
 - **Verify**: Nigate selects the ZIP with the highest version number, checks its SHA-256 against GitHub’s digest, and verifies the signature if a public key is set.
 - **Install**: Nigate saves the content pack in `~/Library/Application Support/Nigate/ContentPacks/cyberpunk2027/` without modifying the app bundle.

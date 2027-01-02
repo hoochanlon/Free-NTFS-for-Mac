@@ -169,6 +169,7 @@ Nigate 的原始碼採用 [MIT 授權條款](./LICENSE) 發布。特別篇所引
 Lite 一律停用特別篇。單次封裝可透過 `CYBERPUNK_2027_MODE` 和 `CYBERPUNK_2027_VERSION` 覆寫設定。
 
 - **建置**：封裝完整版時，預設會另外產生 `dist/Nigate-Cyberpunk2027-<版本>.zip`。
+- **刪除**：可直接刪除原始碼中的 `cyberpunk2027/` 資料夾。建置腳本會自動略過特別篇，不影響 Nigate 主程式的編譯與封裝。
 - **發佈**：僅發佈已取得散布授權的資源。將 ZIP 及對應的 `.zip.sig`（設定 `UpdatePublicKey` 時必備）上傳至標籤為 `cyberpunk2027` 的非草稿 GitHub Release，請勿標示為 App 最新版。
 - **驗證**：Nigate 會選取版本號碼最高的 ZIP，核對 GitHub 提供的 SHA-256，並在已設定公鑰時驗證簽章。
 - **安裝**：內容包儲存在 `~/Library/Application Support/Nigate/ContentPacks/cyberpunk2027/`，不會修改 App 套件。

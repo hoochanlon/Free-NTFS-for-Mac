@@ -170,6 +170,7 @@ Nigate のソースコードは [MIT ライセンス](./LICENSE) で公開して
 Lite 版では常に無効です。パッケージ作成時に `CYBERPUNK_2027_MODE` と `CYBERPUNK_2027_VERSION` でその回だけ設定を上書きできます。
 
 - **ビルド**：既定では、Full 版のパッケージ作成時に `dist/Nigate-Cyberpunk2027-<バージョン>.zip` も生成されます。
+- **削除**：ソースツリーから `cyberpunk2027/` フォルダを削除しても、ビルドスクリプトが自動的に特別編をスキップするため、Nigate 本体のコンパイルやパッケージ作成には影響しません。
 - **公開**：配布許諾を得た素材のみを公開してください。ZIP と対応する `.zip.sig`（`UpdatePublicKey` 設定時は必須）を `cyberpunk2027` タグの下書きではない GitHub Release にアップロードし、アプリの最新版には指定しないでください。
 - **検証**：Nigate はバージョン番号が最も大きい ZIP を選び、GitHub が提供する SHA-256 と照合します。公開鍵が設定されている場合は署名も検証します。
 - **インストール**：コンテンツパックを `~/Library/Application Support/Nigate/ContentPacks/cyberpunk2027/` に保存します。アプリ本体は変更しません。
