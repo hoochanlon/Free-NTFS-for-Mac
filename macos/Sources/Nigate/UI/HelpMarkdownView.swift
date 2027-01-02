@@ -976,6 +976,7 @@ private struct HelpBlockView: View {
                     }
                 }
                 .aspectRatio(width / height, contentMode: .fit)
+                .modifier(HelpInlineMediaStyle()) // 只裁整组外缘，保留各图之间的直角接缝。
                 .frame(maxWidth: HelpImageLayout.width)
             }
             ForEach(slides.indices, id: \.self) { index in
@@ -1020,6 +1021,7 @@ private struct HelpBlockView: View {
                                 .resizable()
                                 .interpolation(.high)
                                 .scaledToFit()
+                                .modifier(HelpInlineMediaStyle())
                         }
                     } else {
                         let size = HelpImageLayout.size(for: nsImage)
@@ -1035,6 +1037,7 @@ private struct HelpBlockView: View {
                                 }
                         }
                         .aspectRatio(size.width / size.height, contentMode: .fit)
+                        .modifier(HelpInlineMediaStyle())
                         .frame(maxWidth: name == HelpImageLayout.samuraiEmblem ? 260 : HelpImageLayout.width)
                     }
                 }

@@ -63,6 +63,27 @@ extension EnvironmentValues {
     @Entry var helpIntroImages: HelpIntroImages? = nil
 }
 
+/// 正文媒体的圆角与内描边共用同一条轮廓，图组只在最外层应用一次。
+struct HelpInlineMediaStyle: ViewModifier {
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.pixelLength) private var pixelLength
+
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
+        let dark = colorScheme == .dark
+        let color: Color = dark ? .white : .black
+        let opacity = contrast == .increased ? 0.22 : (dark ? 0.14 : 0.12)
+        content
+            .clipShape(shape)
+            .overlay {
+                shape.strokeBorder(color.opacity(opacity), lineWidth: pixelLength)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+    }
+}
+
 /// 以最宽的一张为准等高显示；窗口变窄时整组等比例缩小。
 struct HelpIllustrationLayout: Layout {
     var maxWidth = HelpImageLayout.width
@@ -187,7 +208,7 @@ struct HelpImageCarousel: View {
                             .resizable()
                             .interpolation(.high)
                             .scaledToFit()
-                            .clipShape(RoundedRectangle(cornerRadius: 8))
+                            .modifier(HelpInlineMediaStyle())
                             .contentShape(Rectangle())
                             .onTapGesture { preview.present(item, in: images) }
                             .allowsHitTesting(item.id == selection)

@@ -1,9 +1,36 @@
 import AppKit
 import Quartz
+import SwiftUI
 import XCTest
 @testable import Nigate
 
 extension HelpMarkdownParserTests {
+    @MainActor
+    func testInlineMediaBorderStaysOnePixelOnMatchingBackgrounds() throws {
+        for scale: CGFloat in [1, 2] {
+            for scheme in [ColorScheme.light, .dark] {
+                let surface: Color = scheme == .light ? .white : .black
+                let view = surface.frame(width: 48, height: 32)
+                    .modifier(HelpInlineMediaStyle())
+                    .background(surface)
+                    .environment(\.displayScale, scale)
+                    .environment(\.colorScheme, scheme)
+                let renderer = ImageRenderer(content: view)
+                renderer.scale = scale
+                let bitmap = NSBitmapImageRep(cgImage: try XCTUnwrap(renderer.cgImage))
+                XCTAssertEqual(bitmap.pixelsWide, 48 * Int(scale))
+                XCTAssertEqual(bitmap.pixelsHigh, 32 * Int(scale))
+
+                // 在直边中点采样：最外一列应可见，第二列应保留原图颜色。
+                let y = bitmap.pixelsHigh / 2
+                let edge = try XCTUnwrap(bitmap.colorAt(x: 0, y: y)?.usingColorSpace(.sRGB))
+                let inside = try XCTUnwrap(bitmap.colorAt(x: 1, y: y)?.usingColorSpace(.sRGB))
+                XCTAssertGreaterThan(abs(edge.redComponent - inside.redComponent), 0.05)
+                XCTAssertEqual(inside.redComponent, scheme == .light ? 1 : 0, accuracy: 0.01)
+            }
+        }
+    }
+
     func testGuideImagePreviewsHideFilenamesAndKeepSelectionAndOrder() throws {
         for filenames in [["19.jpg", "20.jpg", "21.jpg", "22.jpg"], ["rider-and-girl.jpg", "rider-closeup.gif", "riverside.jpg"]] {
             let urls = filenames.map { URL(fileURLWithPath: "/images/\($0)") }
@@ -21,6 +48,33 @@ extension HelpMarkdownParserTests {
                 XCTAssertNil(source.previewPanel(nil, previewItemAt: urls.count))
             }
             XCTAssertNil(HelpImagePreviewSource(urls[0], in: Array(urls.dropFirst())))
+        }
+    }
+
+    @MainActor
+    func testGuideImagePreviewReopensAtSameSizeForPortraitAndLandscape() throws {
+        _ = NSApplication.shared
+        let owner = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 640, height: 400),
+                             styleMask: .borderless, backing: .buffered, defer: false)
+        let preview = HelpImagePreview.Presenter()
+        preview.host = owner.contentView
+        defer { preview.dismiss() }
+        let visible = (owner.screen ?? NSScreen.main)?.visibleFrame ?? owner.frame
+        let expected = NSSize(width: min(594, visible.width), height: min(566, visible.height))
+        let sizes = [NSSize(width: 360, height: 800), NSSize(width: 2400, height: 1080)]
+        let images = sizes.enumerated().map { index, size in
+            HelpPreviewImage(id: index, url: URL(fileURLWithPath: "/images/\(index).jpg"), image: NSImage(size: size))
+        }
+        for image in images {
+            preview.present(image, in: images)
+            let panel = try XCTUnwrap(owner.childWindows?.first as? HelpImagePreview)
+            XCTAssertEqual(panel.frame.size, expected)
+            let canvas = try XCTUnwrap(panel.contentView as? NSScrollView)
+            let picture = try XCTUnwrap(canvas.documentView as? NSImageView)
+            XCTAssertEqual(picture.imageScaling, .scaleProportionallyUpOrDown)
+            panel.setContentSize(NSSize(width: 480, height: 320))
+            XCTAssertNotEqual(panel.frame.size, expected)
+            panel.close()
         }
     }
 

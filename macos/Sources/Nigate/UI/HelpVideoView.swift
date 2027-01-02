@@ -225,7 +225,7 @@ struct HelpVideoView: View {
                     }
                 }
             }
-            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .modifier(HelpInlineMediaStyle())
             .onAppear {
                 movie = audio?.movie(for: url) ?? HelpMovie(url: url, focus: HelpPlaybackFocus())
             }

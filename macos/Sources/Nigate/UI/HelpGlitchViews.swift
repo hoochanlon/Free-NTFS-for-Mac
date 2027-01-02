@@ -543,7 +543,7 @@ struct HelpFlashbackSlides: View {
         }
         .aspectRatio(HelpImageLayout.flashbackAspectRatio, contentMode: .fit)
         .frame(maxWidth: HelpImageLayout.width)
-        .clipShape(RoundedRectangle(cornerRadius: 8))
+        .modifier(HelpInlineMediaStyle())
         .allowsHitTesting(false)
         .accessibilityHidden(true)
         .onChange(of: urls, initial: true) { _, urls in

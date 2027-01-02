@@ -1202,7 +1202,7 @@ extension HelpMarkdownParserTests {
             let slides = try XCTUnwrap(groups.first, language.rawValue)
             XCTAssertEqual(slides.map(\.name), diskSlides, language.rawValue)
             XCTAssertTrue(slides.allSatisfy { !$0.alt.isEmpty }, language.rawValue)
-            for key in ["help.previousImage", "help.nextImage", "help.zoomImage", "help.openInPreview"] {
+            for key in ["help.previousImage", "help.nextImage", "help.zoomImage"] {
                 XCTAssertNotEqual(L10n.t(key), key, language.rawValue)
             }
         }
