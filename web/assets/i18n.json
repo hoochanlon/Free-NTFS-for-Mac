@@ -1,6 +1,14 @@
 {
   "zh-CN": {
     "readme": "README.md",
+    "browserCheck": {
+      "title": "正在检查你的浏览器！",
+      "running": "计算中…",
+      "done": "自检完成",
+      "details": "详情",
+      "description": "浏览器会对“Nigate”连续做 256 次 SHA-256 运算，并核对结果。计算只在本机进行，不会上传结果，也不能判断你是不是机器人。",
+      "enter": "直接进入 Nigate"
+    },
     "visits": {
       "label": "访问统计",
       "visitors": "独立访客",
@@ -79,6 +87,14 @@
   },
   "zh-TW": {
     "readme": "README.zh-TW.md",
+    "browserCheck": {
+      "title": "正在檢查你的瀏覽器！",
+      "running": "計算中…",
+      "done": "自我檢查完成",
+      "details": "詳細資訊",
+      "description": "瀏覽器會對「Nigate」連續執行 256 次 SHA-256 運算，並核對結果。運算只在本機進行，不會上傳結果，也無法判斷你是不是機器人。",
+      "enter": "直接進入 Nigate"
+    },
     "visits": {
       "label": "造訪統計",
       "visitors": "不重複訪客",
@@ -156,6 +172,14 @@
   },
   "en": {
     "readme": "README.en.md",
+    "browserCheck": {
+      "title": "Checking your browser…",
+      "running": "Calculating…",
+      "done": "Self-test complete",
+      "details": "Details",
+      "description": "Your browser runs 256 rounds of SHA-256 on “Nigate” and checks the result. The result stays on your device. This test cannot tell people and bots apart.",
+      "enter": "Go straight to Nigate"
+    },
     "visits": {
       "label": "Visitor statistics",
       "visitors": "Unique visitors",
@@ -233,6 +257,14 @@
   },
   "ja": {
     "readme": "README.ja.md",
+    "browserCheck": {
+      "title": "ブラウザを確認しています…",
+      "running": "計算中…",
+      "done": "確認が完了しました",
+      "details": "詳細",
+      "description": "ブラウザで「Nigate」に SHA-256 を 256 回繰り返し適用し、結果を照合します。結果は外部に送信されません。人間とボットを判別するものではありません。",
+      "enter": "すぐに Nigate を開く"
+    },
     "visits": {
       "label": "アクセス統計",
       "visitors": "ユニーク訪問者数",

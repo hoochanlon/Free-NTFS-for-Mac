@@ -47,8 +47,13 @@ I18N = ASSETS / "i18n.json"
 LANGUAGES = {values["readme"]: lang for lang, values in json.loads(I18N.read_text(encoding="utf-8")).items()}
 I18N_SCRIPT = ASSETS / "js" / "i18n.js"
 WALLPAPER_INIT = WEB_DIR / "_includes" / "wallpaper-init.html"
+BROWSER_CHECK = WEB_DIR / "_includes" / "browser-check.html"
+INSPECTOR_ROOT = ASSETS / "images" / "browser-check"
 DOWNLOAD = WEB_DIR / "download.html"
 WATCHED = (
+    BROWSER_CHECK,
+    ASSETS / "css" / "browser-check.css",
+    INSPECTOR_ROOT,
     CONFIG,
     I18N,
     I18N_SCRIPT,
@@ -152,8 +157,26 @@ def site_config() -> dict:
     return yaml.safe_load(CONFIG.read_text(encoding="utf-8")) or {}
 
 
+def inspector_files() -> list[Path]:
+    return sorted(
+        path for path in INSPECTOR_ROOT.glob("*")
+        if path.is_file() and not path.name.startswith((".", "_", "#"))
+    )
+
+
+def inspector_image(config: dict) -> str:
+    available = {path.name for path in inspector_files()}
+    requested = str(config.get("browser_check_image") or "auto").strip()
+    if requested != "auto" and requested in available:
+        return requested
+    return next((name for name in ("inspector.webp", "inspector.gif") if name in available), "inspector.svg")
+
+
 def watched_paths(music: bool) -> tuple[Path, ...]:
-    paths = (*WATCHED, POEM_ROOT, *poem_files(), *POEM_ROOT.glob("*/*.txt"), WALLPAPER_ROOT, *wallpaper_files())
+    paths = (
+        *WATCHED, *inspector_files(), POEM_ROOT, *poem_files(), *POEM_ROOT.glob("*/*.txt"),
+        WALLPAPER_ROOT, *wallpaper_files(),
+    )
     if not music:
         return paths
     return (*paths, *CD_WATCHED, CD_ROOT, *cd_files())
@@ -228,6 +251,7 @@ TEMPLATE = """<!DOCTYPE html>
     __CD_HEAD__
   </head>
   <body>
+    __BROWSER_CHECK__
     <div id="nigate-home" class="container-lg px-3 my-5 markdown-body main-content">
       __CONTENT__
       <div class="footer border-top border-gray-light mt-5 pt-3 text-right text-gray">
@@ -382,11 +406,19 @@ def render(source: str) -> bytes:
     if tracks:
         cd_json = json.dumps(tracks, ensure_ascii=False, separators=(",", ":"))
         cd_head = CD_HEAD.replace("__CD_ASSETS__", cd_json.replace("<", "\\u003c"))
+    browser_check = ""
+    if config.get("browser_check_enabled") is True:
+        browser_check = BROWSER_CHECK.read_text(encoding="utf-8").replace(
+            "{{ site.browser_check_interval | escape }}", escape(str(config.get("browser_check_interval", "")))
+        ).replace(
+            "{{ inspector.name | default: 'inspector.svg' | escape }}", escape(inspector_image(config))
+        )
     page = (
         apply_wallpaper_config(TEMPLATE, config).replace("__LANG__", LANGUAGES[source])
         .replace("__LANGUAGE_LINKS__", "\n    ".join(LANGUAGE_LINKS))
         .replace("__I18N_SCRIPT__", I18N_SCRIPT.read_text(encoding="utf-8"))
         .replace("__TOOLTIPS__", "false" if config.get("tooltips_enabled") is False else "true")
+        .replace("__BROWSER_CHECK__", browser_check)
         .replace("__LAZY_HEAD__", lazy_head)
         .replace("__POEM_HEAD__", poem_head)
         .replace("__CD_HEAD__", cd_head)

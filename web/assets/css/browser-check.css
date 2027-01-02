@@ -1,0 +1,74 @@
+html:has(#browser-check[open]) {
+  overflow: hidden;
+}
+
+#browser-check {
+  --check-accent: #a95775;
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(34rem, 100%);
+  max-width: 100%;
+  max-height: 100%;
+  padding: 1.5rem;
+  border: none;
+  color: #282222;
+  background: transparent;
+  text-align: center;
+  font: 1.1rem/1.55 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  overscroll-behavior: contain;
+}
+
+#browser-check:not([open]) { display: none; }
+#browser-check::backdrop { background: #faf7d9; }
+html[data-theme='dark'] #browser-check { --check-accent: #ed9db6; color: #fff4dc; }
+html[data-theme='dark'] #browser-check::backdrop { background: #26232a; }
+
+#browser-check-title {
+  margin: 0;
+  font: bold clamp(1.45rem, 5vw, 2.1rem)/1.4 Georgia, 'Songti SC', 'Songti TC', serif;
+  text-wrap: balance;
+}
+
+#browser-check .check-image {
+  display: block;
+  width: 100%;
+  height: clamp(7rem, 30vh, 16rem);
+  margin: clamp(.75rem, 4vh, 2.25rem) auto 1rem;
+  object-fit: contain;
+}
+
+#browser-check progress {
+  display: block;
+  appearance: none;
+  width: min(100%, 22rem);
+  height: clamp(1.6rem, 5vh, 2.8rem);
+  margin: 1.5rem auto;
+  border: .24rem solid var(--check-accent);
+  border-radius: 2rem;
+  background: transparent;
+  overflow: hidden;
+}
+
+#browser-check progress::-webkit-progress-bar { background: transparent; }
+#browser-check progress::-webkit-progress-value {
+  background: var(--check-accent);
+  transition: width .25s ease;
+}
+#browser-check progress::-moz-progress-bar { background: var(--check-accent); }
+
+#browser-check summary { cursor: pointer; }
+#browser-check p { margin: .75rem auto; max-width: 26rem; font-size: 1rem; }
+#browser-check button {
+  font: inherit;
+  margin-top: .5rem;
+  padding: .5rem 1rem;
+  border: 0;
+  background: transparent;
+  color: var(--check-accent);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  cursor: pointer;
+}

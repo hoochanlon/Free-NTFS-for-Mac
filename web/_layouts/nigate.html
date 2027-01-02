@@ -35,6 +35,19 @@ layout: null
     {% include head-custom.html %}
   </head>
   <body>
+    {% if site.browser_check_enabled == true %}
+      {% assign inspector_names = 'inspector.webp,inspector.gif' | split: ',' %}
+      {% assign requested = site.browser_check_image | default: 'auto' | strip %}
+      {% unless requested == 'auto' or requested contains '/' %}
+        {% assign inspector_names = inspector_names | unshift: requested %}
+      {% endunless %}
+      {% for name in inspector_names %}
+        {% assign image_path = '/web/assets/images/browser-check/' | append: name %}
+        {% assign inspector = site.static_files | where: 'path', image_path | first %}
+        {% if inspector %}{% break %}{% endif %}
+      {% endfor %}
+      {% include browser-check.html %}
+    {% endif %}
     <main id="nigate-home" class="container-lg px-3 my-5 markdown-body">
       {{ content }}
       {% if site.github.private != true and site.github.license %}

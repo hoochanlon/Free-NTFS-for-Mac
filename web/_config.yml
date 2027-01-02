@@ -29,6 +29,16 @@ wallpapers:
 # 网页悬停气泡：false 关闭图片、链接和播放器等的提示；true 恢复原有提示。
 tooltips_enabled: false
 
+# 首页浏览器自检动画：true 开启，false 关闭。
+# 仅在本机演示计算过程，不提供 Anubis 服务端反爬保护。
+browser_check_enabled: true
+# 显示间隔（小时）：正数表示间隔到期后下次访问时显示，同一浏览器的标签页共享记录。
+# 0 每次访问或刷新都显示，-1 每个标签页仅首次显示。
+browser_check_interval: 24
+# 自检插图：填写 web/assets/images/browser-check/ 下的文件名，例如 "inspector.gif"。
+# 填 "auto" 或找不到指定文件时，依次选用 inspector.webp、inspector.gif、inspector.svg。
+browser_check_image: "auto"
+
 # 图片懒加载：false 关闭原生懒加载及加载占位动画。
 lazy_loading_enabled: true
 

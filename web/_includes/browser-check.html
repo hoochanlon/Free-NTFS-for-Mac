@@ -1,0 +1,96 @@
+<link rel="stylesheet" href="./web/assets/css/browser-check.css">
+<dialog id="browser-check" aria-labelledby="browser-check-title" hidden
+        data-interval-hours="{{ site.browser_check_interval | escape }}">
+  <div id="browser-check-title">Nigate</div>
+  <img class="check-image" alt="" data-file="{{ inspector.name | default: 'inspector.svg' | escape }}">
+  <div role="status"></div>
+  <div class="check-rate">SHA-256</div>
+  <progress aria-labelledby="browser-check-title" value="0" max="256"></progress>
+  <details hidden>
+    <summary></summary>
+    <p></p>
+  </details>
+  <button type="button">Skip</button>
+</dialog>
+<script>
+  // 仅演示本地自检。静态站点已将正文交给浏览器，不能据此实施访问控制。
+  (async function () {
+    const dialog = document.getElementById('browser-check');
+    const key = 'nigate-browser-check';
+    if (!dialog.showModal || !window.crypto?.subtle || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const hours = Number(dialog.dataset.intervalHours.trim() || -1);
+    let storage;
+    if (Number.isFinite(hours) && hours > 0) {
+      try {
+        const lastShown = Number(localStorage.getItem(key));
+        const elapsed = Date.now() - lastShown;
+        if (lastShown > 0 && elapsed >= 0 && elapsed < hours * 3_600_000) return;
+        storage = localStorage;
+      } catch {}
+    }
+    // 0 表示每次显示；未配置、配置无效或无法读取本地存储时，沿用每标签页一次。
+    if (!storage && hours !== 0) {
+      try {
+        if (sessionStorage.getItem(key)) return;
+        storage = sessionStorage;
+      } catch {}
+    }
+
+    const enter = () => dialog.close();
+    const details = dialog.querySelector('details');
+    const status = dialog.querySelector('[role="status"]');
+    const rate = dialog.querySelector('.check-rate');
+    const progress = dialog.querySelector('progress');
+    const button = dialog.querySelector('button');
+    button.onclick = enter;
+    const timeout = setTimeout(enter, 4000);
+    dialog.onclose = () => clearTimeout(timeout);
+    try {
+      const image = dialog.querySelector('.check-image');
+      const imageDir = './web/assets/images/browser-check/';
+      if (image.dataset.file !== 'inspector.svg') {
+        image.addEventListener('error', () => {
+          image.src = imageDir + 'inspector.svg';
+        }, { once: true });
+      }
+      image.src = imageDir + encodeURIComponent(image.dataset.file);
+      dialog.hidden = false;
+      dialog.showModal();
+      const { redirecting, t } = await window.NigateI18n;
+      if (redirecting) return enter();
+      // 只在最终语言页显示时记录；间隔内的访问不延长等待时间。
+      try { storage?.setItem(key, String(Date.now())); } catch {}
+      if (!dialog.open) return;
+      dialog.querySelector('#browser-check-title').textContent = t('browserCheck.title', 'Nigate');
+      status.textContent = t('browserCheck.running', '…');
+      button.textContent = t('browserCheck.enter', 'Skip');
+      details.querySelector('summary').textContent = t('browserCheck.details', 'Details');
+      details.querySelector('p').textContent = t('browserCheck.description', 'Local SHA-256 self-test.');
+      details.hidden = false;
+
+      // 固定输入和轮数，分批展示实际进度。测速不计入批次间的动画等待。
+      let data = new TextEncoder().encode('Nigate');
+      let elapsed = 0;
+      const batch = 32;
+      for (let count = 0; count < progress.max; count += batch) {
+        if (!dialog.open) return;
+        const start = performance.now();
+        for (let i = 0; i < batch; i++) data = await crypto.subtle.digest('SHA-256', data);
+        elapsed += performance.now() - start;
+        progress.value = count + batch;
+        const speed = elapsed > 0 ? (progress.value / elapsed).toFixed(1) : '—';
+        rate.textContent = `SHA-256 · ${progress.value} / ${progress.max} · ${speed} kH/s`;
+        await new Promise(resolve => setTimeout(resolve, 180));
+      }
+      const result = btoa(String.fromCharCode(...new Uint8Array(data)));
+      if (result !== 'yXAWQ4doFVHCJaSbjaq7t3q3dPSCYm6QD16jrKwgR9Q=') return enter();
+      clearTimeout(timeout);
+      status.textContent = t('browserCheck.done', '✓');
+      // 展开详情时留出阅读时间，收起后再进入正文。
+      details.ontoggle = () => { if (!details.open) enter(); };
+      setTimeout(() => { if (!details.open) enter(); }, 450);
+    } catch {
+      enter();
+    }
+  })();
+</script>
