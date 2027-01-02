@@ -1,5 +1,6 @@
 # Exclude the entire website, including scripts and configuration, from GitHub language statistics.
 web/** linguist-detectable=false
+previews/** linguist-detectable=false
 .github/workflows/pages.yml linguist-detectable=false
 
 # Exclude the DMG layout tool and the FSKit bridging header.
