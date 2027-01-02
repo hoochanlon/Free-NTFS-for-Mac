@@ -85,6 +85,7 @@ enum HelpVisibleBlockKey: PreferenceKey {
 
 enum HelpImageLayout {
     static let width: CGFloat = 520
+    static let filmWidth: CGFloat = 600
     static let flashbackAspectRatio: CGFloat = 2
 
     static let samuraiEmblem = "cyberpunk2027/figures/samurai/emblem.jpg"
@@ -333,7 +334,8 @@ private extension HelpBlock {
         case .imageGrid(let slides): return 245 * CGFloat(HelpImageLayout.gridRows(for: slides.count).count)
         case .imageRow: return 190
         case .poem(let text, _): return 115 + 24 * CGFloat(text.split(separator: "\n", omittingEmptySubsequences: false).count)
-        case .monologue: return 480
+        case .monologue: return 250
+        case .video: return HelpImageLayout.filmWidth * 9 / 16 + 56
         case .callout(.radio, _), .rustyDream, .stayAtYourHouse: return 440
         case .authorNote, .callout: return 100
         default: return 260
@@ -391,6 +393,62 @@ private struct HelpHoverReveal: ViewModifier {
             .contentShape(Rectangle())
             .onHover { hovering = $0 }
             .onDisappear { hovering = false }
+    }
+}
+
+struct HelpRadioViewingList: View {
+    let blockID: Int
+    let title: String
+    let links: String
+    let titleHighlights: HelpTextHighlights
+    let linkHighlights: HelpTextHighlights
+    @State private var expanded = false
+
+    // 胶片图标只跟随标题行居中，不受展开后链接列表高度的影响。
+    private enum HeaderCenter: AlignmentID {
+        static func defaultValue(in dimensions: ViewDimensions) -> CGFloat {
+            dimensions[VerticalAlignment.center]
+        }
+    }
+
+    var body: some View {
+        let font = NSFont.preferredFont(forTextStyle: .callout)
+        let count = links.split(separator: "\n").count
+        let headerCenter = VerticalAlignment(HeaderCenter.self)
+        HStack(alignment: headerCenter, spacing: 6) {
+            Image(systemName: "film")
+                .frame(width: font.pointSize * 1.5)
+                .accessibilityHidden(true)
+            DisclosureGroup(isExpanded: $expanded) {
+                HelpMarkdownText(
+                    source: links, font: font, color: .secondaryLabelColor, lineSpacing: 3,
+                    paragraphSpacing: 4, alignsLinkList: true, highlights: linkHighlights
+                )
+                .padding(.top, 4)
+            } label: {
+                HStack(spacing: 5) {
+                    HelpMarkdownText(
+                        source: title, font: font, color: .secondaryLabelColor,
+                        reportsIdealWidth: true, allowsSelection: false, highlights: titleHighlights
+                    )
+                    .fixedSize()
+                    .allowsHitTesting(false)
+                    Text(verbatim: "(\(count))")
+                }
+                .alignmentGuide(headerCenter) { $0[VerticalAlignment.center] }
+                .contentShape(Rectangle())
+                .onTapGesture { expanded.toggle() }
+                .accessibilityLabel(Text(verbatim: "\(title) (\(count))"))
+                .id(HelpScrollTarget.fragment(blockID, .item(1)))
+            }
+        }
+        .font(Font(font))
+        .foregroundStyle(.secondary)
+        .padding(.horizontal, 4)
+        .id(HelpScrollTarget.fragment(blockID, .item(2)))
+        .onChange(of: linkHighlights.current, initial: true) { _, match in
+            if match != nil { expanded = true }
+        }
     }
 }
 
@@ -473,13 +531,21 @@ private struct HelpBlockView: View {
         case let .code(language, source):
             codeBlock(language: language, source: source)
         case let .monologue(monologue):
+            HelpMonologueCard(
+                monologue: monologue, blockID: block.id, font: bodyFont,
+                literaryFont: literaryFont(size: bodyFont.pointSize + 2),
+                originalHighlights: highlights(), attributionHighlights: highlights(.item(0))
+            )
+            .padding(.vertical, 6)
+        case let .video(name):
             VStack(spacing: 8) {
-                HelpMonologueCard(
-                    monologue: monologue, blockID: block.id, font: bodyFont,
-                    originalHighlights: highlights(), attributionHighlights: highlights(.item(0))
-                )
-                figureCaption(at: 1)
+                if let url = L10n.resource("Help/\(name)") {
+                    HelpVideoView(url: url).id(url)
+                }
+                figureCaption(at: 0)
             }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 6)
         case let .poem(text, attribution):
             poem(text, attribution: attribution)
         case let .authorNote(text, dateline):
@@ -497,7 +563,12 @@ private struct HelpBlockView: View {
                 if let credit = block.radioCredit {
                     iconCaption(credit, symbol: HelpCalloutKind.radio.symbol, part: .item(0))
                 }
-                if let viewing = block.furtherViewing {
+                if let list = block.radioViewingList {
+                    HelpRadioViewingList(
+                        blockID: block.id, title: list.title, links: list.links,
+                        titleHighlights: highlights(.item(1)), linkHighlights: highlights(.item(2))
+                    )
+                } else if let viewing = block.furtherViewing {
                     iconCaption(viewing, symbol: "film", part: .item(1))
                 }
             }

@@ -34,7 +34,7 @@
 >
 > Au micro, votre vieux pote, vagabond des rues, chiffonnier du métro, hors-la-loi et edgerunner : Jean Dupont. Allez, c’est parti pour une nouvelle journée ensemble dans la ville des rêves ! »
 <figcaption>Source du signal : [{icon:bilibili} 小资历频道 · Bilibili ↗](https://www.bilibili.com/video/BV1JkCez9EVN/)<br>Le texte de l’émission est tiré de la vidéo originale. Seul le passage où l’animateur se présente a été modifié.</figcaption>
-<figcaption>À voir aussi : [{icon:youtube-1} 上岸上岸何处是岸 · YouTube ↗](https://www.youtube.com/watch?v=AT5wV8r65mk)</figcaption>
+<figcaption>À voir aussi<br>[{icon:youtube-1} 上岸上岸何处是岸 · YouTube ↗](https://www.youtube.com/watch?v=AT5wV8r65mk)<br>[{icon:bilibili} 神秘男子中奖2.2亿，巧合太多，引发全网热议！ · Bilibili ↗](https://www.bilibili.com/video/BV1ec411b7SD)<br>[{icon:bilibili} 又是普通男子中千万大奖，中国彩票为何遭全网嘲讽？ · Bilibili ↗](https://www.bilibili.com/video/BV1aT2UzREdX)</figcaption>
 
 #### SAMURAI : le masque de Hannya et la rage de la rue <!-- toc: SAMURAI -->
 
@@ -356,7 +356,7 @@ Mais ce n’est qu’à la toute fin, quand Adam Smasher l’a broyé sur le toi
 ![](cyberpunk2027/figures/david/life-08.jpg)
 <img src="cyberpunk2027/figures/david/life-09.jpg" alt="" data-preview-note="Qu’ils aient pu faire une telle publicité montre à quel point la situation est grave. Ils n’ont pas pensé un instant aux difficultés et aux souffrances du peuple. Le problème, c’est qu’à leurs yeux, le peuple n’existe plus…" />
 <figcaption>Sources[^david-grid]</figcaption>
-<figcaption>{sf:film} À voir aussi :<br>[{icon:bilibili} 它不是游戏的附庸，而是自己的答案。万字解说《赛博朋克：边缘行者》第一季 ↗](https://www.bilibili.com/video/BV1Pgk4zzE6x)</figcaption>
+<figcaption>{sf:film} À voir aussi : [{icon:bilibili} 它不是游戏的附庸，而是自己的答案。万字解说《赛博朋克：边缘行者》第一季 ↗](https://www.bilibili.com/video/BV1Pgk4zzE6x)</figcaption>
 
 [^david-grid]: Toutes les captures de l’anime sont tirées de *Cyberpunk: Edgerunners*.
 
@@ -404,7 +404,7 @@ Maine voulait seulement que tu vives ta propre vie, sans te laisser dévorer par
 Et Lucy, depuis longtemps déjà, ne rêvait plus de la Lune. Elle rêvait de toi, de jours paisibles à tes côtés.
 
 <img src="cyberpunk2027/figures/lucy-and-david/moon-braindance.jpg" data-crossfade="cyberpunk2027/figures/lucy-and-david/moonlit-kiss.jpg | cyberpunk2027/figures/lucy-and-david/lucy-on-moon.jpg" alt="Lucy et David sur la Lune en danse sensorielle, leur baiser au clair de lune devant la tour Arasaka, puis Lucy seule sur la Lune" />
-<figcaption>Dans une danse sensorielle, Lucy t’a emmené sur la Lune. Au clair de lune, devant la tour Arasaka, elle t’a ramené à elle d’un baiser.<br>Plus tard, elle a posé le pied sur la Lune pour de vrai. Le soleil brûlait tout autant, mais tu n’étais plus à ses côtés.<br>Images tirées des épisodes 2 et 10 de *Cyberpunk: Edgerunners*.<br>[{icon:bilibili} 重看《赛博朋克：边缘行者》｜瓶子君152 ↗](https://www.bilibili.com/video/BV1xpX5BEEE7)</figcaption>
+<figcaption>Dans une danse sensorielle, Lucy t’a emmené sur la Lune. Au clair de lune, devant la tour Arasaka, elle t’a ramené à elle d’un baiser.<br>Plus tard, elle a posé le pied sur la Lune pour de vrai. Le soleil brûlait tout autant, mais tu n’étais plus à ses côtés.<br>Images tirées des épisodes 2 et 10 de *Cyberpunk: Edgerunners*.<br>{sf:film} À voir aussi : [{icon:bilibili} 重看《赛博朋克：边缘行者》｜瓶子君152 ↗](https://www.bilibili.com/video/BV1xpX5BEEE7)</figcaption>
 
 <!-- stay-at-your-house -->
 <figcaption>Le soleil brûlait tout autant.</figcaption>
@@ -459,17 +459,19 @@ Sur le dos de qui a-t-on bâti cette prospérité ? Pour qui sonne le glas ? De 
 
 Les souvenirs de Roy ne peuvent être ni archivés ni numérisés. Il ne peut pas non plus les confier à quelqu’un d’autre pour qu’il en vérifie l’authenticité. Ce n’est qu’à la toute fin qu’il se l’avoue : moi seul peux prouver que j’existe. À ma mort, je serai effacé de l’univers sans laisser la moindre trace.
 
-Au terme de sa vie, Roy contemple avec sérénité toute la grandeur de ce qu’il a vécu. Il pardonne à l’homme qui le traquait pour le tuer et lui offre la rédemption. Cet homme voit Roy mourir de ses propres yeux. Pourtant, ce que nous n’avons pas vécu nous-mêmes, nous ne pouvons le vérifier et peinons même à l’imaginer. Une distance infranchissable nous séparera toujours du monde tel que Roy le voyait. Les autres se souviendront de toi, mais pas du monde que tu as vu.
-
-Les larmes se mêlent à la pluie. Impossible de dire quelle goutte est une larme et laquelle est une goutte de pluie. Pas une seule ne peut être retenue.
-
-> [!MONOLOGUE] Roy Batty.mp4
+> [!MONOLOGUE]
 > I've seen things you people wouldn't believe. Attack ships on fire off the shoulder of Orion. I watched C-beams glitter in the dark near the Tannhäuser Gate. All those moments will be lost in time, like tears in rain. Time to die.
 >
 > —— Roy Batty
 > [!TRANSLATION] Traduction française
 > J’ai vu des choses que vous, les humains, ne croiriez pas. Des vaisseaux d’attaque en flammes au large de l’épaule d’Orion. J’ai vu des rayons C scintiller dans l’obscurité près de la porte de Tannhäuser. Tous ces instants se perdront dans le temps, comme des larmes dans la pluie. Il est temps de mourir.
+
+Au terme de sa vie, Roy contemple avec sérénité toute la grandeur de ce qu’il a vécu. Il pardonne à l’homme qui le traquait pour le tuer et lui offre la rédemption. Cet homme voit Roy mourir de ses propres yeux. Pourtant, ce que nous n’avons pas vécu nous-mêmes, nous ne pouvons le vérifier et peinons même à l’imaginer. Une distance infranchissable nous séparera toujours du monde tel que Roy le voyait. Les autres se souviendront de toi, mais pas du monde que tu as vu.
+
+<video src="cyberpunk2027/videos/Tears in Rain.mp4" controls preload="metadata"></video>
 <figcaption>« Des larmes dans la pluie », le dernier monologue de Roy Batty (Rutger Hauer).<br>Extrait de *Blade Runner* (1982), réalisé par Ridley Scott.</figcaption>
+
+Les larmes se mêlent à la pluie. Impossible de dire quelle goutte est une larme et laquelle est une goutte de pluie. Pas une seule ne peut être retenue.
 
 ### Fin 3 : Le destin, cette première personne qui nous est imposée
 

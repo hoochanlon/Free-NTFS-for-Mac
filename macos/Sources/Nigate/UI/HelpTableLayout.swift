@@ -108,6 +108,22 @@ final class HelpTableTextMeasurement {
         idealWidth = ceil(layout.usedRect(for: container).width)
     }
 
+    func horizontalOffset(at character: Int) -> CGFloat {
+        let glyph = layout.glyphIndexForCharacter(at: character)
+        return layout.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil).minX + layout.location(forGlyphAt: glyph).x
+    }
+
+    /// 只取自然排版的首行范围，用来判断哪些断点会让链接挤在标签后面。
+    func firstLineLength(width: CGFloat) -> Int {
+        if width >= idealWidth { return storage.length }
+        if container.containerSize.width != width {
+            container.containerSize = NSSize(width: width, height: .greatestFiniteMagnitude)
+        }
+        var glyphs = NSRange()
+        _ = layout.lineFragmentRect(forGlyphAt: 0, effectiveRange: &glyphs)
+        return layout.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil).length
+    }
+
     func fitsInTwoLines(width: CGFloat) -> Bool {
         _ = size(for: width, minimumHeight: 0)
         var lines = 0

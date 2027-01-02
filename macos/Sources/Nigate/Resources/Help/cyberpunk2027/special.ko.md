@@ -34,7 +34,7 @@
 >
 > 난 너희들의 절친, 도시의 떠돌이이자 지하철에서 고물을 줍는 무법자, 그리고 한 명의 엣지러너, 홍길동이야. 자, 꿈을 좇는 이 도시에서 나와 함께 새로운 하루를 시작해 보자고!”
 <figcaption>신호 출처: [{icon:bilibili} 小资历频道 · Bilibili ↗](https://www.bilibili.com/video/BV1JkCez9EVN/)<br>방송 대본은 원본 영상에서 인용했으며 진행자의 자기소개만 수정했습니다.</figcaption>
-<figcaption>관련 영상: [{icon:youtube-1} 上岸上岸何处是岸 · YouTube ↗](https://www.youtube.com/watch?v=AT5wV8r65mk)</figcaption>
+<figcaption>관련 영상<br>[{icon:youtube-1} 上岸上岸何处是岸 · YouTube ↗](https://www.youtube.com/watch?v=AT5wV8r65mk)<br>[{icon:bilibili} 神秘男子中奖2.2亿，巧合太多，引发全网热议！ · Bilibili ↗](https://www.bilibili.com/video/BV1ec411b7SD)<br>[{icon:bilibili} 又是普通男子中千万大奖，中国彩票为何遭全网嘲讽？ · Bilibili ↗](https://www.bilibili.com/video/BV1aT2UzREdX)</figcaption>
 
 #### 사무라이: 한냐 가면과 거리의 분노 <!-- toc: 사무라이 -->
 
@@ -404,7 +404,7 @@ K는 가상 연인 조이를 막 잃었다. 거대한 홀로그램 광고 속 �
 루시의 꿈은 이미 오래전부터 달이 아니었어. 바로 너였어. 너와 나란히 살아가는 평온한 나날이었어.
 
 <img src="cyberpunk2027/figures/lucy-and-david/moon-braindance.jpg" data-crossfade="cyberpunk2027/figures/lucy-and-david/moonlit-kiss.jpg | cyberpunk2027/figures/lucy-and-david/lucy-on-moon.jpg" alt="브레인댄스 속 달 위를 걷는 루시와 데이비드, 아라사카 타워 밖에서 달빛 아래 입을 맞추는 두 사람, 그리고 달에 홀로 선 루시" />
-<figcaption>브레인댄스 속에서 루시는 널 달로 데려갔어. 아라사카 타워 밖 달빛 아래선 입맞춤 한 번으로 널 다시 데려왔어.<br>그 후 루시는 정말로 달에 갔어. 햇살은 그때처럼 뜨거웠지만, 곁에 넌 더 이상 없었어.<br>〈사이버펑크: 엣지러너〉 2화와 10화에서 가져온 장면입니다.<br>[{icon:bilibili} 重看《赛博朋克：边缘行者》｜瓶子君152 ↗](https://www.bilibili.com/video/BV1xpX5BEEE7)</figcaption>
+<figcaption>브레인댄스 속에서 루시는 널 달로 데려갔어. 아라사카 타워 밖 달빛 아래선 입맞춤 한 번으로 널 다시 데려왔어.<br>그 후 루시는 정말로 달에 갔어. 햇살은 그때처럼 뜨거웠지만, 곁에 넌 더 이상 없었어.<br>〈사이버펑크: 엣지러너〉 2화와 10화에서 가져온 장면입니다.<br>{sf:film} 관련 영상: [{icon:bilibili} 重看《赛博朋克：边缘行者》｜瓶子君152 ↗](https://www.bilibili.com/video/BV1xpX5BEEE7)</figcaption>
 
 <!-- stay-at-your-house -->
 <figcaption>햇살은 그때처럼 뜨거웠어.</figcaption>
@@ -459,17 +459,19 @@ K는 가상 연인 조이를 막 잃었다. 거대한 홀로그램 광고 속 �
 
 로이의 기억은 기록으로 보존할 수도, 디지털화할 수도, 다른 사람에게 맡겨 사실인지 확인받을 수도 없다. 마지막 순간에야 그는 인정한다. 내가 존재한다는 걸 증명할 수 있는 건 나 자신뿐이다. 내가 죽으면 나는 이 우주에서 흔적도 없이 지워질 것이다.
 
-생의 끝에서 로이는 자신의 장대한 삶을 고요히 돌아보며, 자신을 죽이려고 뒤쫓아 온 주인공을 용서하고 또 구원한다. 주인공은 로이의 죽음을 두 눈으로 지켜보았다. 하지만 우리가 직접 겪어 보지 못한 일은 끝내 확인할 길이 없고, 상상하기조차 어렵다. 우리와 그 사이에는 영영 좁힐 수 없는 거리가 있어, 우리는 그의 눈에 비친 세상에 닿지 못한다. 사람들은 당신을 기억하겠지만, 당신이 본 세상까지 기억하지는 못한다.
-
-눈물이 빗물에 섞인다. 어느 방울이 눈물이고 어느 방울이 빗물인지 구별할 수 없다. 단 한 방울도 붙잡아 둘 수 없다.
-
-> [!MONOLOGUE] Roy Batty.mp4
+> [!MONOLOGUE]
 > I've seen things you people wouldn't believe. Attack ships on fire off the shoulder of Orion. I watched C-beams glitter in the dark near the Tannhäuser Gate. All those moments will be lost in time, like tears in rain. Time to die.
 >
 > —— Roy Batty
 > [!TRANSLATION] 한국어 번역
 > 난 너희 인간들이라면 믿지 못할 광경을 봐 왔어. 오리온자리의 어깨 너머에서 불타는 공격함들. 탄호이저 게이트 근처의 어둠 속에서 C빔이 반짝이는 걸 지켜봤지. 그 모든 순간이 시간 속으로 사라지겠지. 빗속의 눈물처럼. 이제 죽을 시간이야.
+
+생의 끝에서 로이는 자신의 장대한 삶을 고요히 돌아보며, 자신을 죽이려고 뒤쫓아 온 주인공을 용서하고 또 구원한다. 주인공은 로이의 죽음을 두 눈으로 지켜보았다. 하지만 우리가 직접 겪어 보지 못한 일은 끝내 확인할 길이 없고, 상상하기조차 어렵다. 우리와 그 사이에는 영영 좁힐 수 없는 거리가 있어, 우리는 그의 눈에 비친 세상에 닿지 못한다. 사람들은 당신을 기억하겠지만, 당신이 본 세상까지 기억하지는 못한다.
+
+<video src="cyberpunk2027/videos/Tears in Rain.mp4" controls preload="metadata"></video>
 <figcaption>로이 배티(룻거 하우어 분)가 생의 마지막에 들려주는 ‘빗속의 눈물’ 독백.<br>리들리 스콧 감독의 영화 〈블레이드 러너〉(1982)에서 발췌.</figcaption>
+
+눈물이 빗물에 섞인다. 어느 방울이 눈물이고 어느 방울이 빗물인지 구별할 수 없다. 단 한 방울도 붙잡아 둘 수 없다.
 
 ### 엔딩 3: 숙명, 1인칭이라는 기정사실
 

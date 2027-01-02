@@ -71,6 +71,8 @@ ratings/rating-substances.svg
 ratings/rating-violence.svg
 videos/Night City.mp4
 videos/Roy Batty.mp4
+videos/Tears in Rain.jpg
+videos/Tears in Rain.mp4
 wordmarks/wordmark-2027-en.svg
 wordmarks/wordmark-2027-ja.svg
 wordmarks/wordmark-2027-zh-TW.svg

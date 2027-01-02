@@ -318,13 +318,20 @@ final class HelpRadioPlayerTests: XCTestCase {
         XCTAssertFalse(guide.song.isPlaying)
         guide.stayAtYourHouse.controlsVisible = true
         XCTAssertTrue(guide.activePlayer === guide.stayAtYourHouse)
-        guide.radio.movieStarted(AVPlayer())
+        let url = try XCTUnwrap(L10n.resource("Help/cyberpunk2027/videos/Tears in Rain.mp4"))
+        let movie = guide.movie(for: url)
+        movie.player.isMuted = true
+        movie.toggle()
         XCTAssertFalse(guide.stayAtYourHouse.isPlaying)
-        XCTAssertTrue(guide.activePlayer === guide.stayAtYourHouse)
-        guide.stayAtYourHouse.seek(to: guide.stayAtYourHouse.duration)
         XCTAssertNil(guide.activePlayer)
+        XCTAssertTrue(guide.activeMovie === movie)
+        guide.stayAtYourHouse.seek(to: guide.stayAtYourHouse.duration)
+        XCTAssertTrue(guide.activeMovie === movie)
         XCTAssertTrue(guide.stayAtYourHouse.finished)
         guide.stayAtYourHouse.toggle()
+        XCTAssertNil(guide.activeMovie)
+        XCTAssertEqual(movie.phase, .paused)
+        XCTAssertEqual(movie.player.rate, 0)
         XCTAssertTrue(guide.activePlayer === guide.stayAtYourHouse)
         XCTAssertTrue(guide.stayAtYourHouse.isPlaying)
         XCTAssertLessThan(guide.stayAtYourHouse.currentTime, 1)
@@ -558,16 +565,22 @@ final class HelpRadioPlayerTests: XCTestCase {
     @MainActor
     func testMoviePausesRadioAndStopResetsPosition() async throws {
         try requireHelpSpecialPack()
-        let player = HelpRadioPlayer()
+        let guide = HelpGuideAudio()
+        defer { guide.stop() }
+        let player = guide.radio
         let track = try XCTUnwrap(player.currentTrack)
         player.volume = 0
         await player.prepare()
         guard player.duration > 0 else { return XCTFail("无法加载 \(track.url.lastPathComponent)") }
-        defer { player.stop() }
         player.seek(to: 2)
         player.toggle()
         guard player.isPlaying else { throw XCTSkip("Audio output unavailable") }
-        player.movieStarted(AVPlayer())
+        let movie = guide.movie(for: try XCTUnwrap(L10n.resource("Help/cyberpunk2027/videos/Tears in Rain.mp4")))
+        movie.player.isMuted = true
+        movie.toggle()
+        XCTAssertFalse(player.isPlaying)
+        movie.stop()
+        XCTAssertNil(guide.activeMovie)
         XCTAssertFalse(player.isPlaying)
         XCTAssertGreaterThanOrEqual(player.currentTime, 1.9)
         player.stop()

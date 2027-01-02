@@ -294,14 +294,10 @@ extension HelpMarkdownParserTests {
             let videoTitle = language == .zhTW
                 ? "它不是遊戲的附庸，而是自己的答案。萬字解說《電馭叛客：邊緣行者》第一季"
                 : "它不是游戏的附庸，而是自己的答案。万字解说《赛博朋克：边缘行者》第一季"
-            let lines = viewing.string.components(separatedBy: "\n")
-            switch language {
-            case .en, .de, .fr, .esMX, .ptBR, .ru, .uk:
-                XCTAssertEqual(lines.count, 2, language.rawValue)
-                XCTAssertEqual(lines.last, "{icon:bilibili} \(videoTitle) ↗", language.rawValue)
-            case .system, .zhCN, .zhTW, .ja, .ko:
-                XCTAssertEqual(lines.count, 1, language.rawValue)
-            }
+            // 排版按实际宽度换行，资源里始终保留完整的一行。
+            XCTAssertFalse(viewing.string.contains("\n"), language.rawValue)
+            XCTAssertTrue(viewing.string.hasPrefix("{sf:film} "), language.rawValue)
+            XCTAssertTrue(viewing.string.hasSuffix("{icon:bilibili} \(videoTitle) ↗"), language.rawValue)
             let rendered = NSMutableAttributedString(attributedString: viewing)
             HelpInlineText.embedSymbols(in: rendered, font: .preferredFont(forTextStyle: .callout), color: .secondaryLabelColor)
             let titleRange = try XCTUnwrap(rendered.string.range(of: videoTitle), language.rawValue)
@@ -802,7 +798,9 @@ extension HelpMarkdownParserTests {
             XCTAssertEqual(lucyLines.count, 4, language.rawValue)
             let episodeCredit = try XCTUnwrap(lucyLines.dropFirst(2).first, language.rawValue)
             XCTAssertEqual(episodeCredit.split(whereSeparator: { !$0.isNumber }), ["2", "10"], language.rawValue)
-            XCTAssertTrue(lucyLines.last?.contains("瓶子君152") == true, language.rawValue)
+            let lucyViewing = try XCTUnwrap(lucyLines.last, language.rawValue)
+            XCTAssertTrue(lucyViewing.hasPrefix("{sf:film} "), language.rawValue)
+            XCTAssertTrue(lucyViewing.contains("{icon:bilibili} 重看《赛博朋克：边缘行者》｜瓶子君152 ↗"), language.rawValue)
             let author = try XCTUnwrap(lucyCredit.string.range(of: "瓶子君152"), language.rawValue)
             XCTAssertNil(lucyCredit.attribute(.link, at: 0, effectiveRange: nil), language.rawValue)
             let authorIndex = NSRange(author, in: lucyCredit.string).location

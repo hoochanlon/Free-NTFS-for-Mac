@@ -193,14 +193,19 @@ struct HelpSearchIndex {
                 ]
             }
             switch block.content {
-            case .rustyDream:
+            case .rustyDream, .video:
                 return figureCaption(at: 0)
             case .stayAtYourHouse:
                 return [inline(HelpStayAtYourHouse.artist)] + figureCaption(at: 0)
             case let .callout(.radio, text):
                 var fragments = [inline(text)]
                 if let credit = block.radioCredit { fragments.append(inline(credit, part: .item(0))) }
-                if let viewing = block.furtherViewing { fragments.append(inline(viewing, part: .item(1))) }
+                if let list = block.radioViewingList {
+                    fragments.append(inline(list.title, part: .item(1)))
+                    fragments.append(inline(list.links, part: .item(2)))
+                } else if let viewing = block.furtherViewing {
+                    fragments.append(inline(viewing, part: .item(1)))
+                }
                 return fragments
             case let .blackwall(paragraphs), let .newsprint(paragraphs), let .memoir(paragraphs):
                 let fragments = paragraphs.enumerated().map { index, text in inline(text, part: .item(index)) }
@@ -214,7 +219,7 @@ struct HelpSearchIndex {
             case let .heading(_, text), let .callout(_, text):
                 return [inline(text)]
             case let .monologue(monologue):
-                return literalQuote(monologue.original, attribution: monologue.attribution) + figureCaption(at: 1)
+                return literalQuote(monologue.original, attribution: monologue.attribution)
             case let .authorNote(text, dateline):
                 return literalQuote(text, attribution: dateline)
             case let .poem(text, attribution):

@@ -21,6 +21,103 @@ final class HelpTextSelectionTests: XCTestCase {
         return view.subviews.flatMap { texts(in: $0) }
     }
 
+    func testCenteredCaptionWrapsAtLinkAndReflowsWithoutChangingText() throws {
+        _ = NSApplication.shared
+        let url = try XCTUnwrap(URL(string: "https://example.com/video"))
+        let title = "它不是游戏的附庸，而是自己的答案。万字解说《赛博朋克：边缘行者》第一季 ↗"
+        for label in ["延伸观看：", "Further viewing: "] {
+            let source = "画面来源\(HelpInlineText.footnoteIcon)\n{sf:film} \(label)[{icon:bilibili} \(title)](\(url))"
+            let host = NSHostingView(rootView: HelpMarkdownText(
+                source: source, font: .systemFont(ofSize: 12), alignment: .center
+            ))
+            let visible = HelpInlineText.searchableString(source)
+            let titleRange = visible.range(of: title)
+            for width: CGFloat in [720, 480, 200, 720] {
+                host.setFrameSize(NSSize(width: width, height: 200))
+                host.layoutSubtreeIfNeeded()
+                let text = try XCTUnwrap(texts(in: host).first)
+                XCTAssertEqual(text.string, visible as String)
+                let layout = try XCTUnwrap(text.layoutManager)
+                let container = try XCTUnwrap(text.textContainer)
+                layout.ensureLayout(for: container)
+                var lines: [String] = []
+                layout.enumerateLineFragments(forGlyphRange: layout.glyphRange(for: container)) { _, used, _, glyphs, _ in
+                    let range = layout.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil)
+                    lines.append(visible.substring(with: range).trimmingCharacters(in: .whitespacesAndNewlines))
+                    XCTAssertEqual(used.midX, width / 2, accuracy: 2)
+                }
+                XCTAssertEqual(lines.first, "画面来源\u{00A0}\u{FFFC}")
+                if width == 720 {
+                    XCTAssertEqual(lines.count, 2, "\(lines)")
+                } else {
+                    XCTAssertEqual(lines.dropFirst().first, "\u{FFFC} \(label)".trimmingCharacters(in: .whitespaces), "\(lines)")
+                    if width == 480 {
+                        XCTAssertEqual(lines.last, "\u{FFFC} \(title)")
+                    } else {
+                        XCTAssertGreaterThan(lines.count, 3)
+                        XCTAssertFalse(lines.contains("↗") || lines.contains("\u{FFFC}"))
+                    }
+                }
+                for index in [titleRange.location - 2, titleRange.location, NSMaxRange(titleRange) - 1] {
+                    XCTAssertEqual(text.textStorage?.attribute(.link, at: index, effectiveRange: nil) as? URL, url)
+                }
+            }
+        }
+    }
+
+    func testViewingListAlignsIconsAndWrapsUnderTheTitle() throws {
+        _ = NSApplication.shared
+        let title = "神秘男子中奖2.2亿，巧合太多，引发全网热议！"
+        let source = """
+        [{icon:youtube-1} 上岸上岸何处是岸 · YouTube ↗](https://example.com/1)
+        [{icon:bilibili} \(title) · Bilibili ↗](https://example.com/2)
+        [{icon:bilibili} 又是普通男子中千万大奖，中国彩票为何遭全网嘲讽？ · Bilibili ↗](https://example.com/3)
+        """
+        let visible = HelpInlineText.searchableString(source)
+        let titleRange = visible.range(of: title)
+        for label in ["延伸观看", "Zum Weiterschauen"] {
+            func list(current: NSRange?) -> HelpRadioViewingList {
+                HelpRadioViewingList(
+                    blockID: 1, title: label, links: source, titleHighlights: HelpTextHighlights(),
+                    linkHighlights: HelpTextHighlights(ranges: [titleRange], current: current)
+                )
+            }
+            let host = NSHostingView(rootView: list(current: nil))
+            host.setFrameSize(NSSize(width: 640, height: 360))
+            host.layoutSubtreeIfNeeded()
+            XCTAssertFalse(texts(in: host).contains { $0.string == visible as String })
+            host.rootView = list(current: titleRange)
+            for width: CGFloat in [640, 240, 640] {
+                host.setFrameSize(NSSize(width: width, height: 360))
+                host.layoutSubtreeIfNeeded()
+                let text = try XCTUnwrap(texts(in: host).first { $0.string == visible as String })
+                let layout = try XCTUnwrap(text.layoutManager)
+                let container = try XCTUnwrap(text.textContainer)
+                layout.ensureLayout(for: container)
+                func x(_ character: Int) -> CGFloat {
+                    let glyph = layout.glyphIndexForCharacter(at: character)
+                    return layout.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil).minX
+                        + layout.location(forGlyphAt: glyph).x
+                }
+                let firstIcon = visible.range(of: "\u{FFFC}").location
+                let lastIcon = visible.range(of: "\u{FFFC}", options: .backwards).location
+                XCTAssertEqual(x(firstIcon), x(titleRange.location - 2), accuracy: 1)
+                XCTAssertEqual(x(firstIcon), x(lastIcon), accuracy: 1)
+                let glyphs = layout.glyphRange(forCharacterRange: titleRange, actualCharacterRange: nil)
+                var lines = 0
+                layout.enumerateLineFragments(forGlyphRange: glyphs) { _, used, _, _, _ in
+                    if lines > 0 { XCTAssertEqual(used.minX, x(titleRange.location), accuracy: 1) }
+                    lines += 1
+                }
+                if width == 240 {
+                    XCTAssertGreaterThan(lines, 1)
+                } else {
+                    XCTAssertEqual(lines, 1)
+                }
+            }
+        }
+    }
+
     func testFootnoteRendersItalicTitleWithoutMarkdownDelimiters() throws {
         _ = NSApplication.shared
         let host = NSHostingView(rootView: HelpFootnoteContent(

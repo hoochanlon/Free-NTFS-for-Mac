@@ -1,3 +1,4 @@
+import AVFoundation
 import SwiftUI
 import XCTest
 @testable import Nigate
@@ -435,6 +436,47 @@ final class TrayChromeLayoutTests: XCTestCase {
         try mouse(in: trayWindow, x: trayX + 37, y: trayY)
         XCTAssertNil(guide.activePlayer)
         XCTAssertEqual(radio.currentTime, 0)
+        try await Task.sleep(for: .milliseconds(300))
+        XCTAssertEqual(tray.fittingSize, originalTray)
+    }
+
+    @MainActor
+    func testVideoCapsuleControlsSameMovieInMainAndTray() async throws {
+        try requireHelpSpecialPack()
+        let model = AppModel(settings: AppSettings(language: L10n.language), hasGuide: true) { _ in }
+        let guide = try XCTUnwrap(model.guideAudio)
+        defer { guide.stop() }
+        let title = NSHostingView(rootView: TitleChrome().environmentObject(model))
+        let tray = NSHostingView(rootView: TrayPopoverRoot(model: model, metrics: TrayMetrics()) { _ in })
+        let mainWindow = hostChrome(title, width: WindowLayout.width)
+        let trayWindow = hostChrome(tray, width: TrayLayout.width)
+        defer { mainWindow.close(); trayWindow.close() }
+        let originalTray = tray.fittingSize
+        let url = try XCTUnwrap(L10n.resource("Help/cyberpunk2027/videos/Tears in Rain.mp4"))
+        let movie = guide.movie(for: url)
+        movie.player.isMuted = true
+        model.setTab(.help)
+        movie.toggle()
+        model.setTab(.devices)
+        try await Task.sleep(for: .milliseconds(300))
+        XCTAssertEqual(tray.fittingSize, originalTray)
+        XCTAssertTrue(guide.activeMovie === movie)
+        let capsule: CGFloat = 50, step: CGFloat = 22 + 14
+        let mainX = title.bounds.width - 18 - 7 * step - ProtectSlide.travel - capsule
+        let trayX = (tray.bounds.width - 6 * step - ProtectSlide.travel - capsule) / 2
+        let trayY = tray.bounds.height - 10 - 11
+        try mouse(in: mainWindow, x: mainX + 14, y: title.bounds.height - 12 - 11)
+        XCTAssertEqual(movie.phase, .paused)
+        XCTAssertTrue(guide.activeMovie === movie)
+        try mouse(in: trayWindow, x: trayX + 14, y: trayY)
+        XCTAssertEqual(movie.phase, .playing)
+        mainWindow.close()
+        XCTAssertEqual(movie.phase, .playing)
+        try mouse(in: trayWindow, x: trayX + 37, y: trayY)
+        XCTAssertNil(guide.activeMovie)
+        XCTAssertEqual(movie.phase, .poster)
+        XCTAssertEqual(movie.position, 0)
+        XCTAssertEqual(movie.player.rate, 0)
         try await Task.sleep(for: .milliseconds(300))
         XCTAssertEqual(tray.fittingSize, originalTray)
     }

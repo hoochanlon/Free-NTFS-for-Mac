@@ -377,7 +377,7 @@ struct ChromeIconButton: View {
     }
 }
 
-/// 两个窗口只观察当前曲目，不跟踪播放进度，也不为未播放的音乐留空位。
+/// 主界面和托盘只观察当前媒体和播放状态，不跟踪进度，空闲时不占位。
 private struct ChromeButtonRow<Controls: View>: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -385,41 +385,57 @@ private struct ChromeButtonRow<Controls: View>: View {
 
     var body: some View {
         let player = model.guideAudio?.activePlayer
+        let movie = model.guideAudio?.activeMovie
         HStack(spacing: 14) {
-            if let player, let track = player.currentTrack {
-                ChromeMusicCapsule(player: player, track: track)
+            if let movie {
+                ChromeMediaCapsule(playing: movie.phase == .playing, video: true,
+                                   title: movie.url.deletingPathExtension().lastPathComponent,
+                                   toggle: movie.toggle, stop: movie.stop)
+                    .transition(.opacity)
+            } else if let player, let track = player.currentTrack {
+                ChromeMediaCapsule(playing: player.isPlaying, video: false, title: track.title + " · " + track.artist,
+                                   toggle: player.toggle, stop: player.stop)
                     .transition(.opacity)
             }
             controls
         }
-        .animation(reduceMotion ? nil : PopupMotion.animation, value: player != nil)
+        .animation(reduceMotion ? nil : PopupMotion.animation, value: player != nil || movie != nil)
     }
 }
 
-private struct ChromeMusicCapsule: View {
-    let player: HelpRadioPlayer
-    let track: HelpRadioTrack
+private struct ChromeMediaCapsule: View {
+    let playing: Bool
+    let video: Bool
+    let title: String
+    let toggle: () -> Void
+    let stop: () -> Void
     @State private var overClose = false
 
     private static let pause = Image.nigateIcon("music-pause", fallback: "pause.fill")
     private static let play = Image.nigateIcon("music-play", fallback: "play.fill")
+    private static let videoPause = Image.nigateIcon("video-pause", fallback: "pause.fill")
+    private static let videoPlay = Image.nigateIcon("video-play", fallback: "play.fill")
+
+    private var icon: Image {
+        if video { return playing ? Self.videoPause : Self.videoPlay }
+        return playing ? Self.pause : Self.play
+    }
 
     var body: some View {
-        let playing = player.isPlaying
         let action = L10n.t(playing ? "help.radioPause" : "help.radioResume")
-        let close = L10n.t("help.radioStop")
+        let close = L10n.t(video ? "help.videoStop" : "help.radioStop")
         HStack(spacing: 2) {
-            Button(action: player.toggle) {
-                (playing ? Self.pause : Self.play)
+            Button(action: toggle) {
+                icon
                     .resizable().scaledToFit()
                     .frame(width: 18, height: 18)
                     .foregroundStyle(playing ? Color.indigo : .secondary)
                     .frame(width: 22, height: 22)
                     .contentShape(Rectangle())
             }
-            .accessibilityLabel(Text(verbatim: action + " · " + track.title + " · " + track.artist))
+            .accessibilityLabel(Text(verbatim: action + " · " + title))
 
-            Button(action: player.stop) {
+            Button(action: stop) {
                 Image(systemName: "xmark")
                     .font(.system(size: 10, weight: .semibold))
                     .foregroundStyle(overClose ? Palette.error : .secondary)

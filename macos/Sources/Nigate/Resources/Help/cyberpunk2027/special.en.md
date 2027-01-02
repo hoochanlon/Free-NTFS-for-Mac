@@ -34,7 +34,7 @@
 >
 > It’s your old pal, city drifter, subway scavenger, outlaw, and edgerunner—John Doe. Let’s kick off another day in the City of Dreams together!”
 <figcaption>Signal source: [{icon:bilibili} 小资历频道 · Bilibili ↗](https://www.bilibili.com/video/BV1JkCez9EVN/)<br>The script comes from the original video. Only the way the host introduces himself has changed.</figcaption>
-<figcaption>Further viewing: [{icon:youtube-1} 上岸上岸何处是岸 · YouTube ↗](https://www.youtube.com/watch?v=AT5wV8r65mk)</figcaption>
+<figcaption>Further viewing<br>[{icon:youtube-1} 上岸上岸何处是岸 · YouTube ↗](https://www.youtube.com/watch?v=AT5wV8r65mk)<br>[{icon:bilibili} 神秘男子中奖2.2亿，巧合太多，引发全网热议！ · Bilibili ↗](https://www.bilibili.com/video/BV1ec411b7SD)<br>[{icon:bilibili} 又是普通男子中千万大奖，中国彩票为何遭全网嘲讽？ · Bilibili ↗](https://www.bilibili.com/video/BV1aT2UzREdX)</figcaption>
 
 #### SAMURAI: The Hannya Mask and the Rage of the Streets <!-- toc: SAMURAI -->
 
@@ -356,7 +356,7 @@ There are no living legends in Night City. In the end, every legend lends their 
 ![](cyberpunk2027/figures/david/life-08.jpg)
 <img src="cyberpunk2027/figures/david/life-09.jpg" alt="" data-preview-note="The very fact that they could make an ad like this shows how bad things have gotten. They gave no thought to the hardships and pain people face. The trouble is, they stopped seeing the people long ago…" />
 <figcaption>Sources[^david-grid]</figcaption>
-<figcaption>{sf:film} Further viewing:<br>[{icon:bilibili} 它不是游戏的附庸，而是自己的答案。万字解说《赛博朋克：边缘行者》第一季 ↗](https://www.bilibili.com/video/BV1Pgk4zzE6x)</figcaption>
+<figcaption>{sf:film} Further viewing: [{icon:bilibili} 它不是游戏的附庸，而是自己的答案。万字解说《赛博朋克：边缘行者》第一季 ↗](https://www.bilibili.com/video/BV1Pgk4zzE6x)</figcaption>
 
 [^david-grid]: All anime stills are from *Cyberpunk: Edgerunners*.
 
@@ -404,7 +404,7 @@ Maine wanted you to have a life of your own, not one swallowed up by his legacy 
 By then, Lucy had long since stopped dreaming of the moon. She dreamed of you, of quiet days together.
 
 <img src="cyberpunk2027/figures/lucy-and-david/moon-braindance.jpg" data-crossfade="cyberpunk2027/figures/lucy-and-david/moonlit-kiss.jpg | cyberpunk2027/figures/lucy-and-david/lucy-on-moon.jpg" alt="Lucy and David on the Moon in a braindance, their kiss in the moonlight outside Arasaka Tower, and Lucy alone on the Moon" />
-<figcaption>In a braindance, Lucy took you to the Moon. In the moonlight outside Arasaka Tower, she brought you back with a kiss.<br>Later, she made it to the Moon for real. The sun was just as hot, but you were no longer beside her.<br>Stills from episodes 2 and 10 of *Cyberpunk: Edgerunners*.<br>[{icon:bilibili} 重看《赛博朋克：边缘行者》｜瓶子君152 ↗](https://www.bilibili.com/video/BV1xpX5BEEE7)</figcaption>
+<figcaption>In a braindance, Lucy took you to the Moon. In the moonlight outside Arasaka Tower, she brought you back with a kiss.<br>Later, she made it to the Moon for real. The sun was just as hot, but you were no longer beside her.<br>Stills from episodes 2 and 10 of *Cyberpunk: Edgerunners*.<br>{sf:film} Further viewing: [{icon:bilibili} 重看《赛博朋克：边缘行者》｜瓶子君152 ↗](https://www.bilibili.com/video/BV1xpX5BEEE7)</figcaption>
 
 <!-- stay-at-your-house -->
 <figcaption>The sun was just as hot.</figcaption>
@@ -459,15 +459,17 @@ On whose backs is this prosperity built? For whom does the bell toll? Let this b
 
 Roy’s memories can’t be archived or digitized. Nor can he hand them over to someone else to verify. Only at the very end does he admit it: I alone can prove that I exist. Once I die, I’ll be erased from the universe without a trace.
 
-As his life draws to a close, Roy looks back in peace on the grandeur of all he has lived through. He forgives and redeems the man who came to hunt him down and kill him. That man sees Roy die with his own eyes. Yet what we’ve never experienced ourselves, we can neither verify nor easily imagine. The world Roy saw will always lie beyond a distance we can never cross. Others will remember you, but they won’t remember the world you saw.
-
-Tears mingle with rain. There’s no telling which drops are tears and which are rain. You can’t hold on to a single one.
-
-> [!MONOLOGUE] Roy Batty.mp4
+> [!MONOLOGUE]
 > I've seen things you people wouldn't believe. Attack ships on fire off the shoulder of Orion. I watched C-beams glitter in the dark near the Tannhäuser Gate. All those moments will be lost in time, like tears in rain. Time to die.
 >
 > —— Roy Batty
+
+As his life draws to a close, Roy looks back in peace on the grandeur of all he has lived through. He forgives and redeems the man who came to hunt him down and kill him. That man sees Roy die with his own eyes. Yet what we’ve never experienced ourselves, we can neither verify nor easily imagine. The world Roy saw will always lie beyond a distance we can never cross. Others will remember you, but they won’t remember the world you saw.
+
+<video src="cyberpunk2027/videos/Tears in Rain.mp4" controls preload="metadata"></video>
 <figcaption>Roy Batty (Rutger Hauer) delivers his final monologue, “Tears in Rain.”<br>Clip from *Blade Runner* (1982), directed by Ridley Scott.</figcaption>
+
+Tears mingle with rain. There’s no telling which drops are tears and which are rain. You can’t hold on to a single one.
 
 ### Ending 3: Fate, the Inescapable Fact of the First Person
 

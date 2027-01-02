@@ -34,7 +34,7 @@
 >
 > 我是你們的好兄弟——城市流浪漢、捷運拾荒者，法外狂徒，一名邊緣行者，張三。跟我一起，迎接逐夢之城嶄新的一天吧！」
 <figcaption>訊號來源：[{icon:bilibili} 小资历频道 · Bilibili ↗](https://www.bilibili.com/video/BV1JkCez9EVN/)<br>廣播稿引自原影片，僅調整了主持人的自我介紹。</figcaption>
-<figcaption>延伸觀看：[{icon:youtube-1} 上岸上岸何處是岸 · YouTube ↗](https://www.youtube.com/watch?v=AT5wV8r65mk)</figcaption>
+<figcaption>延伸觀看<br>[{icon:youtube-1} 上岸上岸何處是岸 · YouTube ↗](https://www.youtube.com/watch?v=AT5wV8r65mk)<br>[{icon:bilibili} 神秘男子中獎2.2億，巧合太多，引發全網熱議！ · Bilibili ↗](https://www.bilibili.com/video/BV1ec411b7SD)<br>[{icon:bilibili} 又是普通男子中千萬大獎，中國彩票為何遭全網嘲諷？ · Bilibili ↗](https://www.bilibili.com/video/BV1aT2UzREdX)</figcaption>
 
 #### 武侍樂團（般若鬼面，邊緣之怒） <!-- toc: 武侍樂團 -->
 
@@ -404,7 +404,7 @@ K 剛失去虛擬伴侶 Joi。巨幅全息廣告裡的 Joi 俯下身，喚他「
 露西後來的夢想早已不是月球，而是你，是安穩相伴的日子。
 
 <img src="cyberpunk2027/figures/lucy-and-david/moon-braindance.jpg" data-crossfade="cyberpunk2027/figures/lucy-and-david/moonlit-kiss.jpg | cyberpunk2027/figures/lucy-and-david/lucy-on-moon.jpg" alt="露西和大衛在幻舞中漫步月球，在荒坂塔外的月光下相吻，最後露西獨自站在月球上" />
-<figcaption>幻舞裡，露西帶你去了月球。荒坂塔外的月光下，她又用一個吻把你帶了回來。<br>後來，她真的到了月球。陽光還是那麼燙，身邊卻沒有你了。<br>畫面擷取自《電馭叛客：邊緣行者》第 2 集和第 10 集。<br>[{icon:bilibili} 重看《赛博朋克：边缘行者》｜瓶子君152 ↗](https://www.bilibili.com/video/BV1xpX5BEEE7)</figcaption>
+<figcaption>幻舞裡，露西帶你去了月球。荒坂塔外的月光下，她又用一個吻把你帶了回來。<br>後來，她真的到了月球。陽光還是那麼燙，身邊卻沒有你了。<br>畫面擷取自《電馭叛客：邊緣行者》第 2 集和第 10 集。<br>{sf:film} 延伸觀看：[{icon:bilibili} 重看《赛博朋克：边缘行者》｜瓶子君152 ↗](https://www.bilibili.com/video/BV1xpX5BEEE7)</figcaption>
 
 <!-- stay-at-your-house -->
 
@@ -458,17 +458,19 @@ K 剛失去虛擬伴侶 Joi。巨幅全息廣告裡的 Joi 俯下身，喚他「
 
 羅伊的記憶，無法歸檔，無法數位化，也無法交由他人核驗。到最後他才承認：我的存在，唯有我自己能夠證明。一旦我死去，便會從宇宙裡徹底抹除，不留半分痕跡。
 
-生命盡頭，他平靜回望自己一生的壯闊，寬恕、也救贖了前來追殺他的主角。主角親眼見證了他的消亡，可我們終究無法證實、也難以想像未曾親歷的事物。我們永遠隔著一段遙不可及的距離，抵達不了他眼中的世界。旁人會記得你，卻記不住你所看見的世界。
-
-淚水與雨水交融，分不清哪一滴是淚，哪一滴是雨，沒有哪一滴，可以被留住。
-
-> [!MONOLOGUE] Roy Batty.mp4
+> [!MONOLOGUE]
 > I've seen things you people wouldn't believe. Attack ships on fire off the shoulder of Orion. I watched C-beams glitter in the dark near the Tannhäuser Gate. All those moments will be lost in time, like tears in rain. Time to die.
 >
 > —— Roy Batty
 > [!TRANSLATION] 正體中文譯文
-> 我見過你們人類難以置信的景象。攻擊艦在獵戶座的肩頭外熊熊燃燒。我親眼看著 C 射線在唐懷瑟之門附近的黑暗中閃耀。這一切的瞬間，終將消逝在時間裡，就像淚水消失在雨中。是時候死去了。
+> 我見過你們人類難以置信的景象。攻擊艦在獵戶座的肩頭外熊熊燃燒。我親眼看著 C 射線在唐懷瑟之門附近的黑暗中閃耀。這一切的瞬間，終將消逝在時間裡，就像淚水消失在雨中。<br>是時候死去了。
+
+生命盡頭，他平靜回望自己一生的壯闊，寬恕、也救贖了前來追殺他的主角。主角親眼見證了他的消亡，可我們終究無法證實、也難以想像未曾親歷的事物。我們永遠隔著一段遙不可及的距離，抵達不了他眼中的世界。旁人會記得你，卻記不住你所看見的世界。
+
+<video src="cyberpunk2027/videos/Tears in Rain.mp4" controls preload="metadata"></video>
 <figcaption>羅伊·巴蒂（魯格·豪爾 飾）在生命盡頭的「雨中淚水」獨白。<br>片段選自雷利·史考特執導的電影《銀翼殺手》（1982 年）。</figcaption>
+
+淚水與雨水交融，分不清哪一滴是淚，哪一滴是雨，沒有哪一滴，可以被留住。
 
 ### 結局3：宿命，第一人稱的既定事實
 

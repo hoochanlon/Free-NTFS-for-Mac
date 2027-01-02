@@ -12,6 +12,7 @@ struct HelpPane: View {
     @State private var navigation = HelpOutlineNavigation()
     @State private var guideLanguage: AppLanguage?
     @State private var isContentsVisible = true
+    @State private var videoWindowVisible = false
     // 只有目录开合和书签需要精确坐标，滚动每一帧都写入 @State 会重建整个手册。
     private var readingPosition: HelpReadingPosition? {
         get { viewport.readingPosition }
@@ -155,6 +156,8 @@ struct HelpPane: View {
         }
         .environment(model.guideAudio)
         .environment(model.guideAudio?.radio)
+        .environment(\.helpVideoWindowVisible, videoWindowVisible)
+        .background { HelpVideoWindow(visible: $videoWindowVisible).frame(width: 0, height: 0) }
         .onChange(of: L10n.language, initial: true) { _, _ in
             cancelContentsMotion()
             loadGuide()
@@ -185,6 +188,15 @@ struct HelpPane: View {
         }
     }
 
+    private func returnToVideo(_ url: URL) {
+        // 语言切换可能改变块编号，按当前译本重新定位视频及其所属标题。
+        guard let block = blocks.first(where: {
+            guard case let .video(name) = $0.content else { return false }
+            return L10n.resource("Help/\(name)") == url
+        }) else { return }
+        navigation.jump(to: block.id, headingID: headingIDs[block.id], anchorY: 0.5)
+    }
+
     @State private var isPointerOverContents = false
 
     private func readingArea(width: CGFloat) -> some View {
@@ -193,6 +205,12 @@ struct HelpPane: View {
             ?? isContentsVisible
         let column = HelpContentsMotion.columnWidth(in: width, visible: layoutVisible)
         return document(width: column)
+            .overlay {
+                if videoWindowVisible, let movie = model.guideAudio?.activeMovie {
+                    HelpMovieOverlay(movie: movie) { returnToVideo(movie.url) }
+                        .id(movie.url)
+                }
+            }
             .modifier(HelpReadingSplit(motion: motion, snapshot: snapshot, hasSkin: model.activeSkinID != nil,
                                        outline: contents
                                         .allowsHitTesting(isContentsVisible)
@@ -497,9 +515,9 @@ private struct HelpFindBar: View {
         }
     }
 
-    func jump(to id: Int) {
-        pendingJump = Jump(position: HelpReadingPosition(blockID: id), isReflow: false)
-        select(id)
+    func jump(to id: Int, headingID: Int? = nil, anchorY: CGFloat = 0) {
+        pendingJump = Jump(position: HelpReadingPosition(blockID: id, anchorY: anchorY), isReflow: false)
+        select(headingID ?? id)
     }
 
     func preserveReadingPosition(_ current: HelpReadingPosition?, headingIDs: [Int: Int]) {

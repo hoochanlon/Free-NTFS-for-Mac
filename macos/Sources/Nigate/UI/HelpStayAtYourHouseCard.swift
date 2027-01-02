@@ -174,25 +174,51 @@ struct HelpSongCinema<Content: View>: View {
     let player: HelpRadioPlayer
     let controlsInset: CGFloat
     let content: (HelpSongScreen) -> Content
-    @State private var cinema: NSView?
     @State private var controlsInView = false
 
     var body: some View {
-        content(HelpSongScreen(fullScreen: false, active: cinema == nil, toggle: enterCinema))
-            .frame(maxWidth: HelpImageLayout.width)
-            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .onAppear { player.loadAudio() }
-            .onGeometryChange(for: Bool.self) { [controlsInset] proxy in
-                guard let viewport = proxy.bounds(of: .scrollView) else { return true }
-                return viewport.contains(CGPoint(x: proxy.size.width / 2, y: proxy.size.height - controlsInset))
-            } action: { visible in
-                controlsInView = visible
-                player.controlsVisible = visible || cinema != nil
+        HelpCinema(onActiveChange: { active in
+            player.controlsVisible = controlsInView || !active
+        }) { screen in
+            if screen.fullScreen {
+                content(screen)
+            } else {
+                content(screen)
+                    .frame(maxWidth: HelpImageLayout.width)
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .onAppear { player.loadAudio() }
+                    .onGeometryChange(for: Bool.self) { [controlsInset] proxy in
+                        guard let viewport = proxy.bounds(of: .scrollView) else { return true }
+                        return viewport.contains(CGPoint(x: proxy.size.width / 2, y: proxy.size.height - controlsInset))
+                    } action: { visible in
+                        controlsInView = visible
+                        player.controlsVisible = visible || !screen.active
+                    }
+                    .onDisappear { player.controlsVisible = false }
             }
-            .onDisappear {
-                exitCinema()
-                player.controlsVisible = false
-            }
+        }
+    }
+}
+
+// 歌词、幻灯片与电影共用同一个全屏入口；手册中的占位尺寸始终不变。
+struct HelpCinema<Content: View>: View {
+    private let content: (HelpSongScreen) -> Content
+    private let onActiveChange: (Bool) -> Void
+    @State private var cinema: NSView?
+
+    init(onActiveChange: @escaping (Bool) -> Void = { _ in },
+         @ViewBuilder content: @escaping (HelpSongScreen) -> Content) {
+        self.onActiveChange = onActiveChange
+        self.content = content
+    }
+
+    var body: some View {
+        // 进入全屏会移除内嵌画面；只在整个影院离开手册时清理全屏窗口。
+        ZStack {
+            content(HelpSongScreen(fullScreen: false, active: cinema == nil, toggle: enterCinema))
+        }
+        .onChange(of: cinema == nil, initial: true) { _, active in onActiveChange(active) }
+        .onDisappear(perform: exitCinema)
     }
 
     // 单独的宿主只放大画面，不改变手册窗口的布局，也不创建第二个播放器。
@@ -208,7 +234,6 @@ struct HelpSongCinema<Content: View>: View {
         host.frame = screen.frame
         if host.enterFullScreenMode(screen, withOptions: [.fullScreenModeAllScreens: false]) {
             cinema = host
-            player.controlsVisible = true
         }
     }
 
@@ -216,7 +241,6 @@ struct HelpSongCinema<Content: View>: View {
         guard let view = cinema else { return }
         cinema = nil
         view.exitFullScreenMode(options: nil)
-        player.controlsVisible = controlsInView
     }
 }
 

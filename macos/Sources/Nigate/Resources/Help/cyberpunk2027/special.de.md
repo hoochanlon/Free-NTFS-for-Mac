@@ -34,7 +34,7 @@
 >
 > Hier ist euer alter Kumpel, Stadtstreicher, Schrottsammler in der U-Bahn, Gesetzloser und Edgerunner – Max Mustermann. Starten wir gemeinsam in einen neuen Tag in der Stadt der Träume!“
 <figcaption>Signalquelle: [{icon:bilibili} 小资历频道 · Bilibili ↗](https://www.bilibili.com/video/BV1JkCez9EVN/)<br>Der Radiotext stammt aus dem Originalvideo. Nur die Vorstellung des Moderators wurde angepasst.</figcaption>
-<figcaption>Zum Weiterschauen: [{icon:youtube-1} 上岸上岸何处是岸 · YouTube ↗](https://www.youtube.com/watch?v=AT5wV8r65mk)</figcaption>
+<figcaption>Zum Weiterschauen<br>[{icon:youtube-1} 上岸上岸何处是岸 · YouTube ↗](https://www.youtube.com/watch?v=AT5wV8r65mk)<br>[{icon:bilibili} 神秘男子中奖2.2亿，巧合太多，引发全网热议！ · Bilibili ↗](https://www.bilibili.com/video/BV1ec411b7SD)<br>[{icon:bilibili} 又是普通男子中千万大奖，中国彩票为何遭全网嘲讽？ · Bilibili ↗](https://www.bilibili.com/video/BV1aT2UzREdX)</figcaption>
 
 #### SAMURAI: Die Hannya-Maske und die Wut der Straße <!-- toc: SAMURAI -->
 
@@ -356,7 +356,7 @@ In Night City gibt es keine lebenden Legenden. Am Ende steht der Name jeder Lege
 ![](cyberpunk2027/figures/david/life-08.jpg)
 <img src="cyberpunk2027/figures/david/life-09.jpg" alt="" data-preview-note="Dass sie so einen Werbespot machen können, zeigt schon, wie ernst die Lage ist. An die Not und das Leid der Menschen haben sie gar nicht gedacht. Das Problem ist, dass sie die Menschen längst nicht mehr sehen …" />
 <figcaption>Quellen[^david-grid]</figcaption>
-<figcaption>{sf:film} Zum Weiterschauen:<br>[{icon:bilibili} 它不是游戏的附庸，而是自己的答案。万字解说《赛博朋克：边缘行者》第一季 ↗](https://www.bilibili.com/video/BV1Pgk4zzE6x)</figcaption>
+<figcaption>{sf:film} Zum Weiterschauen: [{icon:bilibili} 它不是游戏的附庸，而是自己的答案。万字解说《赛博朋克：边缘行者》第一季 ↗](https://www.bilibili.com/video/BV1Pgk4zzE6x)</figcaption>
 
 [^david-grid]: Alle Anime-Standbilder stammen aus „Cyberpunk: Edgerunners“.
 
@@ -404,7 +404,7 @@ Maine wollte nur, dass du dein eigenes Leben führst, statt dich von seinem Verm
 Und Lucy träumte längst nicht mehr vom Mond. Sie träumte von dir, von einem ruhigen Leben an deiner Seite.
 
 <img src="cyberpunk2027/figures/lucy-and-david/moon-braindance.jpg" data-crossfade="cyberpunk2027/figures/lucy-and-david/moonlit-kiss.jpg | cyberpunk2027/figures/lucy-and-david/lucy-on-moon.jpg" alt="Lucy und David im Braindance auf dem Mond, ihr Kuss im Mondlicht vor dem Arasaka Tower und Lucy allein auf dem Mond" />
-<figcaption>Im Braindance nahm Lucy dich mit auf den Mond. Im Mondlicht vor dem Arasaka Tower holte sie dich mit einem Kuss zurück.<br>Später stand sie wirklich auf dem Mond. Die Sonne brannte genauso heiß, aber du warst nicht mehr an ihrer Seite.<br>Standbilder aus den Folgen 2 und 10 von „Cyberpunk: Edgerunners“.<br>[{icon:bilibili} 重看《赛博朋克：边缘行者》｜瓶子君152 ↗](https://www.bilibili.com/video/BV1xpX5BEEE7)</figcaption>
+<figcaption>Im Braindance nahm Lucy dich mit auf den Mond. Im Mondlicht vor dem Arasaka Tower holte sie dich mit einem Kuss zurück.<br>Später stand sie wirklich auf dem Mond. Die Sonne brannte genauso heiß, aber du warst nicht mehr an ihrer Seite.<br>Standbilder aus den Folgen 2 und 10 von „Cyberpunk: Edgerunners“.<br>{sf:film} Zum Weiterschauen: [{icon:bilibili} 重看《赛博朋克：边缘行者》｜瓶子君152 ↗](https://www.bilibili.com/video/BV1xpX5BEEE7)</figcaption>
 
 <!-- stay-at-your-house -->
 <figcaption>Die Sonne brannte genauso heiß.</figcaption>
@@ -459,17 +459,19 @@ Auf wessen Rücken ist dieser Wohlstand aufgebaut? Wem läutet die Totenglocke? 
 
 Roys Erinnerungen lassen sich weder archivieren noch digitalisieren. Er kann sie auch niemandem zur Überprüfung anvertrauen. Erst ganz am Ende gesteht er sich ein: Nur ich selbst kann beweisen, dass ich existiere. Wenn ich sterbe, werde ich spurlos aus dem Universum getilgt.
 
-Am Ende seines Lebens blickt Roy in aller Ruhe auf die ganze Größe seines Lebens zurück. Er vergibt dem Mann, der ihn gejagt hat, um ihn zu töten, und erlöst ihn. Dieser Mann sieht Roy mit eigenen Augen sterben. Doch was wir nicht selbst erlebt haben, können wir letztlich weder überprüfen noch uns recht vorstellen. Von der Welt, wie Roy sie sah, trennt uns für immer eine unüberbrückbare Kluft. Andere werden sich an dich erinnern, aber nicht an die Welt, die du gesehen hast.
-
-Tränen und Regen vermischen sich. Welcher Tropfen eine Träne ist und welcher ein Regentropfen, lässt sich nicht mehr sagen. Nicht einen einzigen können wir festhalten.
-
-> [!MONOLOGUE] Roy Batty.mp4
+> [!MONOLOGUE]
 > I've seen things you people wouldn't believe. Attack ships on fire off the shoulder of Orion. I watched C-beams glitter in the dark near the Tannhäuser Gate. All those moments will be lost in time, like tears in rain. Time to die.
 >
 > —— Roy Batty
 > [!TRANSLATION] Deutsche Übersetzung
 > Ich habe Dinge gesehen, die ihr Menschen nicht glauben würdet. Brennende Angriffsschiffe vor der Schulter des Orion. Ich sah, wie C-Strahlen nahe dem Tannhäuser-Tor in der Dunkelheit glitzerten. All diese Augenblicke werden in der Zeit verloren gehen, wie Tränen im Regen. Zeit zu sterben.
+
+Am Ende seines Lebens blickt Roy in aller Ruhe auf die ganze Größe seines Lebens zurück. Er vergibt dem Mann, der ihn gejagt hat, um ihn zu töten, und erlöst ihn. Dieser Mann sieht Roy mit eigenen Augen sterben. Doch was wir nicht selbst erlebt haben, können wir letztlich weder überprüfen noch uns recht vorstellen. Von der Welt, wie Roy sie sah, trennt uns für immer eine unüberbrückbare Kluft. Andere werden sich an dich erinnern, aber nicht an die Welt, die du gesehen hast.
+
+<video src="cyberpunk2027/videos/Tears in Rain.mp4" controls preload="metadata"></video>
 <figcaption>„Tränen im Regen“ – der letzte Monolog von Roy Batty (Rutger Hauer).<br>Ausschnitt aus „Blade Runner“ (1982), Regie: Ridley Scott.</figcaption>
+
+Tränen und Regen vermischen sich. Welcher Tropfen eine Träne ist und welcher ein Regentropfen, lässt sich nicht mehr sagen. Nicht einen einzigen können wir festhalten.
 
 ### Ende 3: Schicksal – die Ich-Perspektive steht von Anfang an fest
 

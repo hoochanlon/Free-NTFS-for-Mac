@@ -10,6 +10,7 @@ struct HelpMarkdownText: NSViewRepresentable {
     var paragraphSpacing: CGFloat = 0
     var alignment: NSTextAlignment = .left
     var firstLineIndent: CGFloat = 0
+    var alignsLinkList = false
     var tracking: CGFloat = 0
     var preferredLineBreak: Int?
     var balancedWrapWidth: CGFloat?
@@ -35,9 +36,14 @@ struct HelpMarkdownText: NSViewRepresentable {
 
     final class Coordinator: NSObject, NSLayoutManagerDelegate {
         var blockedBreaks = IndexSet()
+        var captionLinks: [(start: Int, link: NSRange, measurement: HelpTableTextMeasurement)] = []
 
         func layoutManager(_ layoutManager: NSLayoutManager, shouldBreakLineByWordBeforeCharacterAt index: Int) -> Bool {
-            !blockedBreaks.contains(index)
+            guard !blockedBreaks.contains(index) else { return false }
+            guard let caption = captionLinks.first(where: { NSLocationInRange(index, $0.link) }),
+                  index > caption.link.location, let container = layoutManager.textContainers.first else { return true }
+            // 只回退标签所在行的断点。若链接本身比整行还宽，后续行仍按系统分词换行。
+            return index > caption.start + caption.measurement.firstLineLength(width: container.containerSize.width)
         }
 
         var highlights = HelpTextHighlights()
@@ -50,6 +56,7 @@ struct HelpMarkdownText: NSViewRepresentable {
         var paragraphSpacing: CGFloat = 0
         var alignment: NSTextAlignment = .natural
         var firstLineIndent: CGFloat = 0
+        var alignsLinkList = false
         var tracking: CGFloat = 0
         var preferredLineBreak: Int?
         var balancedWrapWidth: CGFloat?
@@ -122,6 +129,7 @@ struct HelpMarkdownText: NSViewRepresentable {
             || context.coordinator.paragraphSpacing != paragraphSpacing
             || context.coordinator.alignment != alignment
             || context.coordinator.firstLineIndent != firstLineIndent
+            || context.coordinator.alignsLinkList != alignsLinkList
             || context.coordinator.tracking != tracking
             || context.coordinator.preferredLineBreak != preferredLineBreak
             || context.coordinator.balancedWrapWidth != balancedWrapWidth
@@ -129,19 +137,24 @@ struct HelpMarkdownText: NSViewRepresentable {
         if changed {
             let parsed = isLiteral ? NSAttributedString(string: source) : HelpInlineText.parse(source)
             let coordinator = context.coordinator
+            let hadCustomBreaks = !coordinator.captionLinks.isEmpty || !coordinator.blockedBreaks.isEmpty
+            coordinator.captionLinks.removeAll()
             coordinator.blockedBreaks.removeAll()
             let text = attributed(parsed, coordinator: coordinator)
+            if alignment == .center, !isLiteral, balancedWrapWidth == nil, source.contains("](") {
+                prepareCaptionLinks(in: text, coordinator: coordinator)
+            }
             if let split = preferredLineBreak, split > 0, split < text.length {
                 // TextKit 从行尾回溯断点，让第二行保持完整，同时保留原文的搜索和选择范围。
                 coordinator.blockedBreaks.insert(integersIn: (split + 1)..<text.length)
             }
             // 屏幕和独立测量容器使用同一套断行规则，不改动其他正文的排版代理。
-            let delegate = coordinator.blockedBreaks.isEmpty ? nil : coordinator
-            if preferredLineBreak != nil || coordinator.preferredLineBreak != nil
-                || balancedWrapWidth != nil || coordinator.balancedWrapWidth != nil {
+            let delegate = coordinator.blockedBreaks.isEmpty && coordinator.captionLinks.isEmpty ? nil : coordinator
+            if hadCustomBreaks || delegate != nil {
                 view.layoutManager?.delegate = delegate
             }
             view.textStorage?.setAttributedString(text)
+            coordinator.alignsLinkList = alignsLinkList
             coordinator.preferredLineBreak = preferredLineBreak
             coordinator.balancedWrapWidth = balancedWrapWidth
             coordinator.isLiteral = isLiteral
@@ -214,6 +227,27 @@ struct HelpMarkdownText: NSViewRepresentable {
         return CGSize(width: width, height: height)
     }
 
+    // 逐段识别「标签：链接」，不依赖特定语言、图标或网站，也不改动作者的显式换行。
+    private func prepareCaptionLinks(in text: NSAttributedString, coordinator: Coordinator) {
+        let string = text.string as NSString
+        let full = NSRange(location: 0, length: text.length)
+        string.enumerateSubstrings(in: full, options: [.byParagraphs, .substringNotRequired]) { _, range, _, _ in
+            var label = NSRange(), link = NSRange()
+            guard range.length > 0,
+                  text.attribute(.link, at: range.location, longestEffectiveRange: &label, in: range) == nil,
+                  NSMaxRange(label) < NSMaxRange(range),
+                  text.attribute(.link, at: NSMaxRange(label), longestEffectiveRange: &link, in: range) != nil,
+                  NSMaxRange(link) == NSMaxRange(range) else { return }
+            let prefix = string.substring(with: label).trimmingCharacters(in: .whitespaces)
+            guard prefix.hasSuffix("：") || prefix.hasSuffix(":") else { return }
+            let line = HelpTableTextMeasurement(text.attributedSubstring(from: range))
+            coordinator.captionLinks.append((range.location, link, line))
+            var breaks = protectedBreaks(in: string.substring(with: link))
+            breaks.shift(startingAt: 0, by: link.location)
+            coordinator.blockedBreaks.formUnion(breaks)
+        }
+    }
+
     // TextKit 的断点是 UTF-16 下标。用系统分词保护词内位置，仍由排版器处理避头尾和超宽单词。
     private func protectedBreaks(in string: String) -> IndexSet {
         var blocked = IndexSet()
@@ -253,6 +287,23 @@ struct HelpMarkdownText: NSViewRepresentable {
         return split
     }
 
+    // 每段以平台图标开头；折行时续行缩进到该视频的标题下方。
+    private func alignLinkList(in text: NSMutableAttributedString, paragraph: NSParagraphStyle) {
+        let string = text.string as NSString
+        let full = NSRange(location: 0, length: text.length)
+        let measurement = HelpTableTextMeasurement(text)
+        string.enumerateSubstrings(in: full, options: [.byParagraphs, .substringNotRequired]) { _, range, row, _ in
+            guard range.length > 1, text.attribute(.attachment, at: range.location, effectiveRange: nil) != nil else { return }
+            let rest = NSRange(location: range.location + 1, length: range.length - 1)
+            let title = string.rangeOfCharacter(from: .whitespaces.inverted, range: rest).location
+            guard title != NSNotFound else { return }
+            let style = NSMutableParagraphStyle()
+            style.setParagraphStyle(paragraph)
+            style.headIndent = measurement.horizontalOffset(at: title)
+            text.addAttribute(.paragraphStyle, value: style, range: row)
+        }
+    }
+
     private func attributed(_ parsed: NSAttributedString, coordinator: Coordinator) -> NSAttributedString {
         let paragraph = NSMutableParagraphStyle()
         paragraph.lineSpacing = lineSpacing
@@ -279,6 +330,15 @@ struct HelpMarkdownText: NSViewRepresentable {
         // AppKit 按段首字符确定对齐方式，替换图标后再把段落样式应用到附件和正文。
         let renderedRange = NSRange(location: 0, length: result.length)
         result.addAttribute(.paragraphStyle, value: paragraph, range: renderedRange)
+        if alignsLinkList {
+            alignLinkList(in: result, paragraph: paragraph)
+            coordinator.blockedBreaks = protectedBreaks(in: result.string)
+            // 让「· 平台 ↗」跟随标题末尾，不单独占行。
+            for match in result.string.matches(of: /\S\h+·\h+\S+\h+↗/) {
+                let suffix = NSRange(match.range, in: result.string)
+                coordinator.blockedBreaks.insert(integersIn: (suffix.location + 1)..<NSMaxRange(suffix))
+            }
+        }
         if let width = balancedWrapWidth {
             // 各条署名单独排版；不插入换行符，以保留链接和搜索范围。
             (result.string as NSString).enumerateSubstrings(in: renderedRange, options: [.byParagraphs, .substringNotRequired]) {

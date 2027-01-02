@@ -159,22 +159,46 @@ extension HelpMarkdownParserTests {
             ], language.rawValue)
             XCTAssertTrue(index.search(video).matches.isEmpty, language.rawValue)
 
-            let viewing = try XCTUnwrap(radio.furtherViewing, language.rawValue)
-            XCTAssertTrue(viewing.contains("{icon:youtube-1}"), language.rawValue)
+            let list = try XCTUnwrap(radio.radioViewingList, language.rawValue)
+            XCTAssertFalse(list.title.isEmpty, language.rawValue)
+            XCTAssertFalse(list.title.contains("["), language.rawValue)
+            let viewing = list.links
+            XCTAssertTrue(viewing.hasPrefix("[{icon:youtube-1}"), language.rawValue)
             let related = NSMutableAttributedString(attributedString: HelpInlineText.parse(viewing))
             HelpInlineText.embedSymbols(in: related, font: .preferredFont(forTextStyle: .callout), color: .secondaryLabelColor)
-            let youtube = "https://www.youtube.com/watch?v=AT5wV8r65mk"
-            let title = language == .zhTW ? "上岸上岸何處是岸" : "上岸上岸何处是岸"
-            for label in ["\u{FFFC}", title] {
-                let match = try XCTUnwrap(related.string.range(of: label), language.rawValue)
-                let position = NSRange(match, in: related.string).location
-                let url = related.attribute(.link, at: position, effectiveRange: nil) as? URL
-                XCTAssertEqual(url?.absoluteString, youtube, language.rawValue)
+            let titles = language == .zhTW ? [
+                "上岸上岸何處是岸",
+                "神秘男子中獎2.2億，巧合太多，引發全網熱議！",
+                "又是普通男子中千萬大獎，中國彩票為何遭全網嘲諷？"
+            ] : [
+                "上岸上岸何处是岸",
+                "神秘男子中奖2.2亿，巧合太多，引发全网热议！",
+                "又是普通男子中千万大奖，中国彩票为何遭全网嘲讽？"
+            ]
+            let destinations = [
+                "https://www.youtube.com/watch?v=AT5wV8r65mk",
+                "https://www.bilibili.com/video/BV1ec411b7SD",
+                "https://www.bilibili.com/video/BV1aT2UzREdX"
+            ]
+            let rows = viewing.components(separatedBy: "\n")
+            XCTAssertEqual(rows.count, titles.count, language.rawValue)
+            for (i, row) in rows.prefix(titles.count).enumerated() {
+                let title = titles[i], destination = destinations[i]
+                let icon = i == 0 ? "youtube-1" : "bilibili"
+                let platform = i == 0 ? "YouTube" : "Bilibili"
+                let label = "\(title) · \(platform) ↗"
+                XCTAssertTrue(row.hasSuffix("[{icon:\(icon)} \(label)](\(destination))"), language.rawValue)
+                let match = try XCTUnwrap(related.string.range(of: "\u{FFFC} \(label)"), language.rawValue)
+                let linkRange = NSRange(match, in: related.string)
+                for position in [linkRange.location, linkRange.location + 2, NSMaxRange(linkRange) - 1] {
+                    let url = related.attribute(.link, at: position, effectiveRange: nil) as? URL
+                    XCTAssertEqual(url?.absoluteString, destination, language.rawValue)
+                }
+                XCTAssertEqual(index.search(title).matches, [
+                    HelpSearchMatch(blockID: radio.id, part: .item(2), range: (related.string as NSString).range(of: title))
+                ], language.rawValue)
+                XCTAssertTrue(index.search(destination).matches.isEmpty, language.rawValue)
             }
-            XCTAssertEqual(index.search(title).matches, [
-                HelpSearchMatch(blockID: radio.id, part: .item(1), range: (related.string as NSString).range(of: title))
-            ], language.rawValue)
-            XCTAssertTrue(index.search(youtube).matches.isEmpty, language.rawValue)
         }
     }
 
@@ -274,8 +298,8 @@ extension HelpMarkdownParserTests {
         let original = "I've seen things you people wouldn't believe. Attack ships on fire off the shoulder of Orion. "
             + "I watched C-beams glitter in the dark near the Tannhäuser Gate. "
             + "All those moments will be lost in time, like tears in rain. Time to die."
-        let videoName = "Roy Batty.mp4"
-        let video = try XCTUnwrap(L10n.resource("Help/cyberpunk2027/videos/\(videoName)"))
+        let videoName = "cyberpunk2027/videos/Tears in Rain.mp4"
+        let video = try XCTUnwrap(L10n.resource("Help/\(videoName)"))
         XCTAssertTrue(video.isFileURL && FileManager.default.isReadableFile(atPath: video.path))
 
         for language in AppLanguage.allCases {
@@ -326,17 +350,28 @@ extension HelpMarkdownParserTests {
                 if let url = value as? URL { links.append(url.absoluteString) }
             }
             XCTAssertTrue(links.contains("mailto:hoochanlon@outlook.com"), language.rawValue)
-            let videoBlock = try XCTUnwrap(endingTwoBody.last, language.rawValue)
-            guard case let .monologue(monologue) = videoBlock.content else {
-                XCTFail("Expected ending 2 to end with a monologue immediately before ending 3: \(language.rawValue)")
+            let scene = Array(endingTwoBody)
+            guard scene.count == 5,
+                  case .paragraph = scene[0].content,
+                  case let .monologue(monologue) = scene[1].content,
+                  case .paragraph = scene[2].content,
+                  case let .video(name) = scene[3].content,
+                  case let .paragraph(closing) = scene[4].content else {
+                XCTFail("Expected prose, monologue, prose, video and closing line in ending 2: \(language.rawValue)")
                 continue
             }
+            XCTAssertNil(scene[1].imageCaption, language.rawValue)
+            XCTAssertEqual(name, videoName, language.rawValue)
+            if language == .zhCN || language == .system {
+                XCTAssertTrue(closing.hasPrefix("泪水与雨水交融"), language.rawValue)
+            }
+            let videoBlock = scene[3]
             let videoCaption = try XCTUnwrap(videoBlock.imageCaption, language.rawValue)
             let videoLines = videoCaption.split(separator: "\n")
             XCTAssertEqual(videoLines.count, 2, language.rawValue)
             XCTAssertTrue(videoLines.last?.contains("1982") == true, language.rawValue)
             let videoIndex = HelpSearchIndex(blocks: [videoBlock])
-            XCTAssertEqual(videoIndex.search("1982").matches.map(\.part), [.item(1)], language.rawValue)
+            XCTAssertEqual(videoIndex.search("1982").matches.map(\.part), [.item(0)], language.rawValue)
             if language == .zhCN || language == .system {
                 XCTAssertTrue(videoCaption.contains("雷德利·斯科特执导的电影《银翼杀手》"), language.rawValue)
             }
@@ -355,7 +390,7 @@ extension HelpMarkdownParserTests {
             let poems = endingFourBody.suffix(isChineseGuide ? 1 : 2)
             let afterImage = endingFourBody.dropFirst(5).dropLast(poems.count)
             for (paragraphs, count) in [
-                (endingTwoBody.dropLast(), 3), (endingThreeBody.dropLast(), 6), (endingFourBody.prefix(4), 4)
+                (endingThreeBody.dropLast(), 6), (endingFourBody.prefix(4), 4)
             ] {
                 XCTAssertEqual(paragraphs.count, count, language.rawValue)
                 XCTAssertTrue(paragraphs.allSatisfy { block in
@@ -414,7 +449,9 @@ extension HelpMarkdownParserTests {
             let viewingTitle = language == .zhTW
                 ? "【125期】日本養老文字遊戲，訓練慘劇瞞報，二手消費走熱，員工識別證全程監控"
                 : "【125期】日本养老文字游戏，训练惨剧瞒报，二手消费走热，工牌全程监控"
-            XCTAssertTrue(viewing.string.contains(viewingTitle), language.rawValue)
+            XCTAssertTrue(viewing.string.hasSuffix("{icon:bilibili} \(viewingTitle) · Bilibili ↗"), language.rawValue)
+            let index = HelpSearchIndex(blocks: [illustration])
+            XCTAssertEqual(index.search(viewingTitle).matches.map(\.part), [.footnoteTitle], language.rawValue)
             XCTAssertEqual(illustration.footnoteGroups.count, 4, language.rawValue)
             let source = HelpInlineText.parse(try XCTUnwrap(illustration.footnoteGroups.last, language.rawValue))
             let icon = try XCTUnwrap(source.string.range(of: "{icon:bilibili}"), language.rawValue)
@@ -426,7 +463,6 @@ extension HelpMarkdownParserTests {
             XCTAssertTrue(source.string.contains(sourceTitle), language.rawValue)
             if language == .zhCN || language == .system {
                 XCTAssertTrue(figureCaption.contains("落到普通人身上\(HelpInlineText.footnoteIcon)，是明天还有没有活干。"))
-                let index = HelpSearchIndex(blocks: [illustration])
                 XCTAssertEqual(index.search("徐文荣").matches.map(\.part), [.footnote(1)])
                 XCTAssertEqual(index.search("Gemini").matches.map(\.part), [.footnoteTitle])
             }
@@ -434,7 +470,9 @@ extension HelpMarkdownParserTests {
             XCTAssertTrue(endingFour.heading.title.hasSuffix(alt), language.rawValue)
             XCTAssertEqual(monologue.original, original, language.rawValue)
             XCTAssertEqual(monologue.attribution, "—— Roy Batty", language.rawValue)
-            XCTAssertEqual(monologue.videoName, videoName, language.rawValue)
+            for paragraph in [scene[0], scene[2], scene[4]] {
+                XCTAssertNil(paragraph.paragraphEffect, language.rawValue)
+            }
             if language == .en {
                 XCTAssertNil(monologue.translation, language.rawValue)
             } else {

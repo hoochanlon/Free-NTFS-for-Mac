@@ -164,10 +164,10 @@ final class HelpMarkdownParserTests: XCTestCase {
     }
 
     func testMalformedMonologuesPreserveTheEntireQuote() {
-        let header = "[!MONOLOGUE] Clip.mp4"
+        let header = "[!MONOLOGUE]"
         let body = "\(header)\nRain\n\n—— Roy"
-        let invalidNames = ["../Clip.mp4", "dir\\Clip.mp4", "https://example.org/Clip.mp4", "Clip.mov", ".mp4", "a.mp4 b.mp4"]
-        let quotes = invalidNames.map { "[!MONOLOGUE] \($0)\nRain\n\n—— Roy" } + [
+        let quotes = [
+            "\(header) Clip.mp4\nRain\n\n—— Roy",
             "\(header)\n\n\n—— Roy",
             "\(header)\nRain\nMore\n—— Roy",
             "\(header)\nRain\n\n——",
@@ -268,20 +268,50 @@ final class HelpMarkdownParserTests: XCTestCase {
         ])
     }
 
+    func testLocalVideoSeparatesProseAndIndexesOnlyItsCaption() {
+        let blocks = HelpMarkdownParser.parse("""
+        Before
+        <video src="cyberpunk2027/videos/Film Clip.mp4" controls preload="metadata"></video>
+        <figcaption>Caption<br>Source</figcaption>
+        After
+        """)
+        guard blocks.count == 3, case .paragraph("Before") = blocks[0].content,
+              case .video("cyberpunk2027/videos/Film Clip.mp4") = blocks[1].content,
+              case .paragraph("After") = blocks[2].content else {
+            return XCTFail("Expected an independent video between two paragraphs")
+        }
+        XCTAssertEqual(blocks[1].imageCaption, "Caption\nSource")
+        let index = HelpSearchIndex(blocks: blocks)
+        XCTAssertEqual(index.search("Source").matches.map(\.part), [.item(0)])
+        XCTAssertTrue(index.search("Film Clip").matches.isEmpty)
+
+        for name in ["../Clip.mp4", "dir\\Clip.mp4", "Clip.mov", ".mp4", "a.mp4 b.mp4", "dir/Clip.mp4"] {
+            let tag = "<video src=\"cyberpunk2027/videos/\(name)\"></video>"
+            guard case let .paragraph(text)? = HelpMarkdownParser.parse(tag).first?.content else {
+                return XCTFail("Expected invalid video to remain text: \(tag)")
+            }
+            XCTAssertEqual(text, tag)
+        }
+        let remote = "<video src=\"https://example.org/Clip.mp4\"></video>"
+        guard case .paragraph? = HelpMarkdownParser.parse(remote).first?.content else {
+            return XCTFail("Remote videos must not mount a player")
+        }
+    }
+
     func testMonologueSearchUsesOnlyLiteralOriginalAndAttribution() {
         let blocks = HelpMarkdownParser.parse("""
-        > [!MONOLOGUE] Clip.mp4
+        > [!MONOLOGUE]
         > 💧 **Rain**
         >
         > —— `Rain`
         > [!TRANSLATION] 中文译文
-        > 雨滴
+        > 雨滴<br>落下。
         """)
         guard case let .monologue(monologue)? = blocks.first?.content else {
             return XCTFail("Expected a monologue")
         }
         XCTAssertEqual(monologue.translation?.label, "中文译文")
-        XCTAssertEqual(monologue.translation?.text, "雨滴")
+        XCTAssertEqual(monologue.translation?.text, "雨滴\n落下。")
         let index = HelpSearchIndex(blocks: blocks)
         XCTAssertEqual(index.search("Rain").matches, [
             HelpSearchMatch(blockID: 0, part: .body, range: NSRange(location: 5, length: 4)),

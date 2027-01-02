@@ -34,7 +34,7 @@
 >
 > お相手はあんたらのダチ、街の風来坊、地下鉄のガラクタ拾い、無法者にして一人のエッジランナー、山田太郎だ。さあ、夢を追うこの街の新しい一日、俺と一緒に始めようぜ！」
 <figcaption>電波の発信元：[{icon:bilibili} 小资历频道 · Bilibili ↗](https://www.bilibili.com/video/BV1JkCez9EVN/)<br>放送原稿は元の動画から引用し、パーソナリティの自己紹介のみ変更しました。</figcaption>
-<figcaption>関連動画：[{icon:youtube-1} 上岸上岸何处是岸 · YouTube ↗](https://www.youtube.com/watch?v=AT5wV8r65mk)</figcaption>
+<figcaption>関連動画<br>[{icon:youtube-1} 上岸上岸何处是岸 · YouTube ↗](https://www.youtube.com/watch?v=AT5wV8r65mk)<br>[{icon:bilibili} 神秘男子中奖2.2亿，巧合太多，引发全网热议！ · Bilibili ↗](https://www.bilibili.com/video/BV1ec411b7SD)<br>[{icon:bilibili} 又是普通男子中千万大奖，中国彩票为何遭全网嘲讽？ · Bilibili ↗](https://www.bilibili.com/video/BV1aT2UzREdX)</figcaption>
 
 #### SAMURAI（般若の面、街の片隅からの怒り） <!-- toc: SAMURAI -->
 
@@ -404,7 +404,7 @@ Kはバーチャルな恋人ジョイを失ったばかりだ。巨大なホロ�
 ルーシーの夢は、もうとっくに月じゃなかった。君だった。君と寄り添って暮らす、穏やかな日々だった。
 
 <img src="cyberpunk2027/figures/lucy-and-david/moon-braindance.jpg" data-crossfade="cyberpunk2027/figures/lucy-and-david/moonlit-kiss.jpg | cyberpunk2027/figures/lucy-and-david/lucy-on-moon.jpg" alt="ブレインダンスで月を歩くルーシーとデイビッド、アラサカ・タワーの外で月明かりの下、キスを交わす二人、そして一人で月に立つルーシー" />
-<figcaption>ブレインダンスの中で、ルーシーは君を月へ連れていった。アラサカ・タワーの外、月明かりの下で、今度はたった一度のキスで君を連れ戻した。<br>やがて彼女は本当に月に降り立った。日差しはあの日と同じくらい熱かったのに、隣に君はもういなかった。<br>『サイバーパンク エッジランナーズ』第2話と第10話より。<br>[{icon:bilibili} 重看《赛博朋克：边缘行者》｜瓶子君152 ↗](https://www.bilibili.com/video/BV1xpX5BEEE7)</figcaption>
+<figcaption>ブレインダンスの中で、ルーシーは君を月へ連れていった。アラサカ・タワーの外、月明かりの下で、今度はたった一度のキスで君を連れ戻した。<br>やがて彼女は本当に月に降り立った。日差しはあの日と同じくらい熱かったのに、隣に君はもういなかった。<br>『サイバーパンク エッジランナーズ』第2話と第10話より。<br>{sf:film} 関連動画：[{icon:bilibili} 重看《赛博朋克：边缘行者》｜瓶子君152 ↗](https://www.bilibili.com/video/BV1xpX5BEEE7)</figcaption>
 
 <!-- stay-at-your-house -->
 <figcaption>日差しはあの日と同じくらい熱かった。</figcaption>
@@ -459,17 +459,19 @@ Kはバーチャルな恋人ジョイを失ったばかりだ。巨大なホロ�
 
 ロイの記憶は、アーカイブにも残せず、デジタル化もできず、誰かに託して確かめてもらうこともできない。最後の最後になって、彼はようやく認める。私の存在を証明できるのは、私自身だけだ。私が死ねば、この宇宙から跡形もなく消え去ってしまう。
 
-命の尽きるとき、ロイは自らの壮大な生涯を静かに振り返り、自分の命を狙って追ってきた主人公を赦し、そして救った。主人公はロイの最期をその目で見届けた。けれども、自分で経験したことのないものを、私たちは結局、確かめようもなく、想像することさえ難しい。どこまで行っても埋まらない距離があって、彼の目に映っていた世界にはたどり着けない。人はあなたのことを覚えていても、あなたが見た世界までは覚えていられない。
-
-涙が雨に溶け合う。どの一滴が涙で、どの一滴が雨なのか、もう見分けがつかない。ただの一滴も、留めておくことはできない。
-
-> [!MONOLOGUE] Roy Batty.mp4
+> [!MONOLOGUE]
 > I've seen things you people wouldn't believe. Attack ships on fire off the shoulder of Orion. I watched C-beams glitter in the dark near the Tannhäuser Gate. All those moments will be lost in time, like tears in rain. Time to die.
 >
 > —— Roy Batty
 > [!TRANSLATION] 日本語訳
 > 俺は、お前たち人間には信じられないような光景を見てきた。オリオン座の肩の向こうで燃え上がる攻撃艦。タンホイザー・ゲートの近くで、闇の中にきらめくCビームをこの目で見た。あの瞬間も、何もかも、やがて時の流れに消えていく。雨の中の涙のように。もう、死ぬ時間だ。
+
+命の尽きるとき、ロイは自らの壮大な生涯を静かに振り返り、自分の命を狙って追ってきた主人公を赦し、そして救った。主人公はロイの最期をその目で見届けた。けれども、自分で経験したことのないものを、私たちは結局、確かめようもなく、想像することさえ難しい。どこまで行っても埋まらない距離があって、彼の目に映っていた世界にはたどり着けない。人はあなたのことを覚えていても、あなたが見た世界までは覚えていられない。
+
+<video src="cyberpunk2027/videos/Tears in Rain.mp4" controls preload="metadata"></video>
 <figcaption>ロイ・バッティ（ルトガー・ハウアー）が最期に語る「雨の中の涙」の独白。<br>リドリー・スコット監督の映画『ブレードランナー』（1982年）より。</figcaption>
+
+涙が雨に溶け合う。どの一滴が涙で、どの一滴が雨なのか、もう見分けがつかない。ただの一滴も、留めておくことはできない。
 
 ### エンディング3：宿命、一人称という動かしがたい事実
 

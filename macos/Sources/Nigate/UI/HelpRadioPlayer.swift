@@ -64,13 +64,29 @@ struct HelpRadioTrack: Sendable {
 final class HelpPlaybackFocus {
     // 暂停仍保留当前曲目；只有停止、播完或播放失败才释放。
     weak var audio: HelpRadioPlayer?
-    @ObservationIgnored weak var movie: AVPlayer?
+    weak var movie: HelpMovie?
+
+    func activate(_ next: HelpMovie) {
+        if movie !== next { movie?.relinquishFocus() }
+        audio?.pause()
+        audio = nil
+        movie = next
+    }
+
+    func activate(_ next: HelpRadioPlayer) {
+        movie?.relinquishFocus()
+        movie = nil
+        if audio !== next { audio?.pause() }
+        audio = next
+    }
 }
 
 @MainActor @Observable
 final class HelpGuideAudio {
     private let focus = HelpPlaybackFocus()
+    @ObservationIgnored private var movies: [URL: HelpMovie] = [:]
     var activePlayer: HelpRadioPlayer? { focus.audio }
+    var activeMovie: HelpMovie? { focus.movie }
 
     let radio: HelpRadioPlayer
     let song: HelpRadioPlayer
@@ -85,7 +101,17 @@ final class HelpGuideAudio {
         stayAtYourHouse = HelpRadioPlayer(playlist: [house].compactMap { $0 }, focus: focus, holdsLastFrame: true)
     }
 
+    // 正文只挂载视口附近的行。按资源复用会话，换章、切标签或关闭窗口都不销毁播放器。
+    func movie(for url: URL) -> HelpMovie {
+        if let movie = movies[url] { return movie }
+        let movie = HelpMovie(url: url, focus: focus)
+        movies[url] = movie
+        return movie
+    }
+
     func stop() {
+        for movie in movies.values { movie.stop() }
+        movies.removeAll()
         for player in [radio, song, stayAtYourHouse] { player.stop() }
     }
 }
@@ -184,15 +210,10 @@ final class HelpRadioPlayer: NSObject, AVAudioPlayerDelegate {
             pause()
         } else if let audio {
             if finished { seek(to: 0) }
-            focus.movie?.pause()
-            focus.audio?.pause()
+            focus.activate(self)
             isPlaying = audio.play()
             failed = !isPlaying
-            if isPlaying {
-                focus.audio = self
-            } else if focus.audio === self {
-                focus.audio = nil
-            }
+            if failed, focus.audio === self { focus.audio = nil }
         }
     }
 
@@ -225,11 +246,6 @@ final class HelpRadioPlayer: NSObject, AVAudioPlayerDelegate {
         stop()
         // 保留的是展示时间；底层音频已归零，重播时从头开始。
         if holdsLastFrame { pausedTime = duration }
-    }
-
-    func movieStarted(_ player: AVPlayer) {
-        focus.movie = player
-        focus.audio?.pause()
     }
 
     nonisolated func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {

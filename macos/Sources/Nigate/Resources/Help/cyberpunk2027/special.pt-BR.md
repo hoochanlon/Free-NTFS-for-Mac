@@ -34,7 +34,7 @@
 >
 > Aqui quem fala é seu velho parceiro, andarilho da cidade, catador do metrô, fora da lei e mercenário: João da Silva. Bora começar juntos mais um dia na Cidade dos Sonhos!”
 <figcaption>Origem do sinal: [{icon:bilibili} 小资历频道 · Bilibili ↗](https://www.bilibili.com/video/BV1JkCez9EVN/)<br>O texto da transmissão vem do vídeo original. Só o trecho em que o locutor se apresenta foi alterado.</figcaption>
-<figcaption>Assista também: [{icon:youtube-1} 上岸上岸何处是岸 · YouTube ↗](https://www.youtube.com/watch?v=AT5wV8r65mk)</figcaption>
+<figcaption>Assista também<br>[{icon:youtube-1} 上岸上岸何处是岸 · YouTube ↗](https://www.youtube.com/watch?v=AT5wV8r65mk)<br>[{icon:bilibili} 神秘男子中奖2.2亿，巧合太多，引发全网热议！ · Bilibili ↗](https://www.bilibili.com/video/BV1ec411b7SD)<br>[{icon:bilibili} 又是普通男子中千万大奖，中国彩票为何遭全网嘲讽？ · Bilibili ↗](https://www.bilibili.com/video/BV1aT2UzREdX)</figcaption>
 
 #### SAMURAI: a máscara de Hannya e a revolta das ruas <!-- toc: SAMURAI -->
 
@@ -356,7 +356,7 @@ Em Night City, não há lendas vivas. No fim, o nome de cada lenda vira um drinq
 ![](cyberpunk2027/figures/david/life-08.jpg)
 <img src="cyberpunk2027/figures/david/life-09.jpg" alt="" data-preview-note="Só o fato de terem feito uma propaganda dessas já mostra como a situação é grave. Não pensaram nem por um instante nas dificuldades e no sofrimento do povo. O problema é que, aos olhos deles, o povo já não existe…" />
 <figcaption>Fontes[^david-grid]</figcaption>
-<figcaption>{sf:film} Assista também:<br>[{icon:bilibili} 它不是游戏的附庸，而是自己的答案。万字解说《赛博朋克：边缘行者》第一季 ↗](https://www.bilibili.com/video/BV1Pgk4zzE6x)</figcaption>
+<figcaption>{sf:film} Assista também: [{icon:bilibili} 它不是游戏的附庸，而是自己的答案。万字解说《赛博朋克：边缘行者》第一季 ↗](https://www.bilibili.com/video/BV1Pgk4zzE6x)</figcaption>
 
 [^david-grid]: Todas as capturas de tela do anime são de *Cyberpunk: Mercenários*.
 
@@ -404,7 +404,7 @@ O Maine só queria que você vivesse a sua própria vida, sem se deixar engolir 
 E a Lucy já fazia tempo que não sonhava mais com a Lua. Sonhava com você, com uma vida tranquila ao seu lado.
 
 <img src="cyberpunk2027/figures/lucy-and-david/moon-braindance.jpg" data-crossfade="cyberpunk2027/figures/lucy-and-david/moonlit-kiss.jpg | cyberpunk2027/figures/lucy-and-david/lucy-on-moon.jpg" alt="Lucy e David na Lua numa neurodança, o beijo dos dois ao luar diante da Torre Arasaka e Lucy sozinha na Lua" />
-<figcaption>Numa neurodança, a Lucy levou você até a Lua. Ao luar, diante da Torre Arasaka, ela trouxe você de volta com um beijo.<br>Depois, ela chegou à Lua de verdade. O sol queimava do mesmo jeito, mas você já não estava ao lado dela.<br>Imagens dos episódios 2 e 10 de *Cyberpunk: Mercenários*.<br>[{icon:bilibili} 重看《赛博朋克：边缘行者》｜瓶子君152 ↗](https://www.bilibili.com/video/BV1xpX5BEEE7)</figcaption>
+<figcaption>Numa neurodança, a Lucy levou você até a Lua. Ao luar, diante da Torre Arasaka, ela trouxe você de volta com um beijo.<br>Depois, ela chegou à Lua de verdade. O sol queimava do mesmo jeito, mas você já não estava ao lado dela.<br>Imagens dos episódios 2 e 10 de *Cyberpunk: Mercenários*.<br>{sf:film} Assista também: [{icon:bilibili} 重看《赛博朋克：边缘行者》｜瓶子君152 ↗](https://www.bilibili.com/video/BV1xpX5BEEE7)</figcaption>
 
 <!-- stay-at-your-house -->
 <figcaption>O sol queimava do mesmo jeito.</figcaption>
@@ -459,17 +459,19 @@ Somos todos um só. A desgraça dos outros também é a sua. Por isso, não perg
 
 As lembranças de Roy não podem ser arquivadas nem digitalizadas. Tampouco é possível entregá-las a outra pessoa para que ela verifique se são verdadeiras. Só no fim ele admite: só eu posso provar que existo. Quando eu morrer, serei apagado do universo sem deixar o menor vestígio.
 
-No fim da vida, Roy contempla com serenidade a grandeza de tudo o que viveu. Ele perdoa e redime o homem que o perseguia para matá-lo. Esse homem vê Roy morrer com os próprios olhos. Mas, no fim das contas, não temos como comprovar aquilo que não vivemos na própria pele, e até imaginar é difícil. Uma distância intransponível sempre nos separará do mundo que Roy via. Os outros vão se lembrar de você, mas não do mundo que você viu.
-
-As lágrimas se misturam à chuva. Já não dá para distinguir qual gota é lágrima e qual é chuva. Não se pode reter uma gota sequer.
-
-> [!MONOLOGUE] Roy Batty.mp4
+> [!MONOLOGUE]
 > I've seen things you people wouldn't believe. Attack ships on fire off the shoulder of Orion. I watched C-beams glitter in the dark near the Tannhäuser Gate. All those moments will be lost in time, like tears in rain. Time to die.
 >
 > —— Roy Batty
 > [!TRANSLATION] Tradução para o português
 > Vi coisas em que vocês, humanos, não acreditariam. Naves de ataque em chamas além do ombro de Órion. Vi raios C cintilarem na escuridão perto do Portão de Tannhäuser. Todos esses momentos vão se perder no tempo, como lágrimas na chuva. É hora de morrer.
+
+No fim da vida, Roy contempla com serenidade a grandeza de tudo o que viveu. Ele perdoa e redime o homem que o perseguia para matá-lo. Esse homem vê Roy morrer com os próprios olhos. Mas, no fim das contas, não temos como comprovar aquilo que não vivemos na própria pele, e até imaginar é difícil. Uma distância intransponível sempre nos separará do mundo que Roy via. Os outros vão se lembrar de você, mas não do mundo que você viu.
+
+<video src="cyberpunk2027/videos/Tears in Rain.mp4" controls preload="metadata"></video>
 <figcaption>“Lágrimas na chuva”, o último monólogo de Roy Batty (Rutger Hauer).<br>Trecho de *Blade Runner – O Caçador de Androides* (1982), dirigido por Ridley Scott.</figcaption>
+
+As lágrimas se misturam à chuva. Já não dá para distinguir qual gota é lágrima e qual é chuva. Não se pode reter uma gota sequer.
 
 ### Final 3: Destino, o fato consumado de viver em primeira pessoa
 

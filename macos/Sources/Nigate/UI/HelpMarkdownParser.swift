@@ -13,6 +13,7 @@ struct HelpBlock: Identifiable {
         case newsprint(paragraphs: [String])
         case advisory(HelpReadingAdvisory)
         case monologue(HelpMonologue)
+        case video(name: String)
         case poem(text: String, attribution: String)
         case authorNote(text: String, dateline: String)
         case memoir(paragraphs: [String])
@@ -39,6 +40,12 @@ struct HelpBlock: Identifiable {
     var radioCredit: String? = nil
     var furtherReading: String? = nil
     var furtherViewing: String? = nil
+    // 电台多条视频的第一行是折叠标题；旧版行内链接仍作为普通标注显示。
+    var radioViewingList: (title: String, links: String)? {
+        guard let text = furtherViewing, let split = text.firstIndex(of: "\n"),
+              !text[..<split].contains("["), split != text.startIndex else { return nil }
+        return (String(text[..<split]), String(text[text.index(after: split)...]))
+    }
     var poemNote: String? = nil
     enum ParagraphEffect: String {
         case centered = "<!-- center -->"
@@ -154,7 +161,6 @@ struct HelpMonologue {
 
     let original: String
     let attribution: String
-    let videoName: String
     let translation: Translation?
 }
 
@@ -330,7 +336,7 @@ enum HelpMarkdownParser {
                     // 电台的两条相邻标注分别是信号来源和可选的延伸观看。
                     blocks.append(HelpBlock(id: blocks.count, content: content,
                                             radioCredit: takeCaption(), furtherViewing: takeCaption()))
-                case .monologue, .blackwall, .chat:
+                case .blackwall, .chat:
                     blocks.append(HelpBlock(id: blocks.count, content: content, imageCaption: takeCaption()))
                 case .poem:
                     blocks.append(HelpBlock(id: blocks.count, content: content, poemNote: takeCaption()))
@@ -369,6 +375,9 @@ enum HelpMarkdownParser {
                 } else if let image = slides.first {
                     appendImage(image)
                 }
+            } else if let name = parseVideo(in: trimmed) {
+                index += 1
+                blocks.append(HelpBlock(id: blocks.count, content: .video(name: name), imageCaption: takeCaption()))
             } else if let image = parseImage(in: trimmed) {
                 index += 1
                 appendImage(image)
@@ -509,9 +518,19 @@ enum HelpMarkdownParser {
             || trimmed == songMarker || trimmed == houseMarker
             || ImageGroupMarker(rawValue: trimmed) != nil
             || HelpIconLegend.Style(rawValue: trimmed) != nil
+            || parseVideo(in: trimmed) != nil
             || parseImage(in: trimmed) != nil
             || parseListItem(lines[index]) != nil
             || isTableHeader(at: index, lines: lines)
+    }
+
+    // 只加载随特别篇打包的本地影片，不把 Markdown 的任意路径交给 AVKit。
+    private static func parseVideo(in line: String) -> String? {
+        guard line.hasPrefix("<video "), line.hasSuffix("></video>"),
+              let name = htmlAttribute("src", in: line),
+              name.range(of: #"^cyberpunk2027/videos/[\w-]+(?: +[\w-]+)*\.mp4$"#, options: .regularExpression) != nil
+        else { return nil }
+        return name
     }
 
     private static func parseImage(in line: String) -> HelpSlide? {
@@ -672,8 +691,7 @@ enum HelpMarkdownParser {
         }
 
         guard lines.count == 4 || lines.count == 6,
-              let videoName = value(lines[0], after: "[!MONOLOGUE]"),
-              videoName.range(of: #"^[\w-]+(?: +[\w-]+)*\.mp4$"#, options: [.regularExpression, .caseInsensitive]) != nil,
+              lines[0].uppercased() == "[!MONOLOGUE]",
               !lines[1].isEmpty, !lines[1].hasPrefix("[!"), lines[2].isEmpty,
               value(lines[3], after: "——") != nil else { return nil }
 
@@ -681,9 +699,9 @@ enum HelpMarkdownParser {
         if lines.count == 6 {
             guard let label = value(lines[4], after: "[!TRANSLATION]"),
                   !lines[5].isEmpty, !lines[5].hasPrefix("[!") else { return nil }
-            translation = .init(label: label, text: lines[5])
+            translation = .init(label: label, text: lines[5].replacingOccurrences(of: "<br>", with: "\n"))
         }
-        return HelpMonologue(original: lines[1], attribution: lines[3], videoName: videoName, translation: translation)
+        return HelpMonologue(original: lines[1], attribution: lines[3], translation: translation)
     }
 
     private static func parseAdvisory(_ lines: [String]) -> HelpReadingAdvisory? {
