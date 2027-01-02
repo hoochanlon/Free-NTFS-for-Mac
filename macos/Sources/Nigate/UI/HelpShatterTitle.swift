@@ -81,6 +81,7 @@ struct HelpShatterTitle: View {
                                center: UnitPoint(x: glowX, y: 0.5), endRadiusFraction: 0.7)
                 .overlay(Color(red: 0.031, green: 0.004, blue: 0.012).opacity(current.darkness))
         }
+        .modifier(HelpInlineMediaStyle())
         .frame(maxWidth: HelpImageLayout.width)
         .frame(maxWidth: .infinity)
         .task(id: animate ? source : nil) {
